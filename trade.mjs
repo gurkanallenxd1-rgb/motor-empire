@@ -107,7 +107,7 @@ export function createSeller(bike,day,marketValue) {
 
 export const isActive = meeting => meeting && ['open','agreed'].includes(meeting.status);
 
-export function arrive(bike,day,reputation,value,trade,accept) {
+export function arrive(bike,day,reputation,value,trade,accept,prepare) {
   if (day < bike.nextVisit) return 0;
   const classDemand = (modelOf(bike)?.demand ?? .08) - .07;
   const demand = clamp(.76 + classDemand + (reputation - 50) * .006 + (bike.condition - 85) * .008
@@ -119,18 +119,31 @@ export function arrive(bike,day,reputation,value,trade,accept) {
   let arrived=0;
   for (let i=0;i<count;i+=1) {
     const meeting = createBuyer(bike,day,i,reputation,value,undefined,trade);
-    if (accept && !accept(meeting)) continue;
-    bike.meetings.push(meeting);
-    arrived++;
-    if (meeting.profile.id && trade) {
-      const customers = trade.customers ??= {};
-      const id = meeting.profile.id;
-      const member = customers[id] ??= {id,purchases:0,visits:0};
-      member.visits++;
-      if (meeting.returning) member.returningVisits = (member.returningVisits ?? 0)+1;
-    }
+    prepare?.(meeting);
+    arrived += Number(admitBuyer(bike,meeting,trade,accept));
   }
   return arrived;
+}
+
+function admitBuyer(bike,meeting,trade,accept) {
+  if (accept && !accept(meeting)) return false;
+  bike.meetings.push(meeting);
+  if (meeting.profile.id && trade) {
+    const customers = trade.customers ??= {};
+    const id = meeting.profile.id;
+    const member = customers[id] ??= {id,purchases:0,visits:0};
+    member.visits++;
+    if (meeting.returning) member.returningVisits = (member.returningVisits ?? 0)+1;
+  }
+  return true;
+}
+
+export function advertisedArrival(bike,day,reputation,value,trade,channel,accept,prepare) {
+  if (bike.meetings.filter(isActive).length>=5) return false;
+  const meeting=createBuyer(bike,day,`ad-${channel}`,reputation,value,undefined,trade);
+  if (meeting.profile.id && bike.meetings.some(other=>other.profile.id===meeting.profile.id)) return false;
+  prepare?.(meeting);
+  return admitBuyer(bike,meeting,trade,accept);
 }
 
 function reactToEvidence(meeting,detect) {

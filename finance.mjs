@@ -5,7 +5,7 @@ export const FINANCE_CATEGORIES = Object.freeze({
   investment:'Şube ve garaj yatırımı',company_investment:'Şirket yatırımı',takeover_cash:'Devralınan kasa', loan:'Kredi kullanımı', principal:'Anapara ödemesi',
   insurance_premium:'Sigorta primi', insurance_payout:'Kasko ödemesi', traffic_payout:'Trafik sigortası ödemesi',
   accident:'Kaza masrafı', cosmetic:'Görsel bakım', complaint_repair:'Şikâyet onarımı', service:'Servis gideri', refund:'Satış iadesi', compensation:'Müşteri tazminatı',
-  interest:'Faiz gideri', income:'Diğer gelir', expense:'Diğer gider',
+  advertising:'Reklam gideri', interest:'Faiz gideri', income:'Diğer gelir', expense:'Diğer gider',
 });
 
 const vehicleLabels = [

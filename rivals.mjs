@@ -1,8 +1,9 @@
+import { CHANNELS, campaignStock, chargeCampaign } from './marketing.mjs?v=0.20';
 import {rankMarket,staffQuality} from './automation.mjs?v=0.18.4';
-import {INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,purchaseForecast,shouldNegotiate} from './commerce.mjs?v=0.18.4';
+import {INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,purchaseForecast,shouldNegotiate} from './commerce.mjs?v=0.20';
 import {generateMarket} from './market-generation.mjs?v=0.18.4';
 import {completeRepair,repairQuote,roadValue} from './damage.mjs?v=0.16.1';
-import {answerBuyer,arrive,buyerQuestion,isActive,negotiate,tradeSaleOutcome} from './trade.mjs?v=0.18.4';
+import {advertisedArrival,answerBuyer,arrive,buyerQuestion,isActive,negotiate,tradeSaleOutcome} from './trade.mjs?v=0.20';
 import { rivalIdentity } from './rival-identity.mjs?v=0.18.4';
 import { BRANCH_TIERS,STAFF_ROLES,workshopRate } from './business.mjs?v=0.16.1';
 import { ECONOMY_MODELS,economyQuote,provinceEconomy,markToMarket,marketRandom } from './economy.mjs?v=0.16.1';
@@ -98,7 +99,7 @@ function post(company,kind,amount,bike) {
     company.measuredSales=(company.measuredSales??0)+1;
   }
   if (kind==='rent') company.daily.profit+=amount;
-  if (['wages','overhead','interest'].includes(kind)) company.daily.profit-=amount;
+  if (['wages','overhead','interest','advertising'].includes(kind)) company.daily.profit-=amount;
   if (kind==='liquidation') company.daily.profit+=amount-(bike?.cost??amount);
   if (!['wages','overhead'].includes(kind)) {
     bounded(company.events,[company.daily.day,kind,bike?.model??null,amount,bike?.id??null],12);
@@ -154,7 +155,44 @@ function localTotals(company,province) {
   return (company.localDay[province]??=[company.daily.day,Number(province),0,0,0]);
 }
 
-function tradeStock(world,company,market,peers,localSupply) {
+function rivalPlacements(company,day,{pressure,spent}) {
+  let plan=company.adCampaign;
+  if ((!plan || plan.status!=='active') && day>=14 && day%21===company.id%21 && company.stress===0) {
+    const recent=company.history.slice(-14);
+    const profit=recent.reduce((total,row)=>total+row[2],0);
+    const sold=recent.reduce((total,row)=>total+row[3],0);
+    const offices=company.branches.map(branch=>({branch,count:company.stock.filter(bike=>
+      bike.branch===branch.id && bike.state==='ready' && bike.vehicle).length})).sort((a,b)=>b.count-a.count);
+    const best=offices[0];
+    const channels=Object.keys(CHANNELS);
+    const channel=channels[(company.id+Math.floor(day/21))%channels.length];
+    const budget=Math.min(2200,Math.floor(profit*.055/4),Math.floor((company.cash-reserve(company))*.025/4));
+    if (sold>=2 && best?.count>=2 && budget>=CHANNELS[channel].minimum) {
+      const {branch}=best;
+      plan=company.adCampaign={id:day,kind:'ad',channel,budget,days:4,remaining:4,status:'active',start:day,
+        daily:[],branchId:branch.id,city:branch.province,minPrice:0,maxPrice:100_000_000,category:''};
+      company.adTotals??={spend:0,reach:0,sales:0,revenue:0,gross:0};
+    }
+  }
+  if (plan?.status!=='active') return new Map();
+  const branch=company.branches.find(item=>item.id===plan.branchId);
+  if (!branch) {plan.status='ended';return new Map();}
+  const stock=company.stock.filter(bike=>bike.branch===branch.id && bike.state==='ready' && bike.due<=day && bike.vehicle)
+    .map(bike=>({...bike.vehicle,id:bike.id,ask:bike.ask || bike.value,marketValue:bike.value}));
+  const funded=chargeCampaign(plan,day,cost=>{
+    if (company.cash-cost<reserve(company)) return false;
+    post(company,'advertising',cost);
+    localTotals(company,branch.province)[3]-=cost;
+    spent[branch.province]=(spent[branch.province] ?? 0)+cost;
+    return true;
+  },{stock,province:branch.province,reputation:company.reputation,staff:labor(branch,'sales'),pressure:pressure.get(plan.city)});
+  if (!funded) return new Map();
+  company.adTotals.spend+=plan.budget;
+  company.adTotals.reach+=funded.row[2];
+  return new Map(campaignStock(plan,stock,day,funded.estimate,company.id).map(bike=>[bike.id,{plan,row:funded.row}]));
+}
+
+function tradeStock(world,company,market,peers,localSupply,marketing) {
   const day=world.day;
   const queues=new Map(company.branches.map(branch=>{
     const staff=workforce(company,branch);
@@ -169,6 +207,7 @@ function tradeStock(world,company,market,peers,localSupply) {
   }));
   const trade={reputation:company.reputation,customers:company.customers??{}};
   const branches=new Map(company.branches.map(branch=>[branch.id,branch]));
+  const placements=marketing ? rivalPlacements(company,day,marketing) : new Map();
   company.stock=company.stock.filter(bike=>{
     const branch=branches.get(bike.branch);
     const queue=queues.get(branch.id);
@@ -221,7 +260,7 @@ function tradeStock(world,company,market,peers,localSupply) {
       listing.nextVisit=bike.nextVisit??nextManagedVisit(listing,day);
       bike.nextVisit=listing.nextVisit;
       const prior=day-(bike.offer?.day??0)<3 && isActive(bike.offer)
-        ? {...bike.offer,profile:characterFor(`buyer-${stableNumber(bike.offer.id)%2400}`)} : null;
+        ? {...bike.offer,profile:characterFor(bike.offer.profileId ?? `buyer-${stableNumber(bike.offer.id)%2400}`)} : null;
       if(prior)listing.meetings.push(prior);
       if(company.strategy==='rental' && bike.rented<6 && company.stress<5 && random(bike.id,day,'rent')<.25) {
         rentStock(company,bike,branch);
@@ -233,6 +272,9 @@ function tradeStock(world,company,market,peers,localSupply) {
       }
       delete bike.offer;
       arrive(listing,day,trade.reputation,bike.value,trade);
+      const placement=placements.get(bike.id);
+      if (placement && advertisedArrival(listing,day,trade.reputation,bike.value,trade,placement.plan.id,undefined,
+        meeting=>{meeting.campaignId=placement.plan.id;})) placement.row[3]++;
       bike.nextVisit=listing.nextVisit;
       const target=bike.cost+minimum;
       const offer=managedOffer(listing.meetings,target);
@@ -246,12 +288,17 @@ function tradeStock(world,company,market,peers,localSupply) {
       if(!isActive(offer) || offer.price<target){
         if(isActive(offer)) {
           const {profile,speech,...pending}=offer;
-          bike.offer=pending;
+          bike.offer=offer.campaignId ? {...pending,profileId:profile.id} : pending;
         }
         company.daily.rejectedOffers=(company.daily.rejectedOffers??0)+1;
         return true;
       }
       salePrice=offer.price;
+      if (offer.campaignId && company.adTotals) {
+        company.adTotals.sales++;
+        company.adTotals.revenue+=salePrice;
+        company.adTotals.gross+=salePrice-bike.cost;
+      }
       const result=tradeSaleOutcome(listing,offer,queue.advisor);
       company.satisfaction=Math.round(company.satisfaction*.9+result.satisfaction*.1);
       trade.reputation=clamp(trade.reputation+result.reputation,0,100);
@@ -547,7 +594,7 @@ function combineRivals(world) {
   world.companies=world.companies.filter(company=>company.status!=='acquired');
 }
 
-export function advanceCompetition(world,day,market,playerSales=[],playerBranches=null,marketSupply) {
+export function advanceCompetition(world,day,market,playerSales=[],playerBranches=null,marketSupply,marketing) {
   if(day<=world.day)return false;
   world.day=day;
   const sums=new Map(),localSupply=new Map();
@@ -564,15 +611,17 @@ export function advanceCompetition(world,day,market,playerSales=[],playerBranche
   }
   const peers=new Map([...sums].map(([id,[sum,count]])=>[id,sum/count]));
   const sourcing=marketSupply??wholesaleMarket(day,market);
+  const adDay=marketing ? {...marketing,spent:{}} : undefined;
   for(const company of world.companies){
     company.daily={day,revenue:0,profit:0,sold:0};
     company.localDay={};
-    tradeStock(world,company,market,peers,localSupply);
+    tradeStock(world,company,market,peers,localSupply,adDay);
     settle(world,company);
     if(company.status!=='bankrupt') {
       manage(world,company,market);
     }
   }
+  if (adDay) {world.adPressure=adDay.spent;world.marketingDay=day;}
   // Rotate access to the finite pool, especially when older companies have many branches.
   const offset=day%Math.max(1,world.companies.length);
   const buyers=[...world.companies.slice(offset),...world.companies.slice(0,offset)];
