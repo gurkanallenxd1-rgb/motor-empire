@@ -1,5 +1,6 @@
 import { SaveWriteError } from './save-codec.mjs?v=0.18.4';
-import { createGalleryView } from './gallery-view.mjs?v=0.18.4';
+import { personnelSummary } from './personnel-view.mjs?v=0.19';
+import { createGalleryView } from './gallery-view.mjs?v=0.19';
 import { createCompetitionView } from './competition-view.mjs?v=0.18.4';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.17.0.1';
 import { createMarketAnalysis } from './market-view.mjs?v=0.18.4';
@@ -112,8 +113,8 @@ function timedText(bike) {
   return `Kalan işçilik · ${Math.floor(minutes/60)} sa ${minutes%60} dk`;
 }
 
-function countdownText(due) {
-  const remaining = Math.max(0,due-gameTime(state.day,projectedOffset(state.clock,Date.now())));
+function countdownText(due, now = Date.now()) {
+  const remaining = Math.max(0,due-gameTime(state.day,projectedOffset(state.clock,now)));
   const minutes = Math.ceil(remaining*60/HOUR_MS);
   return `Kalan ${Math.floor(minutes/60)} sa ${minutes%60} dk`;
 }
@@ -133,6 +134,7 @@ function clockDisplay(now = Date.now()) {
     const live = remaining===null ? null : Math.max(0,remaining-(offset-state.clock.offset));
     node.textContent = `Sonraki otomatik kontrol · ${gameDuration(live)}`;
   }
+  if (currentPage==='staff') updatePersonnelClock(now);
   const inspection = byId('listing-inspections').querySelector('[data-due]');
   if (inspection) inspection.textContent = countdownText(Number(inspection.dataset.due));
   if (currentPage === 'garage') for (const node of byId('garage').querySelectorAll('[data-timed-bike]')) {
@@ -1050,18 +1052,45 @@ function renderBusiness() {
   byId('business').replaceChildren(...cards);
 }
 
+function personnelDeadline(due) {
+  const node = element('span',countdownText(due),'spec');
+  node.dataset.staffDue = due;
+  return node;
+}
+
+function updatePersonnelClock(now) {
+  for (const node of byId('staff-page').querySelectorAll('[data-staff-due]')) {
+    node.textContent = countdownText(Number(node.dataset.staffDue),now);
+  }
+}
+
 function renderPersonnel() {
   const branch = activeBranch();
   byId('staff-branch').textContent = branch.name;
+  const summary = personnelSummary(branch,gameTime(state.day,state.clock?.offset));
+  byId('staff-overview').replaceChildren(metric('Görevde',summary.onDuty),
+    metric('Eğitimde',summary.inTraining),metric('Transferde',summary.inTransit));
+  byId('staff-queue').replaceChildren(...(summary.queues.length ? summary.queues.map(queue=>{
+    const row = element('li','','management-item');
+    row.append(element('strong',`${queue.label} · ${queue.count} iş`),
+      element('p',queue.due===null ? 'Personel bekleniyor' : queue.head.name,'spec'));
+    if (queue.due!==null) row.append(personnelDeadline(queue.due));
+    return row;
+  }) : [element('li','Atölyede bekleyen iş yok.','spec')]));
+  byId('staff-missing').hidden = !summary.missing.size;
+  byId('staff-missing-list').replaceChildren(...Array.from(summary.missing,([role,work])=>
+    element('li',`${STAFF_ROLES[role].name} bekleniyor · ${work.join(', ')}`,'spec')));
   const cards = workers(branch).map(worker=>{
     const card = element('article','','card business-card');
     const role = STAFF_ROLES[worker.role];
     const disabled = Boolean(worker.training || worker.travel);
+    const assignment = summary.assignments.get(worker.id);
     card.append(element('h3',worker.name),element('p',`${role.name} · ${money(role.wage)}/gün`,'spec'),
       element('p',`Deneyim ${worker.experience} · Beceri ${worker.skill} · Motivasyon ${worker.motivation}`,'spec'),
       element('p',`Hız ${worker.speed} · Kalite ${worker.quality}`,'spec'),
-      element('p',workerAssignment(branch,worker),'spec'),
-      actionButton(`Eğitim · ${money(TRAINING_COST)}`,'train-worker',worker.id,disabled || state.cash<TRAINING_COST),
+      element('p',worker.travel ? 'Bu şubeye transferde' : assignment.label,'spec'));
+    if (assignment.due!==null) card.append(personnelDeadline(assignment.due));
+    card.append(actionButton(`Eğitim · ${money(TRAINING_COST)}`,'train-worker',worker.id,disabled || state.cash<TRAINING_COST),
       actionButton('İşten çıkar','fire-worker',worker.id,disabled));
     if (!disabled && state.branches.length>1) card.append(destinationForm('transfer-worker',worker.id,branch.id));
     return card;
@@ -1072,7 +1101,7 @@ function renderPersonnel() {
       actionButton('Bir ustayı çıkar','fire',branch.id));
     cards.unshift(legacy);
   }
-  byId('staff-list').replaceChildren(...cards);
+  byId('staff-list').replaceChildren(...(cards.length ? cards : [element('p','Bu şubeye henüz personel alınmadı.','spec')]));
 }
 
 byId('office-province').append(...PROVINCES.map(province=>new Option(province.name,String(province.id))));
@@ -1140,7 +1169,7 @@ function showPage(page) {
   document.body.dataset.view = page;
   document.querySelectorAll('.page').forEach(section => { section.hidden = section.id !== `${page}-page`; });
   document.querySelectorAll('.bottom-nav button').forEach(button => {
-    if (button.dataset.page === (page==='market-analysis' ? 'market' : page==='competition' ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
+    if (button.dataset.page === (page==='market-analysis' ? 'market' : (page==='competition' || page==='staff') ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   });
   window.scrollTo(0,0);

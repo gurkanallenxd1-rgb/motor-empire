@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
-  <link rel="stylesheet" href="./style.css?v=0.18.4">
-  <script type="module" src="./app.mjs?v=0.18.4"></script>
+  <link rel="stylesheet" href="./style.css?v=0.19">
+  <script type="module" src="./app.mjs?v=0.19"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <a href="./" class="brand" aria-label="Motor Empire, ana sayfa"><span aria-hidden="true" class="mark">M</span><span>MOTOR <b>EMPIRE</b></span></a>
-      <span class="version">SÜRÜM 0.18.4</span>
+      <span class="version">SÜRÜM 0.19</span>
       <span id="save" class="save">Kayıt hazırlanıyor</span>
       <button id="notification-bell" type="button" aria-label="Bildirim merkezi" aria-haspopup="dialog">
         <span aria-hidden="true">🔔</span><span id="notification-count" hidden>0</span>
@@ -204,18 +204,37 @@
     <section class="page market-center" id="gallery-profile-page" aria-labelledby="gallery-profile-title" hidden>
       <header class="market-center-heading"><button type="button" data-page="home" class="market-center-back">‹ Ana Sayfa</button>
         <div><p class="eyebrow">GALERİ PROFİLİ</p><h2 id="gallery-profile-title">İtibar Merkezi</h2></div></header>
-      <dl id="gallery-profile-metrics" class="analysis-measures"></dl>
-      <section class="analysis-chart-panel"><h3>Yıldız dağılımı</h3><ul id="gallery-distribution"></ul></section>
-      <section class="analysis-chart-panel"><h3>İtibar değişimi</h3><div id="gallery-reputation-history"></div></section>
-      <h3>Müşteri yorumları</h3>
-      <div class="market-analysis-controls gallery-filters">
-        <label>Yıldız<select id="gallery-stars-filter"><option value="">Tümü</option><option value="5">5 ★</option>
-          <option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></label>
-        <label>Tarih<select id="gallery-period-filter"><option value="">Tümü</option><option value="7">Son 7 gün</option>
-          <option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select></label>
-        <label>Şube<select id="gallery-branch-filter"></select></label>
+      <div class="management-switch" role="group" aria-label="İtibar Merkezi görünümü">
+        <button type="button" id="gallery-show-reputation" aria-pressed="true">İtibar ve yorumlar</button>
+        <button type="button" id="gallery-show-customers" aria-pressed="false">Müşteriler</button>
       </div>
-      <ul id="gallery-reviews"></ul><button type="button" id="gallery-more" hidden>Daha fazla yorum</button>
+      <section id="gallery-reputation-panel" aria-label="İtibar ve yorumlar">
+        <dl id="gallery-profile-metrics" class="analysis-measures"></dl>
+        <section class="analysis-chart-panel"><h3>Yıldız dağılımı</h3><ul id="gallery-distribution"></ul></section>
+        <section class="analysis-chart-panel"><h3>İtibar değişimi</h3><div id="gallery-reputation-history"></div></section>
+        <h3>Müşteri yorumları</h3>
+        <div class="market-analysis-controls gallery-filters">
+          <label>Yıldız<select id="gallery-stars-filter"><option value="">Tümü</option><option value="5">5 ★</option>
+            <option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></label>
+          <label>Tarih<select id="gallery-period-filter"><option value="">Tümü</option><option value="7">Son 7 gün</option>
+            <option value="30">Son 30 gün</option><option value="90">Son 90 gün</option></select></label>
+          <label>Şube<select id="gallery-branch-filter"></select></label>
+        </div>
+        <ul id="gallery-reviews"></ul><button type="button" id="gallery-more" hidden>Daha fazla yorum</button>
+      </section>
+      <section id="customer-panel" class="analysis-chart-panel" aria-label="Müşteriler" hidden>
+        <label class="customer-filter" id="customer-filter-label">Müşteri seçimi
+          <select id="customer-filter"><option value="">Tüm müşteriler</option>
+            <option value="returning">Tekrar gelenler</option></select>
+        </label>
+        <ul id="customer-list" class="management-list"></ul>
+        <button type="button" id="customer-more" hidden>Daha fazla müşteri</button>
+        <button type="button" id="customer-back" hidden>‹ Müşteriler</button>
+        <div id="customer-detail" hidden>
+          <h3 id="customer-title" tabindex="-1"></h3>
+          <div id="customer-details-body"></div>
+        </div>
+      </section>
     </section>
     <section id="competition-page" class="page market-center" aria-labelledby="competition-title" hidden>
       <header class="market-center-heading">
@@ -253,6 +272,15 @@
     <section class="overview page" id="staff-page" aria-labelledby="staff-title" hidden>
       <header class="section-head"><div><p id="staff-branch" class="eyebrow"></p><h2 id="staff-title">Personellerim</h2></div>
         <button type="button" data-page="business">Şubelerim</button></header>
+      <div id="staff-overview" class="management-stats" aria-label="Kadro durumu"></div>
+      <section class="analysis-chart-panel" aria-labelledby="staff-queue-title">
+        <h3 id="staff-queue-title">Atölye kuyruğu</h3>
+        <ul id="staff-queue" class="management-list"></ul>
+      </section>
+      <section class="analysis-chart-panel" id="staff-missing" aria-labelledby="staff-missing-title" hidden>
+        <h3 id="staff-missing-title">Eksik roller</h3>
+        <ul id="staff-missing-list" class="management-list"></ul>
+      </section>
       <form id="hire-worker-form" class="office-form" data-office-action="hire-worker">
         <label>Görev<select id="staff-role" name="role" required></select></label>
         <button type="submit">İşe al</button>

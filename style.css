@@ -650,3 +650,16 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 }
 #rival-detail .analysis-chart-panel > header h3 { grid-column: 1 / -1; }
 #rival-detail .analysis-chart-panel select { width: 100%; min-width: 0; }
+
+.management-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:10px 0 }
+.management-stats > * { min-width:0; overflow-wrap:anywhere }
+.management-list { list-style:none; margin:0; padding:0; display:grid; gap:8px }
+.management-item { min-width:0; padding:10px 12px; border:1px solid var(--line); border-radius:12px; overflow-wrap:anywhere }
+.management-item p { margin:4px 0 }
+.management-switch { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px }
+.management-switch button[aria-pressed="true"] { border-color:var(--accent); color:var(--accent) }
+.customer-filter { display:grid; gap:4px; margin-bottom:10px }
+.customer-filter select { width:100% }
+.customer-entry { display:block; min-height:44px; max-width:100%; text-align:start; white-space:normal }
+#customer-back, #customer-more { margin:8px 0 }
+#staff-list [data-staff-due] { display:block; margin:4px 0 8px }

@@ -1,3 +1,4 @@
+import { createCustomerView } from './customer-view.mjs?v=0.19';
 import { reputationTier } from './characters.mjs?v=0.18.4';
 
 const formatter=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1});
@@ -23,6 +24,16 @@ export function gallerySummary(state) {
 export function createGalleryView({byId,element,getState}) {
   const branch=byId('gallery-branch-filter');
   let limit=20;
+  const customerView=createCustomerView({byId,element,getState});
+  function showCustomers(active) {
+    byId('gallery-show-reputation').setAttribute('aria-pressed',String(!active));
+    byId('gallery-show-customers').setAttribute('aria-pressed',String(active));
+    byId('gallery-reputation-panel').hidden=active;
+    byId('customer-panel').hidden=!active;
+    detail();
+  }
+  byId('gallery-show-reputation').addEventListener('click',()=>showCustomers(false));
+  byId('gallery-show-customers').addEventListener('click',()=>showCustomers(true));
   const rating=value=>value===null?'—':`${formatter.format(value)}/5`;
   function overview() {
     const state=getState(),summary=gallerySummary(state);
@@ -49,6 +60,7 @@ export function createGalleryView({byId,element,getState}) {
     node.replaceChildren(svg,element('p',`Gün ${first}–${points.at(-1).day} · 0–100 itibar`,'spec'));
   }
   function detail() {
+    if (!byId('customer-panel').hidden) { customerView.render(); return; }
     const state=getState(),summary=gallerySummary(state);
     const {reputation}=state.trade;
     const selected=branch.value;
