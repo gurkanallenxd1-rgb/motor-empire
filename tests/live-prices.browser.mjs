@@ -1511,6 +1511,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await form.locator('[name=channel]').selectOption('instagram');
     await form.locator('[name=category]').selectOption('scooter');
     assert.match(await page.locator('#marketing-estimate').innerText(),/3\.500 TL.*Satış garantisi yok/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     if(width===390 && process.env.MOTOR_MARKETING_SCREENSHOTS) {
       await page.locator('#marketing-form').evaluate(node=>node.scrollIntoView({block:'start'}));
       await page.screenshot({scale:'css',path:`${process.env.MOTOR_MARKETING_SCREENSHOTS}/v020-kampanya.png`});
@@ -1526,6 +1527,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     const before=await ui.state();
     await page.locator('#marketing-period').selectOption('90');
     assert.equal(await page.locator('#marketing-chart svg').getAttribute('aria-label'),'Son 90 gün reklam gideri ve net katkı grafiği');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
     assert.deepEqual(await ui.state(),before);
     if(width===390 && process.env.MOTOR_MARKETING_SCREENSHOTS) {
       await page.locator('#marketing-page').evaluate(node=>node.scrollIntoView({block:'start'}));

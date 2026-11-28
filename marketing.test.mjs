@@ -5,6 +5,7 @@ import { advertisedArrival, createTrade } from './trade.mjs';
 import { DAY_MS } from './clock.mjs';
 import { newGame, perform, synchronize, saveGame, loadGame, STORAGE_KEY, assets } from './game.mjs';
 import { financeReport } from './finance.mjs';
+import { encodeSave } from './save-codec.mjs';
 
 const wall=1_800_000_000_000;
 const plan={name:'Deneme',channel:'facebook',kind:'ad',branchId:1,city:34,category:'',days:7,budget:500,
@@ -68,6 +69,9 @@ test('İstanbul and Çanakkale have distinct charges, pause and reload without d
   assert.ok(entries.get(STORAGE_KEY));
   const after=loadGame(storage);
   assert.deepEqual(after.marketing,state.marketing);
+  const packed=encodeSave(state,{force:true});
+  assert.ok(packed.startsWith('motor:gzip:1:'));
+  assert.deepEqual(loadGame({getItem:key=>key===STORAGE_KEY?packed:null}).marketing,state.marketing);
   assert.deepEqual(synchronize(after,wall+DAY_MS).state,after);
   assert.equal(financeReport(after,assets(after)).totals.operatingCost,1000);
   state=synchronize({...after,cash:500},wall+2*DAY_MS).state;
