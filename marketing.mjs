@@ -60,7 +60,7 @@ export function matchesCampaign(plan,bike) {
 }
 
 // Both company types use the same auction, inventory fit and capacity curves.
-export function adEstimate(plan,{stock,province,reputation=50,staff=0,pressure=0}) {
+export function adEstimate(plan,{stock,province,reputation=50,staff=0,pressure=0,already=0}) {
   const channel = CHANNELS[plan.channel];
   if (!channel || plan.kind!=='ad') return {cost:0,reach:0,potential:0};
   const eligible = stock.filter(bike=>matchesCampaign(plan,bike));
@@ -68,7 +68,7 @@ export function adEstimate(plan,{stock,province,reputation=50,staff=0,pressure=0
   const market = clamp((local.people/1000)**.21,.42,1.8);
   const distance = shippingQuote(plan.city,province).days;
   const saturation = 1+pressure/(1800+2400*market);
-  const reach = Math.round(channel.reach*Math.log1p(plan.budget/300)*market/saturation);
+  const reach = Math.round(channel.reach*Math.log1p(plan.budget/(300+already))*market/saturation);
   const variety = new Set(eligible.map(bike=>bike.name)).size;
   const relevance = eligible.reduce((sum,bike)=>{
     const value = Math.max(1,bike.marketValue ?? bike.ask);

@@ -16,6 +16,8 @@ test('paid channels differ, advertising saturates and value, reputation, staff a
   const stock=Array.from({length:8},(_,i)=>({id:String(i),name:'Honda PCX',ask:45000,marketValue:46000,marketTerms:{demand:1}}));
   const context={stock,province:34,staff:3,reputation:70};
   const reference=adEstimate(plan,context);
+  const sameCitySplit=reference.reach+adEstimate(plan,{...context,already:plan.budget}).reach;
+  assert.ok(Math.abs(sameCitySplit-adEstimate({...plan,budget:2*plan.budget},context).reach)<=1);
   const expensive=adEstimate({...plan,budget:50000},context);
   assert.ok(expensive.reach>reference.reach && expensive.reach<reference.reach*6);
   assert.ok(adEstimate(plan,{...context,pressure:5000}).reach<reference.reach);
@@ -37,6 +39,18 @@ test('charges at most once per day and stops on rejected spend',()=>{
   assert.equal(chargeCampaign(campaign,3,()=>false,context),null);
   assert.equal(campaign.status,'funds');
   assert.equal(spent,500);
+  const waste={...campaign,budget:50000,daily:[],remaining:3,status:'active'};
+  let available=75000;
+  const charge=cost=>{
+    if (available-cost<250) return false;
+    available-=cost;
+    return true;
+  };
+  chargeCampaign(waste,2,charge,context);
+  chargeCampaign(waste,3,charge,context);
+  assert.equal(available,25000);
+  assert.equal(waste.status,'funds');
+  assert.equal(campaignStats(waste,[]).net,-50000);
 });
 
 test('İstanbul and Çanakkale have distinct charges, pause and reload without duplicate spends or forced credit',()=>{
@@ -82,10 +96,14 @@ test('paid arrivals follow normal capacity and one actual sale contributes to on
   const trade=createTrade();
   assert.ok(advertisedArrival(bike,2,60,62000,trade,1,undefined,meeting=>{meeting.campaignId=1;}));
   assert.equal(trade.customers[bike.meetings[0].profile.id].visits,1);
+  const before=bike.meetings[0].price;
+  applyPromotion(bike.meetings[0],bike,{id:7,name:'İndirim',discount:10});
+  assert.ok(bike.meetings[0].price<before);
   const state=initial();
   state.branches[0].garage.push({...bike,spent:45000,stage:'listed',faults:[],damageHistory:[],slot:0});
   const settled=act(state,'sell',bike.id,bike.meetings[0].id);
   assert.equal(settled.sales[0].campaignId,1);
+  assert.equal(settled.sales[0].promotion.id,7);
   assert.equal(settled.cash-state.cash,bike.meetings[0].price);
   assert.throws(()=>act(settled,'sell',bike.id,bike.meetings[0].id));
   const campaign={...plan,id:1,daily:[[2,500,600,1]]};

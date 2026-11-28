@@ -982,6 +982,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
             satisfaction:next.trade.history.filter(row=>row.satisfaction!==null).slice(-10)
               .reduce((total,row,_,all)=>total+row.satisfaction/all.length,0)||65});
       }
+      const spentByCity=new Map();
       for (const item of next.listings) if (!item.id.startsWith(`${tomorrow}-`)) markToMarket(item,next.economy);
       for (const office of next.branches) {
         for (const item of office.garage) markToMarket(item,next.economy,branchProvince(office));
@@ -1008,8 +1009,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
             if (next.cash-cost<campaignReserve) return false;
             pay(cost,`${plan.name} · reklam`,office,false,{category:'advertising',campaignId:plan.id});
             return true;
-          },{stock,province:branchProvince(office),reputation:next.trade.reputation,staff,pressure:pressure.get(plan.city)});
+          },{stock,province:branchProvince(office),reputation:next.trade.reputation,staff,pressure:pressure.get(plan.city),already:spentByCity.get(plan.city)});
           if (!funded) continue;
+          spentByCity.set(plan.city,(spentByCity.get(plan.city) ?? 0)+plan.budget);
           for (const placed of campaignStock(plan,stock,tomorrow,funded.estimate,'player',used)) {
             if (branchLeads>=limit) break;
             used.add(placed.id);
