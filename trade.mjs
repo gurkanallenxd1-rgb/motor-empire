@@ -141,7 +141,7 @@ function admitBuyer(bike,meeting,trade,accept) {
 export function advertisedArrival(bike,day,reputation,value,trade,channel,accept,prepare) {
   if (bike.meetings.filter(isActive).length>=5) return false;
   const meeting=createBuyer(bike,day,`ad-${channel}`,reputation,value,undefined,trade);
-  if (meeting.profile.id && bike.meetings.some(other=>other.profile.id===meeting.profile.id)) return false;
+  if (bike.meetings.some(other=>other.id===meeting.id || meeting.profile.id && other.profile.id===meeting.profile.id)) return false;
   prepare?.(meeting);
   return admitBuyer(bike,meeting,trade,accept);
 }
