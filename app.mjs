@@ -1,7 +1,8 @@
+import { createMarketingView } from './marketing-view.mjs?v=0.20';
 import { SaveWriteError } from './save-codec.mjs?v=0.18.4';
 import { personnelSummary } from './personnel-view.mjs?v=0.19';
 import { createGalleryView } from './gallery-view.mjs?v=0.19.0-review2';
-import { createCompetitionView } from './competition-view.mjs?v=0.19.0-review2';
+import { createCompetitionView } from './competition-view.mjs?v=0.20';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.17.0.1';
 import { createMarketAnalysis } from './market-view.mjs?v=0.18.4';
 import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
@@ -10,25 +11,25 @@ import { createNotifications } from './notification-view.mjs?v=0.18.4';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
-import { financeReport } from './finance.mjs?v=0.18.4';
+import { financeReport } from './finance.mjs?v=0.20';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.18.4';
 import { purchasePreview } from './valuation.mjs?v=0.16.1';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
-  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.16.1';
+  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, saveLock } from './time-store.mjs?v=0.19.0-review2';
-import { createFinanceView } from './finance-view.mjs?v=0.18.4';
-import { dailyCashMovement } from './finance.mjs?v=0.18.4';
+import { createTimeStore, saveLock } from './time-store.mjs?v=0.20';
+import { createFinanceView } from './finance-view.mjs?v=0.20';
+import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, readStoredSave, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.19.0-review2';
+} from './game.mjs?v=0.20';
 import { createGarageRenderer } from './art.mjs?v=0.18.4';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.18.4';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
 import { loadSprite, renderSprite, spriteFor } from './sprite.mjs?v=0.16.1';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
@@ -1157,6 +1158,7 @@ function render(action, animationBike) {
   if (currentPage === 'business') renderBusiness();
   if (currentPage === 'gallery-profile') galleryView.detail();
   if (currentPage === 'competition') competitionView.render();
+  if (currentPage === 'marketing') marketingView.render();
   if (currentPage === 'staff') renderPersonnel();
   if (currentPage === 'finance') renderFinance(state,worth);
   renderComplaints();
@@ -1169,7 +1171,7 @@ function showPage(page) {
   document.body.dataset.view = page;
   document.querySelectorAll('.page').forEach(section => { section.hidden = section.id !== `${page}-page`; });
   document.querySelectorAll('.bottom-nav button').forEach(button => {
-    if (button.dataset.page === (page==='market-analysis' ? 'market' : (page==='competition' || page==='staff') ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
+    if (button.dataset.page === (page==='market-analysis' ? 'market' : (['competition','staff','marketing'].includes(page)) ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   });
   window.scrollTo(0,0);
@@ -1351,7 +1353,8 @@ function updateMeeting() {
   renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'));
   const forecast = isSale ? null : purchaseAnalysis(bike,meeting,branchProvince(state.branches.find(branch=>branch.id===view.branchId)),state.economy);
   const value = isSale ? roadValue(bike) : forecast.beforeValue;
-  byId('meeting-price-label').textContent = isSale ? 'Müşteri teklifi' : 'Satıcının fiyatı';
+  byId('meeting-price-label').textContent = isSale && meeting.promotion ? `Müşteri teklifi · %${meeting.promotion.discount} kampanya indirimi`
+    : isSale ? 'Müşteri teklifi' : 'Satıcının fiyatı';
   byId('live-seller-price').textContent = money(meeting.price);
   byId('live-after-value').textContent = money(value);
   byId('meeting-analysis').hidden = isSale;
@@ -1534,6 +1537,7 @@ const updateNotifications = createNotifications({byId,element,money,signed,dispa
 const marketAnalysis = createMarketAnalysis({byId,element,money,signed,
   getState:()=>state,getDestination:()=>branchProvince(activeBranch()),estimate:purchaseForecast,openListing});
 const galleryView=createGalleryView({byId,element,getState:()=>state});
+const marketingView=createMarketingView({byId,element,money,getState:()=>state,dispatch:runAction});
 const competitionView=createCompetitionView({byId,element,money,signed,assets,getState:()=>state,dispatch:runAction});
 const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()=>{
   if (currentPage==='garage') render();

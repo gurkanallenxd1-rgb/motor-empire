@@ -663,3 +663,21 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 .customer-entry { display:block; min-height:44px; max-width:100%; text-align:start; white-space:normal }
 #customer-back, #customer-more { margin:8px 0 }
 #staff-list [data-staff-due] { display:block; margin:4px 0 8px }
+
+.marketing-center,.marketing-center *{min-width:0}
+.marketing-builder summary{cursor:pointer;font-weight:750}
+.marketing-builder form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.marketing-builder label{display:grid;gap:4px;align-content:start;font-size:.87rem}
+.marketing-builder input,.marketing-builder select,.marketing-center button,.marketing-center select{min-height:44px;max-width:100%}
+.marketing-estimate{grid-column:1/-1;color:var(--muted);margin:4px 0}
+.marketing-builder button[type=submit]{grid-column:1/-1;justify-self:start}
+.marketing-center .section-head{flex-wrap:wrap}
+.marketing-center progress{width:100%;accent-color:var(--accent);margin:6px 0}
+.marketing-center svg{display:block;width:100%;max-height:145px}
+#marketing-campaigns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.marketing-card-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center}
+.marketing-card-head h3,.marketing-card-head p{margin:0;overflow-wrap:anywhere}
+.marketing-channel{display:grid;place-items:center;width:36px;height:36px;background:#3c2d23;color:var(--accent);border-radius:10px;font-weight:850}
+.marketing-status{color:var(--accent);font-size:.77rem;text-align:end}
+.marketing-values dd{overflow-wrap:anywhere}
+@media(max-width:360px){.marketing-builder form{gap:7px}.marketing-builder label{font-size:.82rem}}
