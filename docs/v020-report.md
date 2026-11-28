@@ -36,3 +36,27 @@ Ekranlar ve Safari boyutları Playwright WebKit ile denendi. Fiziksel iPhone tes
 `node tests/marketing-simulation.mjs ads` ve `node tests/marketing-simulation.mjs control` çalıştır. İki koşu da 5 milyon TL net varlık, İstanbul ve Çanakkale şubeleri, aynı dört personel rolü ve otomasyon eşikleriyle başlar. Reklamlı koşuda iki şube 350 ve 250 TL günlük bütçeli reklamları 30 günde bir yeniler. Rakipler de uygun olduklarında reklam verir. Kontrolde iki tarafın reklamı kapalıdır.
 
 Kampanyanın raporladığı brüt kâr, reklama atfedilen satışların gerçekleşen fiyatından maliyetleri düşer. Atfedilen kâr, reklam sayesinde ek olarak elde edilen kârla aynı ölçüm değildir. İki koşu arasındaki net varlık farkı bu karşılaştırma için daha uygun göstergedir. Sonuçlar tek pazar dizisine aittir ve her oyuncu profili için getiri taahhüdü oluşturmaz.
+
+
+| Gün | Satış reklamlı / kontrol | Net varlık reklamlı / kontrol | Reklam gideri | Reklama atfedilen satış |
+| ---: | ---: | ---: | ---: | ---: |
+| 7 | 6 / 3 | 5.535.591 / 5.478.627 TL | 4.200 TL | 4 |
+| 30 | 83 / 68 | 8.961.710 / 8.383.252 TL | 18.000 TL | 28 |
+| 90 | 288 / 267 | 19.858.614 / 18.851.358 TL | 54.000 TL | 78 |
+| 365 | 1.051 / 1.024 | 53.108.000 / 51.508.037 TL | 219.000 TL | 238 |
+| 1.000 | 2.791 / 2.932 | 132.627.733 / 140.224.040 TL | 600.000 TL | 570 |
+
+1.000. günde reklamlı oyuncu 122.132 erişim, 1.105 kabul edilen ücretli görüşme ve 26.904.085 TL atfedilen net katkı kaydetti. Buna rağmen reklamlı oyuncunun net varlığı kontrolün 7.596.307 TL altında kaldı. Bu deney eşzamanlı olarak rakip reklamlarının da etkisini içeriyor. İki koşuda oyuncu borcu 0 TL, aktif rakip sayısı 63. Rakip satışları 149.841 ve 149.142, lider payları %10,98 ve %9,03. Pazar yoğunlaşması eski %20 stres eşiğinin altında kaldı.
+
+Kasa, stok kimliği, rakip bilançosu ve reklam giderinin defterle mutabakatı her kontrol noktasında denetlendi. Reklamla satışların çift atfı görülmedi. 50.000 TL günlük bütçeli, uygun stok bulunmayan senaryo 50.000 TL kayıp üretti ve ikinci ücret karşılanamayınca durdu. Aynı gün tekrar tahsilat ve aynı kapanışın tekrar satışı engellendi. 1.000 günlük sıkıştırılmış deneme kayıtları 2.674.909 ve 2.666.405 ASCII karakter. Bu ölçümler fiziksel Safari kotasını doğrulamaz. Reklam gideri kaydedilmiş bir dosyayı eski v0.19 okuyucusuyla açmadan önce ayrı yedek kullan.
+
+## Test sonuçları
+
+| Paket | Sonuç |
+| --- | --- |
+| Depo Node.js testleri | 165 geçti |
+| WebKit tam tarayıcı paketi | 51 geçti |
+| Son revizyonun Pazarlama Merkezi WebKit tekrarı | 320×568, 390×844 ve 844×390, üçü geçti |
+| Chromium grafik | Altı senaryo ilk koşuda geçti. Paralel koşuda dokunma zaman aşımı oluşan ayar senaryosu yalnız çalışınca geçti. |
+
+Son koruma değişiklikleri ayrıca beş pazarlama testiyle doğrulandı. Testler aynı ilde bütçeyi bölmeyi, stok olmadan yüksek bütçeli zarar örneğini, İstanbul ve Çanakkale’de finans kaydını, JSON ve gzip yüklemeyi, indirimli gerçek kapanışı, Yusuf korumasını, satışın tek atfını ve aynı günü tekrar işlemeyi kapsar. WebKit testleri aktif form ve grafik açıkken yatay taşmayı, dokunarak kampanya açmayı, duraklatmayı, sonlandırmayı ve finans kategorisini kontrol etti. Ayrı iPhone test paketinin örnek kayıt başlatıcısı WebKit’te iki şubeyle açıldı.
