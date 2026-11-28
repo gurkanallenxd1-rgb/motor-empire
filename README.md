@@ -48,7 +48,7 @@ Rekabetin işlem sırası, şirket kimliği ve geçmiş veri kuralları belgelen
 
 **İşletmeler → Personellerim** bölümünde seçili şubenin görev durumunu, eksik rolleri ve atölye tahminlerini gör. Eğitim bitişi ve transfer varışı oyun saatiyle ilerler. Transferdeki çalışan, hedef şubenin kadrosunda görünür.
 
-**Ana Sayfa → Galeri profili → Müşteriler** yoluyla alışveriş geçmişini ve tekrar gelenleri incele. Müşteri ayrıntısında satışa bağlı yorum ve şikâyetler bulunur. Kimliği ilişkilendirilemeyen eski alışverişler listeye eklenmez. [v0.19 raporu ve ekran görüntüleri](docs/v019-report.md)
+**Ana Sayfa → Galeri profili → Müşteriler** yoluyla alışveriş geçmişini ve tekrar gelenleri incele. Müşteri ayrıntısında satışa bağlı yorum ve şikâyetler bulunur. Kimliği ilişkilendirilemeyen alışverişler **Eski satışlar** bölümünde görünür. Kayıt dışa aktarılırken, güncel anahtar henüz yazılamadıysa mevcut eski kayıt indirilir. [v0.19 raporu ve ekran görüntüleri](docs/v019-report.md)
 
 ## Bildirimler ve itibar
 

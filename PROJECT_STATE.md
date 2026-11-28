@@ -35,7 +35,7 @@ Yusuf Belge kurgusal bir satıcıdır. İstanbul'da 120 oyun günlük her blokta
 
 ## Son görev ve devam noktası
 
-- **Son görev** v0.19’da şube bazında personel ve süre takibi, İtibar Merkezi’nde geri dönen müşteriler ve kimlikle bağlanan alışveriş geçmişi. Görünümler mevcut verileri okur. Yeni bir kayıt alanı eklenmedi. [v0.19 doğrulaması](docs/v019-report.md)
+- **Son görev** v0.19’da şube bazında personel ve süre takibi, İtibar Merkezi’nde geri dönen müşteriler ve kimlikle bağlanan alışveriş geçmişi. Görünümler mevcut verileri okur. Müşteriye bağlanamayan satışlar ayrı Eski satışlar bölümünde gösterilir. Kota nedeniyle v9 yazılamadığında dışa aktarma önceki anahtarı bulur. Yeni bir kayıt alanı eklenmedi. [v0.19 doğrulaması](docs/v019-report.md)
 - **Ticaret ve zaman** yeni galeri bir şube ve altıdan az satış kaydı varken müşteri kaybına karşı korunur. Açık pazarlıklar etkilenmez. Rakip çalışması mevcut kayıt kilidini ve 60 günlük çevrimdışı sınırı kullanır.
 - **Kayıt ve ekonomi** `motor-empire.v9` anahtarında ek `competition` alanı. Eski kayıt ilk eşitlemede rakipleri oluşturur. İlk oluşum oyuncu kasasını, stoklarını, şubelerini, otomasyon veya borç bilgilerini değiştirmez. Rakip tarihçesi 365 gün, yerel performans 30 gün, şirket başına işlem 12, haber 45 ve arşiv 80 ile sınırlı.
 - **Değişiklik sınırları** 98 katalog ve 2D dosyası, garaj motorları, Yusuf'un kuralları ve v0.16 fiyat formülleri.
@@ -54,4 +54,4 @@ Yusuf Belge kurgusal bir satıcıdır. İstanbul'da 120 oyun günlük her blokta
 
 - **v0.18.4 doğrulaması** 156 Node.js, 43 WebKit ve 7 Chromium grafik testi. İki eşit ilan koşusunda 1.000 günde rakipler oyuncu satış adedinin %98,4–98,8'ine, net kârının %86,4–87,0'ına ulaştı. İflas stresli tam pazar koşusunda lider satış payı %9,78. [PR #39](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/39)
 
-- **v0.19 doğrulaması** 159 Node.js, 46 WebKit ve 7 Chromium grafik testi geçti. İstanbul ve Çanakkale senaryosunun 90 güne kadar beş kontrol noktasında tam kayıt v0.18.4 ile eşleşti. Fiziksel iPhone testi yapılmadı. [Test sonuçları ve mobil görüntüler](docs/v019-report.md)
+- **v0.19 doğrulaması** 160 Node.js, 48 WebKit ve 7 Chromium grafik testi geçti. İstanbul ve Çanakkale senaryosunun 90 güne kadar beş kontrol noktasında tam kayıt v0.18.4 ile eşleşti. Ayrıca 365 günlük tam pazar ve iki 1.000 günlük eşit ilan koşusu v0.18.4 ile eşleşti. İzole WebKit kökeninde kota hatası son sağlam kaydı korudu. Fiziksel iPhone testi yapılmadı. [Test sonuçları ve mobil görüntüler](docs/v019-report.md)

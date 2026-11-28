@@ -4,7 +4,7 @@
 
 - Personel ekranı şubedeki görev durumlarını, atölye işlerinin tahmini kalan süresini, eğitim ve transfer sürelerini ve bekleyen işe göre eksik rolleri gösteriyor.
 - İtibar Merkezi’nde müşteri listesi, tekrar gelenler filtresi, ziyaret ve alım özetleri, bağlantılı satışlar, yorumlar ve şikâyet sonuçları eklendi.
-- Var olan müşteri ve satış kimlikleri kullanılır. Eski kayıtlarda kimliği eksik alışverişlerin kapsamı ekranda belirtilir. Kayıt biçimi ve ekonomi kuralları korunur. [Doğrulama ve mobil görünümler](docs/v019-report.md)
+- Var olan müşteri ve satış kimlikleri kullanılır. Kimliği eşleştirilemeyen işlemler ayrı Eski satışlar bölümünde görünür. Kayıt taşınamazsa indirme düğmesi önceki kaydı da kurtarabilir. Kayıt biçimi ve ekonomi kuralları korunur. [Doğrulama ve mobil görünümler](docs/v019-report.md)
 
 ## v0.18.4
 
