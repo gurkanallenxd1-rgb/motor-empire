@@ -1,4 +1,4 @@
-import { regionalPlayerValue } from './game.mjs?v=0.18.4';
+import { regionalPlayerValue } from './game.mjs?v=0.19.0-review2';
 import { ECONOMY_MODELS } from './economy.mjs?v=0.16.1';
 import { financeReport } from './finance.mjs?v=0.18.4';
 import { BRANCH_TIERS,branchProvince } from './business.mjs?v=0.16.1';

@@ -90,20 +90,25 @@ test('customer history links direct and legacy sales by ID, avoids name collisio
       {id:'new',customerId:first,day:9,branchId:2},
       {id:'old',day:3,branchId:1,openComplaint:{}},
       {id:'other',customerId:second,day:7,branchId:1},
-      {id:'unlinked',day:1,branchId:1},
+      {day:1,branchId:1},
+      {id:'missing-customer',customerId:'buyer-missing',day:2,branchId:2},
     ],
     trade:{
       customers:{[first]:{id:first,visits:6,returningVisits:2,purchases:3,lastDay:9},[second]:{id:second,purchases:1,lastDay:7}},
-      reviews:[{saleId:'old',customerId:first,stars:3},{saleId:'new',customerId:second,stars:5}],
+      reviews:[{saleId:'old',customerId:first,stars:3},{saleId:'new',customerId:second,stars:5},{customerId:first,stars:2}],
     },
   };
   const before = structuredClone(state);
-  const [repeat,other] = customerDirectory(state);
+  const {directory:[repeat,other],legacySales} = customerDirectory(state);
   assert.equal(repeat.name,other.name);
   assert.deepEqual(repeat.purchases.map(({sale,branch})=>[sale.id,branch]),[['new','Çanakkale'],['old','İstanbul']]);
   assert.equal(repeat.purchases[0].review,undefined);
   assert.equal(repeat.purchases[1].review.stars,3);
   assert.deepEqual(other.purchases.map(({sale})=>sale.id),['other']);
   assert.deepEqual(state,before);
-  assert.deepEqual(customerDirectory({...state,trade:{}}),[]);
+  assert.deepEqual(legacySales.map(({sale,branch})=>[sale.id,branch]),[
+    ['missing-customer','Çanakkale'],[undefined,'İstanbul'],
+  ]);
+  assert.equal(customerDirectory({...state,trade:{}}).legacySales.length,state.sales.length);
+  assert.deepEqual(customerDirectory({...state,trade:{}}).directory,[]);
 });

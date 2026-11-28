@@ -1416,21 +1416,21 @@ function validMeeting(meeting,kind) {
     && Number.isInteger(meeting.profile.skill) && meeting.profile.skill >= 1 && meeting.profile.skill <= 5;
 }
 
-export function loadGame(storage) {
-  const raw = storage.getItem(STORAGE_KEY);
-  const keys = [CLOCK_STORAGE_KEY,FINANCE_STORAGE_KEY,TURKEY_STORAGE_KEY,DAMAGE_STORAGE_KEY,MARKET_STORAGE_KEY,
-    PREVIOUS_STORAGE_KEY,BUSINESS_STORAGE_KEY,LEGACY_STORAGE_KEY];
-  let archived = null;
-  let source;
-  if (raw === null) for (const key of keys) {
-    archived = storage.getItem(key);
-    if (archived !== null) {
-      source = key;
-      break;
-    }
+export function readStoredSave(storage) {
+  const priority = [STORAGE_KEY,CLOCK_STORAGE_KEY,FINANCE_STORAGE_KEY,TURKEY_STORAGE_KEY,DAMAGE_STORAGE_KEY,
+    MARKET_STORAGE_KEY,PREVIOUS_STORAGE_KEY,BUSINESS_STORAGE_KEY,LEGACY_STORAGE_KEY];
+  for (const source of priority) {
+    const raw = storage.getItem(source);
+    if (raw!==null) return {raw,source};
   }
-  if (raw === null && archived === null) return newGame();
-  let state = decodeSave(raw ?? archived);
+  return {raw:null,source:null};
+}
+
+export function loadGame(storage) {
+  const {raw:stored,source} = readStoredSave(storage);
+  if (stored===null) return newGame();
+  const raw = source===STORAGE_KEY ? stored : null;
+  let state = decodeSave(stored);
   if (source === LEGACY_STORAGE_KEY && state?.version === 1 && Array.isArray(state.garage)) {
     const branch = createBranch(1);
     branch.garage = state.garage.map(bike=>({...bike,condition:100}));

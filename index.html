@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
   <link rel="stylesheet" href="./style.css?v=0.19">
-  <script type="module" src="./app.mjs?v=0.19"></script>
+  <script type="module" src="./app.mjs?v=0.19.0-review2"></script>
 </head>
 <body>
   <header class="top">
@@ -229,6 +229,12 @@
         </label>
         <ul id="customer-list" class="management-list"></ul>
         <button type="button" id="customer-more" hidden>Daha fazla müşteri</button>
+        <details id="customer-legacy" class="risk-panel" hidden>
+          <summary id="customer-legacy-title">Eski satışlar</summary>
+          <p class="spec">Müşteri kimliği eşleştirilemeyen kayıtlı satışlar.</p>
+          <ul id="customer-legacy-list" class="management-list"></ul>
+          <button type="button" id="customer-legacy-more" hidden>Daha fazla satış</button>
+        </details>
         <button type="button" id="customer-back" hidden>‹ Müşteriler</button>
         <div id="customer-detail" hidden>
           <h3 id="customer-title" tabindex="-1"></h3>
