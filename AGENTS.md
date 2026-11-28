@@ -14,6 +14,7 @@ Oyun statik HTML, CSS, standart JavaScript ES modülleri ve varsayılan Canvas 2
 | `game.mjs`, `clock.mjs`, `time-store.mjs` | İşlem kuralları, doğrulama, sürüm geçişi, Web Locks veya IndexedDB kilidi ve localStorage |
 | `economy.mjs`, `provinces.mjs`, `valuation.mjs` | Deterministik piyasa, 81 il, nakliye ve fiyat tahminleri |
 | `trade.mjs`, `characters.mjs`, `damage.mjs`, `risk.mjs` | Pazarlık, müşteri profilleri, hasar, ekspertiz ve sigorta |
+| `marketing.mjs`, `marketing-view.mjs` | Ortak reklam ve indirim kuralları, kampanya atfı ve Pazarlama Merkezi |
 | `business.mjs`, `automation.mjs`, `finance.mjs` | Şube, personel, otomasyon ve defter kuralları |
 | `reviews.mjs`, `gallery-view.mjs`, `customer-view.mjs` | Satış kanıtına dayalı yorumlar, itibar ve kayıt kimliklerinden müşteri takibi |
 | `personnel-view.mjs` | Seçili şubenin kadrosu, görev süreleri ve iş bekleyen roller için salt okunur özet |

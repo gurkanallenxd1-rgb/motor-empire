@@ -1,5 +1,11 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.20
+
+- Pazarlama Merkezi yedi reklam kanalı, beş satış indirimi, hedefleme, bütçe tahmini, kampanya denetimi ve 7/30/90 günlük grafik sunar.
+- Reklamlar müşteri görüşmesi oluşturur ve kapanan satışın reklam atfını saklar. Harcamalar Finans Merkezi’nde ayrı kategoridedir. Oyuncu ve rakip reklamları aynı erişim ve doygunluk hesaplarını kullanır.
+- Kayıt aynı anahtarı ve sıkıştırmayı kullanır. Fiziksel iPhone testi yapılmadı. [Ekonomi deneyi ve mobil ekranlar](docs/v020-report.md)
+
 ## v0.19
 
 - Personel ekranı şubedeki görev durumlarını, atölye işlerinin tahmini kalan süresini, eğitim ve transfer sürelerini ve bekleyen işe göre eksik rolleri gösteriyor.
