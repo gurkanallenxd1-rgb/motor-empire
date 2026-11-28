@@ -1,5 +1,11 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.19
+
+- Personel ekranı şubedeki görev durumlarını, atölye işlerinin tahmini kalan süresini, eğitim ve transfer sürelerini ve bekleyen işe göre eksik rolleri gösteriyor.
+- İtibar Merkezi’nde müşteri listesi, tekrar gelenler filtresi, ziyaret ve alım özetleri, bağlantılı satışlar, yorumlar ve şikâyet sonuçları eklendi.
+- Var olan müşteri ve satış kimlikleri kullanılır. Eski kayıtlarda kimliği eksik alışverişlerin kapsamı ekranda belirtilir. Kayıt biçimi ve ekonomi kuralları korunur. [Doğrulama ve mobil görünümler](docs/v019-report.md)
+
 ## v0.18.4
 
 - Oyuncu müdürü ve yeni rakip stoğu ortak ilan, değerleme, kâr, talep ve pazarlık çekirdeğini kullanıyor.
