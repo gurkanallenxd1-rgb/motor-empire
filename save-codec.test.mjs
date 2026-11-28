@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {decodeSave,encodeSave} from './save-codec.mjs';
-import {loadGame,newGame,saveGame,STORAGE_KEY,synchronize} from './game.mjs';
+import {CLOCK_STORAGE_KEY,loadGame,newGame,readStoredSave,saveGame,STORAGE_KEY,synchronize} from './game.mjs';
 import {createTimeStore} from './time-store.mjs';
 import {garageLayout,garageParking,garageStock} from './garage-layout.mjs';
 
@@ -61,4 +61,18 @@ test('a soft quota retries a small JSON save in compressed form without deleting
   assert.equal(writes,2);
   assert.ok(raw.startsWith('motor:gzip:1:'));
   assert.deepEqual(loadGame(storage),state);
+});
+
+test('failed legacy migration leaves the old raw save available for download',async()=>{
+  const legacy = {...synchronize(newGame(),wall).state,version:8};
+  const oldRaw = JSON.stringify(legacy);
+  const entries = new Map([[CLOCK_STORAGE_KEY,oldRaw]]);
+  const storage = {getItem:key=>entries.get(key)??null,setItem(){throw new DOMException('Quota','QuotaExceededError');}};
+  await assert.rejects(async()=>createTimeStore(storage,task=>task(),()=>wall)(),/kotası doldu/);
+  assert.equal(entries.has(STORAGE_KEY),false);
+  assert.deepEqual(readStoredSave(storage),{source:CLOCK_STORAGE_KEY,raw:oldRaw});
+  assert.equal(loadGame(storage).version,9);
+  entries.set(STORAGE_KEY,'');
+  assert.deepEqual(readStoredSave(storage),{source:STORAGE_KEY,raw:''});
+  assert.throws(()=>loadGame(storage),/Kayıt okunamadı/);
 });

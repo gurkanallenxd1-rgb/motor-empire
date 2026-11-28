@@ -1361,3 +1361,134 @@ test('mobile WebKit loads a compacted save and restores the live garage after re
   await ui.tap('.bottom-nav [data-page=garage]');
   assert.match(await ui.page.locator('#garage-stock-summary').innerText(),/Kapasite 10 · Parkta 8/);
 });
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`v0.19 ${width}×${height} displays branch staff deadlines and linked customer history without saving UI actions`,async t=>{
+    let state = strategyFixture('documented');
+    const bike = state.branches[0].garage[0];
+    const meeting = bike.meetings[0];
+    state = act(state,'sell',bike.id,meeting.id);
+    const customer = state.trade.customers[meeting.profile.id];
+    state.sales[0].complaintResult = {day:state.day,outcome:'compensation',amount:250,seen:true};
+    customer.returningVisits = 1;
+    customer.visits = 3;
+    state = act({...state,cash:1_000_000},'open-office',undefined,{province:17,tier:0});
+    state = act(state,'hire-worker',undefined,'manager',1);
+    state = act(state,'hire-worker',undefined,'inspector',1);
+    state = act(state,'set-automation',undefined,{buy:true,sell:false,budget:50000,maxPrice:50000,minProfit:0,
+      brand:'',minCc:0,maxCc:3000},1);
+    const [manager,inspector] = state.branches[0].workers;
+    state = act(state,'train-worker',manager.id);
+    state = act(state,'transfer-worker',inspector.id,2);
+    const ui = await open(t,width,height,state);
+    const {page} = ui;
+    const before = await ui.state();
+    await ui.tap('.bottom-nav [data-page=business]');
+    await ui.tap('#business-page [data-page=staff]');
+    assert.match(await page.locator('#staff-overview').innerText(),/Eğitimde/);
+    assert.match(await page.locator('#staff-missing-list').innerText(),/Müdür bekleniyor/);
+    assert.match(await page.locator('#staff-list [data-staff-due]').innerText(),/Kalan 24 sa/);
+    if (width===390 && process.env.MOTOR_MANAGEMENT_SCREENSHOTS) {
+      await page.locator('#staff-page').evaluate(node=>node.scrollIntoView({block:'start'}));
+      await page.screenshot({scale:'css',path:`${process.env.MOTOR_MANAGEMENT_SCREENSHOTS}/v019-personel-istanbul.png`});
+    }
+    await page.selectOption('#branch','2');
+    assert.match(await page.locator('#staff-branch').innerText(),/Çanakkale/);
+    assert.match(await page.locator('#staff-list').innerText(),/Bu şubeye transferde/);
+    if (width===390 && process.env.MOTOR_MANAGEMENT_SCREENSHOTS) {
+      await page.locator('#staff-page').evaluate(node=>node.scrollIntoView({block:'start'}));
+      await page.screenshot({scale:'css',path:`${process.env.MOTOR_MANAGEMENT_SCREENSHOTS}/v019-personel-canakkale.png`});
+    }
+    await ui.tap('.bottom-nav [data-page=home]');
+    await ui.tap('[data-page=gallery-profile]');
+    await ui.tap('#gallery-show-customers');
+    assert.equal(await page.locator('#gallery-reputation-panel').isVisible(),false);
+    await page.selectOption('#customer-filter','returning');
+    assert.equal(await page.locator('#customer-list [data-customer-id]').count(),1);
+    await ui.tap('#customer-list [data-customer-id]');
+    assert.equal(await page.locator('#customer-title').innerText(),meeting.profile.name);
+    assert.match(await page.locator('#customer-detail').innerText(),/3 ziyaret · 1 tekrar ziyaret · 1 alım/);
+    assert.ok((await page.locator('#customer-detail').innerText()).includes(bike.name));
+    assert.match(await page.locator('#customer-detail').innerText(),/★/);
+    assert.match(await page.locator('#customer-detail').innerText(),/Kısmi tazminat/);
+    if (width===390 && process.env.MOTOR_MANAGEMENT_SCREENSHOTS) {
+      await page.screenshot({scale:'css',path:`${process.env.MOTOR_MANAGEMENT_SCREENSHOTS}/v019-musteri-ayrinti.png`});
+    }
+    await ui.tap('#customer-back');
+    assert.equal(await page.locator('#customer-filter').inputValue(),'returning');
+    await ui.tap('#gallery-show-reputation');
+    assert.equal(await page.locator('#gallery-profile-metrics').isVisible(),true);
+    assert.deepEqual(await ui.state(),before);
+  });
+}
+
+test('v0.19 legacy sales remain visible separately even without customer memory',async t=>{
+  const seed = initial();
+  seed.sales = Array.from({length:21},(_,index)=>({
+    id:`legacy-sale-${index}`,name:index===20?'Honda PCX':'Yamaha R25',day:seed.day,price:50000,spent:30000,branchId:1,
+    ...(index===0 ? {complaintResult:{day:seed.day,outcome:'repair',amount:650,seen:true}} : {}),
+  }));
+  seed.trade.reviews = [{saleId:'legacy-sale-0',person:'Eski müşteri',day:seed.day,stars:4,text:'Servis kaydı mevcut.'}];
+  const ui=await open(t,320,568,seed);
+  const before=await ui.state();
+  await ui.tap('[data-page=gallery-profile]');
+  await ui.tap('#gallery-show-customers');
+  await ui.tap('#customer-legacy-title');
+  await ui.page.locator('#customer-legacy-list li').first().waitFor();
+  assert.equal(await ui.page.locator('#customer-legacy-list li').count(),20);
+  assert.match(await ui.page.locator('#customer-legacy-list li').first().innerText(),/İstanbul Merkez.*50\.000 TL/s);
+  assert.match(await ui.page.locator('#customer-legacy-list li').first().innerText(),/4\/5 ★.*Ücretsiz onarım/s);
+  await ui.tap('#customer-legacy-more');
+  assert.equal(await ui.page.locator('#customer-legacy-list li').count(),21);
+  assert.match(await ui.page.locator('#customer-legacy-list li').last().innerText(),/Honda PCX/);
+  assert.deepEqual(await ui.state(),before);
+});
+
+test('v0.19 WebKit real localStorage quota preserves a long save, warns and exports the exact previous bytes',async t=>{
+  const seed=garageFixture(2,8);
+  seed.archivedAudit=Array.from({length:60_000},(_,index)=>[index,'Çanakkale servis kaydı',1500]);
+  const packed=encodeSave(seed);
+  assert.ok(packed.startsWith('motor:gzip:1:'));
+  assert.ok(encodeSave(synchronize(seed,seed.clock.wall+DAY_MS).state).length>packed.length);
+  const ui=await open(t,390,844,seed,packed);
+  const capacity=await ui.page.evaluate(()=>{
+    let low=0,high=12*1024*1024;
+    while (low<high) {
+      const size=Math.ceil((low+high)/2);
+      try {
+        localStorage.setItem('test-quota-padding','x'.repeat(size));
+        low=size;
+      } catch (error) {
+        if (error.name!=='QuotaExceededError') throw error;
+        high=size-1;
+      }
+    }
+    return {save:localStorage.getItem('motor-empire.v9').length,padding:low};
+  });
+  assert.ok(capacity.padding>0 && capacity.padding<12*1024*1024);
+  t.diagnostic(JSON.stringify(capacity));
+  await ui.jump(DAY_MS);
+  await ui.page.locator('#save-export').waitFor({state:'visible'});
+  assert.match(await ui.page.locator('#save').innerText(),/Kayıt kullanılamıyor/);
+  assert.match(await ui.page.locator('#notice').innerText(),/kotası doldu.*Son sağlam kayıt korunuyor/);
+  const saved=()=>ui.page.evaluate(()=>localStorage.getItem('motor-empire.v9'));
+  assert.equal(await saved(),packed);
+  const [download]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
+  assert.equal(await readFile(await download.path(),'utf8'),packed);
+  await ui.page.evaluate(wall=>{
+    localStorage.removeItem('test-quota-padding');
+    sessionStorage.setItem('testWall',String(wall));
+  },seed.clock.wall);
+  await ui.page.reload();
+  await ui.ready();
+  assert.equal(await saved(),packed);
+  await ui.tap('.bottom-nav [data-page=garage]');
+  assert.match(await ui.page.locator('#garage-stock-summary').innerText(),/Parkta 8/);
+
+  const corrupted=packed.slice(0,-50);
+  await ui.page.evaluate(value=>localStorage.setItem('motor-empire.v9',value),corrupted);
+  await ui.page.reload();
+  await ui.page.locator('#save-export').waitFor({state:'visible'});
+  assert.match(await ui.page.locator('#notice').innerText(),/Kayıt okunamadı/);
+  assert.equal(await saved(),corrupted);
+});
