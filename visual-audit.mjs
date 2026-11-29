@@ -1,6 +1,6 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21-2d-07';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21-2d-08';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {

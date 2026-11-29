@@ -26,7 +26,7 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21 · 2D görsel planı
 
-İlk beş kasa düzeltmesiyle 84 modele ait 98 model/yıl görünümü hazır. 16 aday düzeltme bekliyor. KTM 1390 özgün çizimini koruyor. [Düzeltme özeti](docs/v021-2d-duzeltme-01.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
+İkinci beş kasa düzeltmesiyle 89 modele ait 103 model/yıl görünümü hazır. 11 aday düzeltme bekliyor. KTM 1390 özgün çizimini koruyor. [Düzeltme özeti](docs/v021-2d-duzeltme-02.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
 
 Grup 5’te 14 yeni görünüm hazırlandı. Altı adayın yerine önceki çizimler korunuyor. [Grup 5](docs/v021-2d-grup-05.md)
 

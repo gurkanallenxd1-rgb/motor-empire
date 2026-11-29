@@ -43,6 +43,9 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['kawasaki-ninja400',2018]),
   Object.freeze(['kawasaki-ninja650',2020]),
   Object.freeze(['kawasaki-z1000',2014]),
+  Object.freeze(['kawasaki-z125',2019]),
+  Object.freeze(['kawasaki-z400',2019]),
+  Object.freeze(['kawasaki-z650',2020]),
   Object.freeze(['kawasaki-z900',2017]),
   Object.freeze(['kawasaki-z900',2020]),
   Object.freeze(['kawasaki-z900',2025]),
@@ -61,6 +64,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ktm-super-duke1290',2020]),
   Object.freeze(['royal-enfield-classic350',2021]),
   Object.freeze(['royal-enfield-himalayan450',2024]),
+  Object.freeze(['suzuki-gn125',2005]),
   Object.freeze(['suzuki-gsxr1000',2017]),
   Object.freeze(['suzuki-gsxr125',2017]),
   Object.freeze(['suzuki-gsxr600',2011]),
@@ -98,6 +102,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['yamaha-tmax560',2020]),
   Object.freeze(['yamaha-tracer9',2021]),
   Object.freeze(['yamaha-xmax250',2018]),
+  Object.freeze(['yamaha-ybr125',2009]),
 ]);
 
 const stems = new Set(pilotModelYears.map(([id,year])=>`${id}-${year}`));

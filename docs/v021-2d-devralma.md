@@ -1,6 +1,6 @@
 # 2D görsel çalışması · devralma kaydı
 
-Grup 1–6 ve ilk beş kasa düzeltmesi özel test sitesinde. 84 modele ait 98 görünüm yayımlandı. 16 aday düzeltme bekliyor. [İlk beş düzeltme](v021-2d-duzeltme-01.md) Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
+Grup 1–6 ile iki kasa düzeltme grubu özel test sitesinde. 89 modele ait 103 görünüm yayımlandı. 11 aday düzeltme bekliyor. [İlk grup](v021-2d-duzeltme-01.md) · [İkinci grup](v021-2d-duzeltme-02.md) Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
 
 ## Önceki pilot ve kalite referansı
 
@@ -104,9 +104,9 @@ Grup 1–6 ve ilk beş kasa düzeltmesi özel test sitesinde. 84 modele ait 98 g
 | Honda CB125R 2021 | Yayımlandı |
 | Honda ADV350 2022 | Yayımlandı |
 | Honda NC750X 2021 | Yayımlandı |
-| Kawasaki Z125 2019 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| Kawasaki Z400 2019 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| Kawasaki Z650 2020 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Kawasaki Z125 2019 | Yayımlandı |
+| Kawasaki Z400 2019 | Yayımlandı |
+| Kawasaki Z650 2020 | Yayımlandı |
 | Kawasaki Z1000 2014 | Yayımlandı |
 
 ## Grup 5
@@ -116,8 +116,8 @@ Grup 1–6 ve ilk beş kasa düzeltmesi özel test sitesinde. 84 modele ait 98 g
 | Honda CB 125F 2016 | Yayımlandı |
 | Honda CB 125F 2021 | Yayımlandı |
 | Bajaj Pulsar NS 200 2015 | Yayımlandı |
-| Yamaha YBR 125 2009 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| Suzuki GN 125 2005 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Yamaha YBR 125 2009 | Yayımlandı |
+| Suzuki GN 125 2005 | Yayımlandı |
 | TVS Apache RTR 160 2016 | Yayımlandı |
 | Mondial Drift L 2016 | Özgün görsel korunuyor, aday düzeltme bekliyor |
 | Honda CBR 125R 2011 | Yayımlandı |

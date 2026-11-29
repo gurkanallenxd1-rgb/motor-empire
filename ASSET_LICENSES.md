@@ -38,3 +38,5 @@ Alternatif satıcı listeleri [Z900 TurboSquid](https://www.turbosquid.com/3d-mo
 Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görseller oyun varlığıdır. Düzeltme bekleyen adaylar kaynak arşivinde durur. [Katalog envanteri](docs/v021-2d-devralma.md)
 
 İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)
+
+İkinci beş kasa düzeltmesi aynı temsili çizim ve dağıtım koşullarını izler. [Model yılı kaynakları](docs/v021-2d-duzeltme-02.md)

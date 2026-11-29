@@ -4,7 +4,7 @@ MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motos
 
 v0.21 2D incelemesi için [önce/sonra test sitesi](https://motor-empire-v021-2d-inceleme.affablerosemary16.chatgpt.site) ve [Grup 1](docs/v021-2d-grup-01.md) ve [Grup 2](docs/v021-2d-grup-02.md) kaynakları kullanılabilir.
 
-İlk beş kasa düzeltmesiyle 84 modele ait 98 model/yıl görünümü hazır. 16 aday düzeltme bekliyor. KTM 1390 özgün çizimini koruyor. [Düzeltme özeti](docs/v021-2d-duzeltme-01.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
+İkinci beş kasa düzeltmesiyle 89 modele ait 103 model/yıl görünümü hazır. 11 aday düzeltme bekliyor. KTM 1390 özgün çizimini koruyor. [Düzeltme özeti](docs/v021-2d-duzeltme-02.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
 
 Grup 5’te 14 yeni görünüm hazırlandı. Altı adayın yerine önceki çizimler korunuyor. [Grup 5](docs/v021-2d-grup-05.md)
 
