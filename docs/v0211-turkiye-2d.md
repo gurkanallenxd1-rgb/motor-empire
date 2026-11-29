@@ -89,3 +89,13 @@ Bu yıllar küresel kasa envanterinde aynı dış gövde adayıdır. Model yıl�
 ## Yayın
 
 Grafik modülleri `0.21.1-tr-1` URL sürümünü kullanır. Onaylı WebP dosyalarının içerikleri aynı olduğundan varlık URL’leri önceki sürümde kalır. Tam oyun testi ayrı tarayıcı kökeninde çalışır. [Özel iPhone test sitesi](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site)
+
+## Doğrulama
+
+- 170 Node.js testi ve 55 mobil WebKit regresyon testi geçti.
+
+- 519 model yılı önceki dal ucu ile karşılaştırıldı. Önceden eşleşen 163 yıl aynı çizime ve maskeye, KTM 1390 özgün dosyasına bağlı kaldı. Yalnızca belirtilen 52 yılın eşleştirmesi değişti.
+- 52 yeni eşleştirme mobil WebKit’te garaj ekspertiz kartı, ilan kartı, ilan detayı, motosiklet detayı, satıcı görüşmesi, Piyasa Analizi ve satış bildirimi geçmişinde piksel örnekleriyle karşılaştırıldı. Galeri Profili açıldı.
+- Yayın paketinden 519 yıl çizildi. Yeni çizici 215 model yılında yeni çizimi, 303 model yılında eski çizimi ve KTM’de özgün çizimi yükledi.
+- Aynı WebKit oturumunda önceki giriş önbelleğe alındı. Sürümlü giriş Yamaha MT-125 2024 için 640 × 480 yeni çizimi yükledi.
+- 30, 90 ve 365 günlük ekonomi çıktıları önceki v0.21.1 ile bayt düzeyinde eşleşti. Fiziksel iPhone testi açık.
