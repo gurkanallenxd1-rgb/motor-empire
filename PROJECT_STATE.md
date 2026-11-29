@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Grafik entegrasyonu
+
+101 modelin 519 yılı içinde 163 yıl onaylı v0.21 çizimine, KTM 1390 2024 özgün çizimine bağlanır. [Grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [Kalan 355 yılın kasa envanteri](docs/v0211-kasa-envanteri.md)
+
 ## v0.21 · 2D güncellemesi
 
 [Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)

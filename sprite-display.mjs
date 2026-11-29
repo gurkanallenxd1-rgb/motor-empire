@@ -2,12 +2,12 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.16.1';
-import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-10';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1';
 
 export { spriteFor };
 
 function pilotFor(bike) {
-  return pilotSpriteFor(modelOf(bike)?.id,bike.year);
+  return displayPilotSpriteFor(modelOf(bike)?.id,bike.year);
 }
 
 export function spriteKey(bike) {
@@ -21,7 +21,7 @@ function loadImage(path) {
     const image = new Image();
     image.onload = ()=>resolve(image);
     image.onerror = reject;
-    image.src = new URL(`./assets/${path}?v=0.21-2d-10`,import.meta.url).href;
+    image.src = new URL(`./assets/${path}?v=0.21.1`,import.meta.url).href;
   });
 }
 

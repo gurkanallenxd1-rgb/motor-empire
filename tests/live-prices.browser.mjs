@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21-2d-10');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1608,4 +1608,124 @@ test('390px WebKit shows the 2D pilot in the garage and opens the same model in 
   const detail = ui.page.locator('#detail-image');
   await detail.waitFor({state:'visible'});
   assert.equal(await detail.getAttribute('width'),'640');
+});
+
+test('v0.21.1 uses the same model-year image in garage, listing, details, market analysis and sale history',
+  {timeout:900000},async t=>{
+  const allYears = catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>{
+    const year = model.firstYear+index;
+    const paint = paintOptions(model,year)[0];
+    return {id:`graphics-${model.id}-${year}`,name:model.name,modelId:model.id,year,eventOnly:model.eventOnly,
+      color:paint.hex,paintAccent:paint.accent,colorName:paint.name};
+  }));
+  assert.equal(allYears.length,519);
+  for (let offset=0;offset<allYears.length;offset+=40) {
+    const batch = allYears.slice(offset,offset+40);
+    const seed = garageFixture(4,0);
+    const items = batch.map((bike,slot)=>({...fixture,...bike,slot,province:34,condition:100,
+      stage:'unchecked',faults:[],damageHistory:[],spent:fixture.price}));
+    seed.branches[0].garage = items;
+    seed.listings = items.map(bike=>({...bike,id:`listing-${bike.id}`}));
+    seed.inbox = {sequence:items.length,muted:{},sound:false,items:items.map((bike,index)=>({
+      id:index+1,type:'sale',time:0,title:bike.id,branch:seed.branches[0].name,read:true,
+      sale:{bike,worker:'Oyuncu',price:65000,total:60000,profit:5000,roi:.0833,costs:null},
+    }))};
+    await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
+      const {page} = await open(sub,390,844,seed);
+      const failures = await page.evaluate(async bikes=>{
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1');
+        const failures = [];
+        const find = selector=>document.querySelector(selector);
+        const click = selector=>find(selector).click();
+        const go = name=>click(`.bottom-nav [data-page="${name}"]`);
+        const search = find('#market-search');
+        const select = (id,value)=>{
+          const field = document.getElementById(id);
+          field.value = value;
+          field.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        const sample = source=>{
+          const thumbnail = document.createElement('canvas');
+          thumbnail.width=32;
+          thumbnail.height=24;
+          thumbnail.getContext('2d').drawImage(source,0,0,32,24);
+          return {
+            width:source.naturalWidth ?? source.width,
+            height:source.naturalHeight ?? source.height,
+            pixels:thumbnail.getContext('2d').getImageData(0,0,32,24).data,
+          };
+        };
+        const until = async (predicate,label)=>{
+          const deadline=performance.now()+4000;
+          while (!predicate()) {
+            if (performance.now()>deadline) throw Error(label);
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+          }
+        };
+        async function check(canvas,label,expected) {
+          await until(()=>canvas && !canvas.hidden,`${label} yüklenmedi`);
+          const actual = sample(canvas);
+          const difference = actual.pixels.reduce((sum,value,index)=>sum+Math.abs(value-expected.pixels[index]),0);
+          if (actual.width!==expected.width || actual.height!==expected.height || difference/actual.pixels.length>.75) {
+            throw Error(`${label} · ${actual.width}×${actual.height} / ${expected.width}×${expected.height} · ${difference}`);
+          }
+        }
+        for (const bike of bikes) {
+          try {
+            const asset=await loadSprite(bike);
+            if (!asset) throw Error('shared renderer');
+            const expected=sample(asset.image);
+            go('garage');
+            const stock = find(`#garage [data-stock-key$=":${bike.id}"]`);
+            stock.open = true;
+            await until(()=>stock.querySelector('canvas'),'garage inspection card');
+            await check(stock.querySelector('canvas'),'garage inspection image',expected);
+            stock.querySelector('button').click();
+            await check(find('#detail-image'),'bike detail',expected);
+            find('#bike-detail').close();
+            stock.open = false;
+
+            go('market');
+            search.value=bike.name;
+            find('#filter-year').value=bike.year;
+            find('#filter-year-max').value=bike.year;
+            search.dispatchEvent(new Event('input',{bubbles:true}));
+            const listing=find(`[data-action="open-listing"][data-id="listing-${bike.id}"]`);
+            listing.scrollIntoView({block:'center'});
+            await check(listing.querySelector('canvas'),'listing card',expected);
+            listing.click();
+            await check(find('#listing-image'),'listing detail',expected);
+            click('#listing-detail-actions [data-action="meet-seller"]');
+            await until(()=>find('#meeting').open,'seller meeting');
+            await check(find('#meeting-image'),'seller meeting image',expected);
+            find('#meeting').close();
+            await until(()=>find('#listing-detail').open,'return to listing detail');
+            find('#listing-detail').close();
+
+            if (!bike.eventOnly) {
+              click('#market-analysis-open');
+              select('analysis-model',bike.modelId);
+              select('analysis-year',bike.year);
+              await check(find('#analysis-bike'),'market analysis',expected);
+            }
+
+            click('#notification-bell');
+            const notice=[...document.querySelectorAll('.notification-row')].find(row=>row.querySelector('strong')?.textContent===bike.id);
+            notice.click();
+            await check(find('#notification-detail-content canvas'),'sale notification',expected);
+            find('#notification-dialog').close();
+          } catch(error) {
+            failures.push(`${bike.name} ${bike.year} · ${error.message}`);
+            for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+          }
+        }
+        go('home');
+        click('[data-page="gallery-profile"]');
+        if (find('#gallery-profile-page').hidden || find('#gallery-profile-page canvas')) failures.push('gallery profile');
+        return failures;
+      },batch);
+      assert.deepEqual(failures,[]);
+    });
+  }
 });

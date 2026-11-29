@@ -1,5 +1,10 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21.1 · Grafik entegrasyonu
+
+- Belgelenmiş kasa aralıklarında mevcut 2D dosyaları 49 model yılına daha bağlandı. Piyasa Analizi ve satış bildirimleri ortak 2D çiziciyi kullanıyor.
+- Yeni grafik modülü adresleri v0.21.1 olarak sürümlendi. [Kapsama ve test raporu](docs/v0211-grafik-entegrasyonu.md)
+
 ## v0.21 · 2D görseller (incelemede)
 
 [Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)

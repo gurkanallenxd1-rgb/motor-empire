@@ -24,6 +24,10 @@
 
 Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bulunur.
 
+## v0.21.1 · Grafik entegrasyonu
+
+Belgelenmiş aynı kasadaki 49 yıl mevcut çizimlerle eşleşir. Kalan yılların kasa kaynakları ve açık kontroller envanterde takip edilir. [Kasa envanteri](docs/v0211-kasa-envanteri.md)
+
 ## v0.21 · 2D görsel planı
 
 114 yeni model/yıl çizimi ve özgün KTM 1390 ile 115 kasa görünümü tamamlandı. [Sonuç raporu](docs/v021-2d-sonuc.md) · [Tam durum listesi](docs/v021-2d-devralma.md)

@@ -1,3 +1,5 @@
+import { generationFor } from './generations.mjs?v=0.16.1';
+
 // Each entry names the production year used for the drawing.
 export const pilotModelYears = Object.freeze([
   Object.freeze(['aprilia-rs125',2021]),
@@ -124,4 +126,16 @@ export function pilotSpriteFor(modelId,year) {
   if (!stems.has(token)) return null;
   const stem = `2d-pilot/${token}`;
   return {base:`${stem}.webp`,mask:`${stem}-mask.webp`};
+}
+
+// Keep the approved drawing for its own year. Only borrow a drawing from
+// an explicitly documented generation with a single approved source year.
+export function displayPilotSpriteFor(modelId,year) {
+  const exact = pilotSpriteFor(modelId,year);
+  if (exact) return exact;
+  const generation = generationFor(modelId,year);
+  if (!generation) return null;
+  const matches = pilotModelYears.filter(([id,sourceYear])=>id===modelId
+    && sourceYear>=generation.firstYear && sourceYear<=generation.lastYear);
+  return matches.length===1 ? pilotSpriteFor(modelId,matches[0][1]) : null;
 }

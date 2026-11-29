@@ -136,3 +136,31 @@ test('Duke 390 retains independent primary and secondary factory paint areas',as
   assert.ok(pixels[0]>pixels[2] && pixels[6]>pixels[4]);
   assert.deepEqual([...pixels.slice(8)], [40,43,48,255]);
 });
+
+test('v0.21.1 covers 49 additional catalog years within documented generations',async()=>{
+  const {catalog} = await import('./bikes.mjs');
+  const {displayPilotSpriteFor,pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const expected = [
+    ['honda-cb125f',2017,2020,2016], ['honda-cb125f',2022,2024,2021],
+    ['honda-pcx125',2022,2024,2021], ['kawasaki-z900',2018,2019,2017],
+    ['kawasaki-z900',2021,2024,2020], ['ktm-duke390',2018,2022,2017],
+    ['vespa-primavera125',2022,2023,2021], ['yamaha-mt07',2015,2017,2014],
+    ['yamaha-mt07',2019,2020,2018], ['yamaha-mt07',2022,2024,2021],
+    ['yamaha-mt09',2022,2023,2021], ['yamaha-mt09',2025,2025,2024],
+    ['yamaha-mt25',2017,2019,2016], ['yamaha-mt25',2021,2024,2020],
+    ['yamaha-r25',2016,2018,2015], ['yamaha-r25',2020,2024,2019],
+  ];
+  const mapped = new Map();
+  for (const [id,first,last,source] of expected)
+    for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
+  assert.equal(mapped.size,49);
+  assert.equal(pilotModelYears.length,114);
+  let checked=0;
+  for (const model of catalog)
+    for (let year=model.firstYear;year<=model.lastYear;year++) {
+      const original = mapped.get(`${model.id}:${year}`) ?? year;
+      assert.deepEqual(displayPilotSpriteFor(model.id,year),pilotSpriteFor(model.id,original),`${model.id} ${year}`);
+      checked++;
+    }
+  assert.equal(checked,519);
+});
