@@ -58,3 +58,5 @@ Yusuf Belge kurgusal bir satıcıdır. İstanbul'da 120 oyun günlük her blokta
 - **v0.19 doğrulaması** 160 Node.js, 48 WebKit ve 7 Chromium grafik testi geçti. İstanbul ve Çanakkale senaryosunun 90 güne kadar beş kontrol noktasında tam kayıt v0.18.4 ile eşleşti. Ayrıca 365 günlük tam pazar ve iki 1.000 günlük eşit ilan koşusu v0.18.4 ile eşleşti. İzole WebKit kökeninde kota hatası son sağlam kaydı korudu. Fiziksel iPhone testi yapılmadı. [Test sonuçları ve mobil görüntüler](docs/v019-report.md)
 
 - **v0.20 doğrulaması** 165 Node.js, 51 WebKit ve yeniden çalıştırılan senaryoyla 7 Chromium grafik testi geçti. İstanbul ve Çanakkale’nin 1.000 günlük reklam deneyinde reklamlı işletme kontrolün 7,60 milyon TL gerisinde kaldı. Yeni kampanya kaydı ve görüntüler [v0.20 raporunda](docs/v020-report.md). Fiziksel iPhone testi açık.
+
+- **v0.21 doğrulaması** 166 Node.js, 53 WebKit ve 9 Chromium grafik senaryosu geçti. Linux WebKit’te Düşük profilde 61 saniyede altı açma ve kapama doğrulandı. Fiziksel iPhone performansı açık. [Model ve test raporu](docs/v021-report.md)

@@ -37,3 +37,20 @@ On varyantın indeks, konum ve normal tamponları model başına 165.720–208.6
 ## Reklam ölçümünün yorumu
 
 Önceki 1.000 günlük örnekte 600.000 TL reklam gideri ve yaklaşık 26,90 milyon TL atfedilen net katkı vardı. Bu iki değerin oranı yüksek görünür. Reklamlı oyunun net varlığı eşit başlangıçlı reklamsız oyundan 7,60 milyon TL daha düşüktü. 3D sürümde hesap motoru korunuyor. Arayüz oranı atfedilen getiri olarak adlandırıyor ve gerçek ek kârı ölçülmedi olarak gösteriyor.
+
+## Son doğrulama
+
+| Paket | Sonuç |
+| --- | --- |
+| Node.js depo paketi | 166 geçti |
+| Linux WebKit mobil emülasyonu | 53 ayrı senaryo geçti. Önceki 2D beklentisini taşıyan galeri senaryosu güncellendikten sonra yeniden geçti. |
+| Chromium SwiftShader grafik paketi | 9 ayrı senaryo geçti. Güncellenen galeri ve yeni tamir senaryosu ayrı tekrar çalıştırıldı. |
+| Özel küçültülmüş web paketi | Tarayıcıda oluşturulan 10 motosikletlik örnek stok ve KTM incelemesi açıldı. |
+
+Küçültülmüş paket üzerinde 61 saniyelik Linux WebKit oturumunda Düşük profil ile KTM altı kez açıldı. Dikey ve yatay boyutlar değiştirildi, kamera döndürüldü ve her kapanışta WebGL bağlamının bırakıldığı doğrulandı. Hareket ölçümleri 11–36 FPS, düğmeden modele ilk açılış 2.957 ms, tekrar açılışlar 536–1.292 ms. Örnek karelerde 6.102 üçgen, 19 geometri ve iki GPU dokusu görüldü. Kamera hareketi, gölge profili ve yazılımsal grafik ortamı sonuçları etkiler. Bu kısa oturum fiziksel Safari’nin uzun süreli bellek ve ısınma testinin yerine geçmez.
+
+Farklı performans ortamlarına ek olarak tamir tamamlanırken açık olan KTM detayında çizik ve ayna görünümü güncellendi. Pazarlama Merkezi başlığı 320 × 568, 390 × 844 ve 844 × 390 boyutlarında sabit zaman çubuğunun altında doğrulandı. Grafik ve 2D varlık doğrulaması v0.16.1 SHA-256 envanterini kullandı. Geometri ve varyant modüllerinin tek gzip akışı 4.972 bayt. Bu değer model kaynak boyutu ölçümüdür.
+
+## Fiziksel iPhone testi
+
+Özel test alanında **Örnek kaydı aç → Garaj → KTM Motosiklet detayı → 3D İncele** yolunu izle. Önce Düşük profilde döndürme ve iki parmak yakınlaştırmayı, sonra yatay görünümü, tam ekranı ve sıfırlamayı dene. Çiziği ve eksik parçaları kontrol et. Garaja dönüp tamiri başlat ve aktif arıza kalkınca detayın düzeldiğini gör. Orta ve Yüksek profilde 10 bölmeli garajı aç ve dönüş akıcılığını kontrol et. Safari’yi arka plana alıp geri dön, birkaç kez detay açıp kapat. Cihaz modeli, iOS sürümü, profil ve takılma veya yeniden yükleme durumunu not et.
