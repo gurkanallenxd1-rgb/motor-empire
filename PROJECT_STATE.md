@@ -1,6 +1,8 @@
 # MOTOR EMPIRE proje durumu
 
-## v0.21 · 2D görsel pilotu
+## v0.21 · 2D güncellemesi
+
+[Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)
 
 114 yeni model/yıl çizimi ve özgün KTM 1390 ile 115 kasa görünümü tamamlandı. [Sonuç raporu](docs/v021-2d-sonuc.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
 
@@ -14,7 +16,7 @@ v0.20 temelindeki inceleme dalında beş model/yıl için yerel WebP pilotu haz�
 
 ## Sürüm ve çalışan sistemler
 
-Bu dalın sürümü **v0.20 Reklam ve Pazarlama Sistemi**. Temel sürüm [v0.19, PR #40](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/40), main `c9b2926`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.
+Bu dalın sürümü **v0.21 2D Görsel Güncellemesi**. Temel sürüm [v0.20, PR #41](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/41), main `6f4d189`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.
 
 | Sistem | Mevcut davranış |
 | --- | --- |

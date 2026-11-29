@@ -2,6 +2,8 @@
 
 ## v0.21 · 2D görseller (incelemede)
 
+[Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)
+
 114 yeni model/yıl çizimi ve özgün KTM 1390 ile 115 kasa görünümü tamamlandı. [Sonuç raporu](docs/v021-2d-sonuc.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
 
 Grup 5’te 14 yeni görünüm hazırlandı. Bu aşamada altı aday için önceki çizimler korundu. [Grup 5](docs/v021-2d-grup-05.md)
