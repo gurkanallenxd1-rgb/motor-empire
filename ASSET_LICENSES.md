@@ -9,6 +9,10 @@
 
 Önceki 2D katalog varlıkları özgün dosyalarından okunur. Önceki varlık envanteri grafik bütünlüğü testinde kayıtlıdır.
 
+## v0.21 özgün motosiklet kaynakları
+
+[Geometri üretimi](graphics/motorcycles.mjs) ve [model/yıl eşlemesi](graphics/motorcycle-specs.mjs), MOTOR EMPIRE için yazılmış temsili geometri kaynaklarıdır. [MIT lisansı](graphics/MODEL-LICENSE.txt) bu özgün kaynakları kapsar. Harici mesh, tarama, üretici CAD dosyası, fotoğraf dokusu ve logo içermiyor. Model adları ve yıl doğrulaması mevcut katalogdan gelir. Üretici tarafından onaylanmış ölçü veya marka lisansı iddiası yoktur.
+
 ## Motosiklet adayları · 27 Kasım 2026
 
 Fiyatlar görülen ilan fiyatlarıdır. Vergi, indirim, paket ve para birimi değişebilir. Bu araştırmada satın alma yapılmadı. Yayımlanan GLB tarayıcıdan ayrı bir dosya olarak alınabildiğinden, hem açık Git deposu hem web dağıtımı için modelin yeniden dağıtım hakkı gerekir.
