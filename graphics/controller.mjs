@@ -83,7 +83,7 @@ export function createGraphicsController({byId,select,refresh}) {
   }
 
   function module() {
-    engine ??= import('./renderer.mjs?v=0.21-2d-06').catch(error=>{engine=null;throw error;});
+    engine ??= import('./renderer.mjs?v=0.21-2d-07').catch(error=>{engine=null;throw error;});
     return engine;
   }
 

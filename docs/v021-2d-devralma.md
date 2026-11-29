@@ -1,6 +1,6 @@
 # 2D görsel çalışması · devralma kaydı
 
-Grup 1–6 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
+Grup 1–6 ve ilk beş kasa düzeltmesi özel test sitesinde. 84 modele ait 98 görünüm yayımlandı. 16 aday düzeltme bekliyor. [İlk beş düzeltme](v021-2d-duzeltme-01.md) Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
 
 ## Önceki pilot ve kalite referansı
 
@@ -74,11 +74,11 @@ Grup 1–6 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 �
 | KTM Duke 790 2018 | Yayımlandı |
 | KTM Duke 890 2021 | Yayımlandı |
 | KTM Duke 990 2024 | Yayımlandı |
-| KTM 1290 Super Duke R 2020 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| KTM RC 125 2017 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| KTM 1290 Super Duke R 2020 | Yayımlandı |
+| KTM RC 125 2017 | Yayımlandı |
 | KTM RC 390 2022 | Yayımlandı |
 | Suzuki GSX-R125 2017 | Yayımlandı |
-| Suzuki GSX-R600 2011 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Suzuki GSX-R600 2011 | Yayımlandı |
 | Suzuki GSX-R750 2011 | Yayımlandı |
 | Suzuki GSX-R1000 2017 | Yayımlandı |
 | Suzuki GSX-S750 2017 | Yayımlandı |
@@ -101,9 +101,9 @@ Grup 1–6 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 �
 | Yamaha R125 2023 | Yayımlandı |
 | Yamaha R3 2019 | Yayımlandı |
 | Yamaha R6 2017 | Yayımlandı |
-| Honda CB125R 2021 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Honda CB125R 2021 | Yayımlandı |
 | Honda ADV350 2022 | Yayımlandı |
-| Honda NC750X 2021 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Honda NC750X 2021 | Yayımlandı |
 | Kawasaki Z125 2019 | Özgün görsel korunuyor, aday düzeltme bekliyor |
 | Kawasaki Z400 2019 | Özgün görsel korunuyor, aday düzeltme bekliyor |
 | Kawasaki Z650 2020 | Özgün görsel korunuyor, aday düzeltme bekliyor |
