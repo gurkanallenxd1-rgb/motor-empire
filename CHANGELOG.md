@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Aprilia, Ducati, Honda, Suzuki, Triumph ve Yamaha’da 45 model yılı doğrulandı ve mevcut çizimlere bağlandı. Aynı gövde adaylarında 43 yıl için yerel kanıt açık. [Kasa denetimi](docs/v0211-diger-markalar-2d.md)
+
 - BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
 
 - Türkiye katalog uyumu doğrulanan 52 model yılı mevcut çizimlere bağlandı. Grafik modülü URL’leri güncellendi. [Yerel eşleştirmeler](docs/v0211-turkiye-2d.md)

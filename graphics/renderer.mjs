@@ -7,7 +7,7 @@ import { initialQuality,qualityProfile,worldBays } from './config.mjs?v=0.17.0.1
 import { buildWorkshop } from './garage.mjs?v=0.17.0.1';
 import { motorcycleAsset } from './registry.mjs?v=0.17.0.1';
 import { modelOf } from '../bikes.mjs?v=0.16.1';
-import { loadSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-2';
+import { loadSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-3';
 
 const offset = new T.Vector3(15,17,21);
 const inspectOffset = new T.Vector3(2.6,1.5,3.4);

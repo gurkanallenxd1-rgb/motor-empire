@@ -2,9 +2,9 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
-101 modelin 519 yılı içinde 237 yıl onaylı v0.21 çizimine, KTM 1390 2024 özgün çizimine bağlanır. BMW, Kawasaki ve KTM denetimi 22 yıl ekledi ve onaylı kapsamı 238/519’a çıkardı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
+101 modelin 519 yılı içinde 282 yıl onaylı v0.21 çizimine, KTM 1390 2024 özgün çizimine bağlanır. Son denetim 45 yıl ekledi ve onaylı kapsamı 283/519’a çıkardı. [Son kasa denetimi](docs/v0211-diger-markalar-2d.md)
 
-[Önceki Türkiye katalog denetimi](docs/v0211-turkiye-2d.md) · [Grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [Kasa envanteri](docs/v0211-kasa-envanteri.md)
+[BMW, Kawasaki ve KTM](docs/v0211-bmw-kawasaki-ktm.md) · [Türkiye katalog denetimi](docs/v0211-turkiye-2d.md) · [Grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [Kasa envanteri](docs/v0211-kasa-envanteri.md)
 
 ## v0.21 · 2D güncellemesi
 

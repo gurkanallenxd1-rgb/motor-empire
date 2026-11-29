@@ -26,7 +26,9 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
-BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. Yerel kasa kanıtı açık 88 aynı gövde adayı kaldı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
+Aprilia, Ducati, Honda, Suzuki, Triumph ve Yamaha’da 45 model yılı doğrulandı ve mevcut çizimlere bağlandı. Aynı gövde adaylarında 43 yıl için yerel kanıt açık. [Kasa denetimi](docs/v0211-diger-markalar-2d.md)
+
+BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
 
 52 ek yıl Türkiye katalog varyantı üzerinden eşleşti. İlk yerel denetim, aynı dış gövde gruplarında 110 açık yıl belirledi. [Yerel eşleştirme denetimi](docs/v0211-turkiye-2d.md)
 

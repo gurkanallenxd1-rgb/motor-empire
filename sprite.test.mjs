@@ -155,21 +155,31 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
     for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
   assert.equal(mapped.size,49);
   const turkey = [
+    ['aprilia-rs660',2022,2023,2021],
+    ['aprilia-rs660',2024,2024,2021],
     ['bmw-f900r',2021,2024,2020],
     ['bmw-m1000rr',2024,2024,2023],
     ['bmw-r1300gs',2025,2025,2024],
     ['bmw-s1000r',2023,2024,2021],
     ['bmw-s1000rr',2023,2023,2024],
     ['ducati-diavel',2024,2025,2023],
+    ['ducati-monster',2022,2024,2021],
+    ['ducati-panigale-v2',2021,2023,2020],
     ['ducati-panigale-v2',2024,2024,2020],
+    ['ducati-panigale-v4',2023,2024,2022],
+    ['ducati-streetfighter-v4',2021,2022,2020],
+    ['honda-adv350',2023,2023,2022],
     ['honda-adv350',2024,2024,2022],
+    ['honda-africa-twin',2021,2022,2020],
     ['honda-africa-twin',2023,2023,2020],
     ['honda-cb250r',2019,2020,2018],
+    ['honda-cb250r',2021,2021,2018],
     ['honda-cb650r',2020,2020,2019],
     ['honda-cbr125r',2012,2017,2011],
     ['honda-cbr250r',2012,2013,2011],
     ['honda-cbr650r',2020,2020,2019],
     ['honda-forza250',2019,2020,2018],
+    ['honda-nc750x',2022,2022,2021],
     ['honda-nc750x',2023,2024,2021],
     ['kawasaki-ninja400',2019,2019,2018],
     ['kawasaki-ninja400',2023,2023,2018],
@@ -181,18 +191,34 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
     ['ktm-rc125',2018,2018,2017],
     ['ktm-rc125',2020,2020,2017],
     ['ktm-rc390',2023,2024,2022],
+    ['suzuki-gsxr125',2018,2018,2017],
+    ['suzuki-gsxr600',2012,2017,2011],
+    ['suzuki-gsxr750',2012,2017,2011],
     ['suzuki-hayabusa',2022,2023,2024],
+    ['suzuki-vstrom650',2020,2021,2017],
+    ['suzuki-vstrom650',2022,2022,2017],
     ['triumph-street-triple765',2024,2025,2023],
+    ['triumph-trident660',2022,2022,2021],
+    ['triumph-trident660',2023,2023,2021],
     ['triumph-trident660',2024,2024,2021],
+    ['yamaha-mt03',2021,2021,2020],
     ['yamaha-mt03',2022,2024,2020],
     ['yamaha-mt10',2023,2024,2022],
     ['yamaha-mt125',2021,2024,2020],
     ['yamaha-mt125',2025,2025,2020],
+    ['yamaha-r1',2021,2021,2020],
     ['yamaha-r1',2022,2022,2020],
+    ['yamaha-r1',2023,2023,2020],
     ['yamaha-r1',2024,2024,2020],
+    ['yamaha-r125',2024,2024,2023],
+    ['yamaha-r3',2024,2024,2019],
     ['yamaha-r6',2018,2020,2017],
+    ['yamaha-r7',2023,2023,2022],
     ['yamaha-r7',2024,2024,2022],
+    ['yamaha-r7',2025,2025,2022],
     ['yamaha-tenere700',2020,2023,2019],
+    ['yamaha-tmax560',2021,2021,2020],
+    ['yamaha-tracer9',2022,2022,2021],
     ['yamaha-tracer9',2023,2024,2021],
     ['yamaha-xmax250',2019,2022,2018],
   ];
@@ -204,7 +230,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,123);
+  assert.equal(mapped.size,168);
   assert.equal(pilotModelYears.length,114);
   let checked=0;
   for (const model of catalog)
