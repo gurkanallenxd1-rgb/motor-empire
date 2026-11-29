@@ -26,7 +26,7 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21 · 2D görsel planı
 
-- İlk pilot kullanıcı tarafından onaylandı. Katalog denetimindeki 115 görünüm 20’şerli gruplar halinde ele alınacak. Grup 1 dört pilot düzeltmesi ve 16 yeni model yılını içerir. [Grup 1](docs/v021-2d-grup-01.md) 3D motosiklet geliştirmesi duraklatıldı. [Pilot raporu](docs/v021-2d-pilot.md)
+- İlk pilot kullanıcı tarafından onaylandı. Katalog denetimindeki 115 görünüm 20’şerli gruplar halinde ele alınacak. Grup 1 dört pilot düzeltmesi ve 16 yeni model yılını içerir. [Grup 1](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor. 3D motosiklet geliştirmesi duraklatıldı. [Pilot raporu](docs/v021-2d-pilot.md)
 
 ## Önerilen geliştirme sırası
 

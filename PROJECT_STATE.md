@@ -2,7 +2,7 @@
 
 ## v0.21 · 2D görsel pilotu
 
-v0.20 temelindeki inceleme dalında beş model/yıl için yerel WebP pilotu hazırlandı. KTM 1390 Super Duke R 2024 ve katalog dosyaları korunuyor. 3D motosiklet çalışması PR #42’de ayrı tutuluyor. Kullanıcı ilk pilotu fiziksel iPhone’da onayladı. Grup 1 dört düzeltme ve 16 yeni model/yıl içerir. Bu güncellemenin fiziksel iPhone testi henüz yapılmadı. [Grup 1](docs/v021-2d-grup-01.md) [Pilot raporu](docs/v021-2d-pilot.md)
+v0.20 temelindeki inceleme dalında beş model/yıl için yerel WebP pilotu hazırlandı. KTM 1390 Super Duke R 2024 ve katalog dosyaları korunuyor. 3D motosiklet çalışması PR #42’de ayrı tutuluyor. Kullanıcı ilk pilotu fiziksel iPhone’da onayladı. Grup 1 dört düzeltme ve 16 yeni model/yıl içerir. Bu güncellemenin fiziksel iPhone testi henüz yapılmadı. [Grup 1](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor. [Pilot raporu](docs/v021-2d-pilot.md)
 
 ## Sürüm ve çalışan sistemler
 
