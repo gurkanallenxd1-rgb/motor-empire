@@ -1599,3 +1599,36 @@ test('v0.21 KTM inspection uses original geometry, damage and touch camera contr
   await page.locator('#bike-detail').waitFor({state:'hidden'});
   assert.equal(await (await ui.state()).branches[0].garage[0].id,bike.id);
 });
+
+test('v0.21 repair clears visible damage on an open inspection and repeated closes retire contexts',async t=>{
+  const base=garageFixture(2,1);
+  const bike=base.branches[0].garage[0];
+  Object.assign(bike,{name:'KTM 1390 Super Duke R',year:2024,color:'#e86920',paintAccent:'#292b2e',
+    stage:'inspected',faults:['grenaj','ayna']});
+  const seed=act({...base,cash:500000},'repair',bike.id,'private');
+  const ui=await open(t,390,844,seed);
+  const {page}=ui;
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  if (!supported) {t.diagnostic('WebGL unavailable; fallback verified in KTM inspection scenario.');return;}
+  await ui.tap('.bottom-nav [data-page=garage]');
+  const openDetail=async()=>{
+    await page.getByRole('button',{name:'Motosiklet detayı',exact:true}).first().tap();
+    await ui.tap('#graphics-open-detail');
+    await page.waitForFunction(()=>document.querySelector('#graphics-detail-host canvas')?.dataset.originalModels==='1');
+  };
+  await openDetail();
+  const canvas=page.locator('#graphics-detail-host canvas');
+  assert.equal(await canvas.getAttribute('data-damage'),'scratch,mirror');
+  await ui.jump(3*DAY_MS);
+  await page.waitForFunction(()=>document.querySelector('#graphics-detail-host canvas')?.dataset.damage==='');
+  assert.deepEqual((await ui.state()).branches[0].garage[0].faults,[]);
+  for(let repeat=0;repeat<3;repeat++){
+    await ui.tap('#bike-detail form button');
+    await page.locator('#bike-detail').waitFor({state:'hidden'});
+    await page.waitForFunction(()=>{
+      const context=document.querySelector('#graphics-detail-host canvas')?.getContext('webgl2');
+      return context?.isContextLost();
+    });
+    if(repeat<2) await openDetail();
+  }
+});
