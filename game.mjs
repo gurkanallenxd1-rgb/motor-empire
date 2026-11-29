@@ -1,9 +1,10 @@
+import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.20';
 import { generateMarket } from './market-generation.mjs?v=0.18.4';
-import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.18.4';
+import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.20';
 export {generateMarket,purchaseForecast};
 import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.18.4';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
-import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.18.4';
+import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.18';
 import { AUTO_STEPS, bestStaff, rankMarket, staffQuality, stepEnabled } from './automation.mjs?v=0.18.4';
@@ -15,12 +16,12 @@ import { RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, isRisky, remember
   setReputation } from './characters.mjs?v=0.18.4';
 import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.16.1';
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
-  policyEnd, policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.16.1';
+  policyEnd, policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.16.1';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.18.4';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.20';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
 import { normalizePaint } from './bikes.mjs?v=0.16.1';
-import { answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.18.4';
+import { advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.20';
 
 import { PARTS, SELLER_URGENCY, completeRepair, historicalIssues,
   knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.16.1';
@@ -654,6 +655,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
       const complaint = meeting.dialogue?.disclosed ? null : buyerComplaint(bike,saleId);
       const sale = {id:saleId,name:bike.name,day:next.day,handedOverDay:next.day,price:meeting.price,spent:bike.spent,branchId:branch.id,
         ...(bike.listedDay===undefined ? {} : {daysListed:next.day-bike.listedDay}),
+        ...(meeting.campaignId ? {campaignId:meeting.campaignId} : {}),
+        ...(meeting.promotion ? {promotion:meeting.promotion} : {}),
         damageRecords:legacyDamageRecords(bike),disclosureMode:bike.disclosureMode ?? 'disclose',
         ...(bike.tradeStrategy ? {strategy:meeting.dialogue?.disclosed && isRisky(bike.tradeStrategy) ? 'damaged' : bike.tradeStrategy,
           customerId:meeting.profile.id,returning:meeting.returning ?? false} : {}),
@@ -670,6 +673,30 @@ function applyAction(next, action, id, amount, branchId, worker) {
       rememberSale(next,sale,meeting,bike,worker);
       for (const other of bike.meetings.filter(isActive)) finishTrade(next,other,bike,'expired');
       message = `${bike.name}, ${meeting.profile.name} adlı müşteriye satıldı.`;
+      break;
+    }
+    case 'marketing-create': {
+      if (!validCampaign(amount,next.branches)) throw new Error('Kampanya bilgilerini ve platformun asgari bütçesini kontrol edin.');
+      const book=next.marketing ??= {sequence:0,campaigns:[]};
+      if (book.campaigns.filter(plan=>['active','paused','funds'].includes(plan.status)).length>=12) {
+        throw new Error('Aynı anda en fazla 12 açık kampanya olabilir.');
+      }
+      const {name,kind,channel,budget,days,branchId,city,category,minPrice,maxPrice,discount,model}=amount;
+      if (kind==='offer' && channel==='model' && !next.branches.find(office=>office.id===branchId).garage.some(item=>item.id===model)) {
+        throw new Error('Hedef motosiklet şube stoğunda bulunamadı.');
+      }
+      book.campaigns.push({name:name.trim(),kind,channel,days,branchId,city,category,minPrice,maxPrice,
+        ...(kind==='ad'?{budget}:{discount,...(channel==='model'?{model}:{})}),id:++book.sequence,
+        start:next.day+1,remaining:days,status:'active',daily:[]});
+      message='Kampanya ertesi oyun günü başlayacak.';
+      break;
+    }
+    case 'marketing-status': {
+      const plan=next.marketing?.campaigns.find(entry=>entry.id===id);
+      if (!plan || ['completed','ended'].includes(plan.status) || !['active','paused','ended'].includes(amount)
+        || plan.status===amount || amount==='paused' && plan.status!=='active') throw new Error('Kampanya durumu değiştirilemedi.');
+      plan.status=amount;
+      message=amount==='active'?'Kampanya sürdürülecek.':amount==='paused'?'Kampanya duraklatıldı.':'Kampanya sonlandırıldı.';
       break;
     }
     case 'rent':
@@ -923,7 +950,10 @@ function applyAction(next, action, id, amount, branchId, worker) {
       const rivalMarket=next.competition;
       const oldRank=rivalMarket.rank;
       const oldCityRank=rivalMarket.cityRank;
-      advanceCompetition(rivalMarket,tomorrow,next.economy,next.sales,next.branches.length);
+      const plans=next.marketing?.campaigns ?? [];
+      const pressure=marketingPressure(plans,rivalMarket.marketingDay===tomorrow-1?rivalMarket.adPressure:null,tomorrow-1);
+      advanceCompetition(rivalMarket,tomorrow,next.economy,next.sales,next.branches.length,undefined,
+        next.competition.adsDisabled ? undefined : {pressure});
       const worth=assets(next).net;
       rivalMarket.rank=1+rivalMarket.companies.filter(company=>company.bookValue>worth).length;
       const headquarters=branchProvince(next.branches[0]);
@@ -942,6 +972,17 @@ function applyAction(next, action, id, amount, branchId, worker) {
         rivalMarket.lastNotice=tomorrow;
       }
 
+      const offers=plans.filter(plan=>plan.kind==='offer' && plan.status==='active' && tomorrow>=plan.start);
+      const campaignReserve=plans.some(plan=>plan.kind==='ad' && plan.status==='active')
+        ? next.branches.reduce((sum,office)=>sum+operatingCost(office),0)+next.debt*.001 : 0;
+      function acceptCustomer(office,item,meeting,city=branchProvince(office)) {
+        return !competitiveChoice(rivalMarket,meeting,item,city,next.trade.reputation,
+          {protected:next.sales.length<6 && next.branches.length===1,stock:office.garage.length,
+            service:office.staff+workers(office).length,
+            satisfaction:next.trade.history.filter(row=>row.satisfaction!==null).slice(-10)
+              .reduce((total,row,_,all)=>total+row.satisfaction/all.length,0)||65});
+      }
+      const spentByCity=new Map();
       for (const item of next.listings) if (!item.id.startsWith(`${tomorrow}-`)) markToMarket(item,next.economy);
       for (const office of next.branches) {
         for (const item of office.garage) markToMarket(item,next.economy,branchProvince(office));
@@ -951,14 +992,40 @@ function applyAction(next, action, id, amount, branchId, worker) {
             if (!meeting.held && (!meeting.round || meeting.staffHandled) && meeting.status !== 'agreed' && tomorrow - meeting.day >= 3) finishTrade(next,meeting,item,'expired');
           }
           item.meetings = item.meetings.filter(isActive);
-          const protectedShop=next.sales.length<6 && next.branches.length===1;
-          visits += arrive(item,tomorrow,next.trade.reputation,roadValue(item),next.trade,meeting=>
-            !competitiveChoice(rivalMarket,meeting,item,branchProvince(office),next.trade.reputation,
-              {protected:protectedShop,stock:office.garage.length,service:office.staff+workers(office).length,
-                satisfaction:next.trade.history.filter(row=>row.satisfaction!==null).slice(-10)
-                  .reduce((total,row,_,all)=>total+row.satisfaction/all.length,0)||65}));
+          const accept=meeting=>acceptCustomer(office,item,meeting);
+          visits += arrive(item,tomorrow,next.trade.reputation,roadValue(item),next.trade,accept,
+            plans.length ? meeting=>applyPromotion(meeting,item,promotionFor(offers,item,tomorrow,meeting,branchProvince(office))) : undefined);
+        }
+        const dailyPlans=plans.filter(plan=>plan.kind==='ad' && plan.branchId===office.id && plan.status==='active');
+        if (!dailyPlans.length) continue;
+        const stock=office.garage.filter(item=>item.stage==='listed').map(item=>({...item,marketValue:roadValue(item)}));
+        const byId=new Map(office.garage.map(item=>[item.id,item]));
+        const staff=availableStaff(office).filter(worker=>worker.role==='sales').length;
+        const used=new Set();
+        let branchLeads=0;
+        const limit=Math.min(8,1+staff*2);
+        for (const plan of dailyPlans) {
+          const funded=chargeCampaign(plan,tomorrow,cost=>{
+            if (next.cash-cost<campaignReserve) return false;
+            pay(cost,`${plan.name} · reklam`,office,false,{category:'advertising',campaignId:plan.id});
+            return true;
+          },{stock,province:branchProvince(office),reputation:next.trade.reputation,staff,pressure:pressure.get(plan.city),already:spentByCity.get(plan.city)});
+          if (!funded) continue;
+          spentByCity.set(plan.city,(spentByCity.get(plan.city) ?? 0)+plan.budget);
+          for (const placed of campaignStock(plan,stock,tomorrow,funded.estimate,'player',used)) {
+            if (branchLeads>=limit) break;
+            used.add(placed.id);
+            const item=byId.get(placed.id);
+            const accepted=advertisedArrival(item,tomorrow,next.trade.reputation,placed.marketValue,next.trade,plan.id,
+              meeting=>acceptCustomer(office,item,meeting,plan.city),meeting=>{
+                meeting.campaignId=plan.id;
+                applyPromotion(meeting,item,promotionFor(offers,item,tomorrow,meeting,plan.city));
+              });
+            if (accepted) {funded.row[3]++;branchLeads++;visits++;}
+          }
         }
       }
+      for (const plan of offers) if (!--plan.remaining) plan.status='completed';
       automate(next);
       if (!validMoney(next.cash) || !validMoney(next.debt)) throw new Error('Nakit veya borç sınırı aşıldı.');
       return {state:next,completed,returned,delivered,visits,accidents,complaints,
@@ -1371,6 +1438,7 @@ function validSave(saved) {
         && validMoney(row.cash) && Number.isFinite(row.netWorth))
       || !Array.isArray(saved.branches) || !saved.branches.length
       || (saved.repairOrder !== undefined && (!Number.isSafeInteger(saved.repairOrder) || saved.repairOrder < 0))) return false;
+  if (!validMarketing(saved.marketing,saved.branches,saved.day)) return false;
   const ids = [...saved.listings.map(item => item.id)];
   return saved.branches.every((branch,index) => {
     if (!branch || branch.id !== index + 1 || typeof branch.name !== 'string'

@@ -20,18 +20,18 @@
 | v0.18.3 | Rakip büyümesi ve devralma, satış sonrası otomatik alım, canlı stok sayacı ve sıkıştırılmış kayıt |
 | v0.18.4 | Ortak ticari karar çekirdeği ve rakip operasyon özeti |
 | v0.19 | Şube bazında görev ve kadro takibi, İtibar Merkezi’nde müşteri geçmişi |
+| v0.20 | Pazarlama Merkezi, il ve şube hedefli reklam, satış kampanyaları ve rakip reklamları |
 
 Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bulunur.
 
 ## Önerilen geliştirme sırası
 
-1. Reklam ve pazarlama sistemi.
-2. Marka bayilikleri ve sıfır motosiklet satışı.
-3. Merkezi şirket ve şube yönetimi.
-4. Oyuncu hesapları ve bulut kayıtları.
-5. Gerçek oyuncular arası çevrim içi rekabet.
-6. Premium üyelik ve gelir sistemi.
-7. Android ve iOS uygulamaları.
-8. Tam kapsamlı 3D grafik geliştirmeleri.
+1. Marka bayilikleri ve sıfır motosiklet satışı.
+2. Merkezi şirket ve şube yönetimi.
+3. Oyuncu hesapları ve bulut kayıtları.
+4. Gerçek oyuncular arası çevrim içi rekabet.
+5. Premium üyelik ve gelir sistemi.
+6. Android ve iOS uygulamaları.
+7. Tam kapsamlı 3D grafik geliştirmeleri.
 
 Lisanslı gerçek 3D motosikletler, ek garaj seviyeleri ve görsel hasar sonraki grafik kapsamındadır. [v0.18.4 eşit ekonomik rekabet raporu](docs/v0184-report.md)

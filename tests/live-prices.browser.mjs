@@ -1492,3 +1492,52 @@ test('v0.19 WebKit real localStorage quota preserves a long save, warns and expo
   assert.match(await ui.page.locator('#notice').innerText(),/Kayıt okunamadı/);
   assert.equal(await saved(),corrupted);
 });
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`v0.20 ${width}×${height} creates and pauses a marketing campaign and reads the period chart`,async t=>{
+    let seed=initial();
+    seed=act({...seed,cash:950000},'open-office',null,{province:17,tier:0});
+    const ui=await open(t,width,height,seed);
+    const {page}=ui;
+    await ui.tap('.bottom-nav [data-page=business]');
+    await ui.tap('[data-page=marketing]');
+    await ui.tap('.marketing-builder > summary');
+    const form=page.locator('#marketing-form');
+    assert.equal(await form.locator('[name=city] option').count(),81);
+    assert.equal(await form.locator('[name=channel] option').count(),7);
+    await form.locator('[name=campaignName]').fill('Çanakkale Scooter');
+    await form.locator('[name=branch]').selectOption('2');
+    assert.equal(await form.locator('[name=city]').inputValue(),'17');
+    await form.locator('[name=channel]').selectOption('instagram');
+    await form.locator('[name=category]').selectOption('scooter');
+    assert.match(await page.locator('#marketing-estimate').innerText(),/3\.500 TL.*Satış garantisi yok/);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    if(width===390 && process.env.MOTOR_MARKETING_SCREENSHOTS) {
+      await page.locator('#marketing-form').evaluate(node=>node.scrollIntoView({block:'start'}));
+      await page.screenshot({scale:'css',path:`${process.env.MOTOR_MARKETING_SCREENSHOTS}/v020-kampanya.png`});
+    }
+    await form.locator('button[type=submit]').tap();
+    const card=page.locator('#marketing-campaigns article').first();
+    await card.waitFor();
+    assert.match(await card.innerText(),/Çanakkale Scooter.*Aktif/s);
+    await ui.tap('.marketing-builder > summary');
+    await ui.jump(DAY_MS);
+    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).ledger.some(row=>row.category==='advertising'));
+    assert.equal((await ui.state()).ledger.find(row=>row.category==='advertising').branchId,2);
+    const before=await ui.state();
+    await page.locator('#marketing-period').selectOption('90');
+    assert.equal(await page.locator('#marketing-chart svg').getAttribute('aria-label'),'Son 90 gün reklam gideri ve net katkı grafiği');
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
+    assert.deepEqual(await ui.state(),before);
+    if(width===390 && process.env.MOTOR_MARKETING_SCREENSHOTS) {
+      await page.locator('#marketing-page').evaluate(node=>node.scrollIntoView({block:'start'}));
+      await page.screenshot({scale:'css',path:`${process.env.MOTOR_MARKETING_SCREENSHOTS}/v020-merkez.png`});
+    }
+    await card.locator('button:text-is("Duraklat")').tap();
+    await page.waitForFunction(()=>document.querySelector('.marketing-card')?.textContent.includes('Duraklatıldı'));
+    await card.locator('button:text-is("Sonlandır")').tap();
+    await page.waitForFunction(()=>document.querySelector('.marketing-card')?.textContent.includes('Sonlandırıldı'));
+    await ui.tap('.bottom-nav [data-page=finance]');
+    assert.equal(await page.getByRole('option',{name:'Reklam gideri',exact:true}).count(),1);
+  });
+}

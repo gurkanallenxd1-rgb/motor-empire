@@ -1,4 +1,4 @@
-# MOTOR EMPIRE v0.19
+# MOTOR EMPIRE v0.20
 
 MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motosiklet işletme oyunudur. HTML, CSS, JavaScript ES modülleri ve Canvas 2D kullanır. Oyun yerelde çalışırken hesap, sunucu API'si veya derleme gerektirmez.
 
@@ -53,6 +53,10 @@ Rekabetin işlem sırası, şirket kimliği ve geçmiş veri kuralları belgelen
 ## Bildirimler ve itibar
 
 Satış tepsisi ekran yüksekliğine göre kaydırılır. **Tümünü kapat** canlı kartları kapatır. Bildirim zili kayıtlı satış raporunu açar. **Ana Sayfa → Galeri profili** yıldız dağılımı, itibar grafiği, şikâyetler ve filtrelenebilir yorumları gösterir. Şirket devralmaları finans merkezinde **Şirket yatırımı** olarak filtrelenebilir. [Düzeltme raporu](docs/v0181-hotfix.md)
+
+## Pazarlama Merkezi
+
+**İşletmeler → Pazarlama Merkezi** yoluyla reklam veya satış indirimi oluştur. Hedef şube, il, motosiklet kategorisi ve fiyat aralığını seç. Reklam ücretleri ertesi oyun gününden başlayarak kasadan düşer. Finans Merkezi’nde **Reklam gideri** altında görünür. [Denge ve test raporu](docs/v020-report.md)
 
 ## Test ve görsel denetim
 

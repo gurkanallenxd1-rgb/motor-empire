@@ -2,13 +2,14 @@
 
 ## Sürüm ve çalışan sistemler
 
-Bu dalın sürümü **v0.19 Personel ve Müşteri Sistemi**. Temel sürüm [v0.18.4, PR #39](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/39), main `82c37ef`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.
+Bu dalın sürümü **v0.20 Reklam ve Pazarlama Sistemi**. Temel sürüm [v0.19, PR #40](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/40), main `c9b2926`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.
 
 | Sistem | Mevcut davranış |
 | --- | --- |
 | Garaj | 2, 5, 10, 20 ve 40 bölmeli tek izometrik sahne, dokunmatik kamera, şube yükseltmesi ve nakliye rezervasyonu |
 | Ticaret | 81 il pazarı, en fazla üç pazarlık turu, ekspertiz, hasar ve tamir, kiralama, sigorta, müşteri itibar ve şikâyetleri |
 | İşletme | Ortak kasa, şube bazında gider, personel, görev süreleri, eksik roller, eğitim ve transfer takibi |
+| Pazarlama | Şube ve şehir hedefli reklam, satış indirimi, ücretli müşteri görüşmesi, 7/30/90 günlük performans |
 | Finans ve bildirim | İşlem defteri, satış kâr ve zararı, nakit ve borç, finans grafikleri, filtrelenebilir son 200 bildirim |
 | Rekabet | Türkiye’de 50 kurgusal rakip, günlük işlem simülasyonu, müşteri seçimi, bölgesel sıralama, şirket devralma ve tasfiye |
 | Kayıt | `motor-empire.v9` ve önceki anahtarların taşıma yolları, tarayıcı kökenine özel depolama, büyük kayıtlarda kayıpsız gzip, eşzamanlı sekme kilidi |
@@ -27,7 +28,7 @@ Yusuf Belge kurgusal bir satıcıdır. İstanbul'da 120 oyun günlük her blokta
 
 ## Teknik kararlar, limitler ve sıradaki iş
 
-- Statik, hesapsız kullanım ve GitHub Pages yayını korunur. Kayıtlar tarayıcıya özeldir. Hesaplar ve bulut kayıt v0.20 için planlanıyor.
+- Statik, hesapsız kullanım ve GitHub Pages yayını korunur. Kayıtlar tarayıcıya özeldir. Oyuncu hesapları ve bulut kayıt yol haritasındadır.
 - Model çizimleri yerel WebP ve boya maskeleri kullanır. Bütün model ve kasa varyantları üretici düzeyinde doğrulanmış değildir. Görsel denetim sayfası temsilî varlıkları işaretler. Fiziksel iPhone kare hızı ölçümü bu sürümde yapılmadı.
 - Fiyat grafiği Türkiye genelinde tüm model yıllarını kapsar. Şehir karşılaştırması seçilen yılın temiz motosiklet referansıdır ve işlem garantisi içermez.
 - v0.18’in 184 senaryosu korundu. v0.18.1 doğrulaması 143 Node.js, 41 mobil WebKit ve 7 Chromium grafik testi. Sonuçlar [düzeltme raporunda](docs/v0181-hotfix.md). Kullanıcı fiziksel iPhone’da v0.17.0.1 kamera ve iOS metin seçimi düzeltmesini doğruladı. Kullanıcı v0.18’de fiziksel iPhone’da Kıvıltaş Seri Moto devralmasını ve Çanakkale şubesi, stok, çalışan, kasa ve otomatik alım aktarımını doğruladı. Aktif sayaçta görülen belirsizlik v0.18.1’de ayrı toplamlarla giderildi.
@@ -35,11 +36,11 @@ Yusuf Belge kurgusal bir satıcıdır. İstanbul'da 120 oyun günlük her blokta
 
 ## Son görev ve devam noktası
 
-- **Son görev** v0.19’da şube bazında personel ve süre takibi, İtibar Merkezi’nde geri dönen müşteriler ve kimlikle bağlanan alışveriş geçmişi. Görünümler mevcut verileri okur. Müşteriye bağlanamayan satışlar ayrı Eski satışlar bölümünde gösterilir. Kota nedeniyle v9 yazılamadığında dışa aktarma önceki anahtarı bulur. Yeni bir kayıt alanı eklenmedi. [v0.19 doğrulaması](docs/v019-report.md)
+- **Son görev** v0.20’de ortak reklam ekonomisi, Pazarlama Merkezi ve gerçek satış bağlantısı. Eski kayıtlar kampanya verisi bulunmadan açılır. [v0.20 denge ve doğrulama](docs/v020-report.md)
 - **Ticaret ve zaman** yeni galeri bir şube ve altıdan az satış kaydı varken müşteri kaybına karşı korunur. Açık pazarlıklar etkilenmez. Rakip çalışması mevcut kayıt kilidini ve 60 günlük çevrimdışı sınırı kullanır.
 - **Kayıt ve ekonomi** `motor-empire.v9` anahtarında ek `competition` alanı. Eski kayıt ilk eşitlemede rakipleri oluşturur. İlk oluşum oyuncu kasasını, stoklarını, şubelerini, otomasyon veya borç bilgilerini değiştirmez. Rakip tarihçesi 365 gün, yerel performans 30 gün, şirket başına işlem 12, haber 45 ve arşiv 80 ile sınırlı.
 - **Değişiklik sınırları** 98 katalog ve 2D dosyası, garaj motorları, Yusuf'un kuralları ve v0.16 fiyat formülleri.
-- **Açık işler ve sıradaki görev** v0.19 fiziksel iPhone doğrulaması, uzun kayıt kotası ve rakip kârlılık farkının izlenmesi. Yol haritasındaki sıradaki geliştirme reklam ve pazarlama. Rakip emanetleri, şirketler arası satış pazarı ve tasfiye ihaleleri ayrı mekanikler olarak ele alınabilir. Lisanslı 3D motosiklet, bütün 3D garaj seviyeleri ve görsel hasar ertelendi.
+- **Açık işler ve sıradaki görev** v0.19 fiziksel iPhone doğrulaması, uzun kayıt kotası ve rakip kârlılık farkının izlenmesi. Yol haritasındaki sıradaki geliştirme marka bayilikleri ve sıfır motosiklet satışı. Rakip emanetleri, şirketler arası satış pazarı ve tasfiye ihaleleri ayrı mekanikler olarak ele alınabilir. Lisanslı 3D motosiklet, bütün 3D garaj seviyeleri ve görsel hasar ertelendi.
 - **Kanıtlar** [v0.18.1 testleri ve karşılaştırmaları](docs/v0181-hotfix.md) · [Önceki garaj karşılaştırması](docs/v01701-comparison.md)
 
 - **Teknik not** [Rakip ekonomisi ve kimlik migrasyonu](docs/rival-economy.md) · [v0.18.2 ölçümleri, testler ve açık noktalar](docs/v0182-report.md).
@@ -55,3 +56,5 @@ Yusuf Belge kurgusal bir satıcıdır. İstanbul'da 120 oyun günlük her blokta
 - **v0.18.4 doğrulaması** 156 Node.js, 43 WebKit ve 7 Chromium grafik testi. İki eşit ilan koşusunda 1.000 günde rakipler oyuncu satış adedinin %98,4–98,8'ine, net kârının %86,4–87,0'ına ulaştı. İflas stresli tam pazar koşusunda lider satış payı %9,78. [PR #39](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/39)
 
 - **v0.19 doğrulaması** 160 Node.js, 48 WebKit ve 7 Chromium grafik testi geçti. İstanbul ve Çanakkale senaryosunun 90 güne kadar beş kontrol noktasında tam kayıt v0.18.4 ile eşleşti. Ayrıca 365 günlük tam pazar ve iki 1.000 günlük eşit ilan koşusu v0.18.4 ile eşleşti. İzole WebKit kökeninde kota hatası son sağlam kaydı korudu. Fiziksel iPhone testi yapılmadı. [Test sonuçları ve mobil görüntüler](docs/v019-report.md)
+
+- **v0.20 doğrulaması** 165 Node.js, 51 WebKit ve yeniden çalıştırılan senaryoyla 7 Chromium grafik testi geçti. İstanbul ve Çanakkale’nin 1.000 günlük reklam deneyinde reklamlı işletme kontrolün 7,60 milyon TL gerisinde kaldı. Yeni kampanya kaydı ve görüntüler [v0.20 raporunda](docs/v020-report.md). Fiziksel iPhone testi açık.
