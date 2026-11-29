@@ -1,6 +1,13 @@
 # 2D görsel çalışması · devralma kaydı
 
-Grup 1–5 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
+Grup 1–6 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
+
+## Önceki pilot ve kalite referansı
+
+| Model ve yıl | Durum |
+| --- | --- |
+| Suzuki Hayabusa 2024 | Yayımlandı |
+| KTM 1390 Super Duke R 2024 | Kalite referansı olarak özgün görseli ve maskesi korundu |
 
 ## Grup 1
 
@@ -131,18 +138,18 @@ Grup 1–5 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 �
 
 | Model ve yıl | Durum |
 | --- | --- |
-| CFMoto 250NK 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 250SR 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 450NK 2023 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 450SR 2023 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 650NK 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 675SR-R 2025 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 800NK 2023 | Kaynak aday arşivde, görsel denetim bekliyor |
-| RKS Freccia 150 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Mondial 125 UAG 2015 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Kuba Bluebird 125 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Benelli TNT 125 2018 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Vespa Primavera 125 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Vespa Primavera 125 2024 | Kaynak aday arşivde, görsel denetim bekliyor |
+| CFMoto 250NK 2022 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| CFMoto 250SR 2022 | Yayımlandı |
+| CFMoto 450NK 2023 | Yayımlandı |
+| CFMoto 450SR 2023 | Yayımlandı |
+| CFMoto 650NK 2021 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| CFMoto 675SR-R 2025 | Yayımlandı |
+| CFMoto 800NK 2023 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| RKS Freccia 150 2022 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Mondial 125 UAG 2015 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Kuba Bluebird 125 2022 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Benelli TNT 125 2018 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Vespa Primavera 125 2021 | Yayımlandı |
+| Vespa Primavera 125 2024 | Yayımlandı |
 
 Çalışma kopyaları `tools/2d-recovery` altında. Tam PNG dosyaları çalışma alanındaki `motor2d-review/work` klasöründe. Aday dosyalar yalnızca denetimden sonra oyun çizicisine alınır.

@@ -34,3 +34,5 @@ Alternatif satıcı listeleri [Z900 TurboSquid](https://www.turbosquid.com/3d-mo
 ## v0.21 · 2D görsel pilotu
 
 `assets/2d-pilot/` altındaki beş temel çizim OpenAI görsel üretimiyle bu proje için üretildi. Depodaki KTM 1390 çizimi yalnızca açı, ışık ve kalite referansı olarak verildi. Boya maskeleri pilot çıktıları üzerinde hazırlandı. Grup 1, aynı üretim yöntemiyle hazırlanmış 16 yeni çizim ve iki yenilenmiş Yamaha çizimi ekler. [Grup 1 kaynakları](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor. Üretici kaynakları kasa tanıma ve görsel denetim için kullanıldı. Üretici fotoğrafı, indirilen üçüncü taraf varlık veya marka logosu dosyalara eklenmedi. Çıktı üzerindeki haklar yürürlükteki OpenAI şartlarına ve uygulanabilir hukuka tabidir. Üreticilerden gövde tasarımı veya marka kullanım izni alınmış değildir. [OpenAI kullanım şartları](https://openai.com/policies/terms-of-use/) · [Model kaynakları](docs/v021-2d-pilot.md)
+
+Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görseller oyun varlığıdır. Düzeltme bekleyen adaylar kaynak arşivinde durur. [Katalog envanteri](docs/v021-2d-devralma.md)
