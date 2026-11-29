@@ -1,6 +1,8 @@
 # MOTOR EMPIRE sürüm geçmişi
 
-## v0.21 · 2D pilotu (incelemede)
+## v0.21 · 2D görseller (incelemede)
+
+- Grup 1, 16 yeni model yılı ve ilk pilot için dört düzeltme içerir. MT-07 ile MT-09’un far, depo ve motor görünümleri ayrışır. BMW kırmızı ve Ninja H2 ayna siyahı, parlama sınırlarıyla korunur. [Grup 1 raporu](docs/v021-2d-grup-01.md)
 
 - Beş model/yıl için yerel WebP ve kaporta boya maskesi eklendi. Mevcut katalog dosyaları özgün halleriyle korunuyor. [Önce/sonra karşılaştırması](docs/v021-2d-karsilastirma.webp)
 

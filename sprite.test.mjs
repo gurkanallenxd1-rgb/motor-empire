@@ -97,3 +97,33 @@ test('2D pilot uses the exact reviewed model years and keeps other years on exis
   }
   assert.equal(pilotSpriteFor('ktm-super-duke1390',2024),null);
 });
+
+test('pilot finishes retain racing red saturation and black H2 highlights on painted panels',async()=>{
+  const {applyPilotPaint} = await import('./sprite-display.mjs');
+  const source = [249,249,249,255, 128,128,128,255, 42,47,51,255, 240,240,240,0];
+  const mask = new Uint8ClampedArray([255,0,0,255, 255,0,0,255, 0,0,0,255, 255,0,0,255]);
+  const red = new Uint8ClampedArray(source);
+  applyPilotPaint(red,mask,'#c93838','2d-pilot/bmw-s1000rr-2024.webp');
+  assert.ok(red[0]>235 && red[1]<82 && red[2]<80);
+  assert.deepEqual([...red.slice(8)],source.slice(8));
+  const black = new Uint8ClampedArray(source);
+  applyPilotPaint(black,mask,'#383a40','2d-pilot/kawasaki-ninja-h2-2024.webp');
+  assert.ok(black[0]>black[4] && black[2]<135);
+  assert.deepEqual([...black.slice(8)],source.slice(8));
+});
+
+test('each 2D drawing is assigned to a catalogue model year and fits the mobile asset budget',async()=>{
+  const {stat} = await import('node:fs/promises');
+  const {catalog} = await import('./bikes.mjs');
+  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const entries = new Set();
+  for (const [id,year] of pilotModelYears) {
+    const model = catalog.find(item=>item.id===id);
+    assert.ok(model && model.firstYear<=year && model.lastYear>=year,`${id} ${year}`);
+    const {base,mask} = pilotSpriteFor(id,year);
+    assert.ok(!entries.has(base),base);
+    entries.add(base);
+    const sizes = await Promise.all([base,mask].map(path=>stat(new URL('./assets/'+path,import.meta.url))));
+    assert.ok(sizes.reduce((total,file)=>total+file.size,0)<=140*1024,base);
+  }
+});

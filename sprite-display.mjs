@@ -2,7 +2,7 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.16.1';
-import { pilotSpriteFor } from './sprite-pilot.mjs';
+import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-01';
 
 export { spriteFor };
 
@@ -21,8 +21,35 @@ function loadImage(path) {
     const image = new Image();
     image.onload = ()=>resolve(image);
     image.onerror = reject;
-    image.src = new URL(`./assets/${path}`,import.meta.url).href;
+    image.src = new URL(`./assets/${path}?v=0.21-2d-01`,import.meta.url).href;
   });
+}
+
+const finishes = new Map([
+  ['2d-pilot/bmw-s1000rr-2024.webp', {color:'#c93838', base:[201,56,56], peak:[244,80,74]}],
+  ['2d-pilot/kawasaki-ninja-h2-2024.webp', {color:'#383a40', base:[56,58,64], peak:[119,124,134]}],
+]);
+
+function applyFinish(pixels,mask,finish,maskChannel) {
+  for (let offset=0;offset<pixels.length;offset+=4) {
+    const coverage = mask[offset+maskChannel] / 255;
+    if (!coverage || !pixels[offset+3]) continue;
+    const brightness = (.2126*pixels[offset]+.7152*pixels[offset+1]+.0722*pixels[offset+2]) / 127.5;
+    for (let channel=0;channel<3;channel++) {
+      const middle = finish.base[channel];
+      const shade = brightness<1 ? middle*brightness : middle+(finish.peak[channel]-middle)*(brightness-1);
+      pixels[offset+channel] += (shade-pixels[offset+channel])*coverage;
+    }
+  }
+}
+
+const darkTrim = {base:[41,43,46],peak:[94,99,106]};
+
+export function applyPilotPaint(pixels,mask,color,source) {
+  const finish = finishes.get(source);
+  if (finish && finish.color===color) applyFinish(pixels,mask,finish,0);
+  else applyPaint(pixels,mask,color,0);
+  if (color==='#292b2e') applyFinish(pixels,mask,darkTrim,1);
 }
 
 async function paintPilot(base,mask,bike) {
@@ -40,8 +67,8 @@ async function paintPilot(base,mask,bike) {
   context.drawImage(image,0,0);
   const pixels = context.getImageData(0,0,640,480);
   const {color} = paintFor(bike);
-  // These exact model/year palettes use a single painted surface channel.
-  applyPaint(pixels.data,maskPixels.data,color,0);
+  // R marks body paint; G marks factory-colored parts that darken in black trim.
+  applyPilotPaint(pixels.data,maskPixels.data,color,base);
   context.putImageData(pixels,0,0);
   return {image:canvas,representative:true};
 }
