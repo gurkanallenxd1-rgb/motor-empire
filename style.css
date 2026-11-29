@@ -681,3 +681,9 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 .marketing-status{color:var(--accent);font-size:.77rem;text-align:end}
 .marketing-values dd{overflow-wrap:anywhere}
 @media(max-width:360px){.marketing-builder form{gap:7px}.marketing-builder label{font-size:.82rem}}
+
+html{scroll-padding-top:calc(var(--clock-bar-height,64px) + 8px)}
+.inspection-toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+#bike-detail .inspection-toolbar button,#bike-detail #graphics-open-detail{font-size:.88rem;min-height:44px}
+#bike-detail.inspection-expanded{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border-radius:0;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));overflow:auto}
+#bike-detail.inspection-expanded .graphics-canvas canvas{height:calc(100dvh - 140px);max-height:none;aspect-ratio:auto}

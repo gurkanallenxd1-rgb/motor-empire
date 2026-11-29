@@ -93,8 +93,8 @@ export function createMarketingView({byId,element,getState,money,dispatch}) {
     if (isAd) box.append(values([
       ['Harcama',money(stats.spend)],['Erişim',format.format(stats.reach)],['Kazanılan müşteri',format.format(stats.customers)],
       ['Satış',format.format(stats.sold)],['Satış geliri',money(stats.revenue)],['Brüt kâr',money(stats.gross)],
-      ['Net katkı',money(stats.net)],['Müşteri edinme maliyeti',stats.acquisition===null?'—':money(stats.acquisition)],
-      ['Dönüşüm',stats.conversion===null?'—':percent.format(stats.conversion)],['Yatırım getirisi',stats.roi===null?'—':percent.format(stats.roi)],
+      ['Atfedilen net katkı',money(stats.net)],['Müşteri edinme maliyeti',stats.acquisition===null?'—':money(stats.acquisition)],
+      ['Dönüşüm',stats.conversion===null?'—':percent.format(stats.conversion)],['Atfedilen reklam getirisi',stats.roi===null?'—':percent.format(stats.roi)],
     ]));
     else box.append(element('p',`${state.sales.filter(sale=>sale.promotion?.id===plan.id && sale.returnedDay===undefined).length} indirimli satış`,'spec'));
     if (['active','paused','funds'].includes(plan.status)) {
@@ -161,7 +161,7 @@ export function createMarketingView({byId,element,getState,money,dispatch}) {
     byId('marketing-summary').replaceChildren(values([
       ['Aktif kampanya',format.format(active.length)],['Kalan reklam bütçesi',money(active.reduce((sum,p)=>sum+(p.budget ?? 0)*p.remaining,0))],
       ['Reklam gideri',money(stats.spend)],['Kazanılan müşteri',format.format(stats.customers)],
-      ['Gerçekleşen satış',format.format(attributed.length)],['Net reklam katkısı',money(gross-stats.spend)],
+      ['Gerçekleşen satış',format.format(attributed.length)],['Atfedilen net reklam katkısı',money(gross-stats.spend)],['Reklamın oluşturduğu ek kâr','Ölçülmedi'],
     ]));
     graph(state,ads);
     const cards=plans.slice().reverse().slice(0,show).map(plan=>campaignCard(plan,state));

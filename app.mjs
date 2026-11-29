@@ -1,9 +1,10 @@
-import { createMarketingView } from './marketing-view.mjs?v=0.20';
+import { representativeMotorcycle } from './graphics/registry.mjs?v=0.21';
+import { createMarketingView } from './marketing-view.mjs?v=0.21';
 import { SaveWriteError } from './save-codec.mjs?v=0.18.4';
 import { personnelSummary } from './personnel-view.mjs?v=0.19';
 import { createGalleryView } from './gallery-view.mjs?v=0.19.0-review2';
 import { createCompetitionView } from './competition-view.mjs?v=0.20';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.17.0.1';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.21';
 import { createMarketAnalysis } from './market-view.mjs?v=0.18.4';
 import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.16.1';
@@ -546,7 +547,7 @@ function openBike(bike,from3d=false) {
   renderSprite(byId('detail-image'),byId('detail-image-missing'),bike,byId('detail-representative'));
   byId('detail-name').textContent = bike.name;
   byId('detail-class').textContent = categoryLabel[model?.category] ?? '';
-  byId('detail-spec').textContent = `${bikeSpecs(bike)} · ${stages[bike.stage]}`;
+  byId('detail-spec').textContent = `${bikeSpecs(bike)}${stages[bike.stage] ? ` · ${stages[bike.stage]}` : ''}`;
   const facts = byId('graphics-detail-facts');
   facts.hidden = !from3d;
   if (from3d) {
@@ -558,7 +559,7 @@ function openBike(bike,from3d=false) {
     ].flatMap(([label,value])=>[element('dt',label),element('dd',value)]));
   }
   byId('bike-detail').showModal();
-  garageGraphics.inspect(bike,model,from3d);
+  garageGraphics.inspect(bike,model,from3d || byId('listing-detail').open);
 }
 
 const lazyMarketImages = new WeakMap();
@@ -757,6 +758,7 @@ function openListing(id) {
   const listing = state.listings.find(item=>item.id === id);
   if (!listing) return;
   listingDetailId = id;
+  byId('listing-inspect-3d').hidden=!representativeMotorcycle(modelOf(listing)?.id,listing.year);
   const previous = visibleListing(listing);
   const pending = listing.inspections?.some(report=>!report.result);
   const dialog = byId('listing-detail');
@@ -1161,6 +1163,7 @@ function render(action, animationBike) {
   if (currentPage === 'marketing') marketingView.render();
   if (currentPage === 'staff') renderPersonnel();
   if (currentPage === 'finance') renderFinance(state,worth);
+  if (byId('bike-detail').open) garageGraphics.refreshInspection(state.branches.flatMap(branch=>branch.garage));
   renderComplaints();
   updateSave();
 }
@@ -1174,7 +1177,8 @@ function showPage(page) {
     if (button.dataset.page === (page==='market-analysis' ? 'market' : (['competition','staff','marketing'].includes(page)) ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   });
-  window.scrollTo(0,0);
+  if(page==='marketing') byId('marketing-page').scrollIntoView({block:'start'});
+  else window.scrollTo(0,0);
 }
 
 async function runAction(action, id, amount, targetBranch = branchId) {
@@ -1542,6 +1546,12 @@ const competitionView=createCompetitionView({byId,element,money,signed,assets,ge
 const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()=>{
   if (currentPage==='garage') render();
 }});
+byId('listing-inspect-3d').addEventListener('click',()=>{
+  const listing=state.listings.find(item=>item.id===listingDetailId);
+  if (listing) openBike(visibleListing(listing));
+});
+const clockBar=document.querySelector('.clock-bar');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--clock-bar-height',`${clockBar.offsetHeight}px`)).observe(clockBar);
 startGame();
 
 byId('save-export').addEventListener('click',()=>{

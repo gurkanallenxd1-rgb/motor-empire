@@ -885,7 +885,7 @@ test('graphics garage loads GLB, applies quality, moves camera and switches back
   await canvas.evaluate(node=>node.scrollIntoView({block:'center'}));
   assert.equal(await canvas.getAttribute('data-quality'),'medium');
   assert.equal(await canvas.getAttribute('data-visible-bikes'),'3');
-  assert.match(await page.locator('#graphics-stock-note').innerText(),/3 motosiklet özgün 2D/);
+  assert.match(await page.locator('#graphics-stock-note').innerText(),/1 motosiklet özgün 2D/);
   assert.ok(await page.locator('#graphics-meter').isVisible());
   const name = process.env.GRAPHICS_SCREENSHOTS;
   if(name) await canvas.screenshot({path:name+'/garage-angle-1.png'});
@@ -1501,6 +1501,8 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     const {page}=ui;
     await ui.tap('.bottom-nav [data-page=business]');
     await ui.tap('[data-page=marketing]');
+    assert.ok(await page.evaluate(()=>document.querySelector('#marketing-title').getBoundingClientRect().top>=
+      document.querySelector('.clock-bar').getBoundingClientRect().bottom-1));
     await ui.tap('.marketing-builder > summary');
     const form=page.locator('#marketing-form');
     assert.equal(await form.locator('[name=city] option').count(),81);
@@ -1541,3 +1543,57 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     assert.equal(await page.getByRole('option',{name:'Reklam gideri',exact:true}).count(),1);
   });
 }
+
+test('v0.21 KTM inspection uses original geometry, damage and touch camera controls',async t=>{
+  const seed=garageFixture(2,1);
+  const bike=seed.branches[0].garage[0];
+  Object.assign(bike,{name:'KTM 1390 Super Duke R',year:2024,color:'#e86920',paintAccent:'#292b2e',
+    faults:['grenaj','ayna','sinyal']});
+  const ui=await open(t,390,844,seed);
+  const {page}=ui;
+  await ui.tap('.bottom-nav [data-page=garage]');
+  await ui.tap('#graphics-settings summary');
+  await page.selectOption('#graphics-form [name=quality]','medium');
+  await page.getByRole('button',{name:'Motosiklet detayı',exact:true}).first().tap();
+  const started=Date.now();
+  await ui.tap('#graphics-open-detail');
+  const canvas=page.locator('#graphics-detail-host canvas');
+  const supported=await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2'));
+  if (!supported) {
+    await page.waitForFunction(()=>document.querySelector('#graphics-detail-status')?.textContent.includes('Özgün 2D'));
+    assert.ok(await page.locator('#detail-image').isVisible());
+    return;
+  }
+  await page.waitForFunction(()=>document.querySelector('#graphics-detail-host canvas')?.dataset.originalModels==='1');
+  assert.equal(await canvas.getAttribute('data-damage'),'scratch,mirror,signal');
+  assert.match(await page.locator('#graphics-detail-status').innerText(),/Temsili 3D/);
+  t.diagnostic(`First visible KTM mount in ${Date.now()-started} ms`);
+  await canvas.scrollIntoViewIfNeeded();
+  if (process.env.MOTOR_3D_SCREENSHOTS) await canvas.screenshot({path:`${process.env.MOTOR_3D_SCREENSHOTS}/v021-ktm-ilk.png`,scale:'css'});
+  const before=await canvas.screenshot();
+  await ui.tap('[data-inspection-angle=side]');
+  await page.waitForTimeout(500);
+  assert.notDeepEqual(await canvas.screenshot(),before);
+  if (process.env.MOTOR_3D_SCREENSHOTS) await canvas.screenshot({path:`${process.env.MOTOR_3D_SCREENSHOTS}/v021-ktm-yan.png`,scale:'css'});
+  await ui.tap('#graphics-full-detail');
+  assert.equal(await page.locator('#graphics-full-detail').getAttribute('aria-pressed'),'true');
+  await ui.tap('#graphics-reset-detail');
+  if (process.env.GRAPHICS_CHROMIUM) {
+    await canvas.scrollIntoViewIfNeeded();
+    const session=await page.context().newCDPSession(page);
+    const box=await canvas.boundingBox();
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    const touch=(type,delta)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:
+      [{x:x-delta,y,id:1},{x:x+delta,y,id:2}]});
+    await touch('touchStart',14);
+    const zoomBefore=await canvas.screenshot();
+    for (const delta of [21,29,37,46,55,63]) await touch('touchMove',delta);
+    await touch('touchEnd',0);
+    await page.waitForTimeout(450);
+    assert.notDeepEqual(await canvas.screenshot(),zoomBefore);
+    t.diagnostic((await canvas.getAttribute('data-measure')) ?? 'No stable sampling window');
+  }
+  await page.locator('#bike-detail form button').tap();
+  await page.locator('#bike-detail').waitFor({state:'hidden'});
+  assert.equal(await (await ui.state()).branches[0].garage[0].id,bike.id);
+});

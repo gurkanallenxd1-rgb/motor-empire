@@ -5,12 +5,14 @@ import { OrbitControls,RoomEnvironment } from './vendor/addons.mjs';
 import { createAssets,DISPLAY_PLINTH,spriteTexture } from './assets.mjs?v=0.17.0.1';
 import { initialQuality,qualityProfile,worldBays } from './config.mjs?v=0.17.0.1';
 import { buildWorkshop } from './garage.mjs?v=0.17.0.1';
-import { motorcycleAsset } from './registry.mjs?v=0.17.0.1';
+import { createMotorcycles } from './motorcycles.mjs?v=0.21';
+import { applyVisualDamage } from './visual-damage.mjs?v=0.21';
+import { motorcycleAsset } from './registry.mjs?v=0.21';
 import { modelOf } from '../bikes.mjs?v=0.16.1';
 import { loadSprite,spriteKey } from '../sprite.mjs?v=0.16.1';
 
 const offset = new T.Vector3(15,17,21);
-const inspectOffset = new T.Vector3(2.6,1.5,3.4);
+const inspectOffset = new T.Vector3(1.9,1.05,2.04);
 
 export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) {
   const context = canvas.getContext('webgl2',{alpha:false,antialias:settings.aa,powerPreference:'low-power'});
@@ -46,6 +48,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   controls.zoomSpeed=.9;
   controls.enablePan=!inspection;
   const assets=createAssets(renderer);
+  const motorcycles=createMotorcycles();
   const workshop=inspection?null:buildWorkshop(scene);
   const stock=new T.Group();
   const rows=new Map();
@@ -122,7 +125,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     callbacks.profile?.({...profile,detail,environment,auto:settings.quality==='auto',fps:settings.fps,aa:settings.aa});
     for (const root of rows.values()) {
       const lod=root.userData.lod;
-      if (lod) lod.levels[1].distance=profile.lod;
+      if (lod) lod.levels[1].distance=profile.lod*(root.userData.original ? 2.8 : 1);
     }
     renderer.shadowMap.needsUpdate=true;
     canvas.dataset.quality=profile.name;
@@ -224,7 +227,27 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   }
 
   function mountBike(bike,root) {
-    const url=motorcycleAsset(modelOf(bike)?.id,bike.year,bike.color,bike.paintAccent);
+    const id=modelOf(bike)?.id;
+    const original=motorcycles.acquire(id,bike);
+    if (original) {
+      root.userData.original=original.root;
+      root.userData.release=original.release;
+      root.add(original.root);
+      if (!inspection) {
+        const lod=new T.LOD();
+        lod.addLevel(original.root,0);
+        const distant=new T.Group();
+        fallback(bike,distant);
+        lod.addLevel(distant,profile.lod*2.8);
+        root.userData.lod=lod;
+        root.userData.fallback=false;
+        root.add(lod);
+        root.userData.release=()=>{original.release();distant.userData.release?.();};
+      }
+      if (inspection) callbacks.model?.();
+      return;
+    }
+    const url=motorcycleAsset(id,bike.year,bike.color,bike.paintAccent);
     if (!url) {fallback(bike,root);return;}
     const handle=assets.acquire(new URL(url,import.meta.url).href);
     root.userData.release=handle.release;
@@ -272,10 +295,15 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
         mountBike(bike,root);
       }
       root.userData.bike=bike;
+      if (root.userData.original) {
+        const damage=applyVisualDamage(root.userData.original,bike);
+        if (inspection) canvas.dataset.damage=damage;
+      }
       root.userData.zone=zone;
       root.position.set(x,inspection?0:bay.index<3?.466:.109,z);
     }
     canvas.dataset.visibleBikes=String(rows.size);
+    canvas.dataset.originalModels=String([...rows.values()].filter(row=>row.userData.original).length);
     countFallbacks();
     renderer.shadowMap.needsUpdate=true;invalidate();
   }
@@ -358,6 +386,10 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     cameraState:()=>({eye:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target),
       hidden:workshop?.hiddenWalls()??[]}),
     reset:()=>reset(true),
+    view(angle){
+      const angles={front:[2.7,.61,0],side:[0,.58,2.88],rear:[-2.7,.68,0]};
+      if (inspection && angles[angle]) moveTo(new T.Vector3(0,.66,0),new T.Vector3(...angles[angle]),true);
+    },
     metrics:()=>({width:canvas.width,height:canvas.height,surface:workshop?.textureSize(),
       shadow:renderer.shadowMap.enabled?sun.shadow.mapSize.x:0,reflection:scene.environmentIntensity,
       environment:Boolean(scene.environment),environmentSize:envSize,

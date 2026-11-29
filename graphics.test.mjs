@@ -112,3 +112,44 @@ test('iOS selection and callout rules apply specifically to the WebGL canvas',as
     assert.ok(canvasRule.includes(declaration),declaration);
   }
 });
+
+test('ten representative meshes respect catalog years and share bounded resources until final release',async()=>{
+  const {BIKE_GEOMETRIES}=await import('./graphics/motorcycle-specs.mjs');
+  const {representativeMotorcycle}=await import('./graphics/registry.mjs');
+  const {createMotorcycles}=await import('./graphics/motorcycles.mjs');
+  const {applyVisualDamage}=await import('./graphics/visual-damage.mjs');
+  assert.equal(Object.keys(BIKE_GEOMETRIES).length,10);
+  const library=createMotorcycles();
+  for (const [id,spec] of Object.entries(BIKE_GEOMETRIES)) {
+    const model=catalog.find(row=>row.id===id);
+    assert.ok(spec.year>=model.firstYear && spec.year<=model.lastYear,id);
+    assert.equal(representativeMotorcycle(id,spec.year),true);
+    assert.equal(representativeMotorcycle(id,spec.year-1),false);
+    assert.equal(library.acquire(id,{year:spec.year-1}),null);
+    const bike={year:spec.year,color:'#e86920',faults:['grenaj','ayna','sinyal']};
+    const first=library.acquire(id,bike),second=library.acquire(id,bike);
+    let triangles=0;
+    for (const [index,mesh] of first.root.children.entries()) {
+      assert.equal(mesh.geometry,second.root.children[index].geometry);
+      assert.equal(mesh.material,second.root.children[index].material);
+      triangles+=mesh.geometry.index.count/3;
+    }
+    assert.ok(triangles<8000,id);
+    assert.ok(first.root.children.length<24,id);
+    assert.equal(applyVisualDamage(first.root,bike),'scratch,mirror,signal');
+    assert.equal(first.root.children.find(part=>part.name==='scratch-1').visible,true);
+    assert.equal(first.root.children.find(part=>part.name==='mirror-1').visible,false);
+    assert.equal(applyVisualDamage(first.root,{...bike,faults:[],damageHistory:['grenaj','ayna']}),'');
+    assert.equal(first.root.children.find(part=>part.name==='mirror-1').visible,true);
+    assert.equal(first.root.children.find(part=>part.name==='scratch-1').visible,false);
+    const mesh=first.root.children[0];
+    let freed=0;
+    mesh.geometry.addEventListener('dispose',()=>freed++);
+    mesh.material.addEventListener('dispose',()=>freed++);
+    first.release();
+    first.release();
+    assert.equal(freed,0);
+    second.release();
+    assert.equal(freed,2);
+  }
+});
