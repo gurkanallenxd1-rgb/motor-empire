@@ -1,6 +1,6 @@
 # 2D görsel çalışması · devralma kaydı
 
-Grup 1–4 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
+Grup 1–5 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
 
 ## Grup 1
 
@@ -106,26 +106,26 @@ Grup 1–4 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 �
 
 | Model ve yıl | Durum |
 | --- | --- |
-| Honda CB 125F 2016 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Honda CB 125F 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Bajaj Pulsar NS 200 2015 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Yamaha YBR 125 2009 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Suzuki GN 125 2005 | Kaynak aday arşivde, görsel denetim bekliyor |
-| TVS Apache RTR 160 2016 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Mondial Drift L 2016 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Honda CBR 125R 2011 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Yamaha Delight 125 2018 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Bajaj Dominar 400 2019 | Kaynak aday arşivde, görsel denetim bekliyor |
-| RKS Arome 125 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Kawasaki Ninja 250 2013 | Kaynak aday arşivde, görsel denetim bekliyor |
-| BMW G310R 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| BMW G310GS 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Aprilia RS 125 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Aprilia Tuono 660 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Triumph Trident 660 2021 | Kaynak görsel eksik |
-| Harley-Davidson Iron 883 2016 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Harley-Davidson Sportster S 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
-| Royal Enfield Classic 350 2021 | Kaynak görsel eksik |
+| Honda CB 125F 2016 | Yayımlandı |
+| Honda CB 125F 2021 | Yayımlandı |
+| Bajaj Pulsar NS 200 2015 | Yayımlandı |
+| Yamaha YBR 125 2009 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Suzuki GN 125 2005 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| TVS Apache RTR 160 2016 | Yayımlandı |
+| Mondial Drift L 2016 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Honda CBR 125R 2011 | Yayımlandı |
+| Yamaha Delight 125 2018 | Yayımlandı |
+| Bajaj Dominar 400 2019 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| RKS Arome 125 2021 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| Kawasaki Ninja 250 2013 | Yayımlandı |
+| BMW G310R 2021 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| BMW G310GS 2021 | Yayımlandı |
+| Aprilia RS 125 2021 | Yayımlandı |
+| Aprilia Tuono 660 2021 | Yayımlandı |
+| Triumph Trident 660 2021 | Yayımlandı |
+| Harley-Davidson Iron 883 2016 | Yayımlandı |
+| Harley-Davidson Sportster S 2021 | Yayımlandı |
+| Royal Enfield Classic 350 2021 | Yayımlandı |
 
 ## Grup 6
 
@@ -135,14 +135,14 @@ Grup 1–4 özel test sitesine aktarıldı. Hayabusa önceki pilotta, KTM 1390 �
 | CFMoto 250SR 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
 | CFMoto 450NK 2023 | Kaynak aday arşivde, görsel denetim bekliyor |
 | CFMoto 450SR 2023 | Kaynak aday arşivde, görsel denetim bekliyor |
-| CFMoto 650NK 2021 | Kaynak görsel eksik |
+| CFMoto 650NK 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
 | CFMoto 675SR-R 2025 | Kaynak aday arşivde, görsel denetim bekliyor |
 | CFMoto 800NK 2023 | Kaynak aday arşivde, görsel denetim bekliyor |
-| RKS Freccia 150 2022 | Kaynak görsel eksik |
-| Mondial 125 UAG 2015 | Kaynak görsel eksik |
-| Kuba Bluebird 125 2022 | Kaynak görsel eksik |
-| Benelli TNT 125 2018 | Kaynak görsel eksik |
-| Vespa Primavera 125 2021 | Kaynak görsel eksik |
-| Vespa Primavera 125 2024 | Kaynak görsel eksik |
+| RKS Freccia 150 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
+| Mondial 125 UAG 2015 | Kaynak aday arşivde, görsel denetim bekliyor |
+| Kuba Bluebird 125 2022 | Kaynak aday arşivde, görsel denetim bekliyor |
+| Benelli TNT 125 2018 | Kaynak aday arşivde, görsel denetim bekliyor |
+| Vespa Primavera 125 2021 | Kaynak aday arşivde, görsel denetim bekliyor |
+| Vespa Primavera 125 2024 | Kaynak aday arşivde, görsel denetim bekliyor |
 
 Çalışma kopyaları `tools/2d-recovery` altında. Tam PNG dosyaları çalışma alanındaki `motor2d-review/work` klasöründe. Aday dosyalar yalnızca denetimden sonra oyun çizicisine alınır.
