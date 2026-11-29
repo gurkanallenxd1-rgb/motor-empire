@@ -1,5 +1,12 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21
+
+- On katalog varyantı için özgün temsili 3D motosiklet, stok ve ilan detayından inceleme, kamera açıları ve tam ekran.
+- 10 bölmeli prototipte stok eşlemesi, paylaşılan geometri ve malzeme, mesafeye göre 2D çizim, aktif hasara göre çizik ve parça görünürlüğü.
+- Pazarlama Merkezi’nde atfedilen getiri etiketi, ölçülmeyen ek kâr açıklaması ve sabit zaman çubuğuna göre kaydırma payı.
+- [Test raporu, mobil görüntüler ve fiziksel cihaz kapsamı](docs/v021-report.md)
+
 ## v0.20
 
 - Pazarlama Merkezi yedi reklam kanalı, beş satış indirimi, hedefleme, bütçe tahmini, kampanya denetimi ve 7/30/90 günlük grafik sunar.

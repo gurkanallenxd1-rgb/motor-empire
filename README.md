@@ -1,4 +1,4 @@
-# MOTOR EMPIRE v0.20
+# MOTOR EMPIRE v0.21
 
 MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motosiklet işletme oyunudur. HTML, CSS, JavaScript ES modülleri ve Canvas 2D kullanır. Oyun yerelde çalışırken hesap, sunucu API'si veya derleme gerektirmez.
 
@@ -16,11 +16,11 @@ Tarayıcıda [localhost:8000](http://localhost:8000/) adresini aç. Aynı kaydı
 
 ## Deneysel 3D garaj
 
-Garaj ekranında **Garaj grafik ayarları → Deneysel 3D Garaj** yolunu kullan. Prototip 10 bölmeli şubelerde çalışır. Diğer şubeler ve WebGL 2 desteklemeyen cihazlar 2D garajı kullanır. Grafik ayarları oyun kaydından bağımsızdır. Mevcut motosiklet görselleri üç hedef varyant dahil stokta gösterilir. Lisanslı 3D motosiklet modelleri henüz pakette bulunmuyor.
+Garaj ekranında **Garaj grafik ayarları → Deneysel 3D Garaj** yolunu kullan. Prototip 10 bölmeli şubelerde çalışır. Diğer şubeler ve WebGL 2 desteklemeyen cihazlar 2D garajı kullanır. Grafik ayarları oyun kaydından bağımsızdır. On desteklenen model ve yıl için proje içinde üretilen temsili 3D geometri yüklenir. Diğer varyantlar özgün 2D görselleriyle gösterilir.
 
-Sahne içinde tek parmakla döndür, iki parmakla yakınlaştır veya kaydır. Yakın duvarlar gerektiğinde görüşten çıkar. **Kamerayı sıfırla** başlangıç açısını getirir. Grafik ayarları etkin profilin çözünürlük, doku, gölge, yansıma ve FPS sınırını gösterir.
+Desteklenen motosikletin stok veya ilan detayında **3D İncele** ile ön, yan, arka ve tam ekran görünümlerini aç. Tek parmakla döndür, iki parmakla yakınlaştır. Garaj sahnesinde iki parmakla kaydırabilirsin. Yakın duvarlar gerektiğinde görüşten çıkar. **Kamerayı sıfırla** başlangıç açısını getirir. Grafik ayarları etkin profilin çözünürlük, doku, gölge, yansıma ve FPS sınırını gösterir.
 
-Yerel Three.js ve Basis dosyaları statik olarak sunulur. Testte kullanılan özgün UASTC doku ve aday varlık lisansları belgelenmiştir. [Grafik mimarisi](GRAPHICS_ARCHITECTURE.md) · [Lisanslar](ASSET_LICENSES.md) · [Gereksinim denetimi](docs/v017-audit.md)
+Yerel Three.js ve Basis dosyaları statik olarak sunulur. Testte kullanılan özgün UASTC doku ve aday varlık lisansları belgelenmiştir. [Grafik mimarisi](GRAPHICS_ARCHITECTURE.md) · [Lisanslar](ASSET_LICENSES.md) · [v0.21 raporu ve görüntüler](docs/v021-report.md)
 
 ## Oynama
 

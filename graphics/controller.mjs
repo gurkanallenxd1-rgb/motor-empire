@@ -1,5 +1,5 @@
 import { graphicsOptions,prototypeAllowed,readGraphics,writeGraphics } from './config.mjs?v=0.17.0.1';
-import { motorcycleAsset } from './registry.mjs?v=0.17.0.1';
+import { motorcycleAsset,representativeMotorcycle } from './registry.mjs?v=0.21';
 
 const levelNames={low:'Düşük',medium:'Orta',high:'Yüksek',ultra:'Ultra'};
 
@@ -21,6 +21,7 @@ export function createGraphicsController({byId,select,refresh}) {
   let settings=readGraphics(storage);
   let garage;
   let detail;
+  let selected;
   let engine;
   let requested=0;
   let detailRequest=0;
@@ -83,13 +84,13 @@ export function createGraphicsController({byId,select,refresh}) {
   }
 
   function module() {
-    engine ??= import('./renderer.mjs?v=0.17.0.1').catch(error=>{engine=null;throw error;});
+    engine ??= import('./renderer.mjs?v=0.21').catch(error=>{engine=null;throw error;});
     return engine;
   }
 
   function show(parking,capacity,branch) {
     visible=true;
-    const items=JSON.stringify(parking.map(({bike,bay,zone})=>[bike.id,bike.stage,bike.color,bike.paintAccent,bay.index,zone]));
+    const items=JSON.stringify(parking.map(({bike,bay,zone})=>[bike.id,bike.stage,bike.color,bike.paintAccent,bike.faults,bay.index,zone]));
     const changed=last?.branch!==branch || last?.items!==items;
     last={parking,capacity,branch,items};
     if (!prototypeAllowed(settings,capacity)) {
@@ -149,19 +150,43 @@ export function createGraphicsController({byId,select,refresh}) {
   });
   byId('graphics-reset-camera').addEventListener('click',()=>garage?.reset());
   byId('graphics-reset-detail').addEventListener('click',()=>detail?.reset());
+  byId('graphics-detail').addEventListener('click',event=>{
+    const angle=event.target.closest('[data-inspection-angle]')?.dataset.inspectionAngle;
+    if (angle) detail?.view(angle);
+  });
+  const detailDialog=byId('bike-detail');
+  const detailToggle=byId('graphics-full-detail');
+  const inspectButton=byId('graphics-open-detail');
+  function expand(value) {
+    detailDialog.classList.toggle('inspection-expanded',value);
+    detailToggle.setAttribute('aria-pressed',String(value));
+    detailToggle.textContent=value?'Tam ekrandan çık':'Tam ekran';
+  }
+  detailToggle.addEventListener('click',()=>expand(!detailDialog.classList.contains('inspection-expanded')));
+  inspectButton.addEventListener('click',()=>{
+    if (selected && !detail) inspect(selected.bike,selected.model,true);
+  });
   byId('bike-detail').addEventListener('close',()=>{
     detailRequest++;
+    selected=undefined;
     detail?.dispose();detail=undefined;
+    expand(false);
     byId('graphics-detail').hidden=true;
     garage?.active(true);
   });
   function inspect(bike,model,requested3d) {
+    selected={bike,model};
     const statusNode=byId('graphics-detail-status');
+    const path=motorcycleAsset(model?.id,bike.year,bike.color,bike.paintAccent);
+    const originalModel=representativeMotorcycle(model?.id,bike.year);
+    const available=Boolean(path || originalModel);
+    inspectButton.hidden=!available;
+    inspectButton.disabled=false;
     statusNode.hidden=!requested3d;
     if (!requested3d) return;
-    const path=motorcycleAsset(model?.id,bike.year,bike.color,bike.paintAccent);
-    statusNode.textContent=path ? '3D model yükleniyor…' : 'Bu varyant için doğrulanmış 3D model yok. Özgün 2D görsel gösteriliyor.';
-    if (!path) return;
+    statusNode.textContent=available ? '3D model yükleniyor…' : 'Bu varyant için doğrulanmış 3D model yok. Özgün 2D görsel gösteriliyor.';
+    if (!available) return;
+    inspectButton.disabled=true;
     const token=++detailRequest;
     module().then(({createRenderer})=>{
       if (token!==detailRequest || !byId('bike-detail').open) return;
@@ -170,15 +195,23 @@ export function createGraphicsController({byId,select,refresh}) {
       const canvas=document.createElement('canvas');
       byId('graphics-detail-host').replaceChildren(canvas);
       const original=byId('detail-image');
-      detail=createRenderer(canvas,settings,{status:value=>{
+      detail=createRenderer(canvas,{...settings,quality:settings.quality==='auto'?'low':settings.quality,meter:true},{measure:value=>{canvas.dataset.measure=JSON.stringify(value);},status:value=>{
         if (value==='ready') return;
         original.hidden=false;
         container.hidden=true;
         statusNode.textContent='WebGL kullanılamıyor. Özgün 2D görsel açık.';
+        inspectButton.disabled=false;
+        detail=undefined;
+        expand(false);
+        garage?.active(true);
       },model:()=>{
         original.hidden=true;
-        statusNode.textContent='Deneysel 3D inceleme · Görsel hasar henüz işlenmiyor.';
+        inspectButton.hidden=true;
+        statusNode.textContent=originalModel?'Temsili 3D model · Görünüm üretici ölçümünden türetilmemiştir.':'3D inceleme';
       },modelFallback:()=>{
+        detail?.dispose();
+        detail=undefined;
+        inspectButton.disabled=false;
         container.hidden=true;
         statusNode.textContent='3D model yüklenemedi. Özgün 2D görsel açık.';
         garage?.active(true);
@@ -188,8 +221,18 @@ export function createGraphicsController({byId,select,refresh}) {
     }).catch(()=>{
       if (token!==detailRequest) return;
       byId('graphics-detail').hidden=true;
+      inspectButton.disabled=false;
+      garage?.active(true);
       statusNode.textContent='3D inceleme başlatılamadı. Özgün 2D görsel açık.';
     });
   }
-  return {show,inspect,leave(){visible=false;if(garage||loading)stop();}};
+  function refreshInspection(bikes) {
+    if (!detail || !selected?.bike.stage) return;
+    const current=bikes.find(bike=>bike.id===selected.bike.id);
+    if (!current) {detailDialog.close();return;}
+    if ((selected.bike.faults ?? []).join(',')===(current.faults ?? []).join(',')) return;
+    selected.bike=current;
+    detail.update([{bike:current,bay:{index:0},zone:'gallery'}]);
+  }
+  return {show,inspect,refreshInspection,leave(){visible=false;if(garage||loading)stop();}};
 }

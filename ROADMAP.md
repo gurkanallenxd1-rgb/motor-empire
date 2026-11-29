@@ -21,6 +21,7 @@
 | v0.18.4 | Ortak ticari karar çekirdeği ve rakip operasyon özeti |
 | v0.19 | Şube bazında görev ve kadro takibi, İtibar Merkezi’nde müşteri geçmişi |
 | v0.20 | Pazarlama Merkezi, il ve şube hedefli reklam, satış kampanyaları ve rakip reklamları |
+| v0.21 | On temsili 3D motosiklet, stokla eşlenen galeri, 360° inceleme ve ilk görsel hasar eşlemeleri |
 
 Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bulunur.
 
@@ -34,4 +35,4 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 6. Android ve iOS uygulamaları.
 7. Tam kapsamlı 3D grafik geliştirmeleri.
 
-Lisanslı gerçek 3D motosikletler, ek garaj seviyeleri ve görsel hasar sonraki grafik kapsamındadır. [v0.18.4 eşit ekonomik rekabet raporu](docs/v0184-report.md)
+Üretici doğruluğunda lisanslı motosikletler, ek model yılları, diğer garaj boyutları ve ayrıntılı görsel hasar sonraki grafik kapsamındadır. [v0.18.4 eşit ekonomik rekabet raporu](docs/v0184-report.md)
