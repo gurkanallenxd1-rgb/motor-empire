@@ -4,13 +4,13 @@ MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motos
 
 v0.21 2D incelemesi için [önce/sonra test sitesi](https://motor-empire-v021-2d-inceleme.affablerosemary16.chatgpt.site) ve [Grup 1](docs/v021-2d-grup-01.md) ve [Grup 2](docs/v021-2d-grup-02.md) kaynakları kullanılabilir.
 
-Üçüncü beş kasa düzeltmesiyle 94 modele ait 108 model/yıl görünümü hazır. Son beş görünüm kullanıcı onayı bekliyor. Düzeltme sırasındaki altı aday ve KTM 1390 özgün çizimleriyle çalışıyor. [Düzeltme özeti](docs/v021-2d-duzeltme-03.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
+114 yeni model/yıl çizimi ve özgün KTM 1390 ile 115 kasa görünümü tamamlandı. [Sonuç raporu](docs/v021-2d-sonuc.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
 
-Grup 5’te 14 yeni görünüm hazırlandı. Altı adayın yerine önceki çizimler korunuyor. [Grup 5](docs/v021-2d-grup-05.md)
+Grup 5’te 14 yeni görünüm hazırlandı. Bu aşamada altı aday için önceki çizimler korundu. [Grup 5](docs/v021-2d-grup-05.md)
 
-Grup 4’te incelenen 20 adaydan 15’i hazırlandı. Beş modelde önceki çizim korunuyor. [Grup 4](docs/v021-2d-grup-04.md)
+Grup 4’te incelenen 20 adaydan 15’i hazırlandı. Bu aşamada beş model için önceki çizimler korundu. [Grup 4](docs/v021-2d-grup-04.md)
 
-Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Üç mekanik uyumsuzluk için önceki çizim korunuyor. [Grup 3](docs/v021-2d-grup-03.md) · [115 görünümün devralma envanteri](docs/v021-2d-devralma.md)
+Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Bu aşamada üç mekanik uyumsuzluk nedeniyle önceki çizimler korundu. [Grup 3](docs/v021-2d-grup-03.md) · [115 görünümün devralma envanteri](docs/v021-2d-devralma.md)
 
 ## Yerelde çalıştırma
 

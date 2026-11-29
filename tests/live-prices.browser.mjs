@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21-2d-09');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21-2d-10');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1564,6 +1564,9 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
         ['RKS Arome 125',2021],
         ['BMW G310R',2021],
         ['CFMoto 250NK',2022],
+        ['CFMoto 650NK',2021], ['CFMoto 800NK',2023],
+        ['RKS Freccia 150',2022], ['Mondial 125 UAG',2015],
+        ['Kuba Bluebird 125',2022], ['Benelli TNT 125',2018],
       ];
       const pixels = image=> image.getContext('2d').getImageData(0,0,640,480).data;
       const rendered = [];

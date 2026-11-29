@@ -1,6 +1,6 @@
 # 2D görsel çalışması · devralma kaydı
 
-Grup 1–6 ile üç kasa düzeltme grubu toplam 108 görünüm içeriyor. Önceki 103 görünüm onaylı. Son beş görünüm incelemede, altı aday düzeltme bekliyor. [İlk grup](v021-2d-duzeltme-01.md) · [İkinci grup](v021-2d-duzeltme-02.md) · [Üçüncü grup](v021-2d-duzeltme-03.md) Hayabusa önceki pilotta, KTM 1390 özgün görseliyle korunuyor. Bu liste çizime atanmış örnek kasa yılını gösterir.
+115 model/yıl görünümü doğrulandı. 114 pilot çizimi ve KTM 1390 için özgün çizim kullanılıyor. Bu liste çizime atanmış örnek kasa yılını gösterir. [Sonuç raporu](v021-2d-sonuc.md)
 
 ## Önceki pilot ve kalite referansı
 
@@ -119,13 +119,13 @@ Grup 1–6 ile üç kasa düzeltme grubu toplam 108 görünüm içeriyor. Öncek
 | Yamaha YBR 125 2009 | Yayımlandı |
 | Suzuki GN 125 2005 | Yayımlandı |
 | TVS Apache RTR 160 2016 | Yayımlandı |
-| Mondial Drift L 2016 | Üçüncü kasa düzeltmesi, kullanıcı onayı bekliyor |
+| Mondial Drift L 2016 | Üçüncü kasa düzeltmesi tamamlandı |
 | Honda CBR 125R 2011 | Yayımlandı |
 | Yamaha Delight 125 2018 | Yayımlandı |
-| Bajaj Dominar 400 2019 | Üçüncü kasa düzeltmesi, kullanıcı onayı bekliyor |
-| RKS Arome 125 2021 | Üçüncü kasa düzeltmesi, kullanıcı onayı bekliyor |
+| Bajaj Dominar 400 2019 | Üçüncü kasa düzeltmesi tamamlandı |
+| RKS Arome 125 2021 | Üçüncü kasa düzeltmesi tamamlandı |
 | Kawasaki Ninja 250 2013 | Yayımlandı |
-| BMW G310R 2021 | Üçüncü kasa düzeltmesi, kullanıcı onayı bekliyor |
+| BMW G310R 2021 | Üçüncü kasa düzeltmesi tamamlandı |
 | BMW G310GS 2021 | Yayımlandı |
 | Aprilia RS 125 2021 | Yayımlandı |
 | Aprilia Tuono 660 2021 | Yayımlandı |
@@ -138,17 +138,17 @@ Grup 1–6 ile üç kasa düzeltme grubu toplam 108 görünüm içeriyor. Öncek
 
 | Model ve yıl | Durum |
 | --- | --- |
-| CFMoto 250NK 2022 | Üçüncü kasa düzeltmesi, kullanıcı onayı bekliyor |
+| CFMoto 250NK 2022 | Üçüncü kasa düzeltmesi tamamlandı |
 | CFMoto 250SR 2022 | Yayımlandı |
 | CFMoto 450NK 2023 | Yayımlandı |
 | CFMoto 450SR 2023 | Yayımlandı |
-| CFMoto 650NK 2021 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| CFMoto 650NK 2021 | Son kasa düzeltmesi tamamlandı |
 | CFMoto 675SR-R 2025 | Yayımlandı |
-| CFMoto 800NK 2023 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| RKS Freccia 150 2022 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| Mondial 125 UAG 2015 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| Kuba Bluebird 125 2022 | Özgün görsel korunuyor, aday düzeltme bekliyor |
-| Benelli TNT 125 2018 | Özgün görsel korunuyor, aday düzeltme bekliyor |
+| CFMoto 800NK 2023 | Son kasa düzeltmesi tamamlandı |
+| RKS Freccia 150 2022 | Son kasa düzeltmesi tamamlandı |
+| Mondial 125 UAG 2015 | Son kasa düzeltmesi tamamlandı |
+| Kuba Bluebird 125 2022 | Son kasa düzeltmesi tamamlandı |
+| Benelli TNT 125 2018 | Son kasa düzeltmesi tamamlandı |
 | Vespa Primavera 125 2021 | Yayımlandı |
 | Vespa Primavera 125 2024 | Yayımlandı |
 
