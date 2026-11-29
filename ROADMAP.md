@@ -26,9 +26,9 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
-BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
+BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. Yerel kasa kanıtı açık 88 aynı gövde adayı kaldı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
 
-52 ek yıl Türkiye katalog varyantı üzerinden eşleşti. Aynı dış gövde gruplarında Türkiye kanıtı açık 110 yıl kaldı. [Yerel eşleştirme denetimi](docs/v0211-turkiye-2d.md)
+52 ek yıl Türkiye katalog varyantı üzerinden eşleşti. İlk yerel denetim, aynı dış gövde gruplarında 110 açık yıl belirledi. [Yerel eşleştirme denetimi](docs/v0211-turkiye-2d.md)
 
 Belgelenmiş aynı kasadaki 49 yıl mevcut çizimlerle eşleşir. Kalan yılların kasa kaynakları ve açık kontroller envanterde takip edilir. [Kasa envanteri](docs/v0211-kasa-envanteri.md)
 
