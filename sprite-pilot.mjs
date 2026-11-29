@@ -128,8 +128,13 @@ export function pilotSpriteFor(modelId,year) {
   return {base:`${stem}.webp`,mask:`${stem}-mask.webp`};
 }
 
-// Turkish catalogue matches and supporting sources are recorded in docs/v0211-turkiye-2d.md.
+// Turkish catalogue sources are in docs/v0211-turkiye-2d.md and docs/v0211-bmw-kawasaki-ktm.md.
 const turkishPilotRanges = [
+  ['bmw-f900r',2021,2024,2020],
+  ['bmw-m1000rr',2024,2024,2023],
+  ['bmw-r1300gs',2025,2025,2024],
+  ['bmw-s1000r',2023,2024,2021],
+  ['bmw-s1000rr',2023,2023,2024],
   ['ducati-diavel',2024,2025,2023],
   ['ducati-panigale-v2',2024,2024,2020],
   ['honda-adv350',2024,2024,2022],
@@ -141,6 +146,16 @@ const turkishPilotRanges = [
   ['honda-cbr650r',2020,2020,2019],
   ['honda-forza250',2019,2020,2018],
   ['honda-nc750x',2023,2024,2021],
+  ['kawasaki-ninja400',2019,2019,2018],
+  ['kawasaki-ninja400',2023,2023,2018],
+  ['kawasaki-zx10r',2023,2024,2021],
+  ['kawasaki-zx6r',2025,2025,2024],
+  ['ktm-duke125',2018,2018,2017],
+  ['ktm-duke125',2020,2020,2017],
+  ['ktm-duke125',2022,2023,2017],
+  ['ktm-rc125',2018,2018,2017],
+  ['ktm-rc125',2020,2020,2017],
+  ['ktm-rc390',2023,2024,2022],
   ['suzuki-hayabusa',2022,2023,2024],
   ['triumph-street-triple765',2024,2025,2023],
   ['triumph-trident660',2024,2024,2021],
