@@ -128,14 +128,47 @@ export function pilotSpriteFor(modelId,year) {
   return {base:`${stem}.webp`,mask:`${stem}-mask.webp`};
 }
 
+// Turkish catalogue matches and supporting sources are recorded in docs/v0211-turkiye-2d.md.
+const turkishPilotRanges = [
+  ['ducati-diavel',2024,2025,2023],
+  ['ducati-panigale-v2',2024,2024,2020],
+  ['honda-adv350',2024,2024,2022],
+  ['honda-africa-twin',2023,2023,2020],
+  ['honda-cb250r',2019,2020,2018],
+  ['honda-cb650r',2020,2020,2019],
+  ['honda-cbr125r',2012,2017,2011],
+  ['honda-cbr250r',2012,2013,2011],
+  ['honda-cbr650r',2020,2020,2019],
+  ['honda-forza250',2019,2020,2018],
+  ['honda-nc750x',2023,2024,2021],
+  ['suzuki-hayabusa',2022,2023,2024],
+  ['triumph-street-triple765',2024,2025,2023],
+  ['triumph-trident660',2024,2024,2021],
+  ['yamaha-mt03',2022,2024,2020],
+  ['yamaha-mt10',2023,2024,2022],
+  ['yamaha-mt125',2021,2024,2020],
+  ['yamaha-mt125',2025,2025,2020],
+  ['yamaha-r1',2022,2022,2020],
+  ['yamaha-r1',2024,2024,2020],
+  ['yamaha-r6',2018,2020,2017],
+  ['yamaha-r7',2024,2024,2022],
+  ['yamaha-tenere700',2020,2023,2019],
+  ['yamaha-tracer9',2023,2024,2021],
+  ['yamaha-xmax250',2019,2022,2018],
+];
+
 // Keep the approved drawing for its own year. Only borrow a drawing from
 // an explicitly documented generation with a single approved source year.
 export function displayPilotSpriteFor(modelId,year) {
+  if (!Number.isInteger(year)) return null;
   const exact = pilotSpriteFor(modelId,year);
   if (exact) return exact;
   const generation = generationFor(modelId,year);
-  if (!generation) return null;
-  const matches = pilotModelYears.filter(([id,sourceYear])=>id===modelId
-    && sourceYear>=generation.firstYear && sourceYear<=generation.lastYear);
-  return matches.length===1 ? pilotSpriteFor(modelId,matches[0][1]) : null;
+  if (generation) {
+    const matches = pilotModelYears.filter(([id,sourceYear])=>id===modelId
+      && sourceYear>=generation.firstYear && sourceYear<=generation.lastYear);
+    if (matches.length===1) return pilotSpriteFor(modelId,matches[0][1]);
+  }
+  const local = turkishPilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
+  return local ? pilotSpriteFor(modelId,local[3]) : null;
 }

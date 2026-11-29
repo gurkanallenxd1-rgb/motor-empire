@@ -137,7 +137,7 @@ test('Duke 390 retains independent primary and secondary factory paint areas',as
   assert.deepEqual([...pixels.slice(8)], [40,43,48,255]);
 });
 
-test('v0.21.1 covers 49 additional catalog years within documented generations',async()=>{
+test('v0.21.1 preserves prior artwork and extends coverage only to verified Turkish variants',async()=>{
   const {catalog} = await import('./bikes.mjs');
   const {displayPilotSpriteFor,pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
   const expected = [
@@ -154,6 +154,42 @@ test('v0.21.1 covers 49 additional catalog years within documented generations',
   for (const [id,first,last,source] of expected)
     for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
   assert.equal(mapped.size,49);
+  const turkey = [
+    ['ducati-diavel',2024,2025,2023],
+    ['ducati-panigale-v2',2024,2024,2020],
+    ['honda-adv350',2024,2024,2022],
+    ['honda-africa-twin',2023,2023,2020],
+    ['honda-cb250r',2019,2020,2018],
+    ['honda-cb650r',2020,2020,2019],
+    ['honda-cbr125r',2012,2017,2011],
+    ['honda-cbr250r',2012,2013,2011],
+    ['honda-cbr650r',2020,2020,2019],
+    ['honda-forza250',2019,2020,2018],
+    ['honda-nc750x',2023,2024,2021],
+    ['suzuki-hayabusa',2022,2023,2024],
+    ['triumph-street-triple765',2024,2025,2023],
+    ['triumph-trident660',2024,2024,2021],
+    ['yamaha-mt03',2022,2024,2020],
+    ['yamaha-mt10',2023,2024,2022],
+    ['yamaha-mt125',2021,2024,2020],
+    ['yamaha-mt125',2025,2025,2020],
+    ['yamaha-r1',2022,2022,2020],
+    ['yamaha-r1',2024,2024,2020],
+    ['yamaha-r6',2018,2020,2017],
+    ['yamaha-r7',2024,2024,2022],
+    ['yamaha-tenere700',2020,2023,2019],
+    ['yamaha-tracer9',2023,2024,2021],
+    ['yamaha-xmax250',2019,2022,2018],
+];
+  for (const [id,first,last,source] of turkey)
+    for (let year=first;year<=last;year++) {
+      const key = `${id}:${year}`;
+      assert.equal(mapped.has(key),false,key);
+      assert.equal(pilotSpriteFor(id,year),null,key);
+      assert.ok(pilotSpriteFor(id,source),key);
+      mapped.set(key,source);
+    }
+  assert.equal(mapped.size,101);
   assert.equal(pilotModelYears.length,114);
   let checked=0;
   for (const model of catalog)

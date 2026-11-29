@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Türkiye katalog uyumu doğrulanan 52 model yılı mevcut çizimlere bağlandı. Grafik modülü URL’leri güncellendi. [Yerel eşleştirmeler](docs/v0211-turkiye-2d.md)
+
 - Belgelenmiş kasa aralıklarında mevcut 2D dosyaları 49 model yılına daha bağlandı. Piyasa Analizi ve satış bildirimleri ortak 2D çiziciyi kullanıyor.
 - Yeni grafik modülü adresleri v0.21.1 olarak sürümlendi. [Kapsama ve test raporu](docs/v0211-grafik-entegrasyonu.md)
 
