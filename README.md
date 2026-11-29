@@ -4,6 +4,8 @@ MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motos
 
 v0.21 2D incelemesi için [önce/sonra test sitesi](https://motor-empire-v021-2d-inceleme.affablerosemary16.chatgpt.site) ve [Grup 1](docs/v021-2d-grup-01.md) ve [Grup 2](docs/v021-2d-grup-02.md) kaynakları kullanılabilir.
 
+Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Üç mekanik uyumsuzluk için önceki çizim korunuyor. [Grup 3](docs/v021-2d-grup-03.md) · [115 görünümün devralma envanteri](docs/v021-2d-devralma.md)
+
 ## Yerelde çalıştırma
 
 Git ve Python 3 ile proje kökünden bir HTTP sunucusu başlat.

@@ -2,7 +2,7 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.16.1';
-import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-02';
+import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-03';
 
 export { spriteFor };
 
@@ -21,7 +21,7 @@ function loadImage(path) {
     const image = new Image();
     image.onload = ()=>resolve(image);
     image.onerror = reject;
-    image.src = new URL(`./assets/${path}?v=0.21-2d-02`,import.meta.url).href;
+    image.src = new URL(`./assets/${path}?v=0.21-2d-03`,import.meta.url).href;
   });
 }
 

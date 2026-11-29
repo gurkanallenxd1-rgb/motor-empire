@@ -56,26 +56,26 @@ Grup 1 ve 2 sitede. Hayabusa eski pilotta, KTM 1390 özgün görseliyle korunuyo
 
 | Model ve yıl | Devralma durumu |
 | --- | --- |
-| Ducati Panigale V2 2020 | Aday kurtarıldı, görsel denetim bekliyor |
-| Ducati Diavel 2023 | Aday kurtarıldı, görsel denetim bekliyor |
-| Ducati Multistrada 2021 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 125 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 200 2020 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 250 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 390 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 390 2023 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 790 2018 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 890 2021 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM Duke 990 2024 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM 1290 Super Duke R 2020 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM RC 125 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| KTM RC 390 2022 | Aday kurtarıldı, görsel denetim bekliyor |
-| Suzuki GSX-R125 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| Suzuki GSX-R600 2011 | Aday kurtarıldı, görsel denetim bekliyor |
-| Suzuki GSX-R750 2011 | Aday kurtarıldı, görsel denetim bekliyor |
-| Suzuki GSX-R1000 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| Suzuki GSX-S750 2017 | Aday kurtarıldı, görsel denetim bekliyor |
-| Suzuki V-Strom 650 2017 | Aday kurtarıldı, görsel denetim bekliyor |
+| Ducati Panigale V2 2020 | Yayımlandı |
+| Ducati Diavel 2023 | Yayımlandı |
+| Ducati Multistrada 2021 | Yayımlandı |
+| KTM Duke 125 2017 | Yayımlandı |
+| KTM Duke 200 2020 | Yayımlandı |
+| KTM Duke 250 2017 | Yayımlandı |
+| KTM Duke 390 2017 | Yayımlandı |
+| KTM Duke 390 2023 | Yayımlandı |
+| KTM Duke 790 2018 | Yayımlandı |
+| KTM Duke 890 2021 | Yayımlandı |
+| KTM Duke 990 2024 | Yayımlandı |
+| KTM 1290 Super Duke R 2020 | Özgün görsel korunuyor, mekanik ayrıntı düzeltmesi bekliyor |
+| KTM RC 125 2017 | Özgün görsel korunuyor, mekanik ayrıntı düzeltmesi bekliyor |
+| KTM RC 390 2022 | Yayımlandı |
+| Suzuki GSX-R125 2017 | Yayımlandı |
+| Suzuki GSX-R600 2011 | Özgün görsel korunuyor, mekanik ayrıntı düzeltmesi bekliyor |
+| Suzuki GSX-R750 2011 | Yayımlandı |
+| Suzuki GSX-R1000 2017 | Yayımlandı |
+| Suzuki GSX-S750 2017 | Yayımlandı |
+| Suzuki V-Strom 650 2017 | Yayımlandı |
 
 ## Grup 4
 
