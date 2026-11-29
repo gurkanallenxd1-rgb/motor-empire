@@ -1541,3 +1541,63 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     assert.equal(await page.getByRole('option',{name:'Reklam gideri',exact:true}).count(),1);
   });
 }
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`${width}×${height} WebKit renders the 2D pilot and repaints the body without changing transparency`,async t=>{
+    const bike = {...fixture,name:'Yamaha MT-07',year:2025,color:'#3564ba'};
+    const ui = await open(t,width,height,{...initial(),listings:[bike]});
+    await ui.market();
+    const thumbnail = ui.page.locator('.listing-row canvas').first();
+    await thumbnail.waitFor({state:'visible'});
+    assert.equal(await thumbnail.getAttribute('width'),'640');
+    await ui.row();
+    const detail = ui.page.locator('#listing-image');
+    await detail.waitFor({state:'visible'});
+    assert.equal(await detail.getAttribute('width'),'640');
+    const results = await ui.page.evaluate(async()=>{
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21-2d-pilot');
+      const models = [
+        ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
+        ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
+      ];
+      const pixels = image=> image.getContext('2d').getImageData(0,0,640,480).data;
+      const rendered = [];
+      for (const [name,year] of models) {
+        const {image,representative} = await loadSprite({name,year,color:'#ab2323'});
+        const other = await loadSprite({name,year,color:'#235dab'});
+        const a = pixels(image), b = pixels(other.image);
+        let changed=0, preserved=0, changedAlpha=0;
+        for (let i=0;i<a.length;i+=4) {
+          if (a[i+3]!==b[i+3]) changedAlpha++;
+          if (!a[i+3]) continue;
+          if (a[i]===b[i] && a[i+1]===b[i+1] && a[i+2]===b[i+2]) preserved++;
+          else changed++;
+        }
+        rendered.push({name,width:image.width,height:image.height,representative,changed,preserved,changedAlpha});
+      }
+      return rendered;
+    });
+    for (const row of results) {
+      assert.equal(row.width,640,row.name);
+      assert.equal(row.height,480,row.name);
+      assert.equal(row.representative,true,row.name);
+      assert.equal(row.changedAlpha,0,row.name);
+      assert.ok(row.changed>1000 && row.preserved>1000,row.name);
+    }
+  });
+}
+
+test('390px WebKit shows the 2D pilot in the garage and opens the same model in bike details',async t=>{
+  const seed = garageFixture(0,1);
+  const bike = seed.branches[0].garage[0];
+  Object.assign(bike,{name:'BMW S1000RR',year:2024,color:'#c93838',colorName:'Kırmızı'});
+  const ui = await open(t,390,844,seed);
+  await ui.tap('.bottom-nav [data-page=garage]');
+  await ui.page.locator('#garage-art').waitFor({state:'visible'});
+  await ui.page.waitForFunction(()=>performance.getEntriesByType('resource').some(entry=>
+    new URL(entry.name).pathname.endsWith('/2d-pilot/bmw-s1000rr-2024.webp')));
+  await ui.page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();
+  const detail = ui.page.locator('#detail-image');
+  await detail.waitFor({state:'visible'});
+  assert.equal(await detail.getAttribute('width'),'640');
+});

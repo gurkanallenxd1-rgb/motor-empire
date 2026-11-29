@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21 · 2D görsel pilotu
+
+v0.20 temelindeki inceleme dalında beş model/yıl için yerel WebP pilotu hazırlandı. KTM 1390 Super Duke R 2024 ve katalog dosyaları korunuyor. 3D motosiklet çalışması PR #42’de ayrı tutuluyor. Sonraki 2D varlık partisi görsel onay bekliyor. [Pilot raporu](docs/v021-2d-pilot.md)
+
 ## Sürüm ve çalışan sistemler
 
 Bu dalın sürümü **v0.20 Reklam ve Pazarlama Sistemi**. Temel sürüm [v0.19, PR #40](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/40), main `c9b2926`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.

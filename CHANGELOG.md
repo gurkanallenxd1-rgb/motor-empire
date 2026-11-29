@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21 · 2D pilotu (incelemede)
+
+- Beş model/yıl için yerel WebP ve kaporta boya maskesi eklendi. Mevcut katalog dosyaları özgün halleriyle korunuyor. [Önce/sonra karşılaştırması](docs/v021-2d-karsilastirma.webp)
+
 ## v0.20
 
 - Pazarlama Merkezi yedi reklam kanalı, beş satış indirimi, hedefleme, bütçe tahmini, kampanya denetimi ve 7/30/90 günlük grafik sunar.

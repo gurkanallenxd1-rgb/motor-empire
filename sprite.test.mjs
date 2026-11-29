@@ -81,3 +81,19 @@ test('adding the Easter egg cannot shift packed models into their neighbours’ 
   assert.deepEqual(atlasFor('vespa-primavera125').rect,[640,248,320,248]);
   assert.equal(atlasFor('ktm-super-duke1390'),null);
 });
+
+test('2D pilot uses the exact reviewed model years and keeps other years on existing assets',async()=>{
+  const {pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const models = [
+    ['yamaha-mt07',2025], ['yamaha-mt09',2024], ['bmw-s1000rr',2024],
+    ['suzuki-hayabusa',2024], ['kawasaki-ninja-h2',2024],
+  ];
+  for (const [id,year] of models) {
+    assert.deepEqual(pilotSpriteFor(id,year),{
+      base:`2d-pilot/${id}-${year}.webp`,mask:`2d-pilot/${id}-${year}-mask.webp`,
+    });
+    assert.equal(pilotSpriteFor(id,year-1),null);
+    assert.equal(pilotSpriteFor(id,year+1),null);
+  }
+  assert.equal(pilotSpriteFor('ktm-super-duke1390',2024),null);
+});

@@ -1,4 +1,6 @@
-# 3D varlık kaynakları ve lisanslar
+# Görsel varlık kaynakları ve lisanslar
+
+## 3D altyapı
 
 | Depodaki varlık | Kaynak ve lisans |
 | --- | --- |
@@ -28,3 +30,7 @@ Alternatif satıcı listeleri [Z900 TurboSquid](https://www.turbosquid.com/3d-mo
 ## Test varlığı
 
 `tests/fixtures/checker-basis.glb` bu depoda üretilen özgün iki renkli desen ve basit düzlem içerir. Üçüncü taraf model, görsel veya marka içermez. 32 × 32 UASTC doku ve altı mip seviyesi Basis Universal encoder 1.16.3 ile `tools/build-ktx2-fixture.py` kullanılarak üretildi. [Basis Universal kaynak ve lisansı](https://github.com/BinomialLLC/basis_universal)
+
+## v0.21 · 2D görsel pilotu
+
+`assets/2d-pilot/` altındaki beş temel çizim OpenAI görsel üretimiyle bu proje için üretildi. Depodaki KTM 1390 çizimi yalnızca açı, ışık ve kalite referansı olarak verildi. Beş boya maskesi pilot çıktıları üzerinde hazırlandı. Üretici kaynakları kasa tanıma ve görsel denetim için kullanıldı. Üretici fotoğrafı, indirilen üçüncü taraf varlık veya marka logosu dosyalara eklenmedi. Çıktı üzerindeki haklar yürürlükteki OpenAI şartlarına ve uygulanabilir hukuka tabidir. Üreticilerden gövde tasarımı veya marka kullanım izni alınmış değildir. [OpenAI kullanım şartları](https://openai.com/policies/terms-of-use/) · [Model kaynakları](docs/v021-2d-pilot.md)

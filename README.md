@@ -2,6 +2,8 @@
 
 MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motosiklet işletme oyunudur. HTML, CSS, JavaScript ES modülleri ve Canvas 2D kullanır. Oyun yerelde çalışırken hesap, sunucu API'si veya derleme gerektirmez.
 
+v0.21 2D inceleme dalında beş görselin karşılaştırması ve kaynakları [pilot raporunda](docs/v021-2d-pilot.md) yer alır.
+
 ## Yerelde çalıştırma
 
 Git ve Python 3 ile proje kökünden bir HTTP sunucusu başlat.

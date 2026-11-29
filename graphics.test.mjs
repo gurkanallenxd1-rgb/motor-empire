@@ -55,7 +55,11 @@ test('original 2D catalogue and every previously tracked graphic asset match the
       file.isDirectory() ? entries(prefix+'/'+file.name) : [prefix+'/'+file.name]));
     return nested.flat();
   }
-  assert.deepEqual((await entries('assets')).sort(),Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/')).sort());
+  const pilot = ['yamaha-mt07-2025','yamaha-mt09-2024','bmw-s1000rr-2024',
+    'suzuki-hayabusa-2024','kawasaki-ninja-h2-2024'];
+  const allowed = pilot.flatMap(stem=>[`assets/2d-pilot/${stem}.webp`,`assets/2d-pilot/${stem}-mask.webp`]);
+  const protectedAssets = Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/'));
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed].sort());
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);

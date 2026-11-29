@@ -24,6 +24,10 @@
 
 Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bulunur.
 
+## v0.21 · 2D görsel planı
+
+- Beş modelin önce/sonra karşılaştırması görsel onayda. Sonraki parti, onaydan sonra model/yıl denetiminden seçilecek. 3D motosiklet geliştirmesi duraklatıldı. [Pilot raporu](docs/v021-2d-pilot.md)
+
 ## Önerilen geliştirme sırası
 
 1. Marka bayilikleri ve sıfır motosiklet satışı.
