@@ -931,9 +931,11 @@ test('graphics garage loads GLB, applies quality, moves camera and switches back
     const detail=page.locator('#bike-detail');
     await detail.waitFor({state:'visible',timeout:4000});
     assert.equal(await page.locator('#detail-name').innerText(),bike.name);
-    assert.match(await page.locator('#graphics-detail-status').innerText(),/Özgün 2D/);
+    const original=bike.name!=='Yamaha MT-25';
+    await page.waitForFunction(available=>document.querySelector('#graphics-detail-status')?.textContent.includes(
+      available?'Temsili 3D':'Özgün 2D'),original);
     if(name) {
-      await page.locator('#detail-image').waitFor();
+      await page.locator(original?'#graphics-detail-host canvas':'#detail-image').waitFor();
       await detail.screenshot({path:name+'/'+bike.id+'.png'});
     }
     await ui.tap('#bike-detail form button');
