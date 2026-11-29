@@ -81,3 +81,58 @@ test('adding the Easter egg cannot shift packed models into their neighbours’ 
   assert.deepEqual(atlasFor('vespa-primavera125').rect,[640,248,320,248]);
   assert.equal(atlasFor('ktm-super-duke1390'),null);
 });
+
+test('2D pilot uses the exact reviewed model years and keeps other years on existing assets',async()=>{
+  const {pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const models = [
+    ['yamaha-mt07',2025], ['yamaha-mt09',2024], ['bmw-s1000rr',2024],
+    ['suzuki-hayabusa',2024], ['kawasaki-ninja-h2',2024],
+  ];
+  for (const [id,year] of models) {
+    assert.deepEqual(pilotSpriteFor(id,year),{
+      base:`2d-pilot/${id}-${year}.webp`,mask:`2d-pilot/${id}-${year}-mask.webp`,
+    });
+    assert.equal(pilotSpriteFor(id,year-1),null);
+    assert.equal(pilotSpriteFor(id,year+1),null);
+  }
+  assert.equal(pilotSpriteFor('ktm-super-duke1390',2024),null);
+});
+
+test('pilot finishes retain racing red saturation and black H2 highlights on painted panels',async()=>{
+  const {applyPilotPaint} = await import('./sprite-display.mjs');
+  const source = [249,249,249,255, 128,128,128,255, 42,47,51,255, 240,240,240,0];
+  const mask = new Uint8ClampedArray([255,0,0,255, 255,0,0,255, 0,0,0,255, 255,0,0,255]);
+  const red = new Uint8ClampedArray(source);
+  applyPilotPaint(red,mask,'#c93838','2d-pilot/bmw-s1000rr-2024.webp');
+  assert.ok(red[0]>235 && red[1]<82 && red[2]<80);
+  assert.deepEqual([...red.slice(8)],source.slice(8));
+  const black = new Uint8ClampedArray(source);
+  applyPilotPaint(black,mask,'#383a40','2d-pilot/kawasaki-ninja-h2-2024.webp');
+  assert.ok(black[0]>black[4] && black[2]<135);
+  assert.deepEqual([...black.slice(8)],source.slice(8));
+});
+
+test('each 2D drawing is assigned to a catalogue model year and fits the mobile asset budget',async()=>{
+  const {stat} = await import('node:fs/promises');
+  const {catalog} = await import('./bikes.mjs');
+  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const entries = new Set();
+  for (const [id,year] of pilotModelYears) {
+    const model = catalog.find(item=>item.id===id);
+    assert.ok(model && model.firstYear<=year && model.lastYear>=year,`${id} ${year}`);
+    const {base,mask} = pilotSpriteFor(id,year);
+    assert.ok(!entries.has(base),base);
+    entries.add(base);
+    const sizes = await Promise.all([base,mask].map(path=>stat(new URL('./assets/'+path,import.meta.url))));
+    assert.ok(sizes.reduce((total,file)=>total+file.size,0)<=140*1024,base);
+  }
+});
+
+test('Duke 390 retains independent primary and secondary factory paint areas',async()=>{
+  const {applyPilotPaint} = await import('./sprite-display.mjs');
+  const pixels = new Uint8ClampedArray([128,128,128,255,128,128,128,255,40,43,48,255]);
+  const mask = new Uint8ClampedArray([255,0,0,255,0,0,255,255,0,0,0,255]);
+  applyPilotPaint(pixels,mask,'#e86920','2d-pilot/ktm-duke390-2023.webp','#526279');
+  assert.ok(pixels[0]>pixels[2] && pixels[6]>pixels[4]);
+  assert.deepEqual([...pixels.slice(8)], [40,43,48,255]);
+});

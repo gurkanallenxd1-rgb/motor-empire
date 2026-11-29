@@ -1,4 +1,6 @@
-# 3D varlık kaynakları ve lisanslar
+# Görsel varlık kaynakları ve lisanslar
+
+## 3D altyapı
 
 | Depodaki varlık | Kaynak ve lisans |
 | --- | --- |
@@ -28,3 +30,17 @@ Alternatif satıcı listeleri [Z900 TurboSquid](https://www.turbosquid.com/3d-mo
 ## Test varlığı
 
 `tests/fixtures/checker-basis.glb` bu depoda üretilen özgün iki renkli desen ve basit düzlem içerir. Üçüncü taraf model, görsel veya marka içermez. 32 × 32 UASTC doku ve altı mip seviyesi Basis Universal encoder 1.16.3 ile `tools/build-ktx2-fixture.py` kullanılarak üretildi. [Basis Universal kaynak ve lisansı](https://github.com/BinomialLLC/basis_universal)
+
+## v0.21 · 2D görsel pilotu
+
+`assets/2d-pilot/` altındaki beş temel çizim OpenAI görsel üretimiyle bu proje için üretildi. Depodaki KTM 1390 çizimi yalnızca açı, ışık ve kalite referansı olarak verildi. Boya maskeleri pilot çıktıları üzerinde hazırlandı. Grup 1, aynı üretim yöntemiyle hazırlanmış 16 yeni çizim ve iki yenilenmiş Yamaha çizimi ekler. [Grup 1 kaynakları](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor. Üretici kaynakları kasa tanıma ve görsel denetim için kullanıldı. Üretici fotoğrafı, indirilen üçüncü taraf varlık veya marka logosu dosyalara eklenmedi. Çıktı üzerindeki haklar yürürlükteki OpenAI şartlarına ve uygulanabilir hukuka tabidir. Üreticilerden gövde tasarımı veya marka kullanım izni alınmış değildir. [OpenAI kullanım şartları](https://openai.com/policies/terms-of-use/) · [Model kaynakları](docs/v021-2d-pilot.md)
+
+Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görseller oyun varlığıdır. Düzeltme bekleyen adaylar kaynak arşivinde durur. [Katalog envanteri](docs/v021-2d-devralma.md)
+
+İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)
+
+İkinci beş kasa düzeltmesi aynı temsili çizim ve dağıtım koşullarını izler. [Model yılı kaynakları](docs/v021-2d-duzeltme-02.md)
+
+Üçüncü beş kasa düzeltmesi, dönem fotoğraflarından gövde ve donanım referansı alınarak OpenAI görsel üretimiyle çizildi. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model yılı kaynakları](docs/v021-2d-duzeltme-03.md)
+
+Son altı kasa çizimi, model kaynaklarındaki dış gövde ve donanım esas alınarak OpenAI görsel üretimiyle hazırlandı. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model kaynakları](docs/v021-2d-sonuc.md)

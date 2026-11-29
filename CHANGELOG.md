@@ -1,5 +1,21 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21 · 2D görseller (incelemede)
+
+[Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)
+
+114 yeni model/yıl çizimi ve özgün KTM 1390 ile 115 kasa görünümü tamamlandı. [Sonuç raporu](docs/v021-2d-sonuc.md) · [Tam durum listesi](docs/v021-2d-devralma.md)
+
+Grup 5’te 14 yeni görünüm hazırlandı. Bu aşamada altı aday için önceki çizimler korundu. [Grup 5](docs/v021-2d-grup-05.md)
+
+Grup 4’te incelenen 20 adaydan 15’i hazırlandı. Bu aşamada beş model için önceki çizimler korundu. [Grup 4](docs/v021-2d-grup-04.md)
+
+Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Bu aşamada üç mekanik uyumsuzluk nedeniyle önceki çizimler korundu. [Grup 3](docs/v021-2d-grup-03.md) · [115 görünümün devralma envanteri](docs/v021-2d-devralma.md)
+
+- Grup 1, 16 yeni model yılı ve ilk pilot için dört düzeltme içerir. MT-07 ile MT-09’un far, depo ve motor görünümleri ayrışır. BMW kırmızı ve Ninja H2 ayna siyahı, parlama sınırlarıyla korunur. [Grup 1 raporu](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor.
+
+- Beş model/yıl için yerel WebP ve kaporta boya maskesi eklendi. Mevcut katalog dosyaları özgün halleriyle korunuyor. [Önce/sonra karşılaştırması](docs/v021-2d-karsilastirma.webp)
+
 ## v0.20
 
 - Pazarlama Merkezi yedi reklam kanalı, beş satış indirimi, hedefleme, bütçe tahmini, kampanya denetimi ve 7/30/90 günlük grafik sunar.

@@ -1,4 +1,4 @@
-import { loadSprite, spriteKey } from './sprite.mjs?v=0.16.1';
+import { loadSprite, spriteKey } from './sprite-display.mjs?v=0.21-2d-10';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
 

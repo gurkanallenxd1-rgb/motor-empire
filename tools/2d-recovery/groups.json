@@ -1,0 +1,805 @@
+{
+  "1": [
+    [
+      "mt07",
+      "Yamaha MT-07",
+      "yamaha-mt07",
+      2025,
+      1
+    ],
+    [
+      "mt09",
+      "Yamaha MT-09",
+      "yamaha-mt09",
+      2024,
+      0
+    ],
+    [
+      "bmw",
+      "BMW S1000RR",
+      "bmw-s1000rr",
+      2024,
+      1
+    ],
+    [
+      "h2",
+      "Kawasaki Ninja H2",
+      "kawasaki-ninja-h2",
+      2024,
+      0
+    ],
+    [
+      "r1",
+      "Yamaha R1",
+      "yamaha-r1",
+      2020,
+      0
+    ],
+    [
+      "r25",
+      "Yamaha R25",
+      "yamaha-r25",
+      2025,
+      0
+    ],
+    [
+      "hondarr",
+      "Honda CBR1000RR-R",
+      "honda-cbr1000rr-r",
+      2020,
+      0
+    ],
+    [
+      "z900",
+      "Kawasaki Z900",
+      "kawasaki-z900",
+      2025,
+      0
+    ],
+    [
+      "pcx",
+      "Honda PCX 125",
+      "honda-pcx125",
+      2025,
+      0
+    ],
+    [
+      "tracer",
+      "Yamaha Tracer 9",
+      "yamaha-tracer9",
+      2021,
+      0
+    ],
+    [
+      "africa",
+      "Honda Africa Twin",
+      "honda-africa-twin",
+      2020,
+      0
+    ],
+    [
+      "r1300",
+      "BMW R1300GS",
+      "bmw-r1300gs",
+      2024,
+      0
+    ],
+    [
+      "panigale",
+      "Ducati Panigale V4",
+      "ducati-panigale-v4",
+      2022,
+      0
+    ],
+    [
+      "rs660",
+      "Aprilia RS 660",
+      "aprilia-rs660",
+      2021,
+      0
+    ],
+    [
+      "triumph",
+      "Triumph Street Triple 765 RS",
+      "triumph-street-triple765",
+      2023,
+      0
+    ],
+    [
+      "royal",
+      "Royal Enfield Himalayan 450",
+      "royal-enfield-himalayan450",
+      2024,
+      0
+    ],
+    [
+      "kawasakizx",
+      "Kawasaki ZX-6R",
+      "kawasaki-zx6r",
+      2024,
+      0
+    ],
+    [
+      "mt25",
+      "Yamaha MT-25",
+      "yamaha-mt25",
+      2025,
+      0
+    ],
+    [
+      "r7",
+      "Yamaha R7",
+      "yamaha-r7",
+      2022,
+      0
+    ],
+    [
+      "fz900",
+      "BMW F900R",
+      "bmw-f900r",
+      2020,
+      0
+    ]
+  ],
+  "2": [
+    [
+      "mt07-14",
+      "Yamaha MT-07",
+      "yamaha-mt07",
+      2014,
+      0
+    ],
+    [
+      "mt07-18",
+      "Yamaha MT-07",
+      "yamaha-mt07",
+      2018,
+      0
+    ],
+    [
+      "mt07-21",
+      "Yamaha MT-07",
+      "yamaha-mt07",
+      2021,
+      0
+    ],
+    [
+      "mt09-21",
+      "Yamaha MT-09",
+      "yamaha-mt09",
+      2021,
+      0
+    ],
+    [
+      "pcx-21",
+      "Honda PCX 125",
+      "honda-pcx125",
+      2021,
+      0
+    ],
+    [
+      "z900-17",
+      "Kawasaki Z900",
+      "kawasaki-z900",
+      2017,
+      0
+    ],
+    [
+      "z900-20",
+      "Kawasaki Z900",
+      "kawasaki-z900",
+      2020,
+      0
+    ],
+    [
+      "ninja400",
+      "Kawasaki Ninja 400",
+      "kawasaki-ninja400",
+      2018,
+      0
+    ],
+    [
+      "cbr650",
+      "Honda CBR650R",
+      "honda-cbr650r",
+      2019,
+      0
+    ],
+    [
+      "cbr600",
+      "Honda CBR600RR",
+      "honda-cbr600rr",
+      2024,
+      0
+    ],
+    [
+      "cb650",
+      "Honda CB650R",
+      "honda-cb650r",
+      2019,
+      0
+    ],
+    [
+      "ninja650",
+      "Kawasaki Ninja 650",
+      "kawasaki-ninja650",
+      2020,
+      0
+    ],
+    [
+      "zx10r",
+      "Kawasaki ZX-10R",
+      "kawasaki-zx10r",
+      2021,
+      0
+    ],
+    [
+      "s1000r",
+      "BMW S1000R",
+      "bmw-s1000r",
+      2021,
+      0
+    ],
+    [
+      "m1000rr",
+      "BMW M1000RR",
+      "bmw-m1000rr",
+      2023,
+      0
+    ],
+    [
+      "xmax",
+      "Yamaha XMAX 250",
+      "yamaha-xmax250",
+      2018,
+      0
+    ],
+    [
+      "tmax",
+      "Yamaha TMAX 560",
+      "yamaha-tmax560",
+      2020,
+      0
+    ],
+    [
+      "tenere",
+      "Yamaha Tenere 700",
+      "yamaha-tenere700",
+      2019,
+      0
+    ],
+    [
+      "streetfighter",
+      "Ducati Streetfighter V4",
+      "ducati-streetfighter-v4",
+      2020,
+      0
+    ],
+    [
+      "monster",
+      "Ducati Monster",
+      "ducati-monster",
+      2021,
+      0
+    ]
+  ],
+  "3": [
+    [
+      "panigalev2",
+      "Ducati Panigale V2",
+      "ducati-panigale-v2",
+      2020,
+      0
+    ],
+    [
+      "diavel",
+      "Ducati Diavel",
+      "ducati-diavel",
+      2023,
+      0
+    ],
+    [
+      "multistrada",
+      "Ducati Multistrada",
+      "ducati-multistrada",
+      2021,
+      0
+    ],
+    [
+      "duke125",
+      "KTM Duke 125",
+      "ktm-duke125",
+      2017,
+      0
+    ],
+    [
+      "duke200",
+      "KTM Duke 200",
+      "ktm-duke200",
+      2020,
+      0
+    ],
+    [
+      "duke250",
+      "KTM Duke 250",
+      "ktm-duke250",
+      2017,
+      0
+    ],
+    [
+      "duke390-17",
+      "KTM Duke 390",
+      "ktm-duke390",
+      2017,
+      0
+    ],
+    [
+      "duke390-23",
+      "KTM Duke 390",
+      "ktm-duke390",
+      2023,
+      0
+    ],
+    [
+      "duke790",
+      "KTM Duke 790",
+      "ktm-duke790",
+      2018,
+      0
+    ],
+    [
+      "duke890",
+      "KTM Duke 890",
+      "ktm-duke890",
+      2021,
+      0
+    ],
+    [
+      "duke990",
+      "KTM Duke 990",
+      "ktm-duke990",
+      2024,
+      0
+    ],
+    [
+      "duke1290",
+      "KTM 1290 Super Duke R",
+      "ktm-super-duke1290",
+      2020,
+      0
+    ],
+    [
+      "rc125",
+      "KTM RC 125",
+      "ktm-rc125",
+      2017,
+      0
+    ],
+    [
+      "rc390",
+      "KTM RC 390",
+      "ktm-rc390",
+      2022,
+      0
+    ],
+    [
+      "gsxr125",
+      "Suzuki GSX-R125",
+      "suzuki-gsxr125",
+      2017,
+      0
+    ],
+    [
+      "gsxr600",
+      "Suzuki GSX-R600",
+      "suzuki-gsxr600",
+      2011,
+      0
+    ],
+    [
+      "gsxr750",
+      "Suzuki GSX-R750",
+      "suzuki-gsxr750",
+      2011,
+      0
+    ],
+    [
+      "gsxr1000",
+      "Suzuki GSX-R1000",
+      "suzuki-gsxr1000",
+      2017,
+      0
+    ],
+    [
+      "gsxs750",
+      "Suzuki GSX-S750",
+      "suzuki-gsxs750",
+      2017,
+      0
+    ],
+    [
+      "vstrom650",
+      "Suzuki V-Strom 650",
+      "suzuki-vstrom650",
+      2017,
+      0
+    ]
+  ],
+  "4": [
+    [
+      "mt25-16",
+      "Yamaha MT-25",
+      "yamaha-mt25",
+      2016,
+      0
+    ],
+    [
+      "mt25-20",
+      "Yamaha MT-25",
+      "yamaha-mt25",
+      2020,
+      0
+    ],
+    [
+      "r25-15",
+      "Yamaha R25",
+      "yamaha-r25",
+      2015,
+      0
+    ],
+    [
+      "r25-19",
+      "Yamaha R25",
+      "yamaha-r25",
+      2019,
+      0
+    ],
+    [
+      "cb250",
+      "Honda CB250R",
+      "honda-cb250r",
+      2018,
+      0
+    ],
+    [
+      "cbr250",
+      "Honda CBR250R",
+      "honda-cbr250r",
+      2011,
+      0
+    ],
+    [
+      "forza",
+      "Honda Forza 250",
+      "honda-forza250",
+      2018,
+      0
+    ],
+    [
+      "mt125",
+      "Yamaha MT-125",
+      "yamaha-mt125",
+      2020,
+      0
+    ],
+    [
+      "mt03",
+      "Yamaha MT-03",
+      "yamaha-mt03",
+      2020,
+      0
+    ],
+    [
+      "mt10",
+      "Yamaha MT-10",
+      "yamaha-mt10",
+      2022,
+      0
+    ],
+    [
+      "r125",
+      "Yamaha R125",
+      "yamaha-r125",
+      2023,
+      0
+    ],
+    [
+      "r3",
+      "Yamaha R3",
+      "yamaha-r3",
+      2019,
+      0
+    ],
+    [
+      "r6",
+      "Yamaha R6",
+      "yamaha-r6",
+      2017,
+      0
+    ],
+    [
+      "cb125r",
+      "Honda CB125R",
+      "honda-cb125r",
+      2021,
+      0
+    ],
+    [
+      "adv350",
+      "Honda ADV350",
+      "honda-adv350",
+      2022,
+      0
+    ],
+    [
+      "nc750",
+      "Honda NC750X",
+      "honda-nc750x",
+      2021,
+      0
+    ],
+    [
+      "z125",
+      "Kawasaki Z125",
+      "kawasaki-z125",
+      2019,
+      0
+    ],
+    [
+      "z400",
+      "Kawasaki Z400",
+      "kawasaki-z400",
+      2019,
+      0
+    ],
+    [
+      "z650",
+      "Kawasaki Z650",
+      "kawasaki-z650",
+      2020,
+      0
+    ],
+    [
+      "z1000",
+      "Kawasaki Z1000",
+      "kawasaki-z1000",
+      2014,
+      0
+    ]
+  ],
+  "5": [
+    [
+      "cb125f-16",
+      "Honda CB 125F",
+      "honda-cb125f",
+      2016,
+      0
+    ],
+    [
+      "cb125f-21",
+      "Honda CB 125F",
+      "honda-cb125f",
+      2021,
+      0
+    ],
+    [
+      "pulsar",
+      "Bajaj Pulsar NS 200",
+      "bajaj-pulsar-ns200",
+      2015,
+      0
+    ],
+    [
+      "ybr",
+      "Yamaha YBR 125",
+      "yamaha-ybr125",
+      2009,
+      0
+    ],
+    [
+      "gn",
+      "Suzuki GN 125",
+      "suzuki-gn125",
+      2005,
+      0
+    ],
+    [
+      "apache",
+      "TVS Apache RTR 160",
+      "tvs-apache-rtr160",
+      2016,
+      0
+    ],
+    [
+      "drift",
+      "Mondial Drift L",
+      "mondial-drift-l",
+      2016,
+      0
+    ],
+    [
+      "cbr125",
+      "Honda CBR 125R",
+      "honda-cbr125r",
+      2011,
+      0
+    ],
+    [
+      "delight",
+      "Yamaha Delight 125",
+      "yamaha-delight125",
+      2018,
+      0
+    ],
+    [
+      "dominar",
+      "Bajaj Dominar 400",
+      "bajaj-dominar400",
+      2019,
+      0
+    ],
+    [
+      "arome",
+      "RKS Arome 125",
+      "rks-arome125",
+      2021,
+      0
+    ],
+    [
+      "ninja250",
+      "Kawasaki Ninja 250",
+      "kawasaki-ninja250",
+      2013,
+      0
+    ],
+    [
+      "g310r",
+      "BMW G310R",
+      "bmw-g310r",
+      2021,
+      0
+    ],
+    [
+      "g310gs",
+      "BMW G310GS",
+      "bmw-g310gs",
+      2021,
+      0
+    ],
+    [
+      "rs125",
+      "Aprilia RS 125",
+      "aprilia-rs125",
+      2021,
+      0
+    ],
+    [
+      "tuono660",
+      "Aprilia Tuono 660",
+      "aprilia-tuono660",
+      2021,
+      0
+    ],
+    [
+      "trident",
+      "Triumph Trident 660",
+      "triumph-trident660",
+      2021,
+      0
+    ],
+    [
+      "iron",
+      "Harley-Davidson Iron 883",
+      "harley-iron883",
+      2016,
+      0
+    ],
+    [
+      "sportsters",
+      "Harley-Davidson Sportster S",
+      "harley-sportster-s",
+      2021,
+      0
+    ],
+    [
+      "classic350",
+      "Royal Enfield Classic 350",
+      "royal-enfield-classic350",
+      2021,
+      0
+    ]
+  ],
+  "6": [
+    [
+      "cf250nk",
+      "CFMoto 250NK",
+      "cfmoto-250nk",
+      2022,
+      0
+    ],
+    [
+      "cf250sr",
+      "CFMoto 250SR",
+      "cfmoto-250sr",
+      2022,
+      0
+    ],
+    [
+      "cf450nk",
+      "CFMoto 450NK",
+      "cfmoto-450nk",
+      2023,
+      0
+    ],
+    [
+      "cf450sr",
+      "CFMoto 450SR",
+      "cfmoto-450sr",
+      2023,
+      0
+    ],
+    [
+      "cf650nk",
+      "CFMoto 650NK",
+      "cfmoto-650nk",
+      2021,
+      0
+    ],
+    [
+      "cf675",
+      "CFMoto 675SR-R",
+      "cfmoto-675srr",
+      2025,
+      0
+    ],
+    [
+      "cf800nk",
+      "CFMoto 800NK",
+      "cfmoto-800nk",
+      2023,
+      0
+    ],
+    [
+      "freccia",
+      "RKS Freccia 150",
+      "rks-freccia150",
+      2022,
+      0
+    ],
+    [
+      "uag",
+      "Mondial 125 UAG",
+      "mondial-uag125",
+      2015,
+      0
+    ],
+    [
+      "bluebird",
+      "Kuba Bluebird 125",
+      "kuba-bluebird125",
+      2022,
+      0
+    ],
+    [
+      "benelli",
+      "Benelli TNT 125",
+      "benelli-tnt125",
+      2018,
+      0
+    ],
+    [
+      "vespa-21",
+      "Vespa Primavera 125",
+      "vespa-primavera125",
+      2021,
+      0
+    ],
+    [
+      "vespa-24",
+      "Vespa Primavera 125",
+      "vespa-primavera125",
+      2024,
+      0
+    ]
+  ]
+}

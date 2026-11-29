@@ -55,7 +55,10 @@ test('original 2D catalogue and every previously tracked graphic asset match the
       file.isDirectory() ? entries(prefix+'/'+file.name) : [prefix+'/'+file.name]));
     return nested.flat();
   }
-  assert.deepEqual((await entries('assets')).sort(),Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/')).sort());
+  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const allowed = pilotModelYears.flatMap(([modelId,year])=>Object.values(pilotSpriteFor(modelId,year)).map(path=>'assets/'+path));
+  const protectedAssets = Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/'));
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed].sort());
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
