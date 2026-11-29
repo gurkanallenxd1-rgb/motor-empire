@@ -2,7 +2,7 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.16.1';
-import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-03';
+import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-04';
 
 export { spriteFor };
 
@@ -21,7 +21,7 @@ function loadImage(path) {
     const image = new Image();
     image.onload = ()=>resolve(image);
     image.onerror = reject;
-    image.src = new URL(`./assets/${path}?v=0.21-2d-03`,import.meta.url).href;
+    image.src = new URL(`./assets/${path}?v=0.21-2d-04`,import.meta.url).href;
   });
 }
 
@@ -45,11 +45,12 @@ function applyFinish(pixels,mask,finish,maskChannel) {
 
 const darkTrim = {base:[41,43,46],peak:[94,99,106]};
 
-export function applyPilotPaint(pixels,mask,color,source) {
+export function applyPilotPaint(pixels,mask,color,source,accent=color) {
   const finish = finishes.get(source);
   if (finish && finish.color===color) applyFinish(pixels,mask,finish,0);
   else applyPaint(pixels,mask,color,0);
   if (color==='#292b2e') applyFinish(pixels,mask,darkTrim,1);
+  if (source==='2d-pilot/ktm-duke390-2023.webp') applyPaint(pixels,mask,accent,2);
 }
 
 async function paintPilot(base,mask,bike) {
@@ -66,9 +67,9 @@ async function paintPilot(base,mask,bike) {
   context.clearRect(0,0,640,480);
   context.drawImage(image,0,0);
   const pixels = context.getImageData(0,0,640,480);
-  const {color} = paintFor(bike);
-  // R marks body paint; G marks factory-colored parts that darken in black trim.
-  applyPilotPaint(pixels.data,maskPixels.data,color,base);
+  const {color,accent} = paintFor(bike);
+  // R marks body paint, G marks darkened trim and B marks the second body color.
+  applyPilotPaint(pixels.data,maskPixels.data,color,base,accent);
   context.putImageData(pixels,0,0);
   return {image:canvas,representative:true};
 }

@@ -127,3 +127,12 @@ test('each 2D drawing is assigned to a catalogue model year and fits the mobile 
     assert.ok(sizes.reduce((total,file)=>total+file.size,0)<=140*1024,base);
   }
 });
+
+test('Duke 390 retains independent primary and secondary factory paint areas',async()=>{
+  const {applyPilotPaint} = await import('./sprite-display.mjs');
+  const pixels = new Uint8ClampedArray([128,128,128,255,128,128,128,255,40,43,48,255]);
+  const mask = new Uint8ClampedArray([255,0,0,255,0,0,255,255,0,0,0,255]);
+  applyPilotPaint(pixels,mask,'#e86920','2d-pilot/ktm-duke390-2023.webp','#526279');
+  assert.ok(pixels[0]>pixels[2] && pixels[6]>pixels[4]);
+  assert.deepEqual([...pixels.slice(8)], [40,43,48,255]);
+});

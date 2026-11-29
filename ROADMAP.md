@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21 · 2D görsel planı
 
+Grup 4’te incelenen 20 adaydan 15’i hazırlandı. Beş modelde önceki çizim korunuyor. [Grup 4](docs/v021-2d-grup-04.md)
+
 Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Üç mekanik uyumsuzluk için önceki çizim korunuyor. [Grup 3](docs/v021-2d-grup-03.md) · [115 görünümün devralma envanteri](docs/v021-2d-devralma.md)
 
 - İlk pilot kullanıcı tarafından onaylandı. Katalog denetimindeki 115 görünüm 20’şerli gruplar halinde ele alınacak. Grup 1 dört pilot düzeltmesi ve 16 yeni model yılını içerir. [Grup 1](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor. 3D motosiklet geliştirmesi duraklatıldı. [Pilot raporu](docs/v021-2d-pilot.md)
