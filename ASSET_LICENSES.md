@@ -40,3 +40,5 @@ Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görs
 İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)
 
 İkinci beş kasa düzeltmesi aynı temsili çizim ve dağıtım koşullarını izler. [Model yılı kaynakları](docs/v021-2d-duzeltme-02.md)
+
+Üçüncü beş kasa düzeltmesi, dönem fotoğraflarından gövde ve donanım referansı alınarak OpenAI görsel üretimiyle çizildi. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model yılı kaynakları](docs/v021-2d-duzeltme-03.md)
