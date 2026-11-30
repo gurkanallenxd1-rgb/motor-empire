@@ -1,6 +1,6 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-7';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-8';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.16.1';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
@@ -49,6 +49,14 @@ const group10Years = new Map([
   ['tvs-apache-rtr160',[2020]],
 ]);
 
+const group11Years = new Map([
+  ['kawasaki-z1000',[2015,2016,2017,2018,2019,2020]],
+  ['kawasaki-z650',[2021,2022,2023,2024]],
+  ['kawasaki-ninja650',[2021,2022,2023,2024]],
+  ['ktm-duke200',[2021,2022,2023,2024]],
+  ['suzuki-gsxr1000',[2018,2019,2020,2021,2022]],
+]);
+
 if (query.get('dev') === '1') startAudit();
 else location.replace('./');
 
@@ -68,13 +76,14 @@ function startAudit() {
   const group8 = query.get('group') === '8';
   const group9 = query.get('group') === '9';
   const group10 = query.get('group') === '10';
-  const comparison = group9 || group10;
-  const groupModels = group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
+  const group11 = query.get('group') === '11';
+  const comparison = group9 || group10 || group11;
+  const groupModels = group11 ? group11Years : group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
   const group9Count = [...group9Years.values()].reduce((total,[first,last])=>total+last-first+1,0);
   const group10Count = [...group10Years.values()].reduce((total,years)=>total+years.length,0);
   const models = groupModels ? catalog.filter(model=>groupModels.has(model.id)) : catalog;
   if (comparison) {
-    const group = group10 ? 10 : 9;
+    const group = group11 ? 11 : group10 ? 10 : 9;
     baseline.closest('label').hidden = true;
     document.querySelector('main h1').textContent = `Grup ${group} görsel karşılaştırması`;
     grid.setAttribute('aria-label',`Grup ${group} kasa karşılaştırmaları`);
@@ -87,10 +96,11 @@ function startAudit() {
     year.setAttribute('aria-label',model.name + ' kasa yılı');
     const [first,last,initial] = group9 ? group9Years.get(model.id) :
       [model.firstYear,model.lastYear,group8 ? group8Years.get(model.id) : model.lastYear];
-    const availableYears = group10 ? [...group10Years.get(model.id)].reverse() :
+    const explicitYears = group11 || group10;
+    const availableYears = explicitYears ? [...groupModels.get(model.id)].reverse() :
       Array.from({length:last-first+1},(_,index)=>last-index);
     for (const value of availableYears) year.add(new Option(value,value));
-    year.value = group10 ? availableYears[0] : initial;
+    year.value = explicitYears ? availableYears[0] : initial;
     const note = element('p',observations[model.id] ?? 'Yıl ve üretici ayrıntısı doğrulanmamış model çizimi.');
     note.className = 'muted';
     const reference = element('figure');
@@ -165,6 +175,20 @@ function startAudit() {
     renderSprite(previousCanvas,previousFallback,{name:'Suzuki GN 125',year:2005,color:'#2960aa'});
   }
 
+  if (group11) {
+    const card = element('article');
+    card.className = 'card audit-card';
+    const preview = element('img');
+    preview.src = './assets/2d-preview/ktm-duke200-led-export.webp?v=0.21.1-tr-8';
+    preview.width = 640;
+    preview.height = 480;
+    preview.alt = 'KTM 200 Duke ayrık LED farlı ihracat çizimi';
+    const figure = element('figure');
+    figure.append(preview,element('figcaption','Hindistan LED far varyantı · Türkiye model yılı doğrulaması açık.'));
+    card.append(element('h2','KTM 200 Duke · LED far'),figure);
+    grid.append(card);
+  }
+
   const visible = new Set();
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
     for (const entry of entries) {
@@ -198,7 +222,10 @@ function startAudit() {
       }
     }
     if (comparison) {
-      caption.textContent = group10 ? 'Grup 10 eşleştirmesi' : 'Grup 9 çizimi';
+      if (group11) {
+        caption.textContent = model.id === 'ktm-duke200' ? 'Türkiye donanımı doğrulama bekliyor' :
+          model.id === 'suzuki-gsxr1000' && selectedYear >= 2019 ? '2019 siyah egzoz çizimi' : 'Onaylı kasa çizimi';
+      } else caption.textContent = group10 ? 'Grup 10 eşleştirmesi' : 'Grup 9 çizimi';
       renderPreviousSprite(previousCanvas,previousFallback,bike);
     }
     renderSprite(canvas,placeholder,bike,label);
@@ -214,7 +241,7 @@ function startAudit() {
       if (generationFor(model.id,Number(year.value)) || legacySprite(model.id) || atlasFor(model.id)) modelArt += 1;
       if (!observer || visible.has(card)) renderCard(item);
     }
-    summary.textContent = group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
+    summary.textContent = group11 ? '23 model yılı · 19 eşleştirme · 4 açık yıl · 1 ihracat önizlemesi' : group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
   }
 
   for (const {card} of cards) observer?.observe(card);

@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-7');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-8');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1633,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-7');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-8');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1727,5 +1727,29 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
       },batch);
       assert.deepEqual(failures,[]);
     });
+  }
+});
+
+test('Group 11 compares all requested years and keeps both earlier export previews',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  const revised = page.waitForResponse(response=>response.url().includes('/suzuki-gsxr1000-2019-mask.webp'));
+  await page.goto(audit+'11');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 11 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/23 model yılı · 19 eşleştirme · 4 açık yıl/);
+  assert.equal(await page.locator('#audit-grid select option').count(),23);
+  const suzuki = page.locator('article').filter({has:page.getByRole('heading',{name:'Suzuki GSX-R1000',exact:true})});
+  const suzukiYear = suzuki.getByRole('combobox');
+  await suzuki.scrollIntoViewIfNeeded();
+  assert.equal((await revised).ok(),true);
+  const original = page.waitForResponse(response=>response.url().includes('/suzuki-gsxr1000-2017-mask.webp'));
+  await suzukiYear.selectOption('2018');
+  assert.equal((await original).ok(),true);
+  for (const [group,asset] of [[11,'ktm-duke200-led-export'],[10,'suzuki-gn125f-export'],[8,'yamaha-tmax560-2025']]) {
+    await page.goto(audit+group);
+    const preview = page.locator(`img[src*="${asset}"]`);
+    await preview.scrollIntoViewIfNeeded();
+    await preview.evaluate(image=>image.decode());
+    assert.equal(await preview.evaluate(image=>image.naturalWidth),640);
   }
 });

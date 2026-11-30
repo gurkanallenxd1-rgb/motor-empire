@@ -83,12 +83,23 @@ test('the new body drawings preserve every previously approved mapping and cover
   assert.equal(group8.length,305);
   const group9 = JSON.parse(await readFile(new URL('./docs/v0211-group-9-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group9.length,323);
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9]) {
+  const group10 = JSON.parse(await readFile(new URL('./docs/v0211-group-10-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group10.length,341);
+  const group11 = [
+    ...[2015,2016,2017,2018,2019,2020].map(year=>['kawasaki-z1000',year,2014]),
+    ...[2021,2022,2023,2024].flatMap(year=>[
+      ['kawasaki-z650',year,2020],['kawasaki-ninja650',year,2020],
+    ]),
+    ['suzuki-gsxr1000',2018,2017],
+    ...[2019,2020,2021,2022].map(year=>['suzuki-gsxr1000',year,2019]),
+  ];
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,341);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,360);
+  for (const year of [2021,2022,2023,2024]) assert.equal(displayPilotSpriteFor('ktm-duke200',year),null);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
@@ -110,7 +121,7 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   assert.equal(catalog.find(model=>model.id==='yamaha-tmax560').lastYear,2024);
   const exportPreview = 'assets/2d-preview/suzuki-gn125f-export.webp';
   assert.equal(pilotSpriteFor('suzuki-gn125',2017),null);
-  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview].sort());
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,'assets/2d-preview/ktm-duke200-led-export.webp'].sort());
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);

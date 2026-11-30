@@ -43,6 +43,8 @@ v0.21.1 Grup 8 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. 
 
 v0.21.1 Grup 9 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Her çizime ayrı boya maskesi eklendi. Üretici fotoğrafları dağıtım varlıklarına kopyalanmadı. [Grup 9 kasa kaynakları](docs/v0211-2d-grup-09.md)
 
+v0.21.1 Grup 11 çizimleri bu projenin mevcut GSX-R1000 ve Duke 200 çizimlerinden OpenAI görsel üretimi ile uyarlandı. GSX-R1000 için boya maskesi hazırlandı. Duke 200 LED varyantı inceleme ekranında yer alır. [Grup 11 kaynakları](docs/v0211-2d-grup-11.md)
+
 v0.21.1 Grup 10 için beş özgün WebP çizimi OpenAI görsel üretimiyle hazırlandı. Dört oyun çizimi boya maskelidir. Üretici fotoğrafı dağıtım varlıklarına kopyalanmadı. [Grup 10 kaynakları](docs/v0211-2d-grup-10.md)
 
 İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)

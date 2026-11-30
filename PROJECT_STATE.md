@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 11’de grafik kapsamı 361/519 oldu. Duke 200 için dört Türkiye model yılı açık. Grafik URL sürümü `0.21.1-tr-8`. [Grup 11](docs/v0211-2d-grup-11.md)
+
 Grup 10’da dört yeni oyun çizimi ve bir GN125F ihracat önizlemesi var. Toplam 341 yeni 2D eşleştirme ve özgün KTM 1390 ile kapsam 342/519. Önceki 324 eşleştirme ve TMAX 560 önizlemesi korundu. Grafik URL sürümü `0.21.1-tr-7`. [Grup 10](docs/v0211-2d-grup-10.md)
 
 Grup 9 test dalında beş yeni kasa 18 model yılına uygulandı. Toplam 323 yeni 2D eşleştirme ve özgün KTM 1390 ile kapsam 324/519. Grup 8’in 306 eşleştirmesi ve TMAX 560 2025 önizlemesi korundu. Grafik URL sürümü `0.21.1-tr-6`. [Grup 9](docs/v0211-2d-grup-09.md)
