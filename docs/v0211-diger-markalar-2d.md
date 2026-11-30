@@ -64,3 +64,12 @@
 ## Yayın
 
 Grafik modülleri `0.21.1-tr-3` URL sürümünü kullanıyor. Mevcut çizim ve boya maskesi dosyaları önceki sürümden geliyor. [Özel iPhone tam oyun testi](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/?v=0.21.1-tr-3)
+
+## Doğrulama
+
+- 170 Node testi ve 55 mobil WebKit regresyon testi geçti.
+- Önceki sürümle karşılaştırılan 519 model yılında 237 yeni 2D eşleştirme ve KTM 1390 görseli aynen korundu. 45 model yılı daha yeni 2D çizime geçti.
+- Mobil WebKit, 519 model yılının tamamını 13 grup halinde garaj, ilan kartı ve detayı, satıcı görüşmesi, motosiklet detayı ve satış bildiriminde doğruladı. Piyasa Analizi'ne açık 518 yıl da kontrol edildi. Galeri profilinin motosiklet görseli içermediği doğrulandı.
+- Yayımlanan paket WebKit'te 519 görseli yükledi. Sonuç 282 yeni 2D eşleştirme, 1 korunan KTM 1390 görseli ve 236 önceki görsel oldu. Görsel yükleme hatası görülmedi.
+- Önceki sürüm aynı WebKit oturumunda önbellekteyken Ducati Monster 2022 görseli önceki 320 piksel kaynaktan yeni 640 piksel kaynağa geçti. Fiziksel iPhone doğrulaması açık.
+- 30, 90 ve 365 günlük ekonomi simülasyonlarının çıktıları önceki sürümle bire bir aynı.
