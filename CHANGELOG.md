@@ -2,6 +2,9 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- İnceleme için ilk yeni kasa çizim grubu eklendi: Honda CBR250R 2014, Bajaj Pulsar NS200 2023/2024, Honda Forza 250 2023 ve Yamaha TMAX 560 2022. Üretici kasa kaynaklarının doğruladığı ortak yıllarla 12 yıla eşlendi. Önceki 283 onaylı eşleşme korunur; kapsam 294 yeni 2D + özgün KTM olarak 295/519 olur. [Grup 7](docs/v0211-2d-grup-07.md)
+- Grafik modülü ve varlık önbelleği `0.21.1-tr-4` sürümüne alındı. 171 Node testi ve 30/90/365 günlük ekonomi simülasyonu geçti. Mobil WebKit, ortamda eksik sistem kütüphaneleri nedeniyle başlatılamadı; fiziksel iPhone görsel onayı kullanıcıdan beklenecek. [Test ve inceleme durumu](docs/v0211-2d-grup-07.md)
+
 - Aprilia, Ducati, Honda, Suzuki, Triumph ve Yamaha’da 45 model yılı doğrulandı ve mevcut çizimlere bağlandı. Aynı gövde adaylarında 43 yıl için yerel kanıt açık. [Kasa denetimi](docs/v0211-diger-markalar-2d.md)
 
 - BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)

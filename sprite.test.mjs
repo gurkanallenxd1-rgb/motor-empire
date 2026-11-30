@@ -149,11 +149,14 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
     ['yamaha-mt09',2022,2023,2021], ['yamaha-mt09',2025,2025,2024],
     ['yamaha-mt25',2017,2019,2016], ['yamaha-mt25',2021,2024,2020],
     ['yamaha-r25',2016,2018,2015], ['yamaha-r25',2020,2024,2019],
+    ['honda-cbr250r',2014,2016,2014], ['bajaj-pulsar-ns200',2023,2023,2023],
+    ['bajaj-pulsar-ns200',2024,2025,2024], ['honda-forza250',2023,2025,2023],
+    ['yamaha-tmax560',2022,2024,2022],
   ];
   const mapped = new Map();
   for (const [id,first,last,source] of expected)
     for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
-  assert.equal(mapped.size,49);
+  assert.equal(mapped.size,61);
   const turkey = [
     ['aprilia-rs660',2022,2023,2021],
     ['aprilia-rs660',2024,2024,2021],
@@ -230,8 +233,8 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,168);
-  assert.equal(pilotModelYears.length,114);
+  assert.equal(mapped.size,180);
+  assert.equal(pilotModelYears.length,119);
   let checked=0;
   for (const model of catalog)
     for (let year=model.firstYear;year<=model.lastYear;year++) {

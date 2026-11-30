@@ -47,6 +47,40 @@ test('target model mappings verify catalog IDs and never substitute an unlicense
   assert.equal(motorcycleAsset('unrelated',2024,'#292b2e'),null);
 });
 
+test('the new body drawings preserve every previously approved mapping and cover only verified matching years',async()=>{
+  const baseline=JSON.parse(await readFile(new URL('./docs/v0211-approved-2d-map.json',import.meta.url),'utf8'));
+  const {displayPilotSpriteFor,pilotModelYears}=await import('./sprite-pilot.mjs');
+  const changedYears=new Set([
+    'honda-cbr250r:2014','honda-cbr250r:2015','honda-cbr250r:2016',
+    'bajaj-pulsar-ns200:2023','bajaj-pulsar-ns200:2024','bajaj-pulsar-ns200:2025',
+    'honda-forza250:2023','honda-forza250:2024','honda-forza250:2025',
+    'yamaha-tmax560:2022','yamaha-tmax560:2023','yamaha-tmax560:2024',
+  ]);
+  assert.equal(baseline.count,282);
+  for(const mapping of baseline.mappings){
+    if(changedYears.has(`${mapping.id}:${mapping.year}`))continue;
+    assert.deepEqual(displayPilotSpriteFor(mapping.id,mapping.year),{
+      base:mapping.base,mask:mapping.mask,
+    },`${mapping.id} ${mapping.year}`);
+  }
+  for(const [id,first,last,sourceYear] of [
+    ['honda-cbr250r',2014,2016,2014],
+    ['bajaj-pulsar-ns200',2023,2023,2023],
+    ['bajaj-pulsar-ns200',2024,2025,2024],
+    ['honda-forza250',2023,2025,2023],
+    ['yamaha-tmax560',2022,2024,2022],
+  ]){
+    for(let year=first;year<=last;year++)assert.equal(
+      displayPilotSpriteFor(id,year)?.base,`2d-pilot/${id}-${sourceYear}.webp`,`${id} ${year}`);
+  }
+  for(const [id,year] of [
+    ['honda-cbr250r',2014],['bajaj-pulsar-ns200',2023],['bajaj-pulsar-ns200',2024],
+    ['honda-forza250',2023],['yamaha-tmax560',2022],
+  ])assert.ok(pilotModelYears.some(entry=>entry[0]===id&&entry[1]===year),`${id} ${year}`);
+  assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,294);
+});
+
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
   const manifest=JSON.parse(await readFile(new URL('./docs/graphics-catalog-baseline.json',import.meta.url),'utf8'));
   async function entries(prefix) {

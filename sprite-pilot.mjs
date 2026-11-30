@@ -7,6 +7,8 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['aprilia-tuono660',2021]),
   Object.freeze(['bajaj-dominar400',2019]),
   Object.freeze(['bajaj-pulsar-ns200',2015]),
+  Object.freeze(['bajaj-pulsar-ns200',2023]),
+  Object.freeze(['bajaj-pulsar-ns200',2024]),
   Object.freeze(['benelli-tnt125',2018]),
   Object.freeze(['bmw-f900r',2020]),
   Object.freeze(['bmw-g310gs',2021]),
@@ -40,9 +42,11 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['honda-cbr1000rr-r',2020]),
   Object.freeze(['honda-cbr125r',2011]),
   Object.freeze(['honda-cbr250r',2011]),
+  Object.freeze(['honda-cbr250r',2014]),
   Object.freeze(['honda-cbr600rr',2024]),
   Object.freeze(['honda-cbr650r',2019]),
   Object.freeze(['honda-forza250',2018]),
+  Object.freeze(['honda-forza250',2023]),
   Object.freeze(['honda-nc750x',2021]),
   Object.freeze(['honda-pcx125',2021]),
   Object.freeze(['honda-pcx125',2025]),
@@ -113,6 +117,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['yamaha-r7',2022]),
   Object.freeze(['yamaha-tenere700',2019]),
   Object.freeze(['yamaha-tmax560',2020]),
+  Object.freeze(['yamaha-tmax560',2022]),
   Object.freeze(['yamaha-tracer9',2021]),
   Object.freeze(['yamaha-xmax250',2018]),
   Object.freeze(['yamaha-ybr125',2009]),
@@ -198,12 +203,25 @@ const turkishPilotRanges = [
   ['yamaha-xmax250',2019,2022,2018],
 ];
 
+// New, independently drawn body generations take precedence over older
+// broad-generation fallbacks. Keep the earlier approved map intact elsewhere.
+const newlyDrawnBodyRanges = [
+  ['honda-cbr250r',2014,2016,2014],
+  ['bajaj-pulsar-ns200',2023,2023,2023],
+  ['bajaj-pulsar-ns200',2024,2025,2024],
+  ['honda-forza250',2023,2025,2023],
+  ['yamaha-tmax560',2022,2024,2022],
+];
+
 // Keep the approved drawing for its own year. Only borrow a drawing from
 // an explicitly documented generation with a single approved source year.
 export function displayPilotSpriteFor(modelId,year) {
   if (!Number.isInteger(year)) return null;
   const exact = pilotSpriteFor(modelId,year);
   if (exact) return exact;
+  const updatedBody = newlyDrawnBodyRanges.find(([id,first,last])=>
+    id===modelId && year>=first && year<=last);
+  if (updatedBody) return pilotSpriteFor(modelId,updatedBody[3]);
   const generation = generationFor(modelId,year);
   if (generation) {
     const matches = pilotModelYears.filter(([id,sourceYear])=>id===modelId
