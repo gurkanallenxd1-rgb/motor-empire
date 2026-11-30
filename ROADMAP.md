@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 8, dört yeni kasa çizimini 11 oyun model yılına uyguladı ve TMAX 560 2025 çizimini görsel denetime ekledi. Oyun kapsamı 306/519. [Grup 8](docs/v0211-2d-grup-08.md)
+
 Grup 7’de beş yeni kasa çizimi hazırlandı; aynı gövde yıllarıyla birlikte 12 model yılına uygulandı. Önceki 283 onaylı model yılı eşleşmesi korunur. Toplam 294 yeni 2D eşleşme ve özgün KTM ile 295/519 görsel kapsamı vardır. [Grup 7 ve test durumu](docs/v0211-2d-grup-07.md)
 
 Aprilia, Ducati, Honda, Suzuki, Triumph ve Yamaha’da 45 model yılı doğrulandı ve mevcut çizimlere bağlandı. Aynı gövde adaylarında 43 yıl için yerel kanıt açık. [Kasa denetimi](docs/v0211-diger-markalar-2d.md)

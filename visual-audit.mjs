@@ -1,6 +1,6 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-4';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-5';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {
@@ -29,7 +29,13 @@ const observations = {
   'rks-arome125': 'Yuvarlak far ve retro gövde görülüyor. Delight’tan ayrılan kaporta, jant ve egzoz ayrıntıları belirsiz.',
 };
 
-if (new URLSearchParams(location.search).get('dev') === '1') startAudit();
+const query = new URLSearchParams(location.search);
+const group8Years = new Map([
+  ['tvs-apache-rtr160',2022], ['yamaha-delight125',2021],
+  ['honda-forza250',2021], ['yamaha-mt03',2025],
+]);
+
+if (query.get('dev') === '1') startAudit();
 else location.replace('./');
 
 function startAudit() {
@@ -45,13 +51,16 @@ function startAudit() {
     return node;
   }
 
-  const cards = catalog.map(model => {
+  const group8 = query.get('group') === '8';
+  const models = group8 ? catalog.filter(model=>group8Years.has(model.id)) : catalog;
+  const cards = models.map(model => {
     const card = element('article');
     card.className = 'card audit-card';
     const title = element('h2',model.name);
     const year = element('select');
     year.setAttribute('aria-label',model.name + ' kasa yılı');
     for (let value=model.lastYear;value>=model.firstYear;value-=1) year.add(new Option(value,value));
+    if (group8) year.value = group8Years.get(model.id);
     const note = element('p',observations[model.id] ?? 'Yıl ve üretici ayrıntısı doğrulanmamış model çizimi.');
     note.className = 'muted';
     const reference = element('figure');
@@ -73,11 +82,27 @@ function startAudit() {
     const label = element('span','Temsili görsel');
     label.className = 'representative-label';
     candidate.append(canvas,placeholder,label,swatch,caption);
-    card.append(title,year,note,reference,candidate);
+    card.append(title,year);
+    if (!group8) card.append(note);
+    card.append(reference,candidate);
     grid.append(card);
     year.addEventListener('change',refresh);
     return { card,model,year,reference,canvas,placeholder,caption,label,swatch };
   });
+
+  if (group8) {
+    const card = element('article');
+    card.className = 'card audit-card';
+    const preview = element('img');
+    preview.src = './assets/2d-preview/yamaha-tmax560-2025.webp?v=0.21.1-tr-5';
+    preview.width = 640;
+    preview.height = 480;
+    preview.alt = 'Yamaha TMAX 560 2025 kasa çizimi';
+    const figure = element('figure');
+    figure.append(preview,element('figcaption','2025 kasa önizlemesi · Oyun kataloğu 2024’te biter.'));
+    card.append(element('h2','Yamaha TMAX 560 2025'),figure);
+    grid.append(card);
+  }
 
   const visible = new Set();
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
@@ -124,7 +149,7 @@ function startAudit() {
       if (generationFor(model.id,Number(year.value)) || legacySprite(model.id) || atlasFor(model.id)) modelArt += 1;
       if (!observer || visible.has(card)) renderCard(item);
     }
-    summary.textContent = `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
+    summary.textContent = group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
   }
 
   for (const {card} of cards) observer?.observe(card);

@@ -77,8 +77,14 @@ test('the new body drawings preserve every previously approved mapping and cover
     ['honda-cbr250r',2014],['bajaj-pulsar-ns200',2023],['bajaj-pulsar-ns200',2024],
     ['honda-forza250',2023],['yamaha-tmax560',2022],
   ])assert.ok(pilotModelYears.some(entry=>entry[0]===id&&entry[1]===year),`${id} ${year}`);
+  const group7 = JSON.parse(await readFile(new URL('./docs/v0211-group-7-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group7.length,294);
+  for (const [id,year,sourceYear] of group7) {
+    const stem = `2d-pilot/${id}-${sourceYear}`;
+    assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
+  }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,294);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,305);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
@@ -92,7 +98,10 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
   const allowed = pilotModelYears.flatMap(([modelId,year])=>Object.values(pilotSpriteFor(modelId,year)).map(path=>'assets/'+path));
   const protectedAssets = Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/'));
-  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed].sort());
+  const auditPreview = 'assets/2d-preview/yamaha-tmax560-2025.webp';
+  assert.equal(pilotSpriteFor('yamaha-tmax560',2025),null);
+  assert.equal(catalog.find(model=>model.id==='yamaha-tmax560').lastYear,2024);
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview].sort());
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);

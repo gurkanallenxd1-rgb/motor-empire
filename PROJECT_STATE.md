@@ -2,11 +2,11 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
-101 modelin 519 yılı içinde 294 yıl onaylı v0.21 çizimine, KTM 1390 2024 özgün çizimine bağlanır. Son denetim beş yeni kasa çizimiyle 12 model yılı ekledi; onaylı kapsam 295/519 oldu. Önceki 283 eşleştirme aynen korunur. [Grup 7](docs/v0211-2d-grup-07.md) · [Önceki kasa denetimi](docs/v0211-diger-markalar-2d.md)
+101 modelin 519 yılı içinde 305 yıl yeni 2D çizime, KTM 1390 2024 özgün çizime bağlanır. Grup 8, denetimdeki beş yeni çizimden dördünü oyun içindeki 11 model yılına uyguladı. Onaylı kapsam 306/519. [Grup 8](docs/v0211-2d-grup-08.md) · [Grup 7](docs/v0211-2d-grup-07.md)
 
 [BMW, Kawasaki ve KTM](docs/v0211-bmw-kawasaki-ktm.md) · [Türkiye katalog denetimi](docs/v0211-turkiye-2d.md) · [Grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [Kasa envanteri](docs/v0211-kasa-envanteri.md)
 
-Yeni çizim paketi `0.21.1-tr-4` önbellek sürümünü kullanır. Ekonomi, kayıt anahtarı ve kayıt migrasyonları değiştirilmedi. 171 Node testi ve ekonomi simülasyonu geçti; mobil WebKit ortam kütüphaneleri eksik olduğu için başlayamadı. Fiziksel iPhone görsel onayı bekleniyor. [Grup 7 test durumu](docs/v0211-2d-grup-07.md)
+Yeni grafik modülleri `0.21.1-tr-5` URL sürümünü kullanır. TMAX 560 2025 yalnızca görsel denetimde yer alır. Fiziksel iPhone görsel onayı bekleniyor. [Grup 8](docs/v0211-2d-grup-08.md)
 
 ## v0.21 · 2D güncellemesi
 

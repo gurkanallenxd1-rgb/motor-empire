@@ -46,6 +46,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['honda-cbr600rr',2024]),
   Object.freeze(['honda-cbr650r',2019]),
   Object.freeze(['honda-forza250',2018]),
+  Object.freeze(['honda-forza250',2021]),
   Object.freeze(['honda-forza250',2023]),
   Object.freeze(['honda-nc750x',2021]),
   Object.freeze(['honda-pcx125',2021]),
@@ -92,10 +93,13 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['triumph-street-triple765',2023]),
   Object.freeze(['triumph-trident660',2021]),
   Object.freeze(['tvs-apache-rtr160',2016]),
+  Object.freeze(['tvs-apache-rtr160',2022]),
   Object.freeze(['vespa-primavera125',2021]),
   Object.freeze(['vespa-primavera125',2024]),
   Object.freeze(['yamaha-delight125',2018]),
+  Object.freeze(['yamaha-delight125',2021]),
   Object.freeze(['yamaha-mt03',2020]),
+  Object.freeze(['yamaha-mt03',2025]),
   Object.freeze(['yamaha-mt07',2014]),
   Object.freeze(['yamaha-mt07',2018]),
   Object.freeze(['yamaha-mt07',2021]),
@@ -211,6 +215,9 @@ const newlyDrawnBodyRanges = [
   ['bajaj-pulsar-ns200',2024,2025,2024],
   ['honda-forza250',2023,2025,2023],
   ['yamaha-tmax560',2022,2024,2022],
+  ['honda-forza250',2021,2022,2021],
+  ['tvs-apache-rtr160',2022,2024,2022],
+  ['yamaha-delight125',2021,2025,2021],
 ];
 
 // Keep the approved drawing for its own year. Only borrow a drawing from

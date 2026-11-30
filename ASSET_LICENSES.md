@@ -39,6 +39,8 @@ Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görs
 
 v0.21.1 Grup 7’deki beş yeni 2D çizim de OpenAI görsel üretimiyle hazırlandı. Üretici sayfaları kasa ve donanım referansı olarak incelendi; üretici fotoğrafları veya logoları dağıtım varlıklarına kopyalanmadı. Beş WebP çizimi ve beş boya maskesi oyun paketine aittir. Kaynaklar ve yıl kapsamı [Grup 7 raporunda](docs/v0211-2d-grup-07.md) listelenir.
 
+v0.21.1 Grup 8 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Dört çizim için boya maskesi eklendi. Üretici görselleri ve logoları dağıtım dosyalarına kopyalanmadı. [Grup 8 kasa kaynakları](docs/v0211-2d-grup-08.md)
+
 İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)
 
 İkinci beş kasa düzeltmesi aynı temsili çizim ve dağıtım koşullarını izler. [Model yılı kaynakları](docs/v021-2d-duzeltme-02.md)
