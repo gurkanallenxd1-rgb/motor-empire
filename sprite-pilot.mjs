@@ -21,8 +21,10 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['bmw-s1000rr',2024]),
   Object.freeze(['cfmoto-250nk',2022]),
   Object.freeze(['cfmoto-250sr',2022]),
+  Object.freeze(['cfmoto-250sr',2023]),
   Object.freeze(['cfmoto-450nk',2023]),
   Object.freeze(['cfmoto-450sr',2023]),
+  Object.freeze(['cfmoto-450sr',2024]),
   Object.freeze(['cfmoto-650nk',2021]),
   Object.freeze(['cfmoto-675srr',2025]),
   Object.freeze(['cfmoto-800nk',2023]),
@@ -39,6 +41,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['honda-cb125f',2016]),
   Object.freeze(['honda-cb125f',2021]),
   Object.freeze(['honda-cb125r',2021]),
+  Object.freeze(['honda-cb125r',2024]),
   Object.freeze(['honda-cb250r',2018]),
   Object.freeze(['honda-cb250r',2022]),
   Object.freeze(['honda-cb650r',2019]),
@@ -148,8 +151,8 @@ export function pilotSpriteFor(modelId,year) {
   return {base:`${stem}.webp`,mask:`${stem}-mask.webp`};
 }
 
-// Turkish catalogue sources are recorded in the v0.21.1 graphics audit documents.
-const turkishPilotRanges = [
+// Verified body ranges and market variants are documented in the v0.21.1 graphics audits.
+const verifiedPilotRanges = [
   ['bajaj-dominar400',2020,2021,2019],
   ['bajaj-pulsar-ns200',2016,2016,2015],
   ['aprilia-rs660',2022,2023,2021],
@@ -214,7 +217,11 @@ const turkishPilotRanges = [
   ['yamaha-r1',2023,2023,2020],
   ['yamaha-r1',2024,2024,2020],
   ['yamaha-r125',2024,2024,2023],
-  ['yamaha-r3',2024,2024,2019],
+  ['yamaha-r3',2020,2024,2019],
+  ['cfmoto-250nk',2023,2025,2022],
+  ['cfmoto-450nk',2024,2025,2023],
+  ['cfmoto-800nk',2024,2025,2023],
+  ['honda-cb125r',2022,2023,2021],
   ['yamaha-r6',2018,2020,2017],
   ['yamaha-r7',2023,2023,2022],
   ['yamaha-r7',2024,2024,2022],
@@ -247,6 +254,9 @@ const newlyDrawnBodyRanges = [
   ['mondial-drift-l',2019,2023,2020],
   ['suzuki-gsxr1000',2019,2022,2019],
   ['honda-cbr1000rr-r',2021,2023,2022],
+  ['cfmoto-250sr',2023,2025,2023],
+  ['cfmoto-450sr',2024,2025,2024],
+  ['honda-cb125r',2024,2025,2024],
 ];
 
 // Keep the approved drawing for its own year. Only borrow a drawing from
@@ -264,6 +274,6 @@ export function displayPilotSpriteFor(modelId,year) {
       && sourceYear>=generation.firstYear && sourceYear<=generation.lastYear);
     if (matches.length===1) return pilotSpriteFor(modelId,matches[0][1]);
   }
-  const local = turkishPilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
+  const local = verifiedPilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
   return local ? pilotSpriteFor(modelId,local[3]) : null;
 }

@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-9');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-10');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1633,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-9');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-10');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1776,4 +1776,24 @@ test('Group 12 compares nineteen years and distinguishes mapped artwork from a r
   const duke = page.locator('img[src*="ktm-duke200-led-export.webp"]');
   await duke.evaluate(image=>image.decode());
   assert.equal(await duke.evaluate(image=>image.naturalWidth),640);
+});
+
+test('Group 13 displays all internationally verified years and distinguishes the CB125R TFT',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  await page.goto(audit+'13');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 13 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/20 model yılı · 20 eşleştirme · 3 yeni çizim/);
+  assert.equal(await page.locator('#audit-grid select option').count(),20);
+  const cb = page.locator('article').filter({has:page.getByRole('heading',{name:'Honda CB125R',exact:true})});
+  await cb.scrollIntoViewIfNeeded();
+  await cb.getByText('2024 TFT ve yeni gidon kumandaları',{exact:true}).waitFor();
+  const previousMask = page.waitForResponse(response=>response.url().includes('/honda-cb125r-2021-mask.webp'));
+  await cb.getByRole('combobox').selectOption('2023');
+  assert.equal((await previousMask).ok(),true);
+  await cb.getByText('Üretici kaynaklarıyla doğrulanan mevcut çizim',{exact:true}).waitFor();
+  await page.goto(audit+'12');
+  const oldCb = page.locator('article').filter({has:page.getByRole('heading',{name:'Honda CB125R',exact:true})});
+  await oldCb.scrollIntoViewIfNeeded();
+  await oldCb.getByText('2021 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
 });

@@ -87,23 +87,28 @@ test('the new body drawings preserve every previously approved mapping and cover
   assert.equal(group10.length,341);
   const group11 = JSON.parse(await readFile(new URL('./docs/v0211-group-11-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group11.length,360);
-  const group12 = [
-    ...[2019,2020].map(year=>['kawasaki-ninja-h2',year,2024]),
-    ...[2021,2022,2023].flatMap(year=>[
-      ['honda-cbr1000rr-r',year,2022],['ktm-super-duke1290',year,2020],
+  const group12 = JSON.parse(await readFile(new URL('./docs/v0211-group-12-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group12.length,368);
+  const group13 = [
+    ...[2023,2024,2025].flatMap(year=>[
+      ['cfmoto-250nk',year,2022],['cfmoto-250sr',year,2023],
     ]),
+    ...[2024,2025].flatMap(year=>[
+      ['cfmoto-450nk',year,2023],['cfmoto-450sr',year,2024],['cfmoto-800nk',year,2023],
+      ['honda-cb125r',year,2024],
+    ]),
+    ...[2020,2021,2022,2023].map(year=>['yamaha-r3',year,2019]),
+    ...[2022,2023].map(year=>['honda-cb125r',year,2021]),
   ];
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12]) {
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,368);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,388);
   for (const [id,years] of [
     ['ktm-duke200',[2021,2022,2023,2024]],
     ['kawasaki-ninja-h2',[2021,2022,2023]],
-    ['yamaha-r3',[2020,2021,2022,2023]],
-    ['honda-cb125r',[2022,2023,2024,2025]],
   ]) {
     for (const year of years) assert.equal(displayPilotSpriteFor(id,year),null,`${id} ${year}`);
   }

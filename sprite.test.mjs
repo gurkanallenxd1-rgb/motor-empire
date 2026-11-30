@@ -137,7 +137,7 @@ test('Duke 390 retains independent primary and secondary factory paint areas',as
   assert.deepEqual([...pixels.slice(8)], [40,43,48,255]);
 });
 
-test('v0.21.1 preserves prior artwork and extends coverage only to verified Turkish variants',async()=>{
+test('v0.21.1 preserves prior artwork and extends coverage only to verified model years and variants',async()=>{
   const {catalog} = await import('./bikes.mjs');
   const {displayPilotSpriteFor,pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
   const expected = [
@@ -164,7 +164,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
   for (const [id,first,last,source] of expected)
     for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
   assert.equal(mapped.size,103);
-  const turkey = [
+  const verifiedRanges = [
     ['bajaj-dominar400',2020,2021,2019],
     ['bajaj-pulsar-ns200',2016,2016,2015],
     ['aprilia-rs660',2022,2023,2021],
@@ -223,7 +223,14 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
     ['yamaha-r1',2023,2023,2020],
     ['yamaha-r1',2024,2024,2020],
     ['yamaha-r125',2024,2024,2023],
-    ['yamaha-r3',2024,2024,2019],
+    ['yamaha-r3',2020,2024,2019],
+    ['cfmoto-250nk',2023,2025,2022],
+    ['cfmoto-250sr',2024,2025,2023],
+    ['cfmoto-450nk',2024,2025,2023],
+    ['cfmoto-450sr',2025,2025,2024],
+    ['cfmoto-800nk',2024,2025,2023],
+    ['honda-cb125r',2022,2023,2021],
+    ['honda-cb125r',2025,2025,2024],
     ['yamaha-r6',2018,2020,2017],
     ['yamaha-r7',2023,2023,2022],
     ['yamaha-r7',2024,2024,2022],
@@ -243,7 +250,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
     ['honda-cbr1000rr-r',2021,2021,2022],
     ['honda-cbr1000rr-r',2023,2023,2022],
   ];
-  for (const [id,first,last,source] of turkey)
+  for (const [id,first,last,source] of verifiedRanges)
     for (let year=first;year<=last;year++) {
       const key = `${id}:${year}`;
       assert.equal(mapped.has(key),false,key);
@@ -251,8 +258,8 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,250);
-  assert.equal(pilotModelYears.length,134);
+  assert.equal(mapped.size,267);
+  assert.equal(pilotModelYears.length,137);
   let checked=0;
   for (const model of catalog)
     for (let year=model.firstYear;year<=model.lastYear;year++) {

@@ -39,6 +39,8 @@ Bir görev açıkça bu kuralları hedeflemiyorsa şube kapasitesini ve maliyeti
 
 ## Grafik koruma kuralları
 
+- Oyun kataloğundaki yıllar için üreticinin uluslararası model yılı ve kasa belgeleri eşleştirmeye yeterlidir. Türkiye’de resmî satış veya kasko kaydı aranmaz. Standart model ile görünür donanımı farklı varyantları ayır ve uluslararası kaynakla doğrulanan eşleştirmeleri grup raporunda belirt.
+
 - Mevcut motosiklet ID'leri, marka, model, kasa yılı, renkler ve 2D görseller korunur. İlan, piyasa analizi, bildirim ve satış görselleri aynı kaynaklardan gelir.
 - 3D dosyaları `assets/3d/` altında ve eşleştirmeleri `graphics/registry.mjs` içinde bağımsız tutulur. Eksik veya hatalı 3D modelin yerine aynı motosikletin özgün 2D görseli kullanılır.
 - 2D varsayılan açıktır. Kaynak veya WebGL hatasında 2D garaj çalışmaya devam eder. Grafik ayarları oyun kaydından ayrıdır.
