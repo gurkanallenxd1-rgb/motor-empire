@@ -35,6 +35,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ducati-panigale-v4',2022]),
   Object.freeze(['ducati-streetfighter-v4',2020]),
   Object.freeze(['harley-iron883',2016]),
+  Object.freeze(['harley-iron883',2017]),
   Object.freeze(['harley-sportster-s',2021]),
   Object.freeze(['honda-adv350',2022]),
   Object.freeze(['honda-africa-twin',2020]),
@@ -153,6 +154,9 @@ export function pilotSpriteFor(modelId,year) {
 
 // Verified body ranges and market variants are documented in the v0.21.1 graphics audits.
 const verifiedPilotRanges = [
+  ['benelli-tnt125',2019,2024,2018],
+  ['harley-sportster-s',2022,2024,2021],
+  ['ktm-duke250',2018,2021,2017],
   ['bmw-g310gs',2022,2024,2021],
   ['bmw-g310r',2022,2024,2021],
   ['kawasaki-ninja250',2014,2017,2013],
@@ -204,7 +208,7 @@ const verifiedPilotRanges = [
   ['ktm-super-duke1290',2021,2023,2020],
   ['suzuki-gn125',2006,2018,2005],
   ['suzuki-gsxr1000',2018,2018,2017],
-  ['suzuki-gsxr125',2018,2018,2017],
+  ['suzuki-gsxr125',2018,2021,2017],
   ['suzuki-gsxr600',2012,2017,2011],
   ['suzuki-gsxr750',2012,2017,2011],
   ['suzuki-hayabusa',2022,2023,2024],
@@ -243,6 +247,7 @@ const verifiedPilotRanges = [
 // New, independently drawn body generations take precedence over older
 // broad-generation fallbacks. Keep the earlier approved map intact elsewhere.
 const newlyDrawnBodyRanges = [
+  ['harley-iron883',2017,2022,2017],
   ['honda-cbr250r',2014,2016,2014],
   ['bajaj-pulsar-ns200',2023,2023,2023],
   ['bajaj-pulsar-ns200',2024,2025,2024],

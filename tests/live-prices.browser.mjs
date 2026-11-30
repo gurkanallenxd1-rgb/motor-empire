@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-12');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-13');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1633,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-12');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-13');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1844,5 +1844,32 @@ test('Group 15 compares nineteen years using each model’s own body',async t=>{
     await card.getByText(caption,{exact:true}).waitFor();
     await card.getByRole('img',{name:name+' kasa görseli',exact:true}).waitFor({state:'visible'});
     assert.equal(masks.has('/assets/2d-pilot/'+stem+'-mask.webp'),true,stem);
+  }
+});
+
+test('Group 16 compares 22 years and uses the factory black Iron 883 exhaust drawing',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const masks = new Map();
+  page.on('response',response=>{
+    if (response.ok()) masks.set(new URL(response.url()).pathname,response);
+  });
+  await page.goto('https://motor.test/visual-audit.html?dev=1&group=16');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 16 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/22 model yılı · 22 eşleştirme · 1 yeni çizim/);
+  assert.equal(await page.locator('#audit-grid select option').count(),22);
+  for (const [name,year,stem] of [
+    ['Harley-Davidson Iron 883','2017','harley-iron883-2017'],
+    ['Harley-Davidson Sportster S','2022','harley-sportster-s-2021'],
+    ['Benelli TNT 125','2019','benelli-tnt125-2018'],
+    ['KTM Duke 250','2021','ktm-duke250-2017'],
+    ['Suzuki GSX-R125','2019','suzuki-gsxr125-2017'],
+  ]) {
+    const card = page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+    const path = '/assets/2d-pilot/'+stem+'-mask.webp';
+    const mask = masks.get(path) ?? page.waitForResponse(response=>new URL(response.url()).pathname===path);
+    await card.scrollIntoViewIfNeeded();
+    await card.getByRole('combobox').selectOption(year);
+    assert.equal((await mask).ok(),true,stem);
+    await card.getByRole('img',{name:name+' kasa görseli',exact:true}).waitFor({state:'visible'});
   }
 });

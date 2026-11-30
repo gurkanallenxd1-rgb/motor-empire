@@ -1,6 +1,6 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-12';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-13';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.16.1';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
@@ -113,6 +113,21 @@ const group15Artwork = new Map([
   ['suzuki-gsxs750','2017 GSX-S750 · standart kasa ve egzoz'],
 ]);
 
+const group16Years = new Map([
+  ['harley-iron883',[2017,2018,2019,2020,2021,2022]],
+  ['harley-sportster-s',[2022,2023,2024]],
+  ['benelli-tnt125',[2019,2020,2021,2022,2023,2024]],
+  ['ktm-duke250',[2018,2019,2020,2021]],
+  ['suzuki-gsxr125',[2019,2020,2021]],
+]);
+const group16Artwork = new Map([
+  ['harley-iron883','Yeni Iron 883 çizimi · siyah fabrika egzozu'],
+  ['harley-sportster-s','2021 Sportster S · yüksek çift çıkışlı egzoz'],
+  ['benelli-tnt125','2018 Tornado Naked T 125 · 12 inç jantlar ve çift egzoz çıkışı'],
+  ['ktm-duke250','2017 Duke 250 · halojen farlı ikinci nesil'],
+  ['suzuki-gsxr125','2017 GSX-R125 · dikey LED farlı grenaj'],
+]);
+
 if (query.get('dev') === '1') startAudit();
 else location.replace('./');
 
@@ -137,13 +152,14 @@ function startAudit() {
   const group13 = query.get('group') === '13';
   const group14 = query.get('group') === '14';
   const group15 = query.get('group') === '15';
-  const comparison = group9 || group10 || group11 || group12 || group13 || group14 || group15;
-  const groupModels = group15 ? group15Years : group14 ? group14Years : group13 ? group13Years : group12 ? group12Years : group11 ? group11Years : group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
+  const group16 = query.get('group') === '16';
+  const comparison = group9 || group10 || group11 || group12 || group13 || group14 || group15 || group16;
+  const groupModels = group16 ? group16Years : group15 ? group15Years : group14 ? group14Years : group13 ? group13Years : group12 ? group12Years : group11 ? group11Years : group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
   const group9Count = [...group9Years.values()].reduce((total,[first,last])=>total+last-first+1,0);
   const group10Count = [...group10Years.values()].reduce((total,years)=>total+years.length,0);
   const models = groupModels ? catalog.filter(model=>groupModels.has(model.id)) : catalog;
   if (comparison) {
-    const group = group15 ? 15 : group14 ? 14 : group13 ? 13 : group12 ? 12 : group11 ? 11 : group10 ? 10 : 9;
+    const group = group16 ? 16 : group15 ? 15 : group14 ? 14 : group13 ? 13 : group12 ? 12 : group11 ? 11 : group10 ? 10 : 9;
     baseline.closest('label').hidden = true;
     document.querySelector('main h1').textContent = `Grup ${group} görsel karşılaştırması`;
     grid.setAttribute('aria-label',`Grup ${group} kasa karşılaştırmaları`);
@@ -156,7 +172,7 @@ function startAudit() {
     year.setAttribute('aria-label',model.name + ' kasa yılı');
     const [first,last,initial] = group9 ? group9Years.get(model.id) :
       [model.firstYear,model.lastYear,group8 ? group8Years.get(model.id) : model.lastYear];
-    const explicitYears = group10 || group11 || group12 || group13 || group14 || group15;
+    const explicitYears = group10 || group11 || group12 || group13 || group14 || group15 || group16;
     const availableYears = explicitYears ? [...groupModels.get(model.id)].reverse() :
       Array.from({length:last-first+1},(_,index)=>last-index);
     for (const value of availableYears) year.add(new Option(value,value));
@@ -284,7 +300,9 @@ function startAudit() {
     let candidateBike = bike;
     let renderCandidate = renderSprite;
     if (comparison) {
-      if (group14 || group15) {
+      if (group16) {
+        caption.textContent = group16Artwork.get(model.id);
+      } else if (group14 || group15) {
         caption.textContent = (group15 ? group15Artwork : group14Artwork).get(model.id);
       } else if (group13) {
         const revised = model.id !== 'honda-cb125r' || selectedYear >= 2024;
@@ -317,7 +335,7 @@ function startAudit() {
       if (generationFor(model.id,Number(year.value)) || legacySprite(model.id) || atlasFor(model.id)) modelArt += 1;
       if (!observer || visible.has(card)) renderCard(item);
     }
-    summary.textContent = group15 ? '19 model yılı · 19 mevcut çizim eşleştirmesi' : group14 ? '27 model yılı · 27 mevcut çizim eşleştirmesi' : group13 ? '20 model yılı · 20 eşleştirme · 3 yeni çizim' : group12 ? '19 model yılı · 8 eşleştirme · 11 açık yıl · 1 yeni çizim' : group11 ? '23 model yılı · 19 eşleştirme · 4 açık yıl · 1 ihracat önizlemesi' : group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
+    summary.textContent = group16 ? '22 model yılı · 22 eşleştirme · 1 yeni çizim' : group15 ? '19 model yılı · 19 mevcut çizim eşleştirmesi' : group14 ? '27 model yılı · 27 mevcut çizim eşleştirmesi' : group13 ? '20 model yılı · 20 eşleştirme · 3 yeni çizim' : group12 ? '19 model yılı · 8 eşleştirme · 11 açık yıl · 1 yeni çizim' : group11 ? '23 model yılı · 19 eşleştirme · 4 açık yıl · 1 ihracat önizlemesi' : group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
   }
 
   for (const {card} of cards) observer?.observe(card);

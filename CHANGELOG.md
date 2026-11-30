@@ -2,6 +2,7 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 16’da 22 model yılı eşleştirildi. Iron 883 için siyah fabrika egzozlu çizim eklendi. [Grup 16](docs/v0211-2d-grup-16.md)
 - Grup 15’te üreticilerin uluslararası belgeleriyle 19 model yılı mevcut çizimlere bağlandı. [Grup 15](docs/v0211-2d-grup-15.md)
 - Grup 14’te üreticilerin uluslararası kayıtlarıyla 27 model yılı mevcut çizimlere bağlandı. [Grup 14](docs/v0211-2d-grup-14.md)
 - Grup 13’te üreticinin uluslararası kaynaklarıyla 20 model yılı eşleştirildi. 250SR, 450SR ve CB125R için üç yeni çizim eklendi. [Grup 13](docs/v0211-2d-grup-13.md)

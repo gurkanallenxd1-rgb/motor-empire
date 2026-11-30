@@ -93,18 +93,21 @@ test('the new body drawings preserve every previously approved mapping and cover
   assert.equal(group13.length,388);
   const group14 = JSON.parse(await readFile(new URL('./docs/v0211-group-14-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group14.length,415);
-  const group15 = [
-    ...[2020,2021,2022,2023,2024].map(year=>['kawasaki-z125',year,2019]),
-    ...[2014,2015,2016,2017].map(year=>['kawasaki-ninja250',year,2013]),
-    ...[2022,2023,2024].flatMap(year=>[['bmw-g310r',year,2021],['bmw-g310gs',year,2021]]),
-    ...[2018,2019,2020,2021].map(year=>['suzuki-gsxs750',year,2017]),
+  const group15 = JSON.parse(await readFile(new URL('./docs/v0211-group-15-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group15.length,434);
+  const group16 = [
+    ...[2017,2018,2019,2020,2021,2022].map(year=>['harley-iron883',year,2017]),
+    ...[2022,2023,2024].map(year=>['harley-sportster-s',year,2021]),
+    ...[2019,2020,2021,2022,2023,2024].map(year=>['benelli-tnt125',year,2018]),
+    ...[2018,2019,2020,2021].map(year=>['ktm-duke250',year,2017]),
+    ...[2019,2020,2021].map(year=>['suzuki-gsxr125',year,2017]),
   ];
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15]) {
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15,...group16]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,434);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,456);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
