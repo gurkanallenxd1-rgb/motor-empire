@@ -165,6 +165,11 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
   assert.equal(mapped.size,103);
   const verifiedRanges = [
+    ['bmw-g310gs',2022,2024,2021],
+    ['bmw-g310r',2022,2024,2021],
+    ['kawasaki-ninja250',2014,2017,2013],
+    ['kawasaki-z125',2020,2024,2019],
+    ['suzuki-gsxs750',2018,2021,2017],
     ['bajaj-dominar400',2020,2021,2019],
     ['bajaj-pulsar-ns200',2016,2016,2015],
     ['aprilia-rs660',2022,2023,2021],
@@ -260,7 +265,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,294);
+  assert.equal(mapped.size,313);
   assert.equal(pilotModelYears.length,137);
   let checked=0;
   for (const model of catalog)

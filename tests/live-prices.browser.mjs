@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-11');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-12');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1633,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-11');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-12');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1819,4 +1819,30 @@ test('Group 14 compares 27 standard model years and preserves earlier variant pr
   const h2 = card('Kawasaki Ninja H2');
   await h2.scrollIntoViewIfNeeded();
   await h2.getByText('2024 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
+});
+
+test('Group 15 compares nineteen years using each model’s own body',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const masks = new Set();
+  page.on('response',response=>{
+    if (response.ok()) masks.add(new URL(response.url()).pathname);
+  });
+  await page.goto('https://motor.test/visual-audit.html?dev=1&group=15');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 15 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/19 model yılı · 19 mevcut çizim eşleştirmesi/);
+  assert.equal(await page.locator('#audit-grid select option').count(),19);
+  for (const [name,year,stem,caption] of [
+    ['Kawasaki Z125','2020','kawasaki-z125-2019','2019 Avrupa Z125 · 17 inç jantlı tam boy kasa'],
+    ['Kawasaki Ninja 250','2014','kawasaki-ninja250-2013','2013 Ninja 250 · çift silindirli EX250 grenajı'],
+    ['BMW G310R','2022','bmw-g310r-2021','2021 G 310 R · LED farlı roadster'],
+    ['BMW G310GS','2022','bmw-g310gs-2021','2021 G 310 GS · LED farlı GS kasası'],
+    ['Suzuki GSX-S750','2018','suzuki-gsxs750-2017','2017 GSX-S750 · standart kasa ve egzoz'],
+  ]) {
+    const card = page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+    await card.scrollIntoViewIfNeeded();
+    await card.getByRole('combobox').selectOption(year);
+    await card.getByText(caption,{exact:true}).waitFor();
+    await card.getByRole('img',{name:name+' kasa görseli',exact:true}).waitFor({state:'visible'});
+    assert.equal(masks.has('/assets/2d-pilot/'+stem+'-mask.webp'),true,stem);
+  }
 });

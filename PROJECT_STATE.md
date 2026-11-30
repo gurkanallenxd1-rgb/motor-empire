@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 15’te beş mevcut çizime 19 model yılı eklendi. Grafik kapsamı 435/519 ve grafik URL sürümü `0.21.1-tr-12`. [Grup 15](docs/v0211-2d-grup-15.md)
+
 Grup 14’te mevcut çizimlere 27 model yılı eklendi. Grafik kapsamı 416/519 ve grafik URL sürümü `0.21.1-tr-11`. [Grup 14](docs/v0211-2d-grup-14.md)
 
 Grup 13’te grafik kapsamı 389/519 oldu. Üreticinin uluslararası kaynakları doğrulama için yeterli. Önceden açık Yamaha R3 ve Honda CB125R yılları artık kapsama dahil. Grafik URL sürümü `0.21.1-tr-10`. [Grup 13](docs/v0211-2d-grup-13.md)

@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 15’te 19 model yılı doğrulandı ve eşleştirildi. Test dalı kapsamı 435/519. [Grup 15](docs/v0211-2d-grup-15.md)
+
 Grup 14’te 27 yıl doğrulandı ve eşleştirildi. Test dalı kapsamı 416/519. [Grup 14](docs/v0211-2d-grup-14.md)
 
 Grup 13’te 20 yıl eşleştirildi. Test dalı kapsamı 389/519. [Grup 13](docs/v0211-2d-grup-13.md)

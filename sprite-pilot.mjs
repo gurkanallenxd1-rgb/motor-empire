@@ -153,6 +153,11 @@ export function pilotSpriteFor(modelId,year) {
 
 // Verified body ranges and market variants are documented in the v0.21.1 graphics audits.
 const verifiedPilotRanges = [
+  ['bmw-g310gs',2022,2024,2021],
+  ['bmw-g310r',2022,2024,2021],
+  ['kawasaki-ninja250',2014,2017,2013],
+  ['kawasaki-z125',2020,2024,2019],
+  ['suzuki-gsxs750',2018,2021,2017],
   ['bajaj-dominar400',2020,2021,2019],
   ['bajaj-pulsar-ns200',2016,2016,2015],
   ['aprilia-rs660',2022,2023,2021],

@@ -91,19 +91,20 @@ test('the new body drawings preserve every previously approved mapping and cover
   assert.equal(group12.length,368);
   const group13 = JSON.parse(await readFile(new URL('./docs/v0211-group-13-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group13.length,388);
-  const group14 = [
-    ...Array.from({length:13},(_,index)=>['suzuki-gn125',2006+index,2005]),
-    ...[2021,2022,2023,2024].map(year=>['ktm-duke200',year,2020]),
-    ...[2021,2022,2023].map(year=>['kawasaki-ninja-h2',year,2024]),
-    ...[2020,2021,2022].map(year=>['kawasaki-ninja400',year,2018]),
-    ...[2020,2021,2022,2023].map(year=>['kawasaki-z400',year,2019]),
+  const group14 = JSON.parse(await readFile(new URL('./docs/v0211-group-14-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group14.length,415);
+  const group15 = [
+    ...[2020,2021,2022,2023,2024].map(year=>['kawasaki-z125',year,2019]),
+    ...[2014,2015,2016,2017].map(year=>['kawasaki-ninja250',year,2013]),
+    ...[2022,2023,2024].flatMap(year=>[['bmw-g310r',year,2021],['bmw-g310gs',year,2021]]),
+    ...[2018,2019,2020,2021].map(year=>['suzuki-gsxs750',year,2017]),
   ];
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14]) {
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,415);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,434);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
