@@ -2,7 +2,7 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.16.1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-5';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-6';
 
 export { spriteFor };
 

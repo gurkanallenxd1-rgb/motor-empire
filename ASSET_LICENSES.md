@@ -41,6 +41,8 @@ v0.21.1 Grup 7’deki beş yeni 2D çizim de OpenAI görsel üretimiyle hazırla
 
 v0.21.1 Grup 8 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Dört çizim için boya maskesi eklendi. Üretici görselleri ve logoları dağıtım dosyalarına kopyalanmadı. [Grup 8 kasa kaynakları](docs/v0211-2d-grup-08.md)
 
+v0.21.1 Grup 9 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Her çizime ayrı boya maskesi eklendi. Üretici fotoğrafları dağıtım varlıklarına kopyalanmadı. [Grup 9 kasa kaynakları](docs/v0211-2d-grup-09.md)
+
 İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)
 
 İkinci beş kasa düzeltmesi aynı temsili çizim ve dağıtım koşullarını izler. [Model yılı kaynakları](docs/v021-2d-duzeltme-02.md)

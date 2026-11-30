@@ -79,12 +79,14 @@ test('the new body drawings preserve every previously approved mapping and cover
   ])assert.ok(pilotModelYears.some(entry=>entry[0]===id&&entry[1]===year),`${id} ${year}`);
   const group7 = JSON.parse(await readFile(new URL('./docs/v0211-group-7-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group7.length,294);
-  for (const [id,year,sourceYear] of group7) {
+  const group8 = JSON.parse(await readFile(new URL('./docs/v0211-group-8-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group8.length,305);
+  for (const [id,year,sourceYear] of [...group7,...group8]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,305);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,323);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
@@ -99,6 +101,9 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   const allowed = pilotModelYears.flatMap(([modelId,year])=>Object.values(pilotSpriteFor(modelId,year)).map(path=>'assets/'+path));
   const protectedAssets = Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/'));
   const auditPreview = 'assets/2d-preview/yamaha-tmax560-2025.webp';
+  const previewBytes = await readFile(new URL('./'+auditPreview,import.meta.url));
+  assert.equal(createHash('sha256').update(previewBytes).digest('hex'),
+    'cda47ab09ec3f3b41edf0a300e0fa66f0d4d8f5abebceb787e2821ee1a0d62c4');
   assert.equal(pilotSpriteFor('yamaha-tmax560',2025),null);
   assert.equal(catalog.find(model=>model.id==='yamaha-tmax560').lastYear,2024);
   assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview].sort());

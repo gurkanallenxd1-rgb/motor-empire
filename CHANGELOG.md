@@ -2,6 +2,7 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 9’da beş yeni kasa çizimi 18 model yılına eklendi. Önceki 306 eşleştirme ve TMAX 560 2025 önizlemesi korundu. [Grup 9](docs/v0211-2d-grup-09.md)
 - Grup 8’de 11 model yılı dört yeni 2D çizimle eşleştirildi. TMAX 560 2025 ayrı görsel önizleme olarak eklendi. Önceki 295 eşleştirme korundu. [Grup 8](docs/v0211-2d-grup-08.md)
 - İnceleme için ilk yeni kasa çizim grubu eklendi: Honda CBR250R 2014, Bajaj Pulsar NS200 2023/2024, Honda Forza 250 2023 ve Yamaha TMAX 560 2022. Üretici kasa kaynaklarının doğruladığı ortak yıllarla 12 yıla eşlendi. Önceki 283 onaylı eşleşme korunur; kapsam 294 yeni 2D + özgün KTM olarak 295/519 olur. [Grup 7](docs/v0211-2d-grup-07.md)
 - Grafik modülü ve varlık önbelleği `0.21.1-tr-4` sürümüne alındı. 171 Node testi ve 30/90/365 günlük ekonomi simülasyonu geçti. Mobil WebKit, ortamda eksik sistem kütüphaneleri nedeniyle başlatılamadı; fiziksel iPhone görsel onayı kullanıcıdan beklenecek. [Test ve inceleme durumu](docs/v0211-2d-grup-07.md)

@@ -38,13 +38,16 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['honda-cb125f',2021]),
   Object.freeze(['honda-cb125r',2021]),
   Object.freeze(['honda-cb250r',2018]),
+  Object.freeze(['honda-cb250r',2022]),
   Object.freeze(['honda-cb650r',2019]),
+  Object.freeze(['honda-cb650r',2021]),
   Object.freeze(['honda-cbr1000rr-r',2020]),
   Object.freeze(['honda-cbr125r',2011]),
   Object.freeze(['honda-cbr250r',2011]),
   Object.freeze(['honda-cbr250r',2014]),
   Object.freeze(['honda-cbr600rr',2024]),
   Object.freeze(['honda-cbr650r',2019]),
+  Object.freeze(['honda-cbr650r',2021]),
   Object.freeze(['honda-forza250',2018]),
   Object.freeze(['honda-forza250',2021]),
   Object.freeze(['honda-forza250',2023]),
@@ -67,6 +70,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ktm-duke125',2017]),
   Object.freeze(['ktm-duke200',2020]),
   Object.freeze(['ktm-duke250',2017]),
+  Object.freeze(['ktm-duke250',2022]),
   Object.freeze(['ktm-duke390',2017]),
   Object.freeze(['ktm-duke390',2023]),
   Object.freeze(['ktm-duke790',2018]),
@@ -125,6 +129,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['yamaha-tracer9',2021]),
   Object.freeze(['yamaha-xmax250',2018]),
   Object.freeze(['yamaha-ybr125',2009]),
+  Object.freeze(['yamaha-ybr125',2012]),
 ]);
 
 const stems = new Set(pilotModelYears.map(([id,year])=>`${id}-${year}`));
@@ -218,6 +223,11 @@ const newlyDrawnBodyRanges = [
   ['honda-forza250',2021,2022,2021],
   ['tvs-apache-rtr160',2022,2024,2022],
   ['yamaha-delight125',2021,2025,2021],
+  ['honda-cb250r',2022,2024,2022],
+  ['honda-cb650r',2021,2023,2021],
+  ['honda-cbr650r',2021,2023,2021],
+  ['ktm-duke250',2022,2023,2022],
+  ['yamaha-ybr125',2011,2017,2012],
 ];
 
 // Keep the approved drawing for its own year. Only borrow a drawing from

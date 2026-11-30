@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 9’da beş yeni kasa çizimiyle 18 model yılı eklendi. Test dalı kapsamı 324/519. [Grup 9](docs/v0211-2d-grup-09.md)
+
 Grup 8, dört yeni kasa çizimini 11 oyun model yılına uyguladı ve TMAX 560 2025 çizimini görsel denetime ekledi. Oyun kapsamı 306/519. [Grup 8](docs/v0211-2d-grup-08.md)
 
 Grup 7’de beş yeni kasa çizimi hazırlandı; aynı gövde yıllarıyla birlikte 12 model yılına uygulandı. Önceki 283 onaylı model yılı eşleşmesi korunur. Toplam 294 yeni 2D eşleşme ve özgün KTM ile 295/519 görsel kapsamı vardır. [Grup 7 ve test durumu](docs/v0211-2d-grup-07.md)

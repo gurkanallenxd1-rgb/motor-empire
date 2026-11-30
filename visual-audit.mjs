@@ -1,6 +1,7 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-5';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-6';
+import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.16.1';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {
@@ -35,6 +36,12 @@ const group8Years = new Map([
   ['honda-forza250',2021], ['yamaha-mt03',2025],
 ]);
 
+const group9Years = new Map([
+  ['yamaha-ybr125',[2011,2017,2012]], ['honda-cb250r',[2022,2024,2022]],
+  ['honda-cb650r',[2021,2023,2021]], ['honda-cbr650r',[2021,2023,2021]],
+  ['ktm-duke250',[2022,2023,2022]],
+]);
+
 if (query.get('dev') === '1') startAudit();
 else location.replace('./');
 
@@ -52,23 +59,43 @@ function startAudit() {
   }
 
   const group8 = query.get('group') === '8';
-  const models = group8 ? catalog.filter(model=>group8Years.has(model.id)) : catalog;
+  const group9 = query.get('group') === '9';
+  const groupModels = group9 ? group9Years : group8 ? group8Years : null;
+  const group9Count = [...group9Years.values()].reduce((total,[first,last])=>total+last-first+1,0);
+  const models = groupModels ? catalog.filter(model=>groupModels.has(model.id)) : catalog;
+  if (group9) {
+    baseline.closest('label').hidden = true;
+    document.querySelector('main h1').textContent = 'Grup 9 görsel karşılaştırması';
+    grid.setAttribute('aria-label','Grup 9 kasa karşılaştırmaları');
+  }
   const cards = models.map(model => {
     const card = element('article');
     card.className = 'card audit-card';
     const title = element('h2',model.name);
     const year = element('select');
     year.setAttribute('aria-label',model.name + ' kasa yılı');
-    for (let value=model.lastYear;value>=model.firstYear;value-=1) year.add(new Option(value,value));
-    if (group8) year.value = group8Years.get(model.id);
+    const [first,last,initial] = group9 ? group9Years.get(model.id) :
+      [model.firstYear,model.lastYear,group8 ? group8Years.get(model.id) : model.lastYear];
+    for (let value=last;value>=first;value-=1) year.add(new Option(value,value));
+    year.value = initial;
     const note = element('p',observations[model.id] ?? 'Yıl ve üretici ayrıntısı doğrulanmamış model çizimi.');
     note.className = 'muted';
     const reference = element('figure');
-    const old = element('img');
-    if (legacySprite(model.id)) old.src = `./assets/models/${model.id}.webp?v=0.16.1`;
-    old.loading = 'lazy';
-    old.alt = model.name + ' için v0.5 inceleme çizimi';
-    reference.append(old,element('figcaption','v0.5 çizimi · Kasa doğrulaması yok'));
+    const previousCanvas = group9 ? element('canvas') : null;
+    const previousFallback = group9 ? element('p','Görsel yüklenemedi') : null;
+    if (group9) {
+      previousCanvas.setAttribute('role','img');
+      previousCanvas.setAttribute('aria-label',model.name + ' önceki oyun çizimi');
+      previousCanvas.hidden = true;
+      previousFallback.hidden = true;
+      reference.append(previousCanvas,previousFallback,element('figcaption','Önceki oyun çizimi'));
+    } else {
+      const old = element('img');
+      if (legacySprite(model.id)) old.src = `./assets/models/${model.id}.webp?v=0.16.1`;
+      old.loading = 'lazy';
+      old.alt = model.name + ' için v0.5 inceleme çizimi';
+      reference.append(old,element('figcaption','v0.5 çizimi · Kasa doğrulaması yok'));
+    }
 
     const candidate = element('figure');
     const canvas = element('canvas');
@@ -83,11 +110,11 @@ function startAudit() {
     label.className = 'representative-label';
     candidate.append(canvas,placeholder,label,swatch,caption);
     card.append(title,year);
-    if (!group8) card.append(note);
+    if (!groupModels) card.append(note);
     card.append(reference,candidate);
     grid.append(card);
     year.addEventListener('change',refresh);
-    return { card,model,year,reference,canvas,placeholder,caption,label,swatch };
+    return { card,model,year,reference,previousCanvas,previousFallback,canvas,placeholder,caption,label,swatch };
   });
 
   if (group8) {
@@ -114,7 +141,7 @@ function startAudit() {
     }
   },{rootMargin:'150px'}) : null;
 
-  function renderCard({model,year,canvas,placeholder,caption,label,swatch}) {
+  function renderCard({model,year,canvas,placeholder,caption,label,swatch,previousCanvas,previousFallback}) {
     const selectedYear = Number(year.value);
     const options = paintOptions(model,selectedYear);
     const paint = options[Number(color.value)] ?? options[0];
@@ -136,6 +163,10 @@ function startAudit() {
         caption.append(reference);
       }
     }
+    if (group9) {
+      caption.textContent = 'Grup 9 çizimi';
+      renderPreviousSprite(previousCanvas,previousFallback,bike);
+    }
     renderSprite(canvas,placeholder,bike,label);
   }
 
@@ -144,12 +175,12 @@ function startAudit() {
     let modelArt = 0;
     for (const item of cards) {
       const {card,model,year,reference} = item;
-      reference.hidden = !baseline.checked || !legacySprite(model.id);
+      reference.hidden = !group9 && (!baseline.checked || !legacySprite(model.id));
       if (spriteFor({name:model.name,year:Number(year.value)})) covered += 1;
       if (generationFor(model.id,Number(year.value)) || legacySprite(model.id) || atlasFor(model.id)) modelArt += 1;
       if (!observer || visible.has(card)) renderCard(item);
     }
-    summary.textContent = group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
+    summary.textContent = group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
   }
 
   for (const {card} of cards) observer?.observe(card);
