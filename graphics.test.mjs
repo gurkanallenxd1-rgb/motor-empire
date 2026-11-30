@@ -81,12 +81,14 @@ test('the new body drawings preserve every previously approved mapping and cover
   assert.equal(group7.length,294);
   const group8 = JSON.parse(await readFile(new URL('./docs/v0211-group-8-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group8.length,305);
-  for (const [id,year,sourceYear] of [...group7,...group8]) {
+  const group9 = JSON.parse(await readFile(new URL('./docs/v0211-group-9-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group9.length,323);
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,323);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,341);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
@@ -106,7 +108,9 @@ test('original 2D catalogue and every previously tracked graphic asset match the
     'cda47ab09ec3f3b41edf0a300e0fa66f0d4d8f5abebceb787e2821ee1a0d62c4');
   assert.equal(pilotSpriteFor('yamaha-tmax560',2025),null);
   assert.equal(catalog.find(model=>model.id==='yamaha-tmax560').lastYear,2024);
-  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview].sort());
+  const exportPreview = 'assets/2d-preview/suzuki-gn125f-export.webp';
+  assert.equal(pilotSpriteFor('suzuki-gn125',2017),null);
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview].sort());
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);

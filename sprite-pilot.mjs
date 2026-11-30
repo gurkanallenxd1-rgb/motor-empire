@@ -6,7 +6,9 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['aprilia-rs660',2021]),
   Object.freeze(['aprilia-tuono660',2021]),
   Object.freeze(['bajaj-dominar400',2019]),
+  Object.freeze(['bajaj-dominar400',2023]),
   Object.freeze(['bajaj-pulsar-ns200',2015]),
+  Object.freeze(['bajaj-pulsar-ns200',2022]),
   Object.freeze(['bajaj-pulsar-ns200',2023]),
   Object.freeze(['bajaj-pulsar-ns200',2024]),
   Object.freeze(['benelli-tnt125',2018]),
@@ -81,6 +83,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ktm-super-duke1290',2020]),
   Object.freeze(['kuba-bluebird125',2022]),
   Object.freeze(['mondial-drift-l',2016]),
+  Object.freeze(['mondial-drift-l',2020]),
   Object.freeze(['mondial-uag125',2015]),
   Object.freeze(['rks-arome125',2021]),
   Object.freeze(['rks-freccia150',2022]),
@@ -97,6 +100,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['triumph-street-triple765',2023]),
   Object.freeze(['triumph-trident660',2021]),
   Object.freeze(['tvs-apache-rtr160',2016]),
+  Object.freeze(['tvs-apache-rtr160',2020]),
   Object.freeze(['tvs-apache-rtr160',2022]),
   Object.freeze(['vespa-primavera125',2021]),
   Object.freeze(['vespa-primavera125',2024]),
@@ -144,6 +148,8 @@ export function pilotSpriteFor(modelId,year) {
 
 // Turkish catalogue sources are recorded in the v0.21.1 graphics audit documents.
 const turkishPilotRanges = [
+  ['bajaj-dominar400',2020,2021,2019],
+  ['bajaj-pulsar-ns200',2016,2016,2015],
   ['aprilia-rs660',2022,2023,2021],
   ['aprilia-rs660',2024,2024,2021],
   ['bmw-f900r',2021,2024,2020],
@@ -228,6 +234,9 @@ const newlyDrawnBodyRanges = [
   ['honda-cbr650r',2021,2023,2021],
   ['ktm-duke250',2022,2023,2022],
   ['yamaha-ybr125',2011,2017,2012],
+  ['bajaj-dominar400',2023,2025,2023],
+  ['bajaj-pulsar-ns200',2017,2022,2022],
+  ['mondial-drift-l',2019,2023,2020],
 ];
 
 // Keep the approved drawing for its own year. Only borrow a drawing from

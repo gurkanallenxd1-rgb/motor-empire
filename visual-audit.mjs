@@ -1,6 +1,6 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-6';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-7';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.16.1';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
@@ -42,6 +42,13 @@ const group9Years = new Map([
   ['ktm-duke250',[2022,2023,2022]],
 ]);
 
+const group10Years = new Map([
+  ['bajaj-pulsar-ns200',[2016,2017,2018,2019,2020,2021,2022]],
+  ['mondial-drift-l',[2019,2020,2021,2022,2023]],
+  ['bajaj-dominar400',[2020,2021,2023,2024,2025]],
+  ['tvs-apache-rtr160',[2020]],
+]);
+
 if (query.get('dev') === '1') startAudit();
 else location.replace('./');
 
@@ -60,13 +67,17 @@ function startAudit() {
 
   const group8 = query.get('group') === '8';
   const group9 = query.get('group') === '9';
-  const groupModels = group9 ? group9Years : group8 ? group8Years : null;
+  const group10 = query.get('group') === '10';
+  const comparison = group9 || group10;
+  const groupModels = group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
   const group9Count = [...group9Years.values()].reduce((total,[first,last])=>total+last-first+1,0);
+  const group10Count = [...group10Years.values()].reduce((total,years)=>total+years.length,0);
   const models = groupModels ? catalog.filter(model=>groupModels.has(model.id)) : catalog;
-  if (group9) {
+  if (comparison) {
+    const group = group10 ? 10 : 9;
     baseline.closest('label').hidden = true;
-    document.querySelector('main h1').textContent = 'Grup 9 görsel karşılaştırması';
-    grid.setAttribute('aria-label','Grup 9 kasa karşılaştırmaları');
+    document.querySelector('main h1').textContent = `Grup ${group} görsel karşılaştırması`;
+    grid.setAttribute('aria-label',`Grup ${group} kasa karşılaştırmaları`);
   }
   const cards = models.map(model => {
     const card = element('article');
@@ -76,14 +87,16 @@ function startAudit() {
     year.setAttribute('aria-label',model.name + ' kasa yılı');
     const [first,last,initial] = group9 ? group9Years.get(model.id) :
       [model.firstYear,model.lastYear,group8 ? group8Years.get(model.id) : model.lastYear];
-    for (let value=last;value>=first;value-=1) year.add(new Option(value,value));
-    year.value = initial;
+    const availableYears = group10 ? [...group10Years.get(model.id)].reverse() :
+      Array.from({length:last-first+1},(_,index)=>last-index);
+    for (const value of availableYears) year.add(new Option(value,value));
+    year.value = group10 ? availableYears[0] : initial;
     const note = element('p',observations[model.id] ?? 'Yıl ve üretici ayrıntısı doğrulanmamış model çizimi.');
     note.className = 'muted';
     const reference = element('figure');
-    const previousCanvas = group9 ? element('canvas') : null;
-    const previousFallback = group9 ? element('p','Görsel yüklenemedi') : null;
-    if (group9) {
+    const previousCanvas = comparison ? element('canvas') : null;
+    const previousFallback = comparison ? element('p','Görsel yüklenemedi') : null;
+    if (comparison) {
       previousCanvas.setAttribute('role','img');
       previousCanvas.setAttribute('aria-label',model.name + ' önceki oyun çizimi');
       previousCanvas.hidden = true;
@@ -131,6 +144,27 @@ function startAudit() {
     grid.append(card);
   }
 
+  if (group10) {
+    const card = element('article');
+    card.className = 'card audit-card';
+    const previous = element('figure');
+    const previousCanvas = element('canvas');
+    const previousFallback = element('p','Görsel yüklenemedi');
+    previousCanvas.setAttribute('role','img');
+    previousCanvas.setAttribute('aria-label','Suzuki GN 125 2005 çizimi');
+    previous.append(previousCanvas,previousFallback,element('figcaption','2005 oyun çizimi'));
+    const candidate = element('figure');
+    const preview = element('img');
+    preview.src = './assets/2d-preview/suzuki-gn125f-export.webp?v=0.21.1-tr-7';
+    preview.width = 640;
+    preview.height = 480;
+    preview.alt = 'Suzuki GN125F ihracat kasası çizimi';
+    candidate.append(preview,element('figcaption','İhracat kasası önizlemesi · Türkiye model yılı doğrulaması açık.'));
+    card.append(element('h2','Suzuki GN125F'),previous,candidate);
+    grid.append(card);
+    renderSprite(previousCanvas,previousFallback,{name:'Suzuki GN 125',year:2005,color:'#2960aa'});
+  }
+
   const visible = new Set();
   const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries=>{
     for (const entry of entries) {
@@ -163,8 +197,8 @@ function startAudit() {
         caption.append(reference);
       }
     }
-    if (group9) {
-      caption.textContent = 'Grup 9 çizimi';
+    if (comparison) {
+      caption.textContent = group10 ? 'Grup 10 eşleştirmesi' : 'Grup 9 çizimi';
       renderPreviousSprite(previousCanvas,previousFallback,bike);
     }
     renderSprite(canvas,placeholder,bike,label);
@@ -175,12 +209,12 @@ function startAudit() {
     let modelArt = 0;
     for (const item of cards) {
       const {card,model,year,reference} = item;
-      reference.hidden = !group9 && (!baseline.checked || !legacySprite(model.id));
+      reference.hidden = !comparison && (!baseline.checked || !legacySprite(model.id));
       if (spriteFor({name:model.name,year:Number(year.value)})) covered += 1;
       if (generationFor(model.id,Number(year.value)) || legacySprite(model.id) || atlasFor(model.id)) modelArt += 1;
       if (!observer || visible.has(card)) renderCard(item);
     }
-    summary.textContent = group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
+    summary.textContent = group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
   }
 
   for (const {card} of cards) observer?.observe(card);

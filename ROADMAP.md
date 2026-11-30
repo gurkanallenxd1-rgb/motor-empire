@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 10’da 38 model yılı incelendi ve 18 yıl daha eşleştirildi. Test dalı kapsamı 342/519. [Grup 10](docs/v0211-2d-grup-10.md)
+
 Grup 9’da beş yeni kasa çizimiyle 18 model yılı eklendi. Test dalı kapsamı 324/519. [Grup 9](docs/v0211-2d-grup-09.md)
 
 Grup 8, dört yeni kasa çizimini 11 oyun model yılına uyguladı ve TMAX 560 2025 çizimini görsel denetime ekledi. Oyun kapsamı 306/519. [Grup 8](docs/v0211-2d-grup-08.md)

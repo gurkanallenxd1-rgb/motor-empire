@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 10’da dört yeni oyun çizimi ve bir GN125F ihracat önizlemesi var. Toplam 341 yeni 2D eşleştirme ve özgün KTM 1390 ile kapsam 342/519. Önceki 324 eşleştirme ve TMAX 560 önizlemesi korundu. Grafik URL sürümü `0.21.1-tr-7`. [Grup 10](docs/v0211-2d-grup-10.md)
+
 Grup 9 test dalında beş yeni kasa 18 model yılına uygulandı. Toplam 323 yeni 2D eşleştirme ve özgün KTM 1390 ile kapsam 324/519. Grup 8’in 306 eşleştirmesi ve TMAX 560 2025 önizlemesi korundu. Grafik URL sürümü `0.21.1-tr-6`. [Grup 9](docs/v0211-2d-grup-09.md)
 
 101 modelin 519 yılı içinde 305 yıl yeni 2D çizime, KTM 1390 2024 özgün çizime bağlanır. Grup 8, denetimdeki beş yeni çizimden dördünü oyun içindeki 11 model yılına uyguladı. Onaylı kapsam 306/519. [Grup 8](docs/v0211-2d-grup-08.md) · [Grup 7](docs/v0211-2d-grup-07.md)
