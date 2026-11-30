@@ -193,8 +193,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['honda-forza250',2019,2020,2018],
     ['honda-nc750x',2022,2022,2021],
     ['honda-nc750x',2023,2024,2021],
-    ['kawasaki-ninja400',2019,2019,2018],
-    ['kawasaki-ninja400',2023,2023,2018],
+    ['kawasaki-ninja400',2019,2023,2018],
     ['kawasaki-zx10r',2023,2024,2021],
     ['kawasaki-zx6r',2025,2025,2024],
     ['ktm-duke125',2018,2018,2017],
@@ -245,7 +244,10 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['kawasaki-ninja650',2021,2024,2020],
     ['suzuki-gsxr1000',2018,2018,2017],
     ['suzuki-gsxr1000',2020,2022,2019],
-    ['kawasaki-ninja-h2',2019,2020,2024],
+    ['kawasaki-ninja-h2',2019,2023,2024],
+    ['suzuki-gn125',2006,2018,2005],
+    ['ktm-duke200',2021,2024,2020],
+    ['kawasaki-z400',2020,2023,2019],
     ['ktm-super-duke1290',2021,2023,2020],
     ['honda-cbr1000rr-r',2021,2021,2022],
     ['honda-cbr1000rr-r',2023,2023,2022],
@@ -258,7 +260,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,267);
+  assert.equal(mapped.size,294);
   assert.equal(pilotModelYears.length,137);
   let checked=0;
   for (const model of catalog)

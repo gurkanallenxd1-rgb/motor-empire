@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 14’te mevcut çizimlere 27 model yılı eklendi. Grafik kapsamı 416/519 ve grafik URL sürümü `0.21.1-tr-11`. [Grup 14](docs/v0211-2d-grup-14.md)
+
 Grup 13’te grafik kapsamı 389/519 oldu. Üreticinin uluslararası kaynakları doğrulama için yeterli. Önceden açık Yamaha R3 ve Honda CB125R yılları artık kapsama dahil. Grafik URL sürümü `0.21.1-tr-10`. [Grup 13](docs/v0211-2d-grup-13.md)
 
 Grup 12’de grafik kapsamı 369/519 oldu. Standart Ninja H2 için üç, Yamaha R3 ve Honda CB125R için dörder Türkiye model yılı açık. Grafik URL sürümü `0.21.1-tr-9`. [Grup 12](docs/v0211-2d-grup-12.md)

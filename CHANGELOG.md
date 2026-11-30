@@ -2,6 +2,7 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 14’te üreticilerin uluslararası kayıtlarıyla 27 model yılı mevcut çizimlere bağlandı. [Grup 14](docs/v0211-2d-grup-14.md)
 - Grup 13’te üreticinin uluslararası kaynaklarıyla 20 model yılı eşleştirildi. 250SR, 450SR ve CB125R için üç yeni çizim eklendi. [Grup 13](docs/v0211-2d-grup-13.md)
 - Grup 12’de sekiz model yılı eşleştirildi. Türkiye Fireblade SP çizimi ve Grup 12 karşılaştırma ekranı eklendi. [Grup 12](docs/v0211-2d-grup-12.md)
 - Grup 11’de 19 model yılı eşleştirildi. GSX-R1000 siyah egzoz çizimi ve KTM Duke 200 LED far önizlemesi eklendi. [Grup 11](docs/v0211-2d-grup-11.md)

@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-10');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-11');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1633,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-10');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-11');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1796,4 +1796,27 @@ test('Group 13 displays all internationally verified years and distinguishes the
   const oldCb = page.locator('article').filter({has:page.getByRole('heading',{name:'Honda CB125R',exact:true})});
   await oldCb.scrollIntoViewIfNeeded();
   await oldCb.getByText('2021 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
+});
+
+test('Group 14 compares 27 standard model years and preserves earlier variant previews',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  const gnMask = page.waitForResponse(response=>response.url().includes('/suzuki-gn125-2005-mask.webp'));
+  await page.goto(audit+'14');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 14 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/27 model yılı · 27 mevcut çizim eşleştirmesi/);
+  assert.equal(await page.locator('#audit-grid select option').count(),27);
+  const card = name=>page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+  const suzuki = card('Suzuki GN 125');
+  await suzuki.scrollIntoViewIfNeeded();
+  assert.equal((await gnMask).ok(),true);
+  await suzuki.getByRole('combobox').selectOption('2006');
+  await suzuki.getByText('Standart GN125H · krom çamurluk ve yuvarlak far',{exact:true}).waitFor();
+  const duke = card('KTM Duke 200');
+  await duke.scrollIntoViewIfNeeded();
+  await duke.getByText('Standart Duke 200 · halojen far',{exact:true}).waitFor();
+  await page.goto(audit+'12');
+  const h2 = card('Kawasaki Ninja H2');
+  await h2.scrollIntoViewIfNeeded();
+  await h2.getByText('2024 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
 });
