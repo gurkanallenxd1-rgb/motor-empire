@@ -85,21 +85,28 @@ test('the new body drawings preserve every previously approved mapping and cover
   assert.equal(group9.length,323);
   const group10 = JSON.parse(await readFile(new URL('./docs/v0211-group-10-approved-2d-map.json',import.meta.url),'utf8'));
   assert.equal(group10.length,341);
-  const group11 = [
-    ...[2015,2016,2017,2018,2019,2020].map(year=>['kawasaki-z1000',year,2014]),
-    ...[2021,2022,2023,2024].flatMap(year=>[
-      ['kawasaki-z650',year,2020],['kawasaki-ninja650',year,2020],
+  const group11 = JSON.parse(await readFile(new URL('./docs/v0211-group-11-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group11.length,360);
+  const group12 = [
+    ...[2019,2020].map(year=>['kawasaki-ninja-h2',year,2024]),
+    ...[2021,2022,2023].flatMap(year=>[
+      ['honda-cbr1000rr-r',year,2022],['ktm-super-duke1290',year,2020],
     ]),
-    ['suzuki-gsxr1000',2018,2017],
-    ...[2019,2020,2021,2022].map(year=>['suzuki-gsxr1000',year,2019]),
   ];
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11]) {
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,360);
-  for (const year of [2021,2022,2023,2024]) assert.equal(displayPilotSpriteFor('ktm-duke200',year),null);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,368);
+  for (const [id,years] of [
+    ['ktm-duke200',[2021,2022,2023,2024]],
+    ['kawasaki-ninja-h2',[2021,2022,2023]],
+    ['yamaha-r3',[2020,2021,2022,2023]],
+    ['honda-cb125r',[2022,2023,2024,2025]],
+  ]) {
+    for (const year of years) assert.equal(displayPilotSpriteFor(id,year),null,`${id} ${year}`);
+  }
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{

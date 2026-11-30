@@ -3,11 +3,11 @@ import { SaveWriteError } from './save-codec.mjs?v=0.18.4';
 import { personnelSummary } from './personnel-view.mjs?v=0.19';
 import { createGalleryView } from './gallery-view.mjs?v=0.19.0-review2';
 import { createCompetitionView } from './competition-view.mjs?v=0.20';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-8';
-import { createMarketAnalysis } from './market-view.mjs?v=0.21.1-tr-8';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-9';
+import { createMarketAnalysis } from './market-view.mjs?v=0.21.1-tr-9';
 import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.16.1';
-import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-8';
+import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-9';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
@@ -26,11 +26,11 @@ import {
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, readStoredSave, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
 } from './game.mjs?v=0.20';
-import { createGarageRenderer } from './art.mjs?v=0.21.1-tr-8';
+import { createGarageRenderer } from './art.mjs?v=0.21.1-tr-9';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-8';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-9';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';

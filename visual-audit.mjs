@@ -1,7 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-8';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-9';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.16.1';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-9';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {
@@ -57,6 +58,17 @@ const group11Years = new Map([
   ['suzuki-gsxr1000',[2018,2019,2020,2021,2022]],
 ]);
 
+const group12Years = new Map([
+  ['kawasaki-ninja-h2',[2019,2020,2021,2022,2023]],
+  ['honda-cbr1000rr-r',[2021,2022,2023]],
+  ['yamaha-r3',[2020,2021,2022,2023]],
+  ['ktm-super-duke1290',[2021,2022,2023]],
+  ['honda-cb125r',[2022,2023,2024,2025]],
+]);
+const group12ReferenceYears = new Map([
+  ['kawasaki-ninja-h2',2024], ['yamaha-r3',2019], ['honda-cb125r',2021],
+]);
+
 if (query.get('dev') === '1') startAudit();
 else location.replace('./');
 
@@ -77,13 +89,14 @@ function startAudit() {
   const group9 = query.get('group') === '9';
   const group10 = query.get('group') === '10';
   const group11 = query.get('group') === '11';
-  const comparison = group9 || group10 || group11;
-  const groupModels = group11 ? group11Years : group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
+  const group12 = query.get('group') === '12';
+  const comparison = group9 || group10 || group11 || group12;
+  const groupModels = group12 ? group12Years : group11 ? group11Years : group10 ? group10Years : group9 ? group9Years : group8 ? group8Years : null;
   const group9Count = [...group9Years.values()].reduce((total,[first,last])=>total+last-first+1,0);
   const group10Count = [...group10Years.values()].reduce((total,years)=>total+years.length,0);
   const models = groupModels ? catalog.filter(model=>groupModels.has(model.id)) : catalog;
   if (comparison) {
-    const group = group11 ? 11 : group10 ? 10 : 9;
+    const group = group12 ? 12 : group11 ? 11 : group10 ? 10 : 9;
     baseline.closest('label').hidden = true;
     document.querySelector('main h1').textContent = `Grup ${group} görsel karşılaştırması`;
     grid.setAttribute('aria-label',`Grup ${group} kasa karşılaştırmaları`);
@@ -96,7 +109,7 @@ function startAudit() {
     year.setAttribute('aria-label',model.name + ' kasa yılı');
     const [first,last,initial] = group9 ? group9Years.get(model.id) :
       [model.firstYear,model.lastYear,group8 ? group8Years.get(model.id) : model.lastYear];
-    const explicitYears = group11 || group10;
+    const explicitYears = group10 || group11 || group12;
     const availableYears = explicitYears ? [...groupModels.get(model.id)].reverse() :
       Array.from({length:last-first+1},(_,index)=>last-index);
     for (const value of availableYears) year.add(new Option(value,value));
@@ -221,14 +234,24 @@ function startAudit() {
         caption.append(reference);
       }
     }
+    let candidateBike = bike;
     if (comparison) {
-      if (group11) {
+      if (group12) {
+        const pending = !displayPilotSpriteFor(model.id,selectedYear);
+        if (pending) {
+          const referenceYear = group12ReferenceYears.get(model.id);
+          candidateBike = {...bike,year:referenceYear};
+          caption.textContent = `${referenceYear} kasa referansı · Türkiye model yılı açık`;
+        } else {
+          caption.textContent = model.id === 'honda-cbr1000rr-r' ? 'Yeni Türkiye Fireblade SP çizimi' : 'Mevcut onaylı kasa çizimi';
+        }
+      } else if (group11) {
         caption.textContent = model.id === 'ktm-duke200' ? 'Türkiye donanımı doğrulama bekliyor' :
           model.id === 'suzuki-gsxr1000' && selectedYear >= 2019 ? '2019 siyah egzoz çizimi' : 'Onaylı kasa çizimi';
       } else caption.textContent = group10 ? 'Grup 10 eşleştirmesi' : 'Grup 9 çizimi';
       renderPreviousSprite(previousCanvas,previousFallback,bike);
     }
-    renderSprite(canvas,placeholder,bike,label);
+    renderSprite(canvas,placeholder,candidateBike,label);
   }
 
   function refresh() {
@@ -241,7 +264,7 @@ function startAudit() {
       if (generationFor(model.id,Number(year.value)) || legacySprite(model.id) || atlasFor(model.id)) modelArt += 1;
       if (!observer || visible.has(card)) renderCard(item);
     }
-    summary.textContent = group11 ? '23 model yılı · 19 eşleştirme · 4 açık yıl · 1 ihracat önizlemesi' : group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
+    summary.textContent = group12 ? '19 model yılı · 8 eşleştirme · 11 açık yıl · 1 yeni çizim' : group11 ? '23 model yılı · 19 eşleştirme · 4 açık yıl · 1 ihracat önizlemesi' : group10 ? `${cards.length} oyun içi kasa çizimi · ${group10Count} model yılı · 1 ihracat önizlemesi` : group9 ? `${cards.length} kasa · ${group9Count} model yılı` : group8 ? 'Grup 8 · 4 oyun içi kasa ve 1 katalog dışı önizleme' : `${cards.length} model · ${modelArt} modele özel çizim · ${covered} doğrulanmış kasa`;
   }
 
   for (const {card} of cards) observer?.observe(card);

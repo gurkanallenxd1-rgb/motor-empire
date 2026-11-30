@@ -2,6 +2,7 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 12’de sekiz model yılı eşleştirildi. Türkiye Fireblade SP çizimi ve Grup 12 karşılaştırma ekranı eklendi. [Grup 12](docs/v0211-2d-grup-12.md)
 - Grup 11’de 19 model yılı eşleştirildi. GSX-R1000 siyah egzoz çizimi ve KTM Duke 200 LED far önizlemesi eklendi. [Grup 11](docs/v0211-2d-grup-11.md)
 - Grup 10’da 15 model yılı yeni 2D çizimlere ve üç yıl mevcut çizimlere bağlandı. Suzuki GN125F ayrı önizleme olarak eklendi. [Grup 10](docs/v0211-2d-grup-10.md)
 - Grup 9’da beş yeni kasa çizimi 18 model yılına eklendi. Önceki 306 eşleştirme ve TMAX 560 2025 önizlemesi korundu. [Grup 9](docs/v0211-2d-grup-09.md)

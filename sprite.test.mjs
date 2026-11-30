@@ -238,6 +238,10 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
     ['kawasaki-ninja650',2021,2024,2020],
     ['suzuki-gsxr1000',2018,2018,2017],
     ['suzuki-gsxr1000',2020,2022,2019],
+    ['kawasaki-ninja-h2',2019,2020,2024],
+    ['ktm-super-duke1290',2021,2023,2020],
+    ['honda-cbr1000rr-r',2021,2021,2022],
+    ['honda-cbr1000rr-r',2023,2023,2022],
   ];
   for (const [id,first,last,source] of turkey)
     for (let year=first;year<=last;year++) {
@@ -247,8 +251,8 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified Turk
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,243);
-  assert.equal(pilotModelYears.length,133);
+  assert.equal(mapped.size,250);
+  assert.equal(pilotModelYears.length,134);
   let checked=0;
   for (const model of catalog)
     for (let year=model.firstYear;year<=model.lastYear;year++) {

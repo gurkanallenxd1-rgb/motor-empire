@@ -43,6 +43,8 @@ v0.21.1 Grup 8 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. 
 
 v0.21.1 Grup 9 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Her çizime ayrı boya maskesi eklendi. Üretici fotoğrafları dağıtım varlıklarına kopyalanmadı. [Grup 9 kasa kaynakları](docs/v0211-2d-grup-09.md)
 
+v0.21.1 Grup 12 Fireblade SP çizimi, projenin mevcut CBR1000RR-R çiziminden OpenAI görsel üretimiyle uyarlandı. Yeni 640 × 480 WebP çizimine boya maskesi eklendi. [Grup 12 kaynakları](docs/v0211-2d-grup-12.md)
+
 v0.21.1 Grup 11 çizimleri bu projenin mevcut GSX-R1000 ve Duke 200 çizimlerinden OpenAI görsel üretimi ile uyarlandı. GSX-R1000 için boya maskesi hazırlandı. Duke 200 LED varyantı inceleme ekranında yer alır. [Grup 11 kaynakları](docs/v0211-2d-grup-11.md)
 
 v0.21.1 Grup 10 için beş özgün WebP çizimi OpenAI görsel üretimiyle hazırlandı. Dört oyun çizimi boya maskelidir. Üretici fotoğrafı dağıtım varlıklarına kopyalanmadı. [Grup 10 kaynakları](docs/v0211-2d-grup-10.md)

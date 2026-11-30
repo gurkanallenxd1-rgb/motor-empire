@@ -1555,7 +1555,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-8');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-9');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1633,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-8');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-9');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1752,4 +1752,28 @@ test('Group 11 compares all requested years and keeps both earlier export previe
     await preview.evaluate(image=>image.decode());
     assert.equal(await preview.evaluate(image=>image.naturalWidth),640);
   }
+});
+
+test('Group 12 compares nineteen years and distinguishes mapped artwork from a reference',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  const spMask = page.waitForResponse(response=>response.url().includes('/honda-cbr1000rr-r-2022-mask.webp'));
+  await page.goto(audit+'12');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 12 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/19 model yılı · 8 eşleştirme · 11 açık yıl/);
+  assert.equal(await page.locator('#audit-grid select option').count(),19);
+  const card = name=>page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+  const fireblade = card('Honda CBR1000RR-R');
+  await fireblade.scrollIntoViewIfNeeded();
+  assert.equal((await spMask).ok(),true);
+  await fireblade.getByText('Yeni Türkiye Fireblade SP çizimi',{exact:true}).waitFor();
+  const h2 = card('Kawasaki Ninja H2');
+  await h2.scrollIntoViewIfNeeded();
+  await h2.getByText('2024 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
+  await h2.getByRole('combobox').selectOption('2020');
+  await h2.getByText('Mevcut onaylı kasa çizimi',{exact:true}).waitFor();
+  await page.goto(audit+'11');
+  const duke = page.locator('img[src*="ktm-duke200-led-export.webp"]');
+  await duke.evaluate(image=>image.decode());
+  assert.equal(await duke.evaluate(image=>image.naturalWidth),640);
 });

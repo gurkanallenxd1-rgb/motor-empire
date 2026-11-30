@@ -44,6 +44,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['honda-cb650r',2019]),
   Object.freeze(['honda-cb650r',2021]),
   Object.freeze(['honda-cbr1000rr-r',2020]),
+  Object.freeze(['honda-cbr1000rr-r',2022]),
   Object.freeze(['honda-cbr125r',2011]),
   Object.freeze(['honda-cbr250r',2011]),
   Object.freeze(['honda-cbr250r',2014]),
@@ -178,6 +179,7 @@ const turkishPilotRanges = [
   ['honda-nc750x',2022,2022,2021],
   ['honda-nc750x',2023,2024,2021],
   ['kawasaki-ninja650',2021,2024,2020],
+  ['kawasaki-ninja-h2',2019,2020,2024],
   ['kawasaki-z1000',2015,2020,2014],
   ['kawasaki-z650',2021,2024,2020],
   ['kawasaki-ninja400',2019,2019,2018],
@@ -190,6 +192,7 @@ const turkishPilotRanges = [
   ['ktm-rc125',2018,2018,2017],
   ['ktm-rc125',2020,2020,2017],
   ['ktm-rc390',2023,2024,2022],
+  ['ktm-super-duke1290',2021,2023,2020],
   ['suzuki-gsxr1000',2018,2018,2017],
   ['suzuki-gsxr125',2018,2018,2017],
   ['suzuki-gsxr600',2012,2017,2011],
@@ -243,6 +246,7 @@ const newlyDrawnBodyRanges = [
   ['bajaj-pulsar-ns200',2017,2022,2022],
   ['mondial-drift-l',2019,2023,2020],
   ['suzuki-gsxr1000',2019,2022,2019],
+  ['honda-cbr1000rr-r',2021,2023,2022],
 ];
 
 // Keep the approved drawing for its own year. Only borrow a drawing from
