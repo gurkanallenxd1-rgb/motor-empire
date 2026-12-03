@@ -30,8 +30,17 @@ Başarısız kaynak vaatleri ve boş çözümlemeler önbellekten çıkarılır.
 
 Özel iPhone test sitesi 17. sürüme güncellendi. Kaynak revizyonu `ca31706`. [Tam oyun](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/?v=0.21.1-tr-15.1) · [Grup 17 karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/visual-audit.html?dev=1&group=17&v=0.21.1-tr-15.1)
 
+## Fiziksel iPhone kullanıcı testi
+
+Kullanıcı aşağıdaki sonuçları fiziksel bir iPhone üzerinde bildirdi.
+
+- Oyun kapatılıp yeniden açıldığında kayıt korundu.
+- Kayıt dosyası başarıyla dışa aktarıldı.
+- Dışa aktarılan v9 kayıt dosyası tekrar içe aktarıldı.
+- İçe aktarımdan sonra oyun verileri yedekteki duruma döndü.
+
 ## Açık riskler
 
-- IndexedDB de işletim sistemi, tarayıcı kotası veya site verisi temizliği nedeniyle kullanılamayabilir. Fiziksel iPhone Safari'de dosya seçimi, indirme, kota, uzun oturum ve bellek baskısı bu aşamada ölçülmedi.
+- IndexedDB de işletim sistemi, tarayıcı kotası veya site verisi temizliği nedeniyle kullanılamayabilir. Fiziksel iPhone’da depolama kotası ve IndexedDB’ye geçiş, uzun oturum ve bellek baskısı ölçülmedi.
 - IndexedDB’ye geçen kayıt eski web sürümlerinde açılamayabilir. Dağıtım geri alınmadan veya site kökeni değiştirilmeden önce güncel kayıt dosyası alınmalı. Kayıtlar tarayıcı kökenine bağlı.
 - Hata tekrarı kalıcı eksik varlıkları onarmaz. Kasa doğruluğu, perspektif, pilot kapsamı ve 519 yıllık genel denetim ekranı [denetim raporunda](v0211-proje-denetimi.md) açık.

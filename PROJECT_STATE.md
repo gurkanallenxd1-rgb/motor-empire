@@ -2,7 +2,11 @@
 
 ## v0.21.1 · Kalite ve güvenlik Aşama 1
 
-Grup 18 duraklatıldı. Kayıt kotasında IndexedDB’ye güvenli geçiş, Ayarlar’da manuel kayıt aktarımı ve geçici görsel hatalarına yeniden deneme eklendi. Kapsam 462/519. Özel iPhone test sitesinin 17. sürümü yayında. [Aşama 1](docs/v0211-asama-1.md) · [Devir teslim](DEVIR_TESLIM.md)
+Grup 18 duraklatıldı. Kayıt kotasında IndexedDB’ye güvenli geçiş, Ayarlar’da manuel kayıt aktarımı ve geçici görsel hatalarına yeniden deneme eklendi. Kapsam 462/519. Özel iPhone test sitesinin 17. sürümü yayında. Kayıt kalıcılığı, dışa aktarma ve v9 yedekten geri yükleme fiziksel iPhone’da kullanıcı tarafından doğrulandı. [Aşama 1](docs/v0211-asama-1.md) · [Devir teslim](DEVIR_TESLIM.md)
+
+## Sıradaki çalışma
+
+519 model yıllık karşılaştırma ekranı ve kasa doğruluğu denetimi planlandı. [Uygulama ve kabul planı](docs/v0211-grafik-karsilastirma-plani.md)
 
 ## v0.21.1 · Grafik entegrasyonu
 
