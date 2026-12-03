@@ -45,6 +45,8 @@ v0.21.1 Grup 9 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. 
 
 v0.21.1 Grup 16 Iron 883 çizimi mevcut proje çiziminden OpenAI görsel üretimiyle uyarlandı. 640 × 480 WebP çizimine boya maskesi eklendi. [Grup 16 kaynakları](docs/v0211-2d-grup-16.md)
 
+v0.21.1 Grup 17 Classic 350 2024 çizimi, mevcut proje çizimi ve üreticiye ait donanım referansları temel alınarak OpenAI ile uyarlandı. Yeni LED optikleri 640 × 480 saydam WebP’ye işlendi ve boyalı yüzeyler için ayrı WebP maske kullanıldı. [Grup 17 kaynakları](docs/v0211-2d-grup-17.md)
+
 v0.21.1 Grup 13 için 250SR, 450SR ve CB125R çizimleri, proje çizimlerinden OpenAI görsel üretimiyle uyarlandı. Üç 640 × 480 WebP çizimin boya maskesi ayrı hazırlandı. [Grup 13 kaynakları](docs/v0211-2d-grup-13.md)
 
 v0.21.1 Grup 12 Fireblade SP çizimi, projenin mevcut CBR1000RR-R çiziminden OpenAI görsel üretimiyle uyarlandı. Yeni 640 × 480 WebP çizimine boya maskesi eklendi. [Grup 12 kaynakları](docs/v0211-2d-grup-12.md)

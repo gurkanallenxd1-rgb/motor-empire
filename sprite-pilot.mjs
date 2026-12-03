@@ -93,6 +93,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['rks-arome125',2021]),
   Object.freeze(['rks-freccia150',2022]),
   Object.freeze(['royal-enfield-classic350',2021]),
+  Object.freeze(['royal-enfield-classic350',2024]),
   Object.freeze(['royal-enfield-himalayan450',2024]),
   Object.freeze(['suzuki-gn125',2005]),
   Object.freeze(['suzuki-gsxr1000',2017]),
@@ -154,6 +155,10 @@ export function pilotSpriteFor(modelId,year) {
 
 // Verified body ranges and market variants are documented in the v0.21.1 graphics audits.
 const verifiedPilotRanges = [
+  // Group 17: retain the source drawing years for bodywork verified in dated manufacturer material.
+  ['rks-arome125',2023,2023,2021],
+  ['rks-freccia150',2024,2024,2022],
+  ['royal-enfield-classic350',2022,2023,2021],
   ['benelli-tnt125',2019,2024,2018],
   ['harley-sportster-s',2022,2024,2021],
   ['ktm-duke250',2018,2021,2017],

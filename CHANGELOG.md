@@ -2,6 +2,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 17’de beş model yılı eşleştirildi. Classic 350 2024 LED far çizimi ve beş modelli karşılaştırma ekranı eklendi. [Grup 17](docs/v0211-2d-grup-17.md)
+
 - Grup 16’da 22 model yılı eşleştirildi. Iron 883 için siyah fabrika egzozlu çizim eklendi. [Grup 16](docs/v0211-2d-grup-16.md)
 - Grup 15’te üreticilerin uluslararası belgeleriyle 19 model yılı mevcut çizimlere bağlandı. [Grup 15](docs/v0211-2d-grup-15.md)
 - Grup 14’te üreticilerin uluslararası kayıtlarıyla 27 model yılı mevcut çizimlere bağlandı. [Grup 14](docs/v0211-2d-grup-14.md)
