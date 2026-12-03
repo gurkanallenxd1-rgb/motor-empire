@@ -2,7 +2,7 @@ import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promo
 import { generateMarket } from './market-generation.mjs?v=0.18.4';
 import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.20';
 export {generateMarket,purchaseForecast};
-import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.18.4';
+import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
@@ -1494,18 +1494,40 @@ export function readStoredSave(storage) {
   return {raw:null,source:null};
 }
 
+export function validateSaveFile(state) {
+  const keys = [null,LEGACY_STORAGE_KEY,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,MARKET_STORAGE_KEY,
+    DAMAGE_STORAGE_KEY,TURKEY_STORAGE_KEY,FINANCE_STORAGE_KEY,CLOCK_STORAGE_KEY,STORAGE_KEY];
+  const key = Number.isInteger(state?.version) && keys[state.version];
+  if (!key) throw new Error('Bu kayıt sürümü desteklenmiyor.');
+  const migrated = migrateSave(state,key);
+  const optionalArrays = ['inspectionArchive','waitingReturns','reviews'];
+  if (optionalArrays.some(name=>migrated[name]!==undefined &&
+      (!Array.isArray(migrated[name]) || migrated[name].some(row=>!row || typeof row!=='object'))) ||
+      (migrated.inbox!==undefined && (!Array.isArray(migrated.inbox?.items) ||
+        migrated.inbox.items.some(row=>!row || typeof row!=='object'))) ||
+      (migrated.competition!==undefined && (!Array.isArray(migrated.competition?.companies) ||
+        migrated.competition.companies.some(company=>!company || !Array.isArray(company.branches)))) ||
+      (migrated.economy!==undefined && (!Number.isSafeInteger(migrated.economy?.day) ||
+        !Array.isArray(migrated.economy?.history) || !Array.isArray(migrated.economy?.supply) ||
+        !migrated.economy.macro || typeof migrated.economy.macro!=='object'))) throw new Error('Kayıt biçimi geçersiz.');
+  return migrated;
+}
+
 export function loadGame(storage) {
   const {raw:stored,source} = readStoredSave(storage);
   if (stored===null) return newGame();
-  const raw = source===STORAGE_KEY ? stored : null;
-  let state = decodeSave(stored);
+  return migrateSave(decodeSave(stored),source);
+}
+
+function migrateSave(state,source) {
+  const legacy = source!==STORAGE_KEY;
   if (source === LEGACY_STORAGE_KEY && state?.version === 1 && Array.isArray(state.garage)) {
     const branch = createBranch(1);
     branch.garage = state.garage.map(bike=>({...bike,condition:100}));
     const { day,cash,listings,sales } = state;
     state = {version:2,day,cash,listings,sales,debt:0,ledger:[],branches:[branch]};
   }
-  if (raw === null && state?.version === 2 && Array.isArray(state.branches)) {
+  if (legacy && state?.version === 2 && Array.isArray(state.branches)) {
     state.version = 3;
     state.trade = createTrade();
     for (const branch of state.branches) {
@@ -1518,11 +1540,11 @@ export function loadGame(storage) {
       }
     }
   }
-  if (raw === null && state?.version === 3 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
+  if (legacy && state?.version === 3 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
     state.version = 4;
     for (const bike of [...state.listings,...state.branches.flatMap(branch=>branch.garage)]) normalizePaint(bike);
   }
-  if (raw === null && state?.version === 4 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
+  if (legacy && state?.version === 4 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
     state.version = 5;
     for (const bike of [...state.listings,...state.branches.flatMap(branch=>branch.garage)]) {
       bike.damageHistory = historicalIssues(bike);
@@ -1530,7 +1552,7 @@ export function loadGame(storage) {
       if (['ready','listed','rented'].includes(bike.stage)) bike.faults = [];
     }
   }
-  if (raw === null && state?.version === 5 && Array.isArray(state.listings) && Number.isSafeInteger(state.day)) {
+  if (legacy && state?.version === 5 && Array.isArray(state.listings) && Number.isSafeInteger(state.day)) {
     state.version = 6;
     for (const listing of state.listings) if (listing) listing.province ??= ISTANBUL;
     // Keep the old day's inventory, including its negotiated offers and purchased gaps.
@@ -1544,13 +1566,13 @@ export function loadGame(storage) {
       .map(bike=>bike?.id));
     state.listings.push(...generateMarket(state.day,random,false).filter(bike=>!occupied.has(bike.id)));
   }
-  if (raw === null && state?.version === 6 && Array.isArray(state.ledger)) {
+  if (legacy && state?.version === 6 && Array.isArray(state.ledger)) {
     state.version = 7;
     state.financeSnapshots = [];
     state.ledger = state.ledger.map(entry=>entry && ({...entry,...entryDetails(entry)}));
   }
-  if (raw === null && state?.version === 7) state.version = 8;
-  if (raw === null && state?.version === 8) state.version = 9;
+  if (legacy && state?.version === 7) state.version = 8;
+  if (legacy && state?.version === 8) state.version = 9;
   if (!validSave(state)) throw new Error('Kayıt biçimi geçersiz.');
   const motorcycles = [...state.listings,...state.branches.flatMap(branch=>branch.garage),
     ...(state.inspectionArchive ?? []).map(entry=>entry.listing),

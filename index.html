@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
-  <link rel="stylesheet" href="./style.css?v=0.20">
-  <script type="module" src="./app.mjs?v=0.21.1-tr-14"></script>
+  <link rel="stylesheet" href="./style.css?v=0.21.1-stage1">
+  <script type="module" src="./app.mjs?v=0.21.1-tr-15"></script>
 </head>
 <body>
   <header class="top">
@@ -36,7 +36,16 @@
       <div class="stat-profit"><span>BUGÜNKÜ NAKİT FARKI</span><strong id="profit">0 TL</strong></div>
     </section>
     <p id="notice" class="notice" role="status"></p>
-    <button id="save-export" type="button" hidden>Mevcut kayıt dosyasını indir</button>
+    <details id="save-settings" class="risk-panel">
+      <summary>Ayarlar · Oyun kaydı</summary>
+      <div class="quick-actions">
+        <button id="save-export" type="button">Kaydı dışa aktar</button>
+        <button id="save-import" type="button">Kayıt dosyası seç</button>
+      </div>
+      <input id="save-file" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+      <p id="save-file-status" class="spec" role="status"></p>
+      <button id="save-import-confirm" type="button" hidden>Mevcut oyunu bu kayıtla değiştir</button>
+    </details>
     <details id="complaint-notices" class="risk-panel" hidden>
       <summary id="complaint-heading" aria-live="polite"></summary>
       <div id="complaint-list"></div>
@@ -133,7 +142,7 @@
           <button type="button" id="market-prev">Önceki</button><span id="market-page-number" aria-live="polite"></span><button type="button" id="market-next">Sonraki</button>
         </nav>
         <p class="muted market-foot">İlanlar her oyun günü yenilenir.</p>
-        <p id="dev-audit-link" class="market-foot" hidden><a class="jump" href="./visual-audit.html?dev=1&amp;v=0.21.1-tr-14">Geliştirici · Görsel denetimi</a></p>
+        <p id="dev-audit-link" class="market-foot" hidden><a class="jump" href="./visual-audit.html?dev=1&amp;v=0.21.1-tr-15">Geliştirici · Görsel denetimi</a></p>
       </section>
     </div>
     <section id="market-analysis-page" class="page market-center" aria-labelledby="market-analysis-title" hidden>

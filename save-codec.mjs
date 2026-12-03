@@ -1,4 +1,4 @@
-import {gzip,ungzip} from './vendor/pako/pako.mjs?v=1.0.11';
+import {gzip,ungzip,Inflate} from './vendor/pako/pako.mjs?v=0.21.1-stage1';
 
 const PREFIX='motor:gzip:1:';
 const CHUNK=16384;
@@ -14,13 +14,28 @@ export function encodeSave(state,{force=false}={}) {
   return value.length<json.length?value:json;
 }
 
-export function decodeSave(raw) {
+export const MAX_SAVE_FILE = 48 * 1024 * 1024;
+const MAX_EXPANDED_SAVE = 128 * 1024 * 1024;
+
+export function decodeSave(raw,{imported=false}={}) {
   try {
+    if(imported && raw.length>MAX_SAVE_FILE) throw new Error('Kayıt dosyası çok büyük.');
     if(!raw.startsWith(PREFIX))return JSON.parse(raw);
     const binary=atob(raw.slice(PREFIX.length));
     const bytes=new Uint8Array(binary.length);
     for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
-    return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(ungzip(bytes)));
+    const decoder = new TextDecoder('utf-8',{fatal:true});
+    if (!imported) return JSON.parse(decoder.decode(ungzip(bytes)));
+    const inflate = new Inflate();
+    let size = 0;
+    const chunks = [];
+    inflate.onData = chunk=>{
+      size += chunk.length;
+      if (size>MAX_EXPANDED_SAVE) throw new Error('Kayıt dosyası çok büyük.');
+      chunks.push(decoder.decode(chunk,{stream:true}));
+    };
+    if (!inflate.push(bytes,true) || inflate.err || !inflate.ended) throw new Error('Eksik kayıt.');
+    return JSON.parse(chunks.join('')+decoder.decode());
   } catch (cause) {
     throw new Error('Kayıt okunamadı. Mevcut kayıt korunuyor.',{cause});
   }
