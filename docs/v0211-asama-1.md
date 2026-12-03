@@ -24,7 +24,7 @@ Başarısız kaynak vaatleri ve boş çözümlemeler önbellekten çıkarılır.
 | 1.000 gün | 43.656.014 TL | 2 / 8 / 7 | 1.000 | 2.090.121 bayt |
 | 2.000 gün | 87.921.836 TL | 2 / 8 / 7 | 2.084 | 2.777.509 bayt |
 
-İki şubeli stres koşusunda her kontrol noktasında yerel kota hatası sentetik olarak zorlandı. IndexedDB yolundan yeniden açma ve dışa aktarma, önceki yerel değeri korudu. Gerçek kota deneyi ayrı WebKit senaryosunda yapıldı. İçe aktarmanın ek iç içe alan kontrolleriyle son sürüm tekrar koşusu sürüyor.
+İki şubeli stres koşusunda her kontrol noktasında yerel kota hatası sentetik olarak zorlandı. IndexedDB yolundan yeniden açma ve dışa aktarma, önceki yerel değeri korudu. Gerçek kota deneyi ayrı WebKit senaryosunda yapıldı. İçe aktarmanın ek iç içe alan kontrolleriyle yeniden çalıştırılan son sürüm üç kontrol noktasında da aynı çıktıyı verdi.
 
 ## Yayın
 
