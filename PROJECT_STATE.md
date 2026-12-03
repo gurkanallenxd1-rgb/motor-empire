@@ -2,7 +2,7 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
-Grup 17’de 20 model yılı incelendi, beş yıl eşleştirildi. Grafik kapsamı 462/519 ve grafik URL sürümü `0.21.1-tr-14`. Classic 350 2024 için LED far çizimi ve boya maskesi eklendi. 15 yıl açık. [Grup 17](docs/v0211-2d-grup-17.md)
+Grup 17’de 20 model yılı incelendi, beş yıl eşleştirildi. Grafik kapsamı 462/519 ve grafik URL sürümü `0.21.1-tr-14`. Classic 350 2024 için LED far çizimi ve boya maskesi eklendi. 15 yıl açık. Özel iPhone test sitesi 15. sürüme güncellendi. Node, grafik ve mobil WebKit doğrulaması tamamlandı. [Grup 17](docs/v0211-2d-grup-17.md)
 
 Grup 16’da 22 model yılı eklendi. Grafik kapsamı 457/519 ve grafik URL sürümü `0.21.1-tr-13`. Siyah egzozlu Iron 883 çizimi altı yıla uygulanır. Grup 16, kullanıcı tarafından fiziksel iPhone üzerinde görsel olarak onaylandı. Kaynaklar, test ve devralma bilgileri GitHub’daki mevcut geliştirme dalıyla birlikte sürümlenir. [Grup 16 ve devralma](docs/v0211-2d-grup-16.md)
 
