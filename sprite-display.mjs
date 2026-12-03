@@ -1,8 +1,8 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
-  applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
-} from './sprite.mjs?v=0.16.1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-14';
+  applyPaint, loadSprite as loadOriginal, loadWebP, paintFor, spriteFor, spriteKey as originalKey,
+} from './sprite.mjs?v=0.21.1-stage1';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-15';
 
 export { spriteFor };
 
@@ -14,15 +14,6 @@ export function spriteKey(bike) {
   const key = originalKey(bike);
   const pilot = pilotFor(bike);
   return pilot ? JSON.stringify([key,pilot.base]) : key;
-}
-
-function loadImage(path) {
-  return new Promise((resolve,reject)=>{
-    const image = new Image();
-    image.onload = ()=>resolve(image);
-    image.onerror = reject;
-    image.src = new URL(`./assets/${path}?v=0.21.1`,import.meta.url).href;
-  });
 }
 
 const finishes = new Map([
@@ -54,7 +45,7 @@ export function applyPilotPaint(pixels,mask,color,source,accent=color) {
 }
 
 async function paintPilot(base,mask,bike) {
-  const [image,coverage] = await Promise.all([loadImage(base),loadImage(mask)]);
+  const [image,coverage] = await Promise.all([loadWebP(base,'0.21.1'),loadWebP(mask,'0.21.1')]);
   for (const file of [image,coverage]) {
     if (file.naturalWidth!==640 || file.naturalHeight!==480) throw new Error('Pilot görselinin ölçüsü geçersiz.');
   }
@@ -81,31 +72,52 @@ export function loadSprite(bike) {
   if (!pilot || spriteFor(bike)) return loadOriginal(bike);
   const key = spriteKey(bike);
   if (cache.has(key)) return cache.get(key);
-  const pending = paintPilot(pilot.base,pilot.mask,bike).catch(()=>{
+  const pending = paintPilot(pilot.base,pilot.mask,bike).catch(async()=>{
     if (cache.get(key)===pending) cache.delete(key);
-    return loadOriginal(bike);
+    const original = await loadOriginal(bike);
+    return original ? {...original,retry:true} : null;
   });
   if (cache.size>=6) cache.delete(cache.keys().next().value);
   cache.set(key,pending);
   return pending;
 }
 
+const retryDelays = [350,1000,2500];
+
+export async function watchSprite(bike,onAsset,active=()=>true) {
+  if (!modelOf(bike)) {
+    onAsset(null);
+    return;
+  }
+  let displayed = false;
+  for (let attempt=0;attempt<=retryDelays.length && active();attempt++) {
+    const sprite = await loadSprite(bike);
+    if (!active()) return;
+    if (sprite || !displayed) onAsset(sprite);
+    if (sprite) displayed = true;
+    if (sprite && !sprite.retry) return;
+    if (attempt<retryDelays.length) await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+  }
+}
+
 const previews = new WeakMap();
 
-export async function renderSprite(canvas,fallback,bike,label) {
+export function renderSprite(canvas,fallback,bike,label) {
   if (label) label.hidden = true;
-  const pending = loadSprite(bike);
-  previews.set(canvas,pending);
+  const token = {};
+  previews.set(canvas,token);
   canvas.hidden = true;
   fallback.hidden = Boolean(modelOf(bike));
-  const sprite = await pending;
-  if (previews.get(canvas)!==pending) return;
-  fallback.hidden = Boolean(sprite);
-  if (!sprite) return;
-  const {image,representative} = sprite;
-  canvas.width = image.naturalWidth ?? image.width;
-  canvas.height = image.naturalHeight ?? image.height;
-  canvas.getContext('2d').drawImage(image,0,0);
-  canvas.hidden = false;
-  if (label) label.hidden = !representative;
+  let started = false;
+  return watchSprite(bike,sprite=>{
+    started = true;
+    fallback.hidden = Boolean(sprite);
+    if (!sprite) return;
+    const {image,representative} = sprite;
+    canvas.width = image.naturalWidth ?? image.width;
+    canvas.height = image.naturalHeight ?? image.height;
+    canvas.getContext('2d').drawImage(image,0,0);
+    canvas.hidden = false;
+    if (label) label.hidden = !representative;
+  },()=>previews.get(canvas)===token && (!started || canvas.isConnected));
 }

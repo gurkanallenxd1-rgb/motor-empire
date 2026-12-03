@@ -1,4 +1,4 @@
-import {encodeSave} from '../save-codec.mjs';
+import {decodeSave,encodeSave} from '../save-codec.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -37,11 +37,17 @@ let browser;
 before(async()=>{browser=process.env.GRAPHICS_CHROMIUM ? await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']}) : await webkit.launch();});
 after(async()=>{await browser?.close();});
 
-async function open(t,width,height,seed,encoded) {
+async function open(t,width,height,seed,encoded,{expectedAsset404}={}) {
   const page = await browser.newPage({...devices['iPhone 13'],viewport:{width,height}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  page.on('console',entry=>{if(entry.type()==='error') errors.push(entry.text());});
+  page.on('console',entry=>{
+    if (entry.type()!=='error') return;
+    const url = entry.location().url;
+    if (expectedAsset404 && (!url || new URL(url).pathname===expectedAsset404)
+        && entry.text().includes('status of 404')) return;
+    errors.push(entry.text());
+  });
   t.after(async()=>{
     try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -1444,7 +1450,7 @@ test('v0.19 legacy sales remain visible separately even without customer memory'
   assert.deepEqual(await ui.state(),before);
 });
 
-test('v0.19 WebKit real localStorage quota preserves a long save, warns and exports the exact previous bytes',async t=>{
+test('Stage 1 real localStorage quota uses IndexedDB and preserves the latest save if both stores reject writes',async t=>{
   const seed=garageFixture(2,8);
   seed.archivedAudit=Array.from({length:60_000},(_,index)=>[index,'Çanakkale servis kaydı',1500]);
   const packed=encodeSave(seed);
@@ -1468,29 +1474,60 @@ test('v0.19 WebKit real localStorage quota preserves a long save, warns and expo
   assert.ok(capacity.padding>0 && capacity.padding<12*1024*1024);
   t.diagnostic(JSON.stringify(capacity));
   await ui.jump(DAY_MS);
-  await ui.page.locator('#save-export').waitFor({state:'visible'});
-  assert.match(await ui.page.locator('#save').innerText(),/Kayıt kullanılamıyor/);
-  assert.match(await ui.page.locator('#notice').innerText(),/kotası doldu.*Son sağlam kayıt korunuyor/);
-  const saved=()=>ui.page.evaluate(()=>localStorage.getItem('motor-empire.v9'));
-  assert.equal(await saved(),packed);
-  const [download]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
-  assert.equal(await readFile(await download.path(),'utf8'),packed);
-  await ui.page.evaluate(wall=>{
-    localStorage.removeItem('test-quota-padding');
-    sessionStorage.setItem('testWall',String(wall));
-  },seed.clock.wall);
+  await ui.page.waitForFunction(()=>document.querySelector('#day').textContent==='02');
+  await ui.ready();
+  const local = ()=>ui.page.evaluate(()=>localStorage.getItem('motor-empire.v9'));
+  assert.equal(await local(),packed);
   await ui.page.reload();
   await ui.ready();
-  assert.equal(await saved(),packed);
-  await ui.tap('.bottom-nav [data-page=garage]');
-  assert.match(await ui.page.locator('#garage-stock-summary').innerText(),/Parkta 8/);
+  assert.equal(await ui.page.locator('#day').textContent(),'02');
+  await ui.tap('#save-settings summary');
+  const [download]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
+  const durable = await readFile(await download.path(),'utf8');
+  assert.equal(decodeSave(durable).day,2);
+  assert.equal(decodeSave(durable).branches[0].garage.length,8);
 
-  const corrupted=packed.slice(0,-50);
-  await ui.page.evaluate(value=>localStorage.setItem('motor-empire.v9',value),corrupted);
-  await ui.page.reload();
-  await ui.page.locator('#save-export').waitFor({state:'visible'});
-  assert.match(await ui.page.locator('#notice').innerText(),/Kayıt okunamadı/);
-  assert.equal(await saved(),corrupted);
+  await ui.page.evaluate(()=>{
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(value,key) {
+      if (key==='active-save') throw new DOMException('Test storage full','QuotaExceededError');
+      return put.call(this,value,key);
+    };
+  });
+  await ui.jump(2*DAY_MS);
+  await ui.page.waitForFunction(()=>document.querySelector('#save').textContent.includes('kullanılamıyor'));
+  assert.match(await ui.page.locator('#notice').innerText(),/Son sağlam kayıt korunuyor/);
+  const [backup]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
+  assert.equal(await readFile(await backup.path(),'utf8'),durable);
+  assert.equal(await local(),packed);
+});
+
+test('Stage 1 manual restore rejects broken and incompatible saves and reloads a valid one',async t=>{
+  const seed = garageFixture(2,3);
+  const ui = await open(t,390,844,seed);
+  const {page} = ui;
+  await ui.tap('#save-settings summary');
+  const file = page.locator('#save-file');
+  const choose = content=>file.setInputFiles({name:'motor-empire-kayit.txt',mimeType:'text/plain',buffer:Buffer.from(content)});
+  const source = await ui.state();
+  await choose('motor:gzip:1:truncated');
+  await page.getByText('Kayıt okunamadı. Mevcut kayıt korunuyor.',{exact:true}).waitFor();
+  assert.equal(await page.locator('#save-import-confirm').isVisible(),false);
+  await choose(JSON.stringify({...source,version:99}));
+  await page.getByText('Bu kayıt sürümü desteklenmiyor.',{exact:true}).waitFor();
+  assert.deepEqual(await ui.state(),source);
+
+  const candidate = {...source,cash:321000};
+  await choose(encodeSave(candidate,{force:true}));
+  await page.locator('#save-import-confirm').waitFor();
+  assert.equal((await ui.state()).cash,source.cash);
+  await ui.tap('#save-import-confirm');
+  await page.getByText('Kayıt yüklendi.',{exact:true}).first().waitFor();
+  await page.reload();
+  await ui.ready();
+  const restored = await ui.state();
+  assert.equal(restored.cash,321000);
+  assert.deepEqual(restored.branches,source.branches);
 });
 
 for (const [width,height] of [[320,568],[390,844],[844,390]]) {
@@ -1555,7 +1592,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-14');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-15');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1633,7 +1670,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-14');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-15');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -1903,4 +1940,75 @@ test('Group 17 shows five models, distinguishes open years and loads the Classic
   const kuba = page.locator('article').filter({has:page.getByRole('heading',{name:'Kuba Bluebird 125',exact:true})});
   await kuba.scrollIntoViewIfNeeded();
   await kuba.getByText('Açık · 125 cc varyantına ait kasa doğrulaması eksik',{exact:true}).waitFor();
+});
+
+for (const surface of ['garage','listing','detail','analysis','notification']) {
+  test(`Stage 1 recovers a temporary Classic 350 asset failure in ${surface}`,async t=>{
+    const seed = garageFixture(0,1);
+    const bike = {...seed.branches[0].garage[0],name:'Royal Enfield Classic 350',year:2024};
+    if (surface==='garage' || surface==='detail') seed.branches[0].garage = [bike];
+    else seed.branches[0].garage = [];
+    seed.listings = surface==='listing' ? [{...bike,id:'audit-listing',province:34,faults:[],damageHistory:[]}] : [];
+    if (surface==='notification') seed.inbox = {sequence:1,muted:{},sound:false,items:[{
+      id:1,type:'sale',time:0,title:'Classic satış denetimi',branch:seed.branches[0].name,read:true,
+      sale:{bike,worker:'Oyuncu',price:65000,total:60000,profit:5000,roi:.0833,costs:null},
+    }]};
+    const path = '/assets/2d-pilot/royal-enfield-classic350-2024-mask.webp';
+    const ui = await open(t,390,844,seed,undefined,{expectedAsset404:path});
+    const {page} = ui;
+    let unavailable = true;
+    await page.route(url=>url.pathname===path,route=>unavailable ? route.fulfill({status:404}) : route.fallback());
+    const failed = page.waitForResponse(response=>new URL(response.url()).pathname===path && response.status()===404);
+    await page.reload();
+    await ui.ready();
+    let canvas;
+    if (surface==='garage' || surface==='detail') {
+      await ui.tap('.bottom-nav [data-page=garage]');
+      canvas = page.locator('#garage-art');
+      if (surface==='detail') {
+        await page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();
+        canvas = page.locator('#detail-image');
+      }
+    } else if (surface==='listing') {
+      await ui.market();
+      await ui.row();
+      canvas = page.locator('#listing-image');
+    } else if (surface==='analysis') {
+      await ui.market();
+      await ui.tap('#market-analysis-open');
+      await page.locator('#analysis-model').selectOption('royal-enfield-classic350');
+      await page.locator('#analysis-year').selectOption('2024');
+      canvas = page.locator('#analysis-bike');
+    } else {
+      await ui.tap('#notification-bell');
+      await page.getByText('Classic satış denetimi',{exact:true}).click();
+      canvas = page.locator('#notification-detail-content canvas');
+    }
+    await failed;
+    const before = surface==='garage' ? await canvas.evaluate(value=>value.toDataURL()) : null;
+    const recovered = page.waitForResponse(response=>new URL(response.url()).pathname===path && response.ok());
+    unavailable = false;
+    await recovered;
+    if (surface==='garage') {
+      await page.waitForFunction(saved=>document.querySelector('#garage-art').toDataURL()!==saved,before);
+    } else {
+      await page.waitForFunction(el=>el.width===640 && !el.hidden,await canvas.elementHandle());
+    }
+  });
+}
+
+test('Stage 1 restores the original KTM 1390 after the mask fails and retries the same source',async t=>{
+  const path = '/assets/generations/ktm-super-duke1390-2024-mask.webp';
+  const ui = await open(t,390,844,initial(),undefined,{expectedAsset404:path});
+  const {page} = ui;
+  let attempts = 0;
+  await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
+  const result = await page.evaluate(async()=>{
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-15');
+    const states = [];
+    await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
+    return states;
+  });
+  assert.deepEqual(result,[null,640]);
+  assert.equal(attempts,2);
 });

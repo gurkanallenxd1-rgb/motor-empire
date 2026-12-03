@@ -7,7 +7,7 @@ import { initialQuality,qualityProfile,worldBays } from './config.mjs?v=0.17.0.1
 import { buildWorkshop } from './garage.mjs?v=0.17.0.1';
 import { motorcycleAsset } from './registry.mjs?v=0.17.0.1';
 import { modelOf } from '../bikes.mjs?v=0.16.1';
-import { loadSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-14';
+import { watchSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-15';
 
 const offset = new T.Vector3(15,17,21);
 const inspectOffset = new T.Vector3(2.6,1.5,3.4);
@@ -194,7 +194,14 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     if (!key) return;
     let entry=spriteMaps.get(key);
     if (!entry) {
-      entry={refs:0,pending:loadSprite(bike).then(asset=>asset ? spriteTexture(asset.image) : null)};
+      const fresh = {refs:0,pending:null};
+      let best;
+      fresh.pending = Promise.resolve().then(()=>watchSprite(bike,asset=>{ if (asset) best = asset; },
+        ()=>alive && spriteMaps.get(key)===fresh)).then(()=>{
+        if ((!best || best.retry) && spriteMaps.get(key)===fresh) spriteMaps.delete(key);
+        return best ? spriteTexture(best.image) : null;
+      });
+      entry = fresh;
       spriteMaps.set(key,entry);
     }
     entry.refs++;
@@ -202,7 +209,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     root.userData.release=()=>{
       previous?.();
       if (--entry.refs===0) {
-        spriteMaps.delete(key);
+        if (spriteMaps.get(key)===entry) spriteMaps.delete(key);
         entry.pending.then(map=>map?.dispose(),()=>{});
       }
     };

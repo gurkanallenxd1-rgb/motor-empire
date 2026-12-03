@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-14';
-import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.16.1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-14';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-15';
+import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.21.1-stage1';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-15';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {

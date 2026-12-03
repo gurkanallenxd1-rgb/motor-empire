@@ -59,13 +59,23 @@ const cache = new Map();
 
 const sources = new Map();
 
-function loadWebP(path) {
+const failedSources = new Map();
+
+export function loadWebP(path, version='0.16.1') {
   if (sources.has(path)) return sources.get(path);
+  const failures = failedSources.get(path) ?? 0;
   const pending = new Promise((resolve,reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = reject;
-    image.src = new URL(`./assets/${path}?v=0.16.1`,import.meta.url).href;
+    image.onload = () => { failedSources.delete(path); resolve(image); };
+    image.onerror = () => {
+      if (sources.get(path) === pending) sources.delete(path);
+      if (failedSources.size >= 32) failedSources.delete(failedSources.keys().next().value);
+      failedSources.set(path,failures+1);
+      reject(new Error('Görsel yüklenemedi.'));
+    };
+    const url = new URL(`./assets/${path}?v=${version}`,import.meta.url);
+    if (failures) url.searchParams.set('retry',String(failures));
+    image.src = url.href;
   });
   if (sources.size >= 12) sources.delete(sources.keys().next().value);
   sources.set(path,pending);
@@ -107,31 +117,37 @@ export function loadSprite(bike) {
   if (cached) return cached;
   const {color,accent} = paintFor(bike);
   const pending = (async () => {
+    let retry = false;
     if (entry) {
       try {
         const image = await compose(`verified/${entry.base}`,`verified/${entry.mask}`,color,960);
         return { image, representative:false };
       } catch {
-        // A missing approved file may still be represented by its own model.
+        retry = true;
       }
     }
     const generation = generationFor(model.id,bike.year);
     if (generation) {
       const image = await compose(generation.base,generation.mask,color,generation.minWidth ?? 1080,generation.rect,accent)
         .catch(()=>null);
-      if (image) return {image,representative:true};
+      if (image) return {image,representative:true,retry};
+      retry = true;
     }
     const cell = atlasFor(model.id);
     if (cell) {
-      const image = await compose(cell.base,cell.mask,color,960,cell.rect);
-      return {image,representative:true};
+      const image = await compose(cell.base,cell.mask,color,960,cell.rect).catch(()=>null);
+      if (image) return {image,representative:true,retry};
+      retry = true;
     }
     if (!legacySprite(model.id)) return null;
     const base = `models/${model.id}.webp`;
     const image = await compose(base,`model-masks/${model.id}.webp`,color,480)
-      .catch(() => loadWebP(base));
-    return {image,representative:true};
-  })().catch(() => null);
+      .catch(() => { retry = true; return loadWebP(base); });
+    return {image,representative:true,retry};
+  })().catch(() => null).then(result=>{
+    if ((!result || result.retry) && cache.get(key)===pending) cache.delete(key);
+    return result;
+  });
   if (cache.size >= 18) cache.delete(cache.keys().next().value);
   cache.set(key,pending);
   return pending;
