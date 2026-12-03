@@ -1,4 +1,4 @@
-import { loadGame, perform, readStoredSave, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.21.1-stage1';
+import { loadGame, perform, readStoredSave, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.21.1-stage1-2';
 import { encodeSave, SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 
 // On browsers without Web Locks this transaction also serializes tabs.
