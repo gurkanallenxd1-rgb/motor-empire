@@ -1500,16 +1500,29 @@ export function validateSaveFile(state) {
   const key = Number.isInteger(state?.version) && keys[state.version];
   if (!key) throw new Error('Bu kayıt sürümü desteklenmiyor.');
   const migrated = migrateSave(state,key);
-  const optionalArrays = ['inspectionArchive','waitingReturns','reviews'];
-  if (optionalArrays.some(name=>migrated[name]!==undefined &&
-      (!Array.isArray(migrated[name]) || migrated[name].some(row=>!row || typeof row!=='object'))) ||
-      (migrated.inbox!==undefined && (!Array.isArray(migrated.inbox?.items) ||
-        migrated.inbox.items.some(row=>!row || typeof row!=='object'))) ||
-      (migrated.competition!==undefined && (!Array.isArray(migrated.competition?.companies) ||
-        migrated.competition.companies.some(company=>!company || !Array.isArray(company.branches)))) ||
-      (migrated.economy!==undefined && (!Number.isSafeInteger(migrated.economy?.day) ||
-        !Array.isArray(migrated.economy?.history) || !Array.isArray(migrated.economy?.supply) ||
-        !migrated.economy.macro || typeof migrated.economy.macro!=='object'))) throw new Error('Kayıt biçimi geçersiz.');
+  const {inbox:box,competition,economy,waitingReturns,inspectionArchive} = migrated;
+  if ((waitingReturns !== undefined && (!Array.isArray(waitingReturns) ||
+        waitingReturns.some(row=>!row || !validBike(row.bike)))) ||
+      (inspectionArchive !== undefined && (!Array.isArray(inspectionArchive) ||
+        inspectionArchive.some(row=>!row || (row.listing != null && !validBike(row.listing))))) ||
+      (box !== undefined && (!Number.isSafeInteger(box?.sequence) || !Array.isArray(box.items) ||
+        !box.muted || typeof box.muted!=='object' || Array.isArray(box.muted) ||
+        box.items.some(row=>!Number.isSafeInteger(row?.id) || typeof row.type!=='string' ||
+          !Number.isFinite(row.time)))) ||
+      (competition !== undefined && (!Array.isArray(competition?.companies) ||
+        !Array.isArray(competition.retired) || !Array.isArray(competition.news) ||
+        competition.companies.some(company=>!company || !validMoney(company.cash) ||
+          !validMoney(company.debt) || !Array.isArray(company.branches) ||
+          company.branches.some(branch=>!branch || !BRANCH_TIERS[branch.tier]) ||
+          !Array.isArray(company.stock) || company.stock.some(bike=>!validMoney(bike?.value)) ||
+          !Array.isArray(company.history) || company.history.some(row=>!Array.isArray(row))))) ||
+      (economy !== undefined && (!Number.isSafeInteger(economy?.day) ||
+        !Array.isArray(economy.supply) || !economy.supply.every(Number.isFinite) ||
+        !Array.isArray(economy.history) || economy.history.some(row=>!Number.isSafeInteger(row?.day) ||
+          !['samples','counts','index'].every(key=>Array.isArray(row[key]))) ||
+        !['cycle','inflation','exchange','newPrice','growth','parts'].every(key=>Number.isFinite(economy.macro?.[key]))))) {
+    throw new Error('Kayıt biçimi geçersiz.');
+  }
   return migrated;
 }
 
