@@ -5,7 +5,7 @@
 - Depo `gurkanallenxd1-rgb/motor-empire`. Çalışma dalı `feature/motor-empire-v0-21-1-graphics`, denetim tabanı `b45e9aa`. Main’deki v0.21 2D temel sürümü `196908c`.
 - Grafik kapsamı 101 model ve 519 yıl. 461 pilot yıl ve özgün KTM 1390 ile 462 yıl kapsama dahil. 57 yıl eski görsel yolunu kullanıyor. [Grafik envanteri](docs/v0211-grafik-envanteri-519.csv) · [Proje denetimi](docs/v0211-proje-denetimi.md)
 - Grup 16’nın fiziksel iPhone görsel onayı kayıtlı. Grup 17 ve Aşama 1 için fiziksel iPhone onayı bekleniyor. Grup 18 duraklatıldı. Ayrı 3D çalışma alanı [PR #42](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/42).
-- Özel iPhone test sitesi aynı kökende güncellenir. Site yönetimi, Sites projesine sahibi veya düzenleyicisi olarak erişmeyi gerektirir. GitHub deposuna erişim tek başına Site yetkisi vermez. [Tam oyun](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/?v=0.21.1-tr-15.1) · [Grup 17 karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/visual-audit.html?dev=1&group=17&v=0.21.1-tr-15.1)
+- Özel iPhone test sitesi aynı kökende güncellenir. Aşama 1 kaynak revizyonu `ca31706`, Site 17 kaynak commit’i `cb1cd8d`. Site yönetimi, Sites projesine sahibi veya düzenleyicisi olarak erişmeyi gerektirir. GitHub deposuna erişim tek başına Site yetkisi vermez. [Tam oyun](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/?v=0.21.1-tr-15.1) · [Grup 17 karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/visual-audit.html?dev=1&group=17&v=0.21.1-tr-15.1)
 
 ## Kayıt ve görsel yükleme
 

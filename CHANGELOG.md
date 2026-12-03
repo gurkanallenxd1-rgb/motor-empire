@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21.1 · Kalite ve güvenlik Aşama 1
+
+- Uzun oyun kayıtları için kota geçişi ve doğrulamalı dosya aktarımı eklendi. Geçici görsel hatalarında yeniden deneme sağlandı. [Aşama 1 raporu](docs/v0211-asama-1.md)
+
 ## v0.21.1 · Grafik entegrasyonu
 
 - Grup 17’de beş model yılı eşleştirildi. Classic 350 2024 LED far çizimi ve beş modelli karşılaştırma ekranı eklendi. [Grup 17](docs/v0211-2d-grup-17.md)

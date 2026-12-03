@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Kalite ve güvenlik Aşama 1
+
+Grup 18 duraklatıldı. Kayıt kotasında IndexedDB’ye güvenli geçiş, Ayarlar’da manuel kayıt aktarımı ve geçici görsel hatalarına yeniden deneme eklendi. Kapsam 462/519. Özel iPhone test sitesinin 17. sürümü yayında. [Aşama 1](docs/v0211-asama-1.md) · [Devir teslim](DEVIR_TESLIM.md)
+
 ## v0.21.1 · Grafik entegrasyonu
 
 Grup 17’de 20 model yılı incelendi, beş yıl eşleştirildi. Grafik kapsamı 462/519 ve grafik URL sürümü `0.21.1-tr-14`. Classic 350 2024 için LED far çizimi ve boya maskesi eklendi. 15 yıl açık. Özel iPhone test sitesi 15. sürüme güncellendi. Node, grafik ve mobil WebKit doğrulaması tamamlandı. [Grup 17](docs/v0211-2d-grup-17.md)
