@@ -1,5 +1,7 @@
 # MOTOR EMPIRE proje durumu
 
+Grup 21’de dört model yılı mevcut 640 × 480 kasa çizimine eşleştirildi. Kapsam 468/519. Grup 20 fiziksel iPhone’da onaylandı. Grup 21 görsel onay bekliyor. [Grup 21 ve kalan envanter](docs/v0211-2d-grup-21.md)
+
 ## v0.21.1 · Grup 20
 
 CFMoto 250NK, 650NK ve 800NK Sport için 640 × 480 çizimler ve boya maskeleri hazır. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519. Kuba Bluebird 125 araştırma listesinde. Fiziksel iPhone görsel onayı bekleniyor. [Grup 20](docs/v0211-2d-grup-20.md)

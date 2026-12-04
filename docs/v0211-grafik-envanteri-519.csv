@@ -194,10 +194,10 @@ yamaha-mt03,Yamaha MT-03,2025,pilot,2d-pilot/yamaha-mt03-2025.webp,2d-pilot/yama
 yamaha-mt10,Yamaha MT-10,2022,pilot,2d-pilot/yamaha-mt10-2022.webp,2d-pilot/yamaha-mt10-2022-mask.webp,,2022,atlas:expanded/pack-00.webp,640,480,80044,8687,8,
 yamaha-mt10,Yamaha MT-10,2023,pilot,2d-pilot/yamaha-mt10-2022.webp,2d-pilot/yamaha-mt10-2022-mask.webp,,2022,atlas:expanded/pack-00.webp,640,480,80044,8687,8,
 yamaha-mt10,Yamaha MT-10,2024,pilot,2d-pilot/yamaha-mt10-2022.webp,2d-pilot/yamaha-mt10-2022-mask.webp,,2022,atlas:expanded/pack-00.webp,640,480,80044,8687,8,
-yamaha-mt10,Yamaha MT-10,2025,atlas,expanded/pack-00.webp,expanded/pack-00-mask.webp,"[640, 0, 320, 248]",,,320,248,137390,3242,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+yamaha-mt10,Yamaha MT-10,2025,pilot,2d-pilot/yamaha-mt10-2022.webp,2d-pilot/yamaha-mt10-2022-mask.webp,,2022,atlas:expanded/pack-00.webp,640,480,80044,8687,8,Grup 21 · Standart çift LED farlı 2022 kasası.
 yamaha-r125,Yamaha R125,2023,pilot,2d-pilot/yamaha-r125-2023.webp,2d-pilot/yamaha-r125-2023-mask.webp,,2023,atlas:expanded/pack-00.webp,640,480,97784,42377,112,
 yamaha-r125,Yamaha R125,2024,pilot,2d-pilot/yamaha-r125-2023.webp,2d-pilot/yamaha-r125-2023-mask.webp,,2023,atlas:expanded/pack-00.webp,640,480,97784,42377,112,
-yamaha-r125,Yamaha R125,2025,atlas,expanded/pack-00.webp,expanded/pack-00-mask.webp,"[0, 248, 320, 248]",,,320,248,137390,11838,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+yamaha-r125,Yamaha R125,2025,pilot,2d-pilot/yamaha-r125-2023.webp,2d-pilot/yamaha-r125-2023-mask.webp,,2023,atlas:expanded/pack-00.webp,640,480,97784,42377,112,"Grup 21 · Merkezi LED farlı, M burunlu 2023 kasası."
 yamaha-r3,Yamaha R3,2019,pilot,2d-pilot/yamaha-r3-2019.webp,2d-pilot/yamaha-r3-2019-mask.webp,,2019,atlas:expanded/pack-00.webp,640,480,93404,39190,44,
 yamaha-r3,Yamaha R3,2020,pilot,2d-pilot/yamaha-r3-2019.webp,2d-pilot/yamaha-r3-2019-mask.webp,,2019,atlas:expanded/pack-00.webp,640,480,93404,39190,44,
 yamaha-r3,Yamaha R3,2021,pilot,2d-pilot/yamaha-r3-2019.webp,2d-pilot/yamaha-r3-2019-mask.webp,,2019,atlas:expanded/pack-00.webp,640,480,93404,39190,44,
@@ -253,7 +253,7 @@ honda-cbr650r,Honda CBR650R,2021,pilot,2d-pilot/honda-cbr650r-2021.webp,2d-pilot
 honda-cbr650r,Honda CBR650R,2022,pilot,2d-pilot/honda-cbr650r-2021.webp,2d-pilot/honda-cbr650r-2021-mask.webp,,2021,atlas:expanded/pack-02.webp,640,480,84004,41333,0,
 honda-cbr650r,Honda CBR650R,2023,pilot,2d-pilot/honda-cbr650r-2021.webp,2d-pilot/honda-cbr650r-2021-mask.webp,,2021,atlas:expanded/pack-02.webp,640,480,84004,41333,0,
 honda-cbr600rr,Honda CBR600RR,2024,pilot,2d-pilot/honda-cbr600rr-2024.webp,2d-pilot/honda-cbr600rr-2024-mask.webp,,2024,atlas:expanded/pack-02.webp,640,480,90252,47732,33,
-honda-cbr600rr,Honda CBR600RR,2025,atlas,expanded/pack-02.webp,expanded/pack-02-mask.webp,"[0, 248, 320, 248]",,,320,248,218158,15782,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+honda-cbr600rr,Honda CBR600RR,2025,pilot,2d-pilot/honda-cbr600rr-2024.webp,2d-pilot/honda-cbr600rr-2024-mask.webp,,2024,atlas:expanded/pack-02.webp,640,480,90252,47732,33,Grup 21 · Kanatçıklı Avrupa PC69 kasası.
 honda-cbr1000rr-r,Honda CBR1000RR-R,2020,pilot,2d-pilot/honda-cbr1000rr-r-2020.webp,2d-pilot/honda-cbr1000rr-r-2020-mask.webp,,2020,atlas:expanded/pack-02.webp,640,480,87102,43532,9,
 honda-cbr1000rr-r,Honda CBR1000RR-R,2021,pilot,2d-pilot/honda-cbr1000rr-r-2022.webp,2d-pilot/honda-cbr1000rr-r-2022-mask.webp,,2022,atlas:expanded/pack-02.webp,640,480,93258,40931,0,
 honda-cbr1000rr-r,Honda CBR1000RR-R,2022,pilot,2d-pilot/honda-cbr1000rr-r-2022.webp,2d-pilot/honda-cbr1000rr-r-2022-mask.webp,,2022,atlas:expanded/pack-02.webp,640,480,93258,40931,0,
@@ -305,7 +305,7 @@ kawasaki-ninja650,Kawasaki Ninja 650,2024,pilot,2d-pilot/kawasaki-ninja650-2020.
 kawasaki-zx6r,Kawasaki ZX-6R,2024,pilot,2d-pilot/kawasaki-zx6r-2024.webp,2d-pilot/kawasaki-zx6r-2024-mask.webp,,2024,atlas:expanded/pack-04.webp,640,480,95384,46443,59,
 kawasaki-zx6r,Kawasaki ZX-6R,2025,pilot,2d-pilot/kawasaki-zx6r-2024.webp,2d-pilot/kawasaki-zx6r-2024-mask.webp,,2024,atlas:expanded/pack-04.webp,640,480,95384,46443,59,
 kawasaki-zx10r,Kawasaki ZX-10R,2021,pilot,2d-pilot/kawasaki-zx10r-2021.webp,2d-pilot/kawasaki-zx10r-2021-mask.webp,,2021,atlas:expanded/pack-04.webp,640,480,92768,47111,63,
-kawasaki-zx10r,Kawasaki ZX-10R,2022,atlas,expanded/pack-04.webp,expanded/pack-04-mask.webp,"[0, 248, 320, 248]",,,320,248,153044,14358,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+kawasaki-zx10r,Kawasaki ZX-10R,2022,pilot,2d-pilot/kawasaki-zx10r-2021.webp,2d-pilot/kawasaki-zx10r-2021-mask.webp,,2021,atlas:expanded/pack-04.webp,640,480,92768,47111,63,Grup 21 · Entegre kanatçıklı 2021 Ninja kasası.
 kawasaki-zx10r,Kawasaki ZX-10R,2023,pilot,2d-pilot/kawasaki-zx10r-2021.webp,2d-pilot/kawasaki-zx10r-2021-mask.webp,,2021,atlas:expanded/pack-04.webp,640,480,92768,47111,63,
 kawasaki-zx10r,Kawasaki ZX-10R,2024,pilot,2d-pilot/kawasaki-zx10r-2021.webp,2d-pilot/kawasaki-zx10r-2021-mask.webp,,2021,atlas:expanded/pack-04.webp,640,480,92768,47111,63,
 kawasaki-ninja-h2,Kawasaki Ninja H2,2019,pilot,2d-pilot/kawasaki-ninja-h2-2024.webp,2d-pilot/kawasaki-ninja-h2-2024-mask.webp,,2024,atlas:expanded/pack-04.webp,640,480,85768,27759,0,

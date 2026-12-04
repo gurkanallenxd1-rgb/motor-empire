@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-18';
-import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-18';
+import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-19';
+import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-19';
 
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 
@@ -41,7 +41,7 @@ export function startGroup19Review() {
   });
 }
 
-export function startBodyReview(cases,{group,title,summary,research}) {
+export function startBodyReview(cases,{group,title,summary,research,afterLabel='Yeni çizim'}) {
   const root = document.getElementById('audit-grid');
   root.className = 'graphics-review';
   root.setAttribute('aria-label',`Grup ${group} karşılaştırması`);
@@ -79,7 +79,7 @@ export function startBodyReview(cases,{group,title,summary,research}) {
     cards.className = 'ktm-comparison';
     cards.append(before.figure);
     const after = entry.open ? node('p','125 cc çizimi için üretici kanıtı bekleniyor.')
-      : preview('Yeni çizim');
+      : preview(afterLabel);
     cards.append(after.figure ?? after);
     const sources = node('ul');
     for (const [label,href] of entry.sources) {

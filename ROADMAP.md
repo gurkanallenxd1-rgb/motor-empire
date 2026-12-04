@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 21’de dört model yılı mevcut 640 × 480 kasa çizimine eşleştirildi. Kapsam 468/519. Grup 20 fiziksel iPhone’da onaylandı. Grup 21 görsel onay bekliyor. [Grup 21 ve kalan envanter](docs/v0211-2d-grup-21.md)
+
 Grup 20’de üç CFMoto NK modeli yenilendi. On model yılı özel pakette karşılaştırılabilir. Kapsam 464/519. [Grup 20](docs/v0211-2d-grup-20.md)
 
 Grup 19’da üç modelin çizimi ve NS200 boya maskesi yenilendi. Dört güncelleme fiziksel iPhone’da görsel olarak onaylandı. Kuba Bluebird 125 için üretici kanıtı açık. [Grup 19](docs/v0211-2d-grup-19.md)

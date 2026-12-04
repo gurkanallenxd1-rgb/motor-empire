@@ -18,7 +18,7 @@ test('public package ships autosave and excludes private code and URLs',async t=
   assert.doesNotMatch(index+app,/save-(?:export|import|settings)|visual-audit|URLSearchParams/);
   assert.match(app,/saveLock\(navigator,window\.indexedDB\)/);
   for (const route of ['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css',
-    'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','_private','assets/2d-preview']) {
+    'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','_private','assets/2d-preview']) {
     await assert.rejects(stat(join(live,route)),{code:'ENOENT'});
     assert.ok(await stat(join(internal,route)));
   }
