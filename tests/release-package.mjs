@@ -60,8 +60,9 @@ test('private comparison lists unique catalogue years and preserves the graphics
   assert.equal(new Set(rows.map(row=>row.key)).size,519);
   assert.equal(new Set(rows.map(row=>row.model.id)).size,101);
   assert.deepEqual(Object.fromEntries(['pilot','original','atlas','legacy'].map(kind=>
-    [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:463,original:1,atlas:42,legacy:13});
-  assert.equal(rows.find(row=>row.key==='cfmoto-650nk:2023').quality,'Görsel onay bekliyor');
+    [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:467,original:1,atlas:38,legacy:13});
+  assert.equal(rows.find(row=>row.key==='cfmoto-650nk:2023').quality,'Fiziksel iPhone’da onaylandı');
+  assert.equal(rows.find(row=>row.key==='yamaha-mt10:2025').quality,'Görsel onay bekliyor');
   assert.ok(rows.every(row=>row.dimensions?.every(value=>value>0)));
   assert.equal(rows.find(row=>row.key==='kuba-bluebird125:2022').status,'Uyumsuzluk bulundu');
   assert.equal(rows.find(row=>row.key==='rks-freccia150:2024').quality,'Fiziksel iPhone’da onaylandı');
