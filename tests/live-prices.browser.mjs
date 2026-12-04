@@ -318,6 +318,7 @@ for (const [id,urgency,discounted] of [['auto-0','urgent',true],['auto-2','patie
     await ui.text('#meeting-negotiate','Pazarlık yap');
     assert.equal(await ui.page.locator('#player-offer').isVisible(),false);
     assert.equal(await ui.page.locator('#meeting-submit-offer').isVisible(),false);
+    await ui.page.locator('#meeting-negotiate').waitFor({state:'visible'});
     const mainButtons = await ui.page.locator('#meeting-actions button:visible').allTextContents();
     assert.deepEqual(mainButtons.slice(0,2),['Pazarlık yap','Reddet']);
     assert.match(mainButtons[2],/^Satın al/);
