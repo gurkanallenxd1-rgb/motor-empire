@@ -124,7 +124,7 @@ test('the new body drawings preserve every previously approved mapping and cover
     for (const year of years) assert.equal(displayPilotSpriteFor(id,year),null,`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,463);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,467);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
