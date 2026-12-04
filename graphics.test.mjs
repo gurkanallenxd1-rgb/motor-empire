@@ -124,7 +124,7 @@ test('the new body drawings preserve every previously approved mapping and cover
     for (const year of years) assert.equal(displayPilotSpriteFor(id,year),null,`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,461);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,463);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
@@ -163,8 +163,10 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   const group19Archive = ['bajaj-pulsar-ns200-2024','ktm-super-duke1290-2020',
     'kuba-bluebird125-2022','mondial-uag125-2015','rks-freccia150-2022']
     .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group19/'+stem+suffix));
+  const group20Archive = ['cfmoto-250nk-2022','cfmoto-650nk-2021','cfmoto-800nk-2023']
+    .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group20/'+stem+suffix));
   assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,
-    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys(),...group19Archive].sort());
+    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys(),...group19Archive,...group20Archive].sort());
   for (const [name,digest] of group18Archive) {
     const file = await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);

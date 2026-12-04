@@ -1,8 +1,10 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-17';
-import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-17';
+import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-18';
+import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-18';
 
-const cases = [
+import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
+
+const group19 = [
   {id:'ktm-super-duke1290',art:2020,years:[2020,2021,2022,2023],
     detail:'Üçüncü nesil standart R. Ayrık LED far, LC8 V2, çelik boru kafes, tek taraflı salıncak ve sağ susturucu.',
     sources:[
@@ -32,11 +34,19 @@ const cases = [
 ];
 
 export function startGroup19Review() {
+  startBodyReview(group19,{
+    group:19,
+    title:'Çizim ve boya karşılaştırması',
+    summary:'5 model · 640 × 480 px · 462/519 kapsam',
+  });
+}
+
+export function startBodyReview(cases,{group,title,summary,research}) {
   const root = document.getElementById('audit-grid');
   root.className = 'graphics-review';
-  root.setAttribute('aria-label','Grup 19 karşılaştırması');
-  document.querySelector('main h1').textContent = 'Grup 19 · Çizim ve boya karşılaştırması';
-  document.getElementById('audit-summary').textContent = '5 model · 640 × 480 px · 462/519 kapsam';
+  root.setAttribute('aria-label',`Grup ${group} karşılaştırması`);
+  document.querySelector('main h1').textContent = `Grup ${group} · ${title}`;
+  document.getElementById('audit-summary').textContent = summary;
 
   const filters = node('div');
   filters.className = 'graphics-filters';
@@ -54,6 +64,7 @@ export function startGroup19Review() {
     }
   });
   root.append(filters,comparison,reference);
+  if (research) root.append(node('p',research));
   model.append(...cases.map(entry=>new Option(catalog.find(item=>item.id===entry.id).name,entry.id)));
 
   function render() {
@@ -77,7 +88,11 @@ export function startGroup19Review() {
       sources.append(item);
     }
     comparison.replaceChildren(node('h2',selected.name+' · '+modelYear),node('p',entry.detail),sources,cards);
-    renderPilot(before,'2d-preview/group19/'+stem,bike);
+    if (entry.archivedYears && !entry.archivedYears.includes(modelYear)) {
+      renderLegacy(before.canvas,before.fallback,bike);
+    } else {
+      renderPilot(before,`2d-preview/group${group}/${stem}`,bike);
+    }
     if (!entry.open) renderPilot(after,'2d-pilot/'+stem,bike);
   }
 

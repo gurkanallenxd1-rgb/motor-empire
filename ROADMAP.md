@@ -26,7 +26,9 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
-Grup 19’da üç modelin çizimi ve NS200 boya maskesi yenilendi. Kuba Bluebird 125 için üretici kanıtı açık. [Grup 19](docs/v0211-2d-grup-19.md)
+Grup 20’de üç CFMoto NK modeli yenilendi. On model yılı özel pakette karşılaştırılabilir. Kapsam 464/519. [Grup 20](docs/v0211-2d-grup-20.md)
+
+Grup 19’da üç modelin çizimi ve NS200 boya maskesi yenilendi. Dört güncelleme fiziksel iPhone’da görsel olarak onaylandı. Kuba Bluebird 125 için üretici kanıtı açık. [Grup 19](docs/v0211-2d-grup-19.md)
 
 Grup 18’de KTM Duke 125, 250, 790, 890 ve 990 çizimleri gözden geçirildi. Kapsam 462/519. Fiziksel iPhone görsel onayı kullanıcı tarafından verildi. [Grup 18](docs/v0211-2d-grup-18.md)
 

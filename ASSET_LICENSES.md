@@ -70,3 +70,7 @@ Altı özgün Duke görseli bu proje için OpenAI görsel üretimiyle hazırland
 ## v0.21.1 · Grup 19
 
 KTM 1290, Freccia ve Mondial için yeni oyun illüstrasyonları ve piksel maskeleri üretildi. Üretici fotoğrafları ve dönem kayıtları model incelemesinde kullanıldı. Yayın paketleri yalnızca oyun çizimlerini ve maskelerini içerir. [Model kaynakları](docs/v0211-2d-grup-19.md)
+
+## v0.21.1 · Grup 20
+
+CFMoto 250NK, 650NK ve 800NK Sport için üç oyun illüstrasyonu OpenAI görsel üretimiyle hazırlandı. Ayrı piksel boya maskeleri çizildi. Üretici fotoğrafları kasa referansı olarak kullanıldı ve yayın dosyalarına eklenmedi. [Model kaynakları](docs/v0211-2d-grup-20.md)

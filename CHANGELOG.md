@@ -6,6 +6,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 20, CFMoto 250NK, 650NK ve 800NK Sport çizimlerini ve boya maskelerini yeniler. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519 oldu. [Grup 20](docs/v0211-2d-grup-20.md)
+
 - Grup 19, KTM 1290 Super Duke R, RKS Freccia 150 ve Mondial 125 UAG çizimlerini ve Bajaj Pulsar NS200 boya maskesini günceller. Özel karşılaştırmada Bluebird kasa kanıtı durumu görülebilir. [Grup 19](docs/v0211-2d-grup-19.md)
 
 - Grup 18, 15 KTM Duke model yılına altı yenilenmiş kasa çizimi uygular. Özel pakette 22 yılın eski ve yeni çizimleri karşılaştırılabilir. [Grup 18](docs/v0211-2d-grup-18.md)

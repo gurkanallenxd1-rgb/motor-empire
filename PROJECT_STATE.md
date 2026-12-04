@@ -1,8 +1,12 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Grup 20
+
+CFMoto 250NK, 650NK ve 800NK Sport için 640 × 480 çizimler ve boya maskeleri hazır. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519. Kuba Bluebird 125 araştırma listesinde. Fiziksel iPhone görsel onayı bekleniyor. [Grup 20](docs/v0211-2d-grup-20.md)
+
 ## v0.21.1 · Grup 19
 
-KTM 1290, Freccia ve Mondial çizimleriyle NS200 boya maskesi karşılaştırmaya eklendi. Bluebird 125 fabrika kasası açık. Kapsam 462/519. Fiziksel iPhone görsel onayı bekleniyor. [Grup 19](docs/v0211-2d-grup-19.md)
+KTM 1290, Freccia ve Mondial çizimleriyle NS200 boya maskesi karşılaştırmaya eklendi. Bluebird 125 fabrika kasası açık. Kapsam 462/519. Dört güncelleme fiziksel iPhone’da görsel olarak onaylandı. [Grup 19](docs/v0211-2d-grup-19.md)
 
 ## v0.21.1 · Grup 18 KTM Duke
 

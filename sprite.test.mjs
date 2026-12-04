@@ -233,6 +233,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['yamaha-r125',2024,2024,2023],
     ['yamaha-r3',2020,2024,2019],
     ['cfmoto-250nk',2023,2025,2022],
+    ['cfmoto-650nk',2022,2023,2021],
     ['cfmoto-250sr',2024,2025,2023],
     ['cfmoto-450nk',2024,2025,2023],
     ['cfmoto-450sr',2025,2025,2024],
@@ -272,7 +273,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,338);
+  assert.equal(mapped.size,340);
   assert.equal(pilotModelYears.length,139);
   let checked=0;
   for (const model of catalog)

@@ -434,10 +434,10 @@ suzuki-vstrom650,Suzuki V-Strom 650,2021,pilot,2d-pilot/suzuki-vstrom650-2017.we
 suzuki-vstrom650,Suzuki V-Strom 650,2022,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,
 suzuki-vstrom650,Suzuki V-Strom 650,2023,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[640, 0, 320, 248]",,,320,248,137916,2921,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
 suzuki-vstrom650,Suzuki V-Strom 650,2024,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[640, 0, 320, 248]",,,320,248,137916,2921,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-cfmoto-250nk,CFMoto 250NK,2022,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,65338,6803,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
-cfmoto-250nk,CFMoto 250NK,2023,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,65338,6803,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
-cfmoto-250nk,CFMoto 250NK,2024,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,65338,6803,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
-cfmoto-250nk,CFMoto 250NK,2025,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,65338,6803,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
+cfmoto-250nk,CFMoto 250NK,2022,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
+cfmoto-250nk,CFMoto 250NK,2023,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
+cfmoto-250nk,CFMoto 250NK,2024,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
+cfmoto-250nk,CFMoto 250NK,2025,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
 cfmoto-250sr,CFMoto 250SR,2022,pilot,2d-pilot/cfmoto-250sr-2022.webp,2d-pilot/cfmoto-250sr-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,94484,32110,78,
 cfmoto-250sr,CFMoto 250SR,2023,pilot,2d-pilot/cfmoto-250sr-2023.webp,2d-pilot/cfmoto-250sr-2023-mask.webp,,2023,atlas:expanded/pack-09.webp,640,480,94768,24353,0,
 cfmoto-250sr,CFMoto 250SR,2024,pilot,2d-pilot/cfmoto-250sr-2023.webp,2d-pilot/cfmoto-250sr-2023-mask.webp,,2023,atlas:expanded/pack-09.webp,640,480,94768,24353,0,
@@ -448,13 +448,13 @@ cfmoto-450nk,CFMoto 450NK,2025,pilot,2d-pilot/cfmoto-450nk-2023.webp,2d-pilot/cf
 cfmoto-450sr,CFMoto 450SR,2023,pilot,2d-pilot/cfmoto-450sr-2023.webp,2d-pilot/cfmoto-450sr-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,93390,29062,62,
 cfmoto-450sr,CFMoto 450SR,2024,pilot,2d-pilot/cfmoto-450sr-2024.webp,2d-pilot/cfmoto-450sr-2024-mask.webp,,2024,atlas:expanded/pack-10.webp,640,480,96628,25579,0,
 cfmoto-450sr,CFMoto 450SR,2025,pilot,2d-pilot/cfmoto-450sr-2024.webp,2d-pilot/cfmoto-450sr-2024-mask.webp,,2024,atlas:expanded/pack-10.webp,640,480,96628,25579,0,
-cfmoto-650nk,CFMoto 650NK,2021,pilot,2d-pilot/cfmoto-650nk-2021.webp,2d-pilot/cfmoto-650nk-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,70818,12760,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
-cfmoto-650nk,CFMoto 650NK,2022,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 0, 320, 248]",,,320,248,145564,3702,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-cfmoto-650nk,CFMoto 650NK,2023,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 0, 320, 248]",,,320,248,145564,3702,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+cfmoto-650nk,CFMoto 650NK,2021,pilot,2d-pilot/cfmoto-650nk-2021.webp,2d-pilot/cfmoto-650nk-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,75296,14985,0,"Grup 20 · Euro 5 kasası, konvansiyonel KYB maşa ve çift ön disk."
+cfmoto-650nk,CFMoto 650NK,2022,pilot,2d-pilot/cfmoto-650nk-2021.webp,2d-pilot/cfmoto-650nk-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,75296,14985,0,"Grup 20 · Euro 5 kasası, konvansiyonel KYB maşa ve çift ön disk."
+cfmoto-650nk,CFMoto 650NK,2023,pilot,2d-pilot/cfmoto-650nk-2021.webp,2d-pilot/cfmoto-650nk-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,75296,14985,0,"Grup 20 · Euro 5 kasası, konvansiyonel KYB maşa ve çift ön disk."
 cfmoto-675srr,CFMoto 675SR-R,2025,pilot,2d-pilot/cfmoto-675srr-2025.webp,2d-pilot/cfmoto-675srr-2025-mask.webp,,2025,atlas:expanded/pack-10.webp,640,480,102242,36344,11,
-cfmoto-800nk,CFMoto 800NK,2023,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,72632,15105,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
-cfmoto-800nk,CFMoto 800NK,2024,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,72632,15105,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
-cfmoto-800nk,CFMoto 800NK,2025,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,72632,15105,0,Ön teker solda ve yan profil; KTM referans açısıyla uyumsuz.
+cfmoto-800nk,CFMoto 800NK,2023,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,77090,15369,0,"Grup 20 · Sport kasası, ok biçimli LED ve yüksek sağ susturucu."
+cfmoto-800nk,CFMoto 800NK,2024,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,77090,15369,0,"Grup 20 · Sport kasası, ok biçimli LED ve yüksek sağ susturucu."
+cfmoto-800nk,CFMoto 800NK,2025,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,77090,15369,0,"Grup 20 · Sport kasası, ok biçimli LED ve yüksek sağ susturucu."
 aprilia-rs125,Aprilia RS 125,2021,pilot,2d-pilot/aprilia-rs125-2021.webp,2d-pilot/aprilia-rs125-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,101168,40264,67,
 aprilia-rs125,Aprilia RS 125,2022,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 248, 320, 248]",,,320,248,145564,10964,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
 aprilia-rs125,Aprilia RS 125,2023,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 248, 320, 248]",,,320,248,145564,10964,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.

@@ -1615,7 +1615,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-17');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-18');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1693,7 +1693,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-17');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-18');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2027,7 +2027,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-17');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-18');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2213,5 +2213,55 @@ for (const [width,height] of [[320,568],[844,390]]) {
     assert.equal(await after.count(),0);
     await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
     await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 20 compares and recolors all CFMoto model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=20');
+    await page.getByRole('heading',{name:/Grup 20/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/10 model yılı.*464\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Yeni çizim',exact:true});
+    assert.equal(await model.locator('option').count(),3);
+    const readImage = async (locator,points=[])=>{
+      await locator.waitFor();
+      return locator.evaluate((canvas,pixels)=>({
+        dimensions:[canvas.width,canvas.height],
+        image:canvas.toDataURL(),
+        pixels:pixels.map(([x,y])=>Array.from(canvas.getContext('2d').getImageData(x,y,1,1).data)),
+      }),points);
+    };
+    const newDrawings = new Set();
+    for (const [id,years,paintPoint,wheelPoint] of [
+      ['cfmoto-250nk',[2022,2023,2024,2025],[303,153],[511,332]],
+      ['cfmoto-650nk',[2021,2022,2023],[348,201],[515,333]],
+      ['cfmoto-800nk',[2023,2024,2025],[334,147],[518,332]],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>Number(option.value))),years);
+      for (const value of years) {
+        await year.selectOption(String(value));
+        const current = await readImage(after);
+        assert.deepEqual(current.dimensions,[640,480]);
+        assert.notEqual((await readImage(before)).image,current.image);
+      }
+      const points = [paintPoint,wheelPoint];
+      const current = await readImage(after,points);
+      newDrawings.add(current.image);
+      await color.selectOption('1');
+      const recolored = await readImage(after,points);
+      assert.notDeepEqual(recolored.pixels[0],current.pixels[0],id);
+      assert.deepEqual(recolored.pixels[1],current.pixels[1],id);
+    }
+    assert.equal(newDrawings.size,3);
+    await page.getByText(/Kuba Bluebird 125 için fabrika kasası/).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   });
 }

@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {displayPilotSpriteFor} from './sprite-pilot.mjs?v=0.21.1-tr-17';
-import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.21.1-tr-17';
+import {displayPilotSpriteFor} from './sprite-pilot.mjs?v=0.21.1-tr-18';
+import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.21.1-tr-18';
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 
 const cases = {
