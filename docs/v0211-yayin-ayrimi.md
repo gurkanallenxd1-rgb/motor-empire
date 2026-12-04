@@ -16,6 +16,6 @@ Ayrıca yerel kayıt oyuncunun cihazındadır. Doğrulanmış dosya şekli, dosy
 
 ## Doğrulama
 
-GitHub Actions yayın paketi ayrımı denetimi geçti. Mobil WebKit’te canlı paket `?dev=1&group=17&debug=1` ile açıldı. Manuel kayıt araçları ve görsel denetim bağlantısı görünmedi. Eski denetim adresi ve dört özel dosya adresi 404 verdi. Aynı test yerel kota hatası oluşturdu ve oyun gününün IndexedDB’den yeniden açıldığını doğruladı. Özel pakette v9 içe aktarma, kota yedeğinin indirilmesi ve Grup 17 denetim ekranı çalıştı.
+GitHub Actions yayın paketi ayrımı denetimi geçti. Mobil WebKit’te canlı paket GitHub Pages alt yolu `/motor-empire/` ve `?dev=1&group=17&debug=1` ile açıldı. Manuel kayıt araçları ve görsel denetim bağlantısı görünmedi. Eski denetim adresi ve dört özel dosya adresi 404 verdi. Aynı test yerel kota hatası oluşturdu ve oyun gününün IndexedDB’den yeniden açıldığını doğruladı. Özel pakette v9 içe aktarma, kota yedeğinin indirilmesi ve Grup 17 denetim ekranı çalıştı.
 
-Özel Sites projesinin 18. sürümü mevcut erişim ayarlarıyla yayımlandı. Site kaynak commit’i `2f73a72` ve GitHub uygulama commit’i `83aa134`. [Özel test oyunu](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/?v=0.21.1-release-split) · [GitHub Actions ayırma kontrolü](https://github.com/gurkanallenxd1-rgb/motor-empire/actions/runs/47340444867)
+Özel Sites projesinin 18. sürümü mevcut erişim ayarlarıyla yayımlandı. Oyun ve manuel kayıt modülü anonim HTTPS isteğine HTTP 401 döndürdü. Site kaynak commit’i `2f73a72` ve GitHub uygulama commit’i `83aa134`. [Özel test oyunu](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/?v=0.21.1-release-split) · [GitHub Actions ayırma kontrolü](https://github.com/gurkanallenxd1-rgb/motor-empire/actions/runs/47340444867)

@@ -52,7 +52,7 @@ after(async()=>{
   if (releaseDirectory) await rm(releaseDirectory,{recursive:true,force:true});
 });
 
-async function open(t,width,height,seed,encoded,{expectedAsset404,release='private',search=''}={}) {
+async function open(t,width,height,seed,encoded,{expectedAsset404,release='private',search='',basePath='/'}={}) {
   const page = await browser.newPage({...devices['iPhone 13'],viewport:{width,height}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -74,9 +74,9 @@ async function open(t,width,height,seed,encoded,{expectedAsset404,release='priva
     Date.now=()=>window.testWall;
     if (!localStorage.getItem('motor-empire.v9')) localStorage.setItem('motor-empire.v9',encoded??JSON.stringify(seed));
   },{seed:encoded?null:seed,T:seed.clock.wall,encoded});
-  await page.route('https://motor.test/**',async route=>{
+  await page.route('https://motor.test'+basePath+'**',async route=>{
     const url = new URL(route.request().url());
-    const file = url.pathname.slice(1)||'index.html';
+    const file = url.pathname.slice(basePath.length)||'index.html';
     if(file==='favicon.ico')return route.fulfill({status:204});
     const root = (release==='public' ? publicRoot : privateRoot)+'/';
     try {
@@ -97,7 +97,7 @@ async function open(t,width,height,seed,encoded,{expectedAsset404,release='priva
   const row = ()=>tap('.listing-row');
   const negotiation = ()=>tap('#listing-detail-actions [data-action=meet-seller]');
   const editOffer = ()=>tap('#purchase-offer-editor > summary');
-  await page.goto('https://motor.test/'+search);
+  await page.goto('https://motor.test'+basePath+search);
   await ready().catch(error=>{throw new Error(errors.join(' | ') || error.message);});
   return {page,tap,ready,state,jump,text,market,row,negotiation,editOffer};
 }
@@ -475,7 +475,7 @@ test('320px WebKit configures staff stages and shows queue, deadline and complet
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.tap('[data-action=pause-bike-automation]');
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].autoPaused);
-  assert.match(await page.locator('[data-action=pause-bike-automation]').innerText(),/Otomasyona bırak/);
+  await ui.text('[data-action=pause-bike-automation]','Otomasyona bırak');
 });
 
 test('390px WebKit renders both Primavera generations and changes only masked pixels',async t=>{
@@ -2036,7 +2036,7 @@ test('public release rejects developer URL flags and private routes while Indexe
   const seed = garageFixture(2,8);
   seed.archivedAudit = Array.from({length:60_000},(_,index)=>[index,'Çanakkale servis kaydı',1500]);
   const packed = encodeSave(seed);
-  const {page,ready,jump} = await open(t,390,844,seed,packed,{release:'public',search:'?dev=1&group=17&debug=1'});
+  const {page,ready,jump} = await open(t,390,844,seed,packed,{release:'public',basePath:'/motor-empire/',search:'?dev=1&group=17&debug=1'});
   await page.locator('.bottom-nav [data-page=market]').tap();
   assert.equal(await page.locator('#dev-audit-link,#save-settings,#save-export,#save-import,a[href*="visual-audit"]').count(),0);
   const response = await page.evaluate(async()=>{
