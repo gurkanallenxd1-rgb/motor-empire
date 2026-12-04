@@ -197,13 +197,14 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['honda-cb250r',2021,2021,2018],
     ['honda-cb650r',2020,2020,2019],
     ['honda-cbr125r',2012,2017,2011],
+    ['honda-cbr600rr',2025,2025,2024],
     ['honda-cbr250r',2012,2013,2011],
     ['honda-cbr650r',2020,2020,2019],
     ['honda-forza250',2019,2020,2018],
     ['honda-nc750x',2022,2022,2021],
     ['honda-nc750x',2023,2024,2021],
     ['kawasaki-ninja400',2019,2023,2018],
-    ['kawasaki-zx10r',2023,2024,2021],
+    ['kawasaki-zx10r',2022,2024,2021],
     ['kawasaki-zx6r',2025,2025,2024],
     ['ktm-duke125',2018,2018,2017],
     ['ktm-duke125',2020,2020,2017],
@@ -223,14 +224,14 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['triumph-trident660',2024,2024,2021],
     ['yamaha-mt03',2021,2021,2020],
     ['yamaha-mt03',2022,2024,2020],
-    ['yamaha-mt10',2023,2024,2022],
+    ['yamaha-mt10',2023,2025,2022],
     ['yamaha-mt125',2021,2024,2020],
     ['yamaha-mt125',2025,2025,2020],
     ['yamaha-r1',2021,2021,2020],
     ['yamaha-r1',2022,2022,2020],
     ['yamaha-r1',2023,2023,2020],
     ['yamaha-r1',2024,2024,2020],
-    ['yamaha-r125',2024,2024,2023],
+    ['yamaha-r125',2024,2025,2023],
     ['yamaha-r3',2020,2024,2019],
     ['cfmoto-250nk',2023,2025,2022],
     ['cfmoto-650nk',2022,2023,2021],
@@ -273,7 +274,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,340);
+  assert.equal(mapped.size,344);
   assert.equal(pilotModelYears.length,139);
   let checked=0;
   for (const model of catalog)
