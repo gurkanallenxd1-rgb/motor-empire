@@ -10,8 +10,8 @@ const cases = [
   {id:'bmw-s1000r',art:2021,years:[2022],archivedYears:[],
     detail:'Standart S 1000 R. 2021 neslinin tek LED farı, açık dört silindirli gövdesi, Flex Frame şasisi ve 6,5 inç TFT paketi.',
     sources:[
-      ['BMW · yeni S 1000 R','https://www.press.bmwgroup.com/canada/article/detail/T0321064EN/the-new-bmw-s-1000-r?language=en'],
-      ['BMW · 2022 model yılı','https://www.press.bmwgroup.com/usa/article/detail/T0336732EN_US/2022-model-year-bmw-motorcycle-update-guide?language=en_US'],
+      ['BMW · S 1000 R K63 kılavuzu','https://www.bmw-motorrad.com.tr/tr/servisler/kullanim-kilavuzlari.html'],
+      ['BMW · 2022 S 1000 R donanım kaydı','https://www.bmw-motorrad.de/content/dam/bmwmotorradnsc/marketDE_DEALER/www_bachfrieder-piding_bmw-motorrad_de/pdf/Vorfuehrmotorrad-Angebote.pdf'],
     ]},
   {id:'ducati-multistrada',art:2021,years:[2022,2023,2024],archivedYears:[],
     detail:'1.158 cc standart Multistrada V4. İlk neslin rüzgârlığı, LED ön yüzü, 19 inç ön jantı ve çift taraflı salıncağı korunuyor.',
@@ -25,7 +25,7 @@ const cases = [
     sources:[
       ['Suzuki · 2021 küresel lansman','https://www.globalsuzuki.com/globalnews/2021/0205a.html'],
       ['Suzuki ABD · 2022 model yılı','https://suzukicycles.com/news/2020/11/introducing-the-all-new-2022-suzuki-hayabusa'],
-      ['Suzuki ABD · 2024 Hayabusa','https://suzukicycles.com/sportbike/2024/hayabusa'],
+      ['Suzuki ABD · 2024 Hayabusa','https://suzukicycles.com/news/2023/06/suzuki-unveils-next-wave-of-motorcycles-adding-to-a-strong-2024-lineup'],
     ]},
   {id:'royal-enfield-himalayan450',art:2024,years:[2025],archivedYears:[],
     detail:'Standart Himalayan 450. 452 cc Sherpa motor, yuvarlak LED far ve Tripper TFT, 21 inç telli ön jant ve dış depo koruma demirleri aynı nesilde.',
