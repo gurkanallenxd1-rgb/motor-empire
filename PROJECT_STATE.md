@@ -2,7 +2,7 @@
 
 ## v0.21.1 · Yayın ayrımı
 
-Canlı paket otomatik kayıt ve IndexedDB korumasını içerir. Manuel kayıt ve geliştirici görsel denetimi özel test paketindedir. Bu ayrım geliştirme dalında doğrulanır. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)
+Canlı paket otomatik kayıt ve IndexedDB korumasını içerir. Manuel kayıt ve geliştirici görsel denetimi özel test paketindedir. Bu ayrım geliştirme dalında doğrulandı. Özel iPhone test sitesi 18. sürüme güncellendi. GitHub Pages hâlâ main dalındaki önceki paketi yayımlıyor. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)
 
 ## v0.21.1 · Kalite ve güvenlik Aşama 1
 
