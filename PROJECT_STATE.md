@@ -1,6 +1,6 @@
 # MOTOR EMPIRE proje durumu
 
-Grup 21’de dört model yılı mevcut 640 × 480 kasa çizimine eşleştirildi. Kapsam 468/519. Grup 20 fiziksel iPhone’da onaylandı. Grup 21 görsel onay bekliyor. [Grup 21 ve kalan envanter](docs/v0211-2d-grup-21.md)
+Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 görsel onay bekliyor. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
 
 ## v0.21.1 · Grup 20
 

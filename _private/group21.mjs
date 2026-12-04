@@ -1,4 +1,4 @@
-import {startBodyReview} from './group19.mjs?v=0.21.1-tr-19';
+import {startBodyReview} from './group19.mjs?v=0.21.1-tr-20';
 
 const cases = [
   {id:'yamaha-mt10',art:2022,years:[2025],archivedYears:[],

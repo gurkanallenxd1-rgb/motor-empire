@@ -74,3 +74,5 @@ KTM 1290, Freccia ve Mondial için yeni oyun illüstrasyonları ve piksel maskel
 ## v0.21.1 · Grup 20
 
 CFMoto 250NK, 650NK ve 800NK Sport için üç oyun illüstrasyonu OpenAI görsel üretimiyle hazırlandı. Ayrı piksel boya maskeleri çizildi. Üretici fotoğrafları kasa referansı olarak kullanıldı ve yayın dosyalarına eklenmedi. [Model kaynakları](docs/v0211-2d-grup-20.md)
+
+Grup 22’deki Ténéré 700 2024 WebP çizimi, projenin Ténéré 700 2019 çiziminden OpenAI görsel üretimiyle türetildi. Depo ve yan panel için ayrı boya maskesi hazırlandı. Üretici sayfaları donanım doğrulamasında kullanıldı. [Grup 22 kaynakları](docs/v0211-2d-grup-22.md)

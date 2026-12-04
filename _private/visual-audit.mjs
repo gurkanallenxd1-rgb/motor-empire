@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-19';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-20';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.21.1-stage1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-19';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-20';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {
@@ -143,7 +143,7 @@ const group16Artwork = new Map([
   ['suzuki-gsxr125','2017 GSX-R125 · dikey LED farlı grenaj'],
 ]);
 
-for (const group of ['',...Array.from({length:13},(_,index)=>index+8)]) {
+for (const group of ['',...Array.from({length:15},(_,index)=>index+8)]) {
   const link = document.createElement('a');
   link.href = `?dev=1${group ? `&group=${group}` : ''}`;
   link.textContent = group ? `Grup ${group}` : 'Tüm model yılları';
@@ -152,10 +152,11 @@ for (const group of ['',...Array.from({length:13},(_,index)=>index+8)]) {
 }
 
 if (query.get('dev') !== '1') location.replace('./');
-else if (query.get('group') === '18') import('./ktm-group18.mjs?v=0.21.1-tr-19').then(({startKtmReview})=>startKtmReview());
-else if (query.get('group') === '19') import('./group19.mjs?v=0.21.1-tr-19').then(({startGroup19Review})=>startGroup19Review());
-else if (query.get('group') === '21') import('./group21.mjs?v=0.21.1-tr-19').then(({startGroup21Review})=>startGroup21Review());
-else if (query.get('group') === '20') import('./group20.mjs?v=0.21.1-tr-19').then(({startGroup20Review})=>startGroup20Review());
+else if (query.get('group') === '18') import('./ktm-group18.mjs?v=0.21.1-tr-20').then(({startKtmReview})=>startKtmReview());
+else if (query.get('group') === '19') import('./group19.mjs?v=0.21.1-tr-20').then(({startGroup19Review})=>startGroup19Review());
+else if (query.get('group') === '22') import('./group22.mjs?v=0.21.1-tr-20').then(({startGroup22Review})=>startGroup22Review());
+else if (query.get('group') === '21') import('./group21.mjs?v=0.21.1-tr-20').then(({startGroup21Review})=>startGroup21Review());
+else if (query.get('group') === '20') import('./group20.mjs?v=0.21.1-tr-20').then(({startGroup20Review})=>startGroup20Review());
 else if (/^(?:[89]|1[0-7])$/.test(query.get('group'))) startAudit();
 else import('./graphics-comparison.mjs?v=0.21.1-audit-20').then(({startComparison})=>startComparison(query));
 

@@ -236,7 +236,7 @@ yamaha-tenere700,Yamaha Tenere 700,2020,pilot,2d-pilot/yamaha-tenere700-2019.web
 yamaha-tenere700,Yamaha Tenere 700,2021,pilot,2d-pilot/yamaha-tenere700-2019.webp,2d-pilot/yamaha-tenere700-2019-mask.webp,,2019,atlas:expanded/pack-01.webp,640,480,83740,16761,35,
 yamaha-tenere700,Yamaha Tenere 700,2022,pilot,2d-pilot/yamaha-tenere700-2019.webp,2d-pilot/yamaha-tenere700-2019-mask.webp,,2019,atlas:expanded/pack-01.webp,640,480,83740,16761,35,
 yamaha-tenere700,Yamaha Tenere 700,2023,pilot,2d-pilot/yamaha-tenere700-2019.webp,2d-pilot/yamaha-tenere700-2019-mask.webp,,2019,atlas:expanded/pack-01.webp,640,480,83740,16761,35,
-yamaha-tenere700,Yamaha Tenere 700,2024,atlas,expanded/pack-01.webp,expanded/pack-01-mask.webp,"[640, 248, 320, 248]",,,320,248,131606,4709,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+yamaha-tenere700,Yamaha Tenere 700,2024,pilot,2d-pilot/yamaha-tenere700-2024.webp,2d-pilot/yamaha-tenere700-2024-mask.webp,,2024,atlas:expanded/pack-01.webp,640,480,86110,14895,0,Grup 22 · 2024 standart kasa · dikey 5 inç TFT ve LED sinyalli yeni çizim.
 honda-cb125r,Honda CB125R,2021,pilot,2d-pilot/honda-cb125r-2021.webp,2d-pilot/honda-cb125r-2021-mask.webp,,2021,atlas:expanded/pack-02.webp,640,480,73518,7889,5,
 honda-cb125r,Honda CB125R,2022,pilot,2d-pilot/honda-cb125r-2021.webp,2d-pilot/honda-cb125r-2021-mask.webp,,2021,atlas:expanded/pack-02.webp,640,480,73518,7889,5,
 honda-cb125r,Honda CB125R,2023,pilot,2d-pilot/honda-cb125r-2021.webp,2d-pilot/honda-cb125r-2021-mask.webp,,2021,atlas:expanded/pack-02.webp,640,480,73518,7889,5,
@@ -328,7 +328,7 @@ bmw-f900r,BMW F900R,2022,pilot,2d-pilot/bmw-f900r-2020.webp,2d-pilot/bmw-f900r-2
 bmw-f900r,BMW F900R,2023,pilot,2d-pilot/bmw-f900r-2020.webp,2d-pilot/bmw-f900r-2020-mask.webp,,2020,atlas:expanded/pack-05.webp,640,480,75012,10748,2,
 bmw-f900r,BMW F900R,2024,pilot,2d-pilot/bmw-f900r-2020.webp,2d-pilot/bmw-f900r-2020-mask.webp,,2020,atlas:expanded/pack-05.webp,640,480,75012,10748,2,
 bmw-s1000r,BMW S1000R,2021,pilot,2d-pilot/bmw-s1000r-2021.webp,2d-pilot/bmw-s1000r-2021-mask.webp,,2021,atlas:expanded/pack-05.webp,640,480,84450,16665,46,
-bmw-s1000r,BMW S1000R,2022,atlas,expanded/pack-05.webp,expanded/pack-05-mask.webp,"[640, 0, 320, 248]",,,320,248,140012,4797,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+bmw-s1000r,BMW S1000R,2022,pilot,2d-pilot/bmw-s1000r-2021.webp,2d-pilot/bmw-s1000r-2021-mask.webp,,2021,atlas:expanded/pack-05.webp,640,480,84450,16665,46,Grup 22 · 2021 nesli standart LED far ve Flex Frame.
 bmw-s1000r,BMW S1000R,2023,pilot,2d-pilot/bmw-s1000r-2021.webp,2d-pilot/bmw-s1000r-2021-mask.webp,,2021,atlas:expanded/pack-05.webp,640,480,84450,16665,46,
 bmw-s1000r,BMW S1000R,2024,pilot,2d-pilot/bmw-s1000r-2021.webp,2d-pilot/bmw-s1000r-2021-mask.webp,,2021,atlas:expanded/pack-05.webp,640,480,84450,16665,46,
 bmw-s1000rr,BMW S1000RR,2023,pilot,2d-pilot/bmw-s1000rr-2024.webp,2d-pilot/bmw-s1000rr-2024-mask.webp,,2024,atlas:expanded/pack-05.webp,640,480,84226,37343,6,
@@ -356,9 +356,9 @@ ducati-diavel,Ducati Diavel,2023,pilot,2d-pilot/ducati-diavel-2023.webp,2d-pilot
 ducati-diavel,Ducati Diavel,2024,pilot,2d-pilot/ducati-diavel-2023.webp,2d-pilot/ducati-diavel-2023-mask.webp,,2023,atlas:expanded/pack-06.webp,640,480,71576,14743,35,
 ducati-diavel,Ducati Diavel,2025,pilot,2d-pilot/ducati-diavel-2023.webp,2d-pilot/ducati-diavel-2023-mask.webp,,2023,atlas:expanded/pack-06.webp,640,480,71576,14743,35,
 ducati-multistrada,Ducati Multistrada,2021,pilot,2d-pilot/ducati-multistrada-2021.webp,2d-pilot/ducati-multistrada-2021-mask.webp,,2021,atlas:expanded/pack-06.webp,640,480,79184,15275,7,
-ducati-multistrada,Ducati Multistrada,2022,atlas,expanded/pack-06.webp,expanded/pack-06-mask.webp,"[640, 248, 320, 248]",,,320,248,150522,3901,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-ducati-multistrada,Ducati Multistrada,2023,atlas,expanded/pack-06.webp,expanded/pack-06-mask.webp,"[640, 248, 320, 248]",,,320,248,150522,3901,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-ducati-multistrada,Ducati Multistrada,2024,atlas,expanded/pack-06.webp,expanded/pack-06-mask.webp,"[640, 248, 320, 248]",,,320,248,150522,3901,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ducati-multistrada,Ducati Multistrada,2022,pilot,2d-pilot/ducati-multistrada-2021.webp,2d-pilot/ducati-multistrada-2021-mask.webp,,2021,atlas:expanded/pack-06.webp,640,480,79184,15275,7,Grup 22 · Standart 1158 cc Multistrada V4 kasası.
+ducati-multistrada,Ducati Multistrada,2023,pilot,2d-pilot/ducati-multistrada-2021.webp,2d-pilot/ducati-multistrada-2021-mask.webp,,2021,atlas:expanded/pack-06.webp,640,480,79184,15275,7,Grup 22 · Standart 1158 cc Multistrada V4 kasası.
+ducati-multistrada,Ducati Multistrada,2024,pilot,2d-pilot/ducati-multistrada-2021.webp,2d-pilot/ducati-multistrada-2021-mask.webp,,2021,atlas:expanded/pack-06.webp,640,480,79184,15275,7,Grup 22 · Standart 1158 cc Multistrada V4 kasası.
 ktm-duke125,KTM Duke 125,2017,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
 ktm-duke125,KTM Duke 125,2018,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
 ktm-duke125,KTM Duke 125,2019,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[0, 0, 320, 248]",,,320,248,157930,3172,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
@@ -422,7 +422,7 @@ suzuki-gsxs750,Suzuki GSX-S750,2018,pilot,2d-pilot/suzuki-gsxs750-2017.webp,2d-p
 suzuki-gsxs750,Suzuki GSX-S750,2019,pilot,2d-pilot/suzuki-gsxs750-2017.webp,2d-pilot/suzuki-gsxs750-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82496,15445,8,
 suzuki-gsxs750,Suzuki GSX-S750,2020,pilot,2d-pilot/suzuki-gsxs750-2017.webp,2d-pilot/suzuki-gsxs750-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82496,15445,8,
 suzuki-gsxs750,Suzuki GSX-S750,2021,pilot,2d-pilot/suzuki-gsxs750-2017.webp,2d-pilot/suzuki-gsxs750-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82496,15445,8,
-suzuki-hayabusa,Suzuki Hayabusa,2021,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[320, 0, 320, 248]",,,320,248,137916,18299,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+suzuki-hayabusa,Suzuki Hayabusa,2021,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d-pilot/suzuki-hayabusa-2024-mask.webp,,2024,atlas:expanded/pack-09.webp,640,480,81126,53566,13,Grup 22 · Üçüncü nesil küresel 2021 lansmanı · ABD MY2022.
 suzuki-hayabusa,Suzuki Hayabusa,2022,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d-pilot/suzuki-hayabusa-2024-mask.webp,,2024,atlas:expanded/pack-09.webp,640,480,81126,53566,13,
 suzuki-hayabusa,Suzuki Hayabusa,2023,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d-pilot/suzuki-hayabusa-2024-mask.webp,,2024,atlas:expanded/pack-09.webp,640,480,81126,53566,13,
 suzuki-hayabusa,Suzuki Hayabusa,2024,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d-pilot/suzuki-hayabusa-2024-mask.webp,,2024,atlas:expanded/pack-09.webp,640,480,81126,53566,13,
@@ -513,7 +513,7 @@ royal-enfield-classic350,Royal Enfield Classic 350,2022,pilot,2d-pilot/royal-enf
 royal-enfield-classic350,Royal Enfield Classic 350,2023,pilot,2d-pilot/royal-enfield-classic350-2021.webp,2d-pilot/royal-enfield-classic350-2021-mask.webp,,2021,atlas:expanded/pack-12.webp,640,480,94694,20485,92,
 royal-enfield-classic350,Royal Enfield Classic 350,2024,pilot,2d-pilot/royal-enfield-classic350-2024.webp,2d-pilot/royal-enfield-classic350-2024-mask.webp,,2024,atlas:expanded/pack-12.webp,640,480,94658,20485,92,
 royal-enfield-himalayan450,Royal Enfield Himalayan 450,2024,pilot,2d-pilot/royal-enfield-himalayan450-2024.webp,2d-pilot/royal-enfield-himalayan450-2024-mask.webp,,2024,atlas:expanded/pack-12.webp,640,480,85844,9237,24,
-royal-enfield-himalayan450,Royal Enfield Himalayan 450,2025,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[320, 248, 320, 248]",,,320,248,196066,2433,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+royal-enfield-himalayan450,Royal Enfield Himalayan 450,2025,pilot,2d-pilot/royal-enfield-himalayan450-2024.webp,2d-pilot/royal-enfield-himalayan450-2024-mask.webp,,2024,atlas:expanded/pack-12.webp,640,480,85844,9237,24,Grup 22 · Standart Himalayan 450 kasası ve Tripper TFT.
 vespa-primavera125,Vespa Primavera 125,2021,pilot,2d-pilot/vespa-primavera125-2021.webp,2d-pilot/vespa-primavera125-2021-mask.webp,,2021,generation:generations/vespa-primavera125-2021.webp | atlas:expanded/pack-12.webp,640,480,63872,43182,90,
 vespa-primavera125,Vespa Primavera 125,2022,pilot,2d-pilot/vespa-primavera125-2021.webp,2d-pilot/vespa-primavera125-2021-mask.webp,,2021,generation:generations/vespa-primavera125-2021.webp | atlas:expanded/pack-12.webp,640,480,63872,43182,90,
 vespa-primavera125,Vespa Primavera 125,2023,pilot,2d-pilot/vespa-primavera125-2021.webp,2d-pilot/vespa-primavera125-2021-mask.webp,,2021,generation:generations/vespa-primavera125-2021.webp | atlas:expanded/pack-12.webp,640,480,63872,43182,90,

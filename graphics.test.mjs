@@ -111,7 +111,16 @@ test('the new body drawings preserve every previously approved mapping and cover
     ['royal-enfield-classic350',2023,2021],
     ['royal-enfield-classic350',2024,2024],
   ];
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15,...group16,...group16Baseline,...group17]) {
+  const group22 = [
+    ['yamaha-tenere700',2024,2024],
+    ['bmw-s1000r',2022,2021],
+    ['ducati-multistrada',2022,2021],
+    ['ducati-multistrada',2023,2021],
+    ['ducati-multistrada',2024,2021],
+    ['suzuki-hayabusa',2021,2024],
+    ['royal-enfield-himalayan450',2025,2024],
+  ];
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15,...group16,...group16Baseline,...group17,...group22]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
@@ -124,7 +133,7 @@ test('the new body drawings preserve every previously approved mapping and cover
     for (const year of years) assert.equal(displayPilotSpriteFor(id,year),null,`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,467);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,474);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{

@@ -181,7 +181,9 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['bmw-f900r',2021,2024,2020],
     ['bmw-m1000rr',2024,2024,2023],
     ['bmw-r1300gs',2025,2025,2024],
-    ['bmw-s1000r',2023,2024,2021],
+    ['bmw-s1000r',2022,2024,2021],
+    ['ducati-multistrada',2022,2024,2021],
+    ['royal-enfield-himalayan450',2025,2025,2024],
     ['bmw-s1000rr',2023,2023,2024],
     ['ducati-diavel',2024,2025,2023],
     ['ducati-monster',2022,2024,2021],
@@ -215,7 +217,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['suzuki-gsxr125',2018,2021,2017],
     ['suzuki-gsxr600',2012,2017,2011],
     ['suzuki-gsxr750',2012,2017,2011],
-    ['suzuki-hayabusa',2022,2023,2024],
+    ['suzuki-hayabusa',2021,2023,2024],
     ['suzuki-vstrom650',2020,2021,2017],
     ['suzuki-vstrom650',2022,2022,2017],
     ['triumph-street-triple765',2024,2025,2023],
@@ -274,8 +276,8 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,344);
-  assert.equal(pilotModelYears.length,139);
+  assert.equal(mapped.size,350);
+  assert.equal(pilotModelYears.length,140);
   let checked=0;
   for (const model of catalog)
     for (let year=model.firstYear;year<=model.lastYear;year++) {
