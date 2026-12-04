@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {displayPilotSpriteFor} from './sprite-pilot.mjs?v=0.21.1-tr-16';
-import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.21.1-tr-16';
+import {displayPilotSpriteFor} from './sprite-pilot.mjs?v=0.21.1-tr-17';
+import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.21.1-tr-17';
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 
 const cases = {
@@ -40,9 +40,9 @@ export function ktmEvidenceFor(id,year) {
   return cases[id]?.find(entry=>year<=entry.last);
 }
 
-const node = (tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
+export const node = (tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 
-function control(parent,label) {
+export function control(parent,label) {
   const wrapper = node('label',label);
   const select = node('select');
   select.setAttribute('aria-label',label);
@@ -51,7 +51,7 @@ function control(parent,label) {
   return select;
 }
 
-function preview(label) {
+export function preview(label) {
   const figure = node('figure');
   const title = node('figcaption',label);
   const stage = node('div');
@@ -66,7 +66,7 @@ function preview(label) {
   return {figure,canvas,fallback};
 }
 
-async function renderPilot(preview,stem,bike) {
+export async function renderPilot(preview,stem,bike) {
   const {canvas,fallback} = preview;
   try {
     const {image} = await paintPilot(stem+'.webp',stem+'-mask.webp',bike);
@@ -128,7 +128,7 @@ export function startKtmReview() {
     comparison.replaceChildren(
       node('h2',`${bike.name} · ${modelYear}`),
       node('p',detail),
-      node('p',matched ? 'Oyundaki yeni çizim · 640 × 480 px · Görsel onay bekliyor'
+      node('p',matched ? 'Oyundaki çizim · 640 × 480 px · Fiziksel iPhone’da onaylandı'
         : `Oyundaki eski çizim korunuyor · ${art} kasa önizlemesi · 640 × 480 px`),
       source,cards,
     );

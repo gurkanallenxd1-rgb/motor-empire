@@ -1615,7 +1615,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-16');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-17');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1693,7 +1693,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-16');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-17');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2027,7 +2027,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-16');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-17');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2110,11 +2110,20 @@ test('graphics comparison shows fallback, recovery, and a separate mask dimensio
   const path = '/assets/2d-pilot/royal-enfield-classic350-2024-mask.webp';
   const {page} = await open(t,320,568,initial(),undefined,{expectedAsset404:path});
   let attempts = 0;
-  await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
-  await page.goto('https://motor.test/visual-audit.html?dev=1&model=royal-enfield-classic350&year=2024#comparison');
+  const recovery = Promise.withResolvers();
+  await page.route(url=>url.pathname===path,async route=>{
+    if (++attempts===1) return route.fulfill({status:404});
+    await recovery.promise;
+    return route.fallback();
+  });
   const current = page.locator('.graphics-card').first();
-  await current.scrollIntoViewIfNeeded();
-  await current.getByText(/Geri dönüş · yeniden deneniyor/).waitFor();
+  try {
+    await page.goto('https://motor.test/visual-audit.html?dev=1&model=royal-enfield-classic350&year=2024#comparison');
+    await current.scrollIntoViewIfNeeded();
+    await current.getByText(/Geri dönüş · yeniden deneniyor/).waitFor();
+  } finally {
+    recovery.resolve();
+  }
   await current.getByText(/Özgün kaynağa toparlandı/).waitFor();
 
   await page.unroute(url=>url.pathname===path);
@@ -2156,6 +2165,52 @@ for (const [width,height] of [[320,568],[844,390]]) {
     await year.selectOption('2025');
     await page.getByText(/Oyundaki eski çizim korunuyor/).waitFor();
     await page.getByRole('img',{name:'Yeni çizim adayı'}).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+  });
+}
+
+for (const [width,height] of [[320,568],[844,390]]) {
+  test(`Group 19 shows archived art, current art and source gaps at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=19');
+    await page.getByRole('heading',{name:/Grup 19/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/462\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    assert.equal(await model.locator('option').count(),5);
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Yeni çizim',exact:true});
+    const readImage = async canvas=>{
+      await canvas.waitFor();
+      return canvas.evaluate(element=>({
+        width:element.width,height:element.height,content:element.toDataURL(),
+      }));
+    };
+    for (const id of ['ktm-super-duke1290','rks-freccia150','bajaj-pulsar-ns200']) {
+      await model.selectOption(id);
+      const current = await readImage(after);
+      assert.deepEqual([current.width,current.height],[640,480]);
+      assert.notEqual((await readImage(before)).content,current.content);
+    }
+    const panelPixels = async canvas=>canvas.evaluate(element=>[[305,130],[140,185],[504,244],[550,370]].map(([x,y])=>
+      Array.from(element.getContext('2d').getImageData(x,y,1,1).data)));
+    const originalPaint = await panelPixels(after);
+    await page.getByRole('combobox',{name:'Boya rengi',exact:true}).selectOption('1');
+    await after.waitFor();
+    const selectedPaint = await panelPixels(after);
+    for (const [index,pixel] of selectedPaint.slice(0,3).entries()) {
+      assert.notDeepEqual(pixel,originalPaint[index]);
+      assert.equal(pixel[3],originalPaint[index][3]);
+    }
+    assert.deepEqual(selectedPaint[3],originalPaint[3]);
+    await model.selectOption('mondial-uag125');
+    const mondial = await readImage(after);
+    assert.deepEqual([mondial.width,mondial.height],[640,480]);
+    assert.notEqual((await readImage(before)).content,mondial.content);
+    await model.selectOption('kuba-bluebird125');
+    await before.waitFor();
+    await page.getByText('125 cc çizimi için üretici kanıtı bekleniyor.').waitFor();
+    assert.equal(await after.count(),0);
     await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
     await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
   });

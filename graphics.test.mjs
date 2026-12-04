@@ -160,8 +160,11 @@ test('original 2D catalogue and every previously tracked graphic asset match the
     ['ktm-duke990-2024-mask.webp','d3ad2417be99bfd40c6273d3e4e2bf36f835a8d3fb882fdf7e42ac949d6e7b6a'],
     ['ktm-duke990-2024.webp','745c401a2b9c3c8eb84ded003f9375d0ae1fb4c3095a1b60eb5ec056074676d9'],
   ].map(([name,digest])=>['assets/2d-preview/group18/'+name,digest]));
+  const group19Archive = ['bajaj-pulsar-ns200-2024','ktm-super-duke1290-2020',
+    'kuba-bluebird125-2022','mondial-uag125-2015','rks-freccia150-2022']
+    .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group19/'+stem+suffix));
   assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,
-    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys()].sort());
+    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys(),...group19Archive].sort());
   for (const [name,digest] of group18Archive) {
     const file = await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);

@@ -66,3 +66,7 @@ Son altı kasa çizimi, model kaynaklarındaki dış gövde ve donanım esas al�
 ## v0.21.1 Grup 18 KTM Duke 2D çizimleri
 
 Altı özgün Duke görseli bu proje için OpenAI görsel üretimiyle hazırlandı ve ayrı boya maskeleriyle paketlendi. KTM’nin basın fotoğrafları ve teknik çizimleri görsel denetim kaynağıdır. Paket, bu kaynak fotoğrafları veya marka logolarını içermez. [Üretici referansları ve yıllar](docs/v0211-2d-grup-18.md)
+
+## v0.21.1 · Grup 19
+
+KTM 1290, Freccia ve Mondial için yeni oyun illüstrasyonları ve piksel maskeleri üretildi. Üretici fotoğrafları ve dönem kayıtları model incelemesinde kullanıldı. Yayın paketleri yalnızca oyun çizimlerini ve maskelerini içerir. [Model kaynakları](docs/v0211-2d-grup-19.md)

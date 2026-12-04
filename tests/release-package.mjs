@@ -18,7 +18,7 @@ test('public package ships autosave and excludes private code and URLs',async t=
   assert.doesNotMatch(index+app,/save-(?:export|import|settings)|visual-audit|URLSearchParams/);
   assert.match(app,/saveLock\(navigator,window\.indexedDB\)/);
   for (const route of ['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css',
-    'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','_private','assets/2d-preview']) {
+    'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','_private','assets/2d-preview']) {
     await assert.rejects(stat(join(live,route)),{code:'ENOENT'});
     assert.ok(await stat(join(internal,route)));
   }
@@ -54,6 +54,6 @@ test('private comparison lists unique catalogue years and preserves the graphics
     [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:461,original:1,atlas:44,legacy:13});
   assert.ok(rows.every(row=>row.dimensions?.every(value=>value>0)));
   assert.equal(rows.find(row=>row.key==='kuba-bluebird125:2022').status,'Uyumsuzluk bulundu');
-  assert.equal(rows.find(row=>row.key==='rks-freccia150:2024').quality,'Perspektif farkı');
-  assert.equal(rows.find(row=>row.key==='ktm-super-duke1290:2023').suspect,true);
+  assert.equal(rows.find(row=>row.key==='rks-freccia150:2024').quality,'Görsel onay bekliyor');
+  assert.equal(rows.find(row=>row.key==='ktm-super-duke1290:2023').suspect,false);
 });

@@ -6,6 +6,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 19, KTM 1290 Super Duke R, RKS Freccia 150 ve Mondial 125 UAG çizimlerini ve Bajaj Pulsar NS200 boya maskesini günceller. Özel karşılaştırmada Bluebird kasa kanıtı durumu görülebilir. [Grup 19](docs/v0211-2d-grup-19.md)
+
 - Grup 18, 15 KTM Duke model yılına altı yenilenmiş kasa çizimi uygular. Özel pakette 22 yılın eski ve yeni çizimleri karşılaştırılabilir. [Grup 18](docs/v0211-2d-grup-18.md)
 
 - Özel test paketine 519 model yıllık grafik karşılaştırması, KTM 1390 kalite referansı ve görünür alana göre yüklenen maske incelemesi eklendi. [Karşılaştırma raporu](docs/v0211-grafik-karsilastirma.md)

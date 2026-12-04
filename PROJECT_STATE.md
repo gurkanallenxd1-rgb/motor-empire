@@ -1,8 +1,12 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Grup 19
+
+KTM 1290, Freccia ve Mondial çizimleriyle NS200 boya maskesi karşılaştırmaya eklendi. Bluebird 125 fabrika kasası açık. Kapsam 462/519. Fiziksel iPhone görsel onayı bekleniyor. [Grup 19](docs/v0211-2d-grup-19.md)
+
 ## v0.21.1 · Grup 18 KTM Duke
 
-Beş Duke modelinde altı kaynak çizim ve maske yenilendi. 15 düzeltme ve yedi önizleme yılı özel pakette karşılaştırılabilir. Kapsam 462/519. Fiziksel iPhone görsel onayı bekleniyor. [Grup 18](docs/v0211-2d-grup-18.md)
+Beş Duke modelinde altı kaynak çizim ve maske yenilendi. 15 düzeltme ve yedi önizleme yılı özel pakette karşılaştırılabilir. Kapsam 462/519. Fiziksel iPhone görsel onayı kullanıcı tarafından verildi. [Grup 18](docs/v0211-2d-grup-18.md)
 
 ## v0.21.1 · Yayın ayrımı
 
