@@ -80,7 +80,10 @@ async function open(t,width,height,seed,encoded,{expectedAsset404,release='priva
     if(file==='favicon.ico')return route.fulfill({status:204});
     const root = (release==='public' ? publicRoot : privateRoot)+'/';
     try {
-      const body = await readFile(new URL(file,pathToFileURL(root)));
+      const source = release==='private' && file==='tests/fixtures/checker-basis.glb'
+        ? new URL('./fixtures/checker-basis.glb',import.meta.url)
+        : new URL(file,pathToFileURL(root));
+      const body = await readFile(source);
       return route.fulfill({body,contentType:contentTypes[file.split('.').at(-1)]});
     } catch (error) {
       if (error.code!=='ENOENT') throw error;
