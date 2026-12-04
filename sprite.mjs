@@ -108,42 +108,45 @@ async function compose(basePath, maskPath, color, minWidth, rect, accent) {
   return canvas;
 }
 
+export function originalSpriteSources(bike) {
+  const model = modelOf(bike);
+  if (!model) return [];
+  const entry = spriteFor(bike);
+  const generation = generationFor(model.id,bike.year);
+  const cell = atlasFor(model.id);
+  return [
+    entry && {...entry,kind:'verified',base:`verified/${entry.base}`,mask:`verified/${entry.mask}`,minWidth:960},
+    generation && {...generation,kind: model.eventOnly ? 'original' : 'generation',minWidth:generation.minWidth ?? 1080},
+    cell && {...cell,kind:'atlas',minWidth:960},
+    legacySprite(model.id) && {kind:'legacy',base:`models/${model.id}.webp`,
+      mask:`model-masks/${model.id}.webp`,minWidth:480},
+  ].filter(Boolean);
+}
+
 export function loadSprite(bike) {
   const model = modelOf(bike);
   if (!model) return Promise.resolve(null);
-  const entry = spriteFor(bike);
   const key = spriteKey(bike);
   const cached = cache.get(key);
   if (cached) return cached;
   const {color,accent} = paintFor(bike);
   const pending = (async () => {
     let retry = false;
-    if (entry) {
+    for (const source of originalSpriteSources(bike)) {
+      const {kind,base,mask,minWidth,rect} = source;
       try {
-        const image = await compose(`verified/${entry.base}`,`verified/${entry.mask}`,color,960);
-        return { image, representative:false };
+        const image = await compose(base,mask,color,minWidth,rect,
+          kind==='generation' || kind==='original' ? accent : undefined);
+        return {image,source,representative:kind!=='verified',retry};
       } catch {
         retry = true;
+        if (kind==='legacy') {
+          const image = await loadWebP(base);
+          return {image,source:{...source,mask:null},representative:true,retry};
+        }
       }
     }
-    const generation = generationFor(model.id,bike.year);
-    if (generation) {
-      const image = await compose(generation.base,generation.mask,color,generation.minWidth ?? 1080,generation.rect,accent)
-        .catch(()=>null);
-      if (image) return {image,representative:true,retry};
-      retry = true;
-    }
-    const cell = atlasFor(model.id);
-    if (cell) {
-      const image = await compose(cell.base,cell.mask,color,960,cell.rect).catch(()=>null);
-      if (image) return {image,representative:true,retry};
-      retry = true;
-    }
-    if (!legacySprite(model.id)) return null;
-    const base = `models/${model.id}.webp`;
-    const image = await compose(base,`model-masks/${model.id}.webp`,color,480)
-      .catch(() => { retry = true; return loadWebP(base); });
-    return {image,representative:true,retry};
+    return null;
   })().catch(() => null).then(result=>{
     if ((!result || result.retry) && cache.get(key)===pending) cache.delete(key);
     return result;

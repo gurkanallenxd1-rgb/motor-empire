@@ -6,6 +6,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Özel test paketine 519 model yıllık grafik karşılaştırması, KTM 1390 kalite referansı ve görünür alana göre yüklenen maske incelemesi eklendi. [Karşılaştırma raporu](docs/v0211-grafik-karsilastirma.md)
+
 - Grup 17’de beş model yılı eşleştirildi. Classic 350 2024 LED far çizimi ve beş modelli karşılaştırma ekranı eklendi. [Grup 17](docs/v0211-2d-grup-17.md)
 
 - Grup 16’da 22 model yılı eşleştirildi. Iron 883 için siyah fabrika egzozlu çizim eklendi. [Grup 16](docs/v0211-2d-grup-16.md)

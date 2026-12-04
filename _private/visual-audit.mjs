@@ -143,10 +143,20 @@ const group16Artwork = new Map([
   ['suzuki-gsxr125','2017 GSX-R125 · dikey LED farlı grenaj'],
 ]);
 
-if (query.get('dev') === '1') startAudit();
-else location.replace('./');
+for (const group of ['',...Array.from({length:10},(_,index)=>index+8)]) {
+  const link = document.createElement('a');
+  link.href = `?dev=1${group ? `&group=${group}` : ''}`;
+  link.textContent = group ? `Grup ${group}` : 'Tüm model yılları';
+  if (String(group) === (query.get('group') ?? '')) link.setAttribute('aria-current','page');
+  document.getElementById('audit-nav').append(link);
+}
+
+if (query.get('dev') !== '1') location.replace('./');
+else if (/^(?:[89]|1[0-7])$/.test(query.get('group'))) startAudit();
+else import('./graphics-comparison.mjs?v=0.21.1-audit').then(({startComparison})=>startComparison(query));
 
 function startAudit() {
+  document.getElementById('group-audit-controls').hidden = false;
   const grid = document.getElementById('audit-grid');
   const color = document.getElementById('audit-color');
   const baseline = document.getElementById('audit-baseline');

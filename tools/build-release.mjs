@@ -42,7 +42,8 @@ export async function buildRelease(target,destination) {
     await mkdir(join(out,'_private'));
     await Promise.all([
       ...['save-tools.mjs','save-files.mjs'].map(name=>cp(join(source,name),join(out,'_private',name))),
-      ...['visual-audit.html','visual-audit.mjs'].map(name=>cp(join(source,name),join(out,name))),
+      cp(join(root,'docs','v0211-grafik-envanteri-519.csv'),join(out,'graphics-inventory.csv')),
+      ...['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css','graphics-inventory.mjs'].map(name=>cp(join(source,name),join(out,name))),
     ]);
   }
   await writeFile(join(out,'index.html'),index);

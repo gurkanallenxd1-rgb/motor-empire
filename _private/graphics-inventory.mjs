@@ -1,0 +1,40 @@
+import {catalog} from './bikes.mjs?v=0.16.1';
+import {generationFor} from './generations.mjs?v=0.16.1';
+import {displaySpriteSources} from './sprite-display.mjs?v=0.21.1-audit';
+
+export const sourceLabels = {
+  pilot:'Yeni pilot', original:'Özgün KTM', verified:'Onaylı çizim',
+  generation:'Eski kasa atlası', atlas:'Eski atlas', legacy:'Eski bağımsız çizim',
+};
+
+export function inventory(csv) {
+  const evidence = new Map(csv.trim().split(/\r?\n/).slice(1).map(line=>{
+    const fields = [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)]
+      .map(([,quoted,plain])=>quoted?.replaceAll('""','"') ?? plain);
+    return [`${fields[0]}:${fields[2]}`,fields];
+  }));
+  return catalog.flatMap(model=>Array.from(
+    {length:model.lastYear-model.firstYear+1},(_,index)=>{
+      const year = model.firstYear+index;
+      const key = `${model.id}:${year}`;
+      const bike = {name:model.name,year};
+      const [source] = displaySpriteSources(bike);
+      const fields = evidence.get(key);
+      const baseline = fields?.[4]===source.base ? fields : null;
+      const note = baseline?.[14] ?? '';
+      const old = ['atlas','generation','legacy'].includes(source.kind);
+      const suspect = note.startsWith('Kasa şüphesi');
+      const wrong = model.id==='kuba-bluebird125' && year===2022;
+      const perspective = note.toLocaleLowerCase('tr').includes('ön teker solda');
+      const maskReview = note.includes('boya kanalında');
+      const status = wrong ? 'Uyumsuzluk bulundu' : 'Kanıt eksik';
+      const priority = wrong || suspect ? 'Yüksek' : old || perspective || maskReview ? 'Orta' : '';
+      const quality = perspective ? 'Perspektif farkı' : maskReview ? 'Maske kapsamı incelemesi' : old ? 'Eski çizim' :
+        source.kind==='original' ? 'Kalite referansı' : 'İnceleme bekliyor';
+      return {key,model,year,bike,source,old,note,priority,status,quality,suspect,
+        dimensions:baseline ? [Number(baseline[9]),Number(baseline[10])] : source.rect?.slice(2),
+        sourceYear:baseline?.[7] || source.firstYear,
+        generation:generationFor(model.id,year)};
+    },
+  ));
+}

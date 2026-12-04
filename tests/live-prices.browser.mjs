@@ -21,7 +21,7 @@ import { fitGarage,garageLayout,garageParking } from '../garage-layout.mjs';
 const require = createRequire(import.meta.url);
 const {webkit,chromium,devices} = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const T = 1800000000000;
-const contentTypes = {html:'text/html',mjs:'text/javascript',css:'text/css',webp:'image/webp',js:'text/javascript',glb:'model/gltf-binary',wasm:'application/wasm'};
+const contentTypes = {html:'text/html',mjs:'text/javascript',css:'text/css',csv:'text/csv',webp:'image/webp',js:'text/javascript',glb:'model/gltf-binary',wasm:'application/wasm'};
 const fixture = {id:'holiday-prices',name:'Yamaha R25',year:2021,km:22000,price:48000,value:100000,
   province:41,condition:47,faults:['saseDegisim','lastik'],damageHistory:['saseDegisim'],color:'#3560ab',colorName:'Mavi',
   disclosure:{trust:.11,condition:85,hidden:['saseDegisim','lastik']}};
@@ -2044,13 +2044,13 @@ test('public release rejects developer URL flags and private routes while Indexe
   assert.equal(await page.locator('#dev-audit-link,#save-settings,#save-export,#save-import,a[href*="visual-audit"]').count(),0);
   const response = await page.evaluate(async()=>{
     const paths = ['visual-audit.html?dev=1','visual-audit.mjs','_private/save-tools.mjs',
-      '_private/save-files.mjs','_private/visual-audit.html?dev=1'];
+      '_private/save-files.mjs','_private/visual-audit.html?dev=1','graphics-comparison.mjs','graphics-inventory.csv'];
     return Promise.all(paths.map(async path=>{
       const result = await fetch(path);
       return result.status;
     }));
   });
-  assert.deepEqual(response,[404,404,404,404,404]);
+  assert.deepEqual(response,[404,404,404,404,404,404,404]);
   await page.evaluate(()=>{
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function(key,value) {
@@ -2065,4 +2065,62 @@ test('public release rejects developer URL flags and private routes while Indexe
   await ready();
   assert.equal(await page.locator('#day').textContent(),'02');
   assert.equal(await page.locator('#save-settings').count(),0);
+});
+
+test('mobile graphics comparison filters without image requests and loads only visible cards',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const images = [];
+  page.on('request',request=>{
+    if (request.resourceType()==='image') images.push(new URL(request.url()).pathname);
+  });
+  await page.goto('https://motor.test/visual-audit.html?dev=1');
+  await page.getByText('519 model yılı listeleniyor').waitFor();
+  assert.equal(await page.locator('[data-model-year]').count(),519);
+  await page.getByLabel('Marka',{exact:true}).selectOption('KTM');
+  await page.getByLabel('Model ara').fill('Duke 390');
+  await page.getByLabel('İlk yıl').selectOption('2023');
+  await page.getByLabel('Son yıl').selectOption('2023');
+  const match = page.locator('[data-model-year]');
+  assert.equal(await match.count(),1);
+  assert.deepEqual(images,[]);
+  await match.tap();
+  assert.match(page.url(),/model=ktm-duke390&year=2023/);
+  const current = page.locator('.graphics-card').first();
+  await current.scrollIntoViewIfNeeded();
+  await current.getByText(/Planlanan kaynak yüklendi/).waitFor();
+  assert.ok(!images.some(path=>path.includes('ktm-super-duke1390')));
+  const before = await current.locator('canvas').evaluate(canvas=>canvas.toDataURL());
+  await page.getByLabel('Görünüm').selectOption('b');
+  await current.getByText(/Planlanan kaynak yüklendi/).waitFor();
+  assert.notEqual(await current.locator('canvas').evaluate(canvas=>canvas.toDataURL()),before);
+  await page.getByLabel('Görünüm').selectOption('mask');
+  await current.getByText(/Maske · 640 × 480 px/).waitFor();
+  await page.getByLabel('Ölçek').selectOption('native');
+  assert.equal(await current.locator('canvas').evaluate(canvas=>canvas.getBoundingClientRect().width),640);
+  const reference = page.locator('.graphics-card').last();
+  await reference.scrollIntoViewIfNeeded();
+  await reference.getByText(/Planlanan kaynak yüklendi/).waitFor();
+  assert.ok(images.some(path=>path.includes('ktm-super-duke1390')));
+  await page.reload();
+  await page.getByRole('heading',{name:'KTM Duke 390 · 2023',exact:true}).waitFor();
+});
+
+test('graphics comparison shows fallback, recovery, and a separate mask dimensions finding',async t=>{
+  const path = '/assets/2d-pilot/royal-enfield-classic350-2024-mask.webp';
+  const {page} = await open(t,320,568,initial(),undefined,{expectedAsset404:path});
+  let attempts = 0;
+  await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
+  await page.goto('https://motor.test/visual-audit.html?dev=1&model=royal-enfield-classic350&year=2024#comparison');
+  const current = page.locator('.graphics-card').first();
+  await current.scrollIntoViewIfNeeded();
+  await current.getByText(/Geri dönüş · yeniden deneniyor/).waitFor();
+  await current.getByText(/Özgün kaynağa toparlandı/).waitFor();
+
+  await page.unroute(url=>url.pathname===path);
+  const smallMask = await readFile(join(privateRoot,'assets','models','honda-cb125f.webp'));
+  await page.route(url=>url.pathname===path,route=>route.fulfill({body:smallMask,contentType:'image/webp'}));
+  await page.reload();
+  const planned = page.locator('[data-role="planned"]');
+  await planned.scrollIntoViewIfNeeded();
+  await planned.getByText(/Maske ölçüsü geçersiz/).waitFor();
 });

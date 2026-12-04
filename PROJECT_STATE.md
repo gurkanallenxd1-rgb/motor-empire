@@ -10,7 +10,7 @@ Grup 18 duraklatıldı. Kayıt kotasında IndexedDB’ye güvenli geçiş, Ayarl
 
 ## Sıradaki çalışma
 
-519 model yıllık karşılaştırma ekranı ve kasa doğruluğu denetimi planlandı. [Uygulama ve kabul planı](docs/v0211-grafik-karsilastirma-plani.md)
+519 model yıllık karşılaştırma ekranı özel pakete eklendi. Kasa kanıtlarının yıl bazında yeniden incelenmesi ve fiziksel iPhone bellek ölçümü açık. [Karşılaştırma ekranı ve bulgular](docs/v0211-grafik-karsilastirma.md)
 
 ## v0.21.1 · Grafik entegrasyonu
 

@@ -1,6 +1,6 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
-  applyPaint, loadSprite as loadOriginal, loadWebP, paintFor, spriteFor, spriteKey as originalKey,
+  applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.21.1-stage1';
 import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-15';
 
@@ -8,6 +8,12 @@ export { spriteFor };
 
 function pilotFor(bike) {
   return displayPilotSpriteFor(modelOf(bike)?.id,bike.year);
+}
+
+export function displaySpriteSources(bike) {
+  const original = originalSpriteSources(bike);
+  const pilot = pilotFor(bike);
+  return pilot && !spriteFor(bike) ? [{...pilot,kind:'pilot'}, ...original] : original;
 }
 
 export function spriteKey(bike) {
@@ -62,7 +68,7 @@ async function paintPilot(base,mask,bike) {
   // R marks body paint, G marks darkened trim and B marks the second body color.
   applyPilotPaint(pixels.data,maskPixels.data,color,base,accent);
   context.putImageData(pixels,0,0);
-  return {image:canvas,representative:true};
+  return {image:canvas,source:{kind:'pilot',base,mask},representative:true};
 }
 
 const cache = new Map();
@@ -84,13 +90,14 @@ export function loadSprite(bike) {
 
 const retryDelays = [350,1000,2500];
 
-export async function watchSprite(bike,onAsset,active=()=>true) {
+export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{}) {
   if (!modelOf(bike)) {
     onAsset(null);
     return;
   }
   let displayed = false;
   for (let attempt=0;attempt<=retryDelays.length && active();attempt++) {
+    onAttempt(attempt+1);
     const sprite = await loadSprite(bike);
     if (!active()) return;
     if (sprite || !displayed) onAsset(sprite);

@@ -6,13 +6,15 @@
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Geliştirici görsel denetimi</title>
   <link rel="stylesheet" href="./style.css?v=0.16.1">
-  <script type="module" src="./visual-audit.mjs?v=0.21.1-tr-15"></script>
+  <link rel="stylesheet" href="./graphics-comparison.css?v=0.21.1-audit">
+  <script type="module" src="./visual-audit.mjs?v=0.21.1-audit"></script>
 </head>
 <body>
   <header class="top"><div class="shell top-inner"><a class="brand" href="./?dev=1">MOTOR <b>EMPIRE</b></a><span class="version">0.21.1</span></div></header>
   <main class="shell">
+    <nav id="audit-nav" aria-label="Görsel denetimler"></nav>
     <h1>Geliştirici görsel denetimi</h1>
-    <div class="audit-controls">
+    <div class="audit-controls" id="group-audit-controls" hidden>
       <label>Boya rengi <select id="audit-color" class="audit-select"></select></label>
       <label><input id="audit-baseline" type="checkbox"> v0.5 çizimlerini göster</label>
     </div>
