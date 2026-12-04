@@ -11,7 +11,7 @@
 
 Kayıt biçimi v9 JSON veya gzip + Base64 olarak kalır. v1–v8 anahtarları mevcut taşıma yolundan okunur. `localStorage` kota hatasında mevcut sıkıştırma denemesi başarısız olursa aktif kayıt `motor-empire-clock` IndexedDB veritabanındaki `lock` deposunun `active-save` anahtarına yazılır. Bu giriş varsa sonraki açılışlar ve dışa aktarma onu kullanır. Önceki localStorage değeri korunur. Yazma tamamlanmadan ilerleme kullanıcıya uygulanmaz. IndexedDB erişim hatasında oyun salt okunur kalabilir. İki alan da dolabilir.
 
-Ayarlar’dan kayıt dışa aktarılır. İçe aktarma, v1–v9 dosyasını okuyup doğrular ve üzerine yazmadan önce oyun günü, kasa ve şube sayısını gösterir. Onay, içe aktarma anını oyun saatinin duvar saati başlangıcı yapar. Başka cihaz veya Site kökenine geçişte dosyayı taşı. IndexedDB’ye geçmiş bir oyunu eski yapıda açmadan önce güncel yapıdan yedek al.
+Özel iPhone test paketinde Ayarlar’dan kayıt dışa aktarılır. Canlı pakette otomatik kayıt çalışır. İçe aktarma, v1–v9 dosyasını okuyup doğrular ve üzerine yazmadan önce oyun günü, kasa ve şube sayısını gösterir. Onay, içe aktarma anını oyun saatinin duvar saati başlangıcı yapar. Başka cihaz veya Site kökenine geçişte dosyayı taşı. IndexedDB’ye geçmiş bir oyunu eski yapıda açmadan önce güncel yapıdan yedek al.
 
 Görsel çözümleme başarılı varlığı önbellekte tutar. Başarısız veya daha düşük nitelikli geçici sonuçlar yeniden denenebilir. 2D çizimler ve eşleştirme değerleri Aşama 1’de değiştirilmedi.
 
@@ -21,4 +21,4 @@ Görsel çözümleme başarılı varlığı önbellekte tutar. Başarısız veya
 - Grafik alt kümesi için `node --test --test-isolation=none graphics.test.mjs sprite.test.mjs`.
 - WebKit için README’deki Playwright kurulumunu kullan. `PLAYWRIGHT_MODULE` tanımlıyken `node --test --test-isolation=none tests/live-prices.browser.mjs`. Aşama 1 testi WebKit 27.2 ve Playwright 1.65.2 ile çalıştırıldı.
 - Uzun kayıt deneyi için `node tests/save-stress.mjs`. Test gerçek oyun kurallarıyla İstanbul ve Çanakkale şubelerini 365, 1.000 ve 2.000 gün ilerletir. Kota sınırını sentetik olarak zorlar.
-- Site kaynak deposunda `.openai/hosting.json` içindeki proje kimliğini ve `dist` yolunu koru. Test edilen GitHub revizyonunun çalışma dosyalarını `dist` içine al, Site kaynak deposuna commit ve push yap. Aynı kaynak commit’inden `.openai/hosting.json` ve `dist` içeren arşivle özel yayını kaydet. Fiziksel cihaz onayından önce dalları birleştirme.
+- Site kaynak deposunda `.openai/hosting.json` içindeki proje kimliğini ve `dist` yolunu koru. `node tools/build-release.mjs private <boş-dizin>` ile test edilen GitHub revizyonundan özel çıktı üret, Site deposunun `dist` dizinine al, Site kaynak deposuna commit ve push yap. Aynı kaynak commit’inden `.openai/hosting.json` ve `dist` içeren arşivle özel yayını kaydet. Fiziksel cihaz onayından önce dalları birleştirme.

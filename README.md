@@ -90,11 +90,11 @@ npm install --prefix "$test_deps" playwright
 PLAYWRIGHT_MODULE="$test_deps/node_modules/playwright" node --test --test-isolation=none tests/live-prices.browser.mjs
 ```
 
-Playwright WebKit, çalıştırıldığı işletim sisteminin tarayıcı bağımlılıklarını gerektirir. Yalnızca görsel denetim için `visual-audit.html?dev=1` adresini aç. Piyasa ekranı görsellerini yeniden üretmek için WebKit çalıştırmadan önce `MARKET_SCREENSHOTS` değişkenini var olan bir çıktı klasörüne ayarla.
+Playwright WebKit, çalıştırıldığı işletim sisteminin tarayıcı bağımlılıklarını gerektirir. Görsel denetim `visual-audit.html?dev=1` özel pakette kullanılabilir. Piyasa ekranı görsellerini yeniden üretmek için WebKit çalıştırmadan önce `MARKET_SCREENSHOTS` değişkenini var olan bir çıktı klasörüne ayarla.
 
 ## Yayınlama ve proje hafızası
 
-GitHub Pages kullanırken depo ayarlarında **Pages → Deploy from a branch** üzerinden etkin yayın dalını ve `/ (root)` dizinini seç. Bağıl varlık yolları proje alt adresinde çalışır. Tarayıcı önbelleği için HTML ve modül adreslerindeki `?v=` sürümü birlikte güncellenir.
+GitHub Pages `main` dalının kökünü Jekyll ile yayımlar. `_config.yml` özel araçları ve geliştirme dosyalarını dışarıda bırakır. Kökten yayın yaparken Jekyll’i devre dışı bırakma. Bağıl varlık yolları proje alt adresinde çalışır. Tarayıcı önbelleği için HTML ve modül adreslerindeki `?v=` sürümü birlikte güncellenir.
 
 - [AGENTS.md](AGENTS.md) geliştirme kuralları ve modül haritası
 - [PROJECT_STATE.md](PROJECT_STATE.md) güncel durum, kurallar, sınırlar ve testler
@@ -110,3 +110,12 @@ GitHub Pages kullanırken depo ayarlarında **Pages → Deploy from a branch** �
 ## v0.17.0.1 karşılaştırması
 
 Aynı stok ve kamera konumuyla [garaj karşılaştırmaları](docs/v01701-comparison.md). Ölçümler yazılımsal WebGL ve mobil tarayıcı emülasyonundan alınmıştır.
+
+### Yayın paketi ayrımı
+
+```sh
+node tools/build-release.mjs public /tmp/motor-empire-public
+node tools/build-release.mjs private /tmp/motor-empire-private
+```
+
+Çıktı dizinleri boş olmalı. Canlı paket otomatik kayıt ve kota korumasını içerir. Manuel kayıt araçları ve görsel denetim yalnızca `private` çıktısına eklenir. Bu çıktıyı yalnızca erişim kontrollü test sitesine gönder. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)

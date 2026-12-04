@@ -1,7 +1,10 @@
 import {decodeSave,encodeSave} from '../save-codec.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildRelease } from '../tools/build-release.mjs';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 import { DAY_MS,HOUR_MS } from '../clock.mjs';
@@ -33,18 +36,30 @@ const inspected = ()=>{
   return synchronize(requested,T+6*HOUR_MS).state;
 };
 
-let browser;
-before(async()=>{browser=process.env.GRAPHICS_CHROMIUM ? await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']}) : await webkit.launch();});
-after(async()=>{await browser?.close();});
+let browser, releaseDirectory, publicRoot, privateRoot;
+before(async()=>{
+  releaseDirectory = await mkdtemp(join(tmpdir(),'motor-release-test-'));
+  publicRoot = join(releaseDirectory,'public');
+  privateRoot = process.env.MOTOR_BASE_ROOT ?? join(releaseDirectory,'private');
+  await Promise.all([buildRelease('public',publicRoot),
+    process.env.MOTOR_BASE_ROOT ? undefined : buildRelease('private',privateRoot)]);
+  browser = process.env.GRAPHICS_CHROMIUM
+    ? await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+    : await webkit.launch();
+});
+after(async()=>{
+  await browser?.close();
+  if (releaseDirectory) await rm(releaseDirectory,{recursive:true,force:true});
+});
 
-async function open(t,width,height,seed,encoded,{expectedAsset404}={}) {
+async function open(t,width,height,seed,encoded,{expectedAsset404,release='private',search=''}={}) {
   const page = await browser.newPage({...devices['iPhone 13'],viewport:{width,height}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   page.on('console',entry=>{
     if (entry.type()!=='error') return;
     const url = entry.location().url;
-    if (expectedAsset404 && (!url || new URL(url).pathname===expectedAsset404)
+    if ((release==='public' || (expectedAsset404 && (!url || new URL(url).pathname===expectedAsset404)))
         && entry.text().includes('status of 404')) return;
     errors.push(entry.text());
   });
@@ -63,8 +78,14 @@ async function open(t,width,height,seed,encoded,{expectedAsset404}={}) {
     const url = new URL(route.request().url());
     const file = url.pathname.slice(1)||'index.html';
     if(file==='favicon.ico')return route.fulfill({status:204});
-    const body = await readFile(new URL(file,process.env.MOTOR_BASE_ROOT ? pathToFileURL(process.env.MOTOR_BASE_ROOT+'/') : new URL('../',import.meta.url)));
-    return route.fulfill({body,contentType:contentTypes[file.split('.').at(-1)]});
+    const root = (release==='public' ? publicRoot : privateRoot)+'/';
+    try {
+      const body = await readFile(new URL(file,pathToFileURL(root)));
+      return route.fulfill({body,contentType:contentTypes[file.split('.').at(-1)]});
+    } catch (error) {
+      if (error.code!=='ENOENT') throw error;
+      return route.fulfill({status:404});
+    }
   });
   const tap = selector=>page.locator(selector).first().tap();
   const ready = ()=>page.waitForFunction(()=>document.querySelector('#save').textContent.includes('açık'));
@@ -76,7 +97,7 @@ async function open(t,width,height,seed,encoded,{expectedAsset404}={}) {
   const row = ()=>tap('.listing-row');
   const negotiation = ()=>tap('#listing-detail-actions [data-action=meet-seller]');
   const editOffer = ()=>tap('#purchase-offer-editor > summary');
-  await page.goto('https://motor.test/');
+  await page.goto('https://motor.test/'+search);
   await ready().catch(error=>{throw new Error(errors.join(' | ') || error.message);});
   return {page,tap,ready,state,jump,text,market,row,negotiation,editOffer};
 }
@@ -1521,9 +1542,7 @@ test('Stage 1 manual restore rejects broken and incompatible saves and reloads a
   await choose(encodeSave(candidate,{force:true}));
   await page.locator('#save-import-confirm').waitFor();
   assert.equal((await ui.state()).cash,source.cash);
-  await ui.tap('#save-import-confirm');
-  await page.getByText('Kayıt yüklendi.',{exact:true}).first().waitFor();
-  await page.reload();
+  await Promise.all([page.waitForNavigation(),ui.tap('#save-import-confirm')]);
   await ui.ready();
   const restored = await ui.state();
   assert.equal(restored.cash,321000);
@@ -2011,4 +2030,36 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   });
   assert.deepEqual(result,[null,640]);
   assert.equal(attempts,2);
+});
+
+test('public release rejects developer URL flags and private routes while IndexedDB autosave survives reload',async t=>{
+  const seed = garageFixture(2,8);
+  seed.archivedAudit = Array.from({length:60_000},(_,index)=>[index,'Çanakkale servis kaydı',1500]);
+  const packed = encodeSave(seed);
+  const {page,ready,jump} = await open(t,390,844,seed,packed,{release:'public',search:'?dev=1&group=17&debug=1'});
+  await page.locator('.bottom-nav [data-page=market]').tap();
+  assert.equal(await page.locator('#dev-audit-link,#save-settings,#save-export,#save-import,a[href*="visual-audit"]').count(),0);
+  const response = await page.evaluate(async()=>{
+    const paths = ['visual-audit.html?dev=1','visual-audit.mjs','_private/save-tools.mjs',
+      '_private/save-files.mjs','_private/visual-audit.html?dev=1'];
+    return Promise.all(paths.map(async path=>{
+      const result = await fetch(path);
+      return result.status;
+    }));
+  });
+  assert.deepEqual(response,[404,404,404,404,404]);
+  await page.evaluate(()=>{
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key,value) {
+      if (key==='motor-empire.v9') throw new DOMException('Test quota','QuotaExceededError');
+      return set.call(this,key,value);
+    };
+  });
+  await jump(DAY_MS);
+  await page.waitForFunction(()=>document.querySelector('#day').textContent==='02');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('motor-empire.v9')),packed);
+  await page.reload();
+  await ready();
+  assert.equal(await page.locator('#day').textContent(),'02');
+  assert.equal(await page.locator('#save-settings').count(),0);
 });

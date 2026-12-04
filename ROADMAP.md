@@ -72,10 +72,17 @@ Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Bu aşamada üç me
 
 1. Marka bayilikleri ve sıfır motosiklet satışı.
 2. Merkezi şirket ve şube yönetimi.
-3. Oyuncu hesapları ve bulut kayıtları.
+3. Sunucu otoriteli ekonomi, oyuncu hesapları ve güvenli kayıtlar.
 4. Gerçek oyuncular arası çevrim içi rekabet.
 5. Premium üyelik ve gelir sistemi.
 6. Android ve iOS uygulamaları.
 7. Tam kapsamlı 3D grafik geliştirmeleri.
 
 Lisanslı gerçek 3D motosikletler, ek garaj seviyeleri ve görsel hasar sonraki grafik kapsamındadır. [v0.18.4 eşit ekonomik rekabet raporu](docs/v0184-report.md)
+
+## Sunucu otoriteli ekonomi ve güvenli kayıt
+
+1. Tarayıcı yalnızca oyuncunun görmesi gereken ilanları, gösterilen müşteri teklifini ve açıklanan fiyat tahminlerini alır. Müşterinin gizli bütçesi, satıcının alt sınırı, sonraki fiyatlar ve piyasa tohumu sunucuda kalır.
+2. Sunucu oyun saatini, pazar üretimini, teklif turlarını ve alım satım işlemlerini doğrular. Kasa, stok, şube ve defter değişiklikleri tek işlemde kaydedilir. Tekrarlanan veya eşzamanlı istekler aynı işlemi ikinci kez uygulamaz.
+3. Oturum doğrulaması ve kayıt sahipliği sunucuda denetlenir. Sürümlü kayıtlar, yedek, geri yükleme ve denetim izi ile korunur. Mevcut v9 kayıtları için kontrollü taşıma ve kullanıcıya kurtarma yolu sağlanır.
+4. Açık oyun paketi oyuncu arayüzünü içerir. Teşhis ve kayıt araçları kimlik doğrulamalı özel test ortamında kalır. Yayın öncesi testler gizli ekonomi alanlarının ağ yanıtlarında ve tarayıcı depolamasında bulunmadığını doğrular.

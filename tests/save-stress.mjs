@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {DAY_MS} from '../clock.mjs';
-import {newGame,perform,synchronize,validateSaveFile,STORAGE_KEY} from '../game.mjs';
-import {decodeSave,encodeSave} from '../save-codec.mjs';
+import {newGame,perform,synchronize,STORAGE_KEY} from '../game.mjs';
+import {encodeSave} from '../save-codec.mjs';
+import {decodeSaveFile,exportSave,importSave,validateSaveFile} from '../_private/save-files.mjs';
 import {createTimeStore} from '../time-store.mjs';
 
 const wall = 1_800_000_000_000;
@@ -23,8 +24,8 @@ while (elapsed < 2000) {
   if (!checkpoints.has(elapsed)) continue;
   const persisted = JSON.parse(JSON.stringify(state));
   const encoded = encodeSave(persisted);
-  assert.deepEqual(decodeSave(encoded,{imported:true}),persisted);
-  assert.deepEqual(validateSaveFile(decodeSave(encoded,{imported:true})),persisted);
+  assert.deepEqual(decodeSaveFile(encoded),persisted);
+  assert.deepEqual(validateSaveFile(decodeSaveFile(encoded)),persisted);
   const opening = encodeSave(newGame());
   let indexedRaw = null;
   const storage = {
@@ -33,13 +34,12 @@ while (elapsed < 2000) {
   };
   const lock = task=>task({raw:indexedRaw,write:raw=>{indexedRaw=raw;}});
   const clock = ()=>wall+elapsed*DAY_MS;
-  const writer = createTimeStore(storage,lock,clock);
-  const imported = await writer('import',persisted);
+  const imported = await importSave(storage,lock,persisted,clock());
   const reopened = createTimeStore(storage,lock,clock);
   assert.deepEqual((await reopened('refresh')).state,imported.state);
   assert.deepEqual({cash:imported.state.cash,branches:imported.state.branches,sales:imported.state.sales},
     {cash:persisted.cash,branches:persisted.branches,sales:persisted.sales});
-  assert.equal((await reopened('export')).raw,indexedRaw);
+  assert.equal(await exportSave(storage,lock),indexedRaw);
   assert.equal(storage.getItem(STORAGE_KEY),opening);
   console.log(JSON.stringify({elapsed,day:state.day,cash:state.cash,branches:state.branches.length,
     workers:state.branches.reduce((count,branch)=>count+branch.workers.length,0),

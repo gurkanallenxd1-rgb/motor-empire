@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Yayın ayrımı
+
+Canlı paket otomatik kayıt ve IndexedDB korumasını içerir. Manuel kayıt ve geliştirici görsel denetimi özel test paketindedir. Bu ayrım geliştirme dalında doğrulanır. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)
+
 ## v0.21.1 · Kalite ve güvenlik Aşama 1
 
 Grup 18 duraklatıldı. Kayıt kotasında IndexedDB’ye güvenli geçiş, Ayarlar’da manuel kayıt aktarımı ve geçici görsel hatalarına yeniden deneme eklendi. Kapsam 462/519. Özel iPhone test sitesinin 17. sürümü yayında. Kayıt kalıcılığı, dışa aktarma ve v9 yedekten geri yükleme fiziksel iPhone’da kullanıcı tarafından doğrulandı. [Aşama 1](docs/v0211-asama-1.md) · [Devir teslim](DEVIR_TESLIM.md)
