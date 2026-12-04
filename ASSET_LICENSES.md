@@ -62,3 +62,7 @@ v0.21.1 Grup 10 için beş özgün WebP çizimi OpenAI görsel üretimiyle hazı
 Üçüncü beş kasa düzeltmesi, dönem fotoğraflarından gövde ve donanım referansı alınarak OpenAI görsel üretimiyle çizildi. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model yılı kaynakları](docs/v021-2d-duzeltme-03.md)
 
 Son altı kasa çizimi, model kaynaklarındaki dış gövde ve donanım esas alınarak OpenAI görsel üretimiyle hazırlandı. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model kaynakları](docs/v021-2d-sonuc.md)
+
+## v0.21.1 Grup 18 KTM Duke 2D çizimleri
+
+Altı özgün Duke görseli bu proje için OpenAI görsel üretimiyle hazırlandı ve ayrı boya maskeleriyle paketlendi. KTM’nin basın fotoğrafları ve teknik çizimleri görsel denetim kaynağıdır. Paket, bu kaynak fotoğrafları veya marka logolarını içermez. [Üretici referansları ve yıllar](docs/v0211-2d-grup-18.md)

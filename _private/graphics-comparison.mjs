@@ -1,7 +1,7 @@
 import {paintOptions} from './bikes.mjs?v=0.16.1';
-import {watchSprite} from './sprite-display.mjs?v=0.21.1-audit';
+import {watchSprite} from './sprite-display.mjs?v=0.21.1-tr-16';
 import {loadWebP} from './sprite.mjs?v=0.21.1-stage1';
-import {inventory,sourceLabels} from './graphics-inventory.mjs?v=0.21.1-audit';
+import {inventory,sourceLabels} from './graphics-inventory.mjs?v=0.21.1-audit-18';
 
 const element = (tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const option = (value,label=value)=>new Option(label,value);
@@ -42,7 +42,7 @@ export async function startComparison(query) {
   summary.textContent = 'Katalog yükleniyor…';
   let rows;
   try {
-    const response = await fetch('./graphics-inventory.csv?v=0.21.1-audit');
+    const response = await fetch('./graphics-inventory.csv?v=0.21.1-audit-18');
     if (!response.ok) throw new Error('Envanter yüklenemedi.');
     rows = inventory(await response.text());
   } catch {
@@ -70,7 +70,7 @@ export async function startComparison(query) {
   const kind = field(filters,'Görsel yolu',[option('','Tümü'),...Object.entries(sourceLabels)
     .filter(([kind])=>total(kind)).map(([kind,label])=>option(kind,label))]);
   const status = field(filters,'Denetim durumu',[option('','Tümü'),
-    ...['Uyumsuzluk bulundu','Kasa şüphesi','Perspektif farkı','Maske kapsamı incelemesi','Kanıt eksik'].map(status=>option(status))]);
+    ...['Uyumsuzluk bulundu','Kasa şüphesi','Perspektif farkı','Maske kapsamı incelemesi','Kasa belgelendi','Kanıt eksik'].map(status=>option(status))]);
   const count = element('p');
   count.setAttribute('role','status');
   const list = element('div');
@@ -129,7 +129,8 @@ export async function startComparison(query) {
     const note = element('p',row.note);
     const sources = element('p');
     sources.append(link('Denetim envanteri (CSV)','./graphics-inventory.csv'));
-    if (row.generation?.source) sources.append(' · ',link('Kasa için üretici kaynağı',row.generation.source));
+    const evidence = row.evidence || row.generation?.source;
+    if (evidence) sources.append(' · ',link('Kasa için üretici kaynağı',evidence));
     const tools = element('div');
     tools.className = 'graphics-tools';
     const palette = paintOptions(row.model,row.year);
@@ -255,7 +256,7 @@ function draw(stage,image,rect) {
 }
 
 async function inspect(stage,source,mode) {
-  const version = source.kind==='pilot' ? '0.21.1' : '0.16.1';
+  const version = source.kind==='pilot' ? '0.21.1-tr-16' : '0.16.1';
   const [base,mask] = await Promise.all([
     loadWebP(source.base,version).catch(()=>null),
     source.mask ? loadWebP(source.mask,version).catch(()=>null) : null,

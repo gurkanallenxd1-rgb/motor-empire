@@ -146,7 +146,26 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   assert.equal(catalog.find(model=>model.id==='yamaha-tmax560').lastYear,2024);
   const exportPreview = 'assets/2d-preview/suzuki-gn125f-export.webp';
   assert.equal(pilotSpriteFor('suzuki-gn125',2017),null);
-  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,'assets/2d-preview/ktm-duke200-led-export.webp'].sort());
+  const group18Archive = new Map([
+    ['ktm-duke125-2017-mask.webp','fa6e7e97e5284476f3929bcbfbada47f0783fcf661af8f92c0c927ba3c37bdde'],
+    ['ktm-duke125-2017.webp','ee135b836c8fe1efb81f8033461858b9ca0fad3a659984944d6e5f44c91c0ff9'],
+    ['ktm-duke250-2017-mask.webp','0de4f3c5a8d575919c0a57a3b774f1493f9619fe0328ae4e00ca028fec23b8b7'],
+    ['ktm-duke250-2017.webp','f1c1337d96a45930f51c37dcc83918210e9780c8cd77124ff11d3a202dfdf6a8'],
+    ['ktm-duke250-2022-mask.webp','0ddb97335926e9ae66f57cbd1eabce7a4edb393e59a4960c25bfa22f6acbd779'],
+    ['ktm-duke250-2022.webp','a1d61544de852f59dd690555e271d5e602c4482e076c1c7367c5fe343e6ce82d'],
+    ['ktm-duke790-2018-mask.webp','beb82ba66c918bf7639e331785e6cab5f35ecd408147c172b67245a91282a925'],
+    ['ktm-duke790-2018.webp','4a2ad10fc36026a35395dc39ff59e5b29ca6628310e756578e173b039400ca89'],
+    ['ktm-duke890-2021-mask.webp','ea2bb817f56492c6493ee7a780867360fc8c3f9a4a24b0b77473bca2e82a5351'],
+    ['ktm-duke890-2021.webp','4c4f2cd3a4f3a32e47c973a78b83042046d2d6b996918bdea45964c4d6f81bf5'],
+    ['ktm-duke990-2024-mask.webp','d3ad2417be99bfd40c6273d3e4e2bf36f835a8d3fb882fdf7e42ac949d6e7b6a'],
+    ['ktm-duke990-2024.webp','745c401a2b9c3c8eb84ded003f9375d0ae1fb4c3095a1b60eb5ec056074676d9'],
+  ].map(([name,digest])=>['assets/2d-preview/group18/'+name,digest]));
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,
+    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys()].sort());
+  for (const [name,digest] of group18Archive) {
+    const file = await readFile(new URL('./'+name,import.meta.url));
+    assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
+  }
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     // Stage 1 intentionally changes loader behavior; assets and catalog sources remain pinned.
     if (name==='sprite.mjs') continue;

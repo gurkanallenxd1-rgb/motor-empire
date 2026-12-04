@@ -33,3 +33,11 @@
 .graphics-stage[data-native] { display:block; }
 .graphics-stage[data-native] canvas { width:var(--native-px); max-width:none; }
 .graphics-meta { font-size:.875rem; }
+
+.ktm-comparison { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem; }
+.ktm-comparison figure, .graphics-review details figure { margin:0; }
+.ktm-comparison figcaption, .graphics-review details figcaption { padding:.4rem 0; font-weight:700; }
+.ktm-stage canvas { width:100%; }
+.ktm-stage canvas[hidden] { display:none; }
+.graphics-review details .ktm-stage { max-width:640px; }
+.graphics-review details summary { cursor:pointer; padding:.5rem 0; }

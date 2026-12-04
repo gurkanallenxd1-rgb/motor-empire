@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Grup 18 KTM Duke
+
+Beş Duke modelinde altı kaynak çizim ve maske yenilendi. 15 düzeltme ve yedi önizleme yılı özel pakette karşılaştırılabilir. Kapsam 462/519. Fiziksel iPhone görsel onayı bekleniyor. [Grup 18](docs/v0211-2d-grup-18.md)
+
 ## v0.21.1 · Yayın ayrımı
 
 Canlı paket otomatik kayıt ve IndexedDB korumasını içerir. Manuel kayıt ve geliştirici görsel denetimi özel test paketindedir. Bu ayrım geliştirme dalında doğrulandı. Özel iPhone test sitesi 18. sürüme güncellendi. GitHub Pages hâlâ main dalındaki önceki paketi yayımlıyor. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)

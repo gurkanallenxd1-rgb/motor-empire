@@ -1614,7 +1614,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-15');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-16');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1692,7 +1692,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-15');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-16');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2026,7 +2026,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-15');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-16');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2124,3 +2124,38 @@ test('graphics comparison shows fallback, recovery, and a separate mask dimensio
   await planned.scrollIntoViewIfNeeded();
   await planned.getByText(/Maske ölçüsü geçersiz/).waitFor();
 });
+
+for (const [width,height] of [[320,568],[844,390]]) {
+  test(`Group 18 compares all KTM years and preserves game coverage at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=18');
+    await page.getByRole('heading',{name:'Grup 18 · KTM Duke kasa karşılaştırması'}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/5 model · 22 model yılı · 15 oyun eşleştirmesi · 7 önizleme yılı · 462\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    assert.equal(await model.locator('option').count(),5);
+    for (const [id,first,last] of [['ktm-duke125',2017,2023],['ktm-duke250',2017,2023],
+      ['ktm-duke790',2018,2020],['ktm-duke890',2021,2023],['ktm-duke990',2024,2025]]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(rows=>rows.map(row=>Number(row.value))),
+        Array.from({length:last-first+1},(_,offset)=>first+offset));
+    }
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Yeni çizim',exact:true});
+    await before.waitFor();
+    await after.waitFor();
+    const oldAsset = await before.evaluate(canvas=>canvas.toDataURL());
+    const newAsset = await after.evaluate(canvas=>({url:canvas.toDataURL(),width:canvas.width,height:canvas.height}));
+    assert.deepEqual([newAsset.width,newAsset.height],[640,480]);
+    assert.notEqual(oldAsset,newAsset.url);
+    assert.ok((await before.boundingBox()).x<(await after.boundingBox()).x);
+    await page.getByRole('combobox',{name:'Boya rengi',exact:true}).selectOption('1');
+    await after.waitFor();
+    assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),newAsset.url);
+    await year.selectOption('2025');
+    await page.getByText(/Oyundaki eski çizim korunuyor/).waitFor();
+    await page.getByRole('img',{name:'Yeni çizim adayı'}).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+  });
+}

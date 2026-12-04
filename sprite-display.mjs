@@ -2,7 +2,7 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.21.1-stage1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-15';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-16';
 
 export { spriteFor };
 
@@ -50,8 +50,8 @@ export function applyPilotPaint(pixels,mask,color,source,accent=color) {
   if (source==='2d-pilot/ktm-duke390-2023.webp') applyPaint(pixels,mask,accent,2);
 }
 
-async function paintPilot(base,mask,bike) {
-  const [image,coverage] = await Promise.all([loadWebP(base,'0.21.1'),loadWebP(mask,'0.21.1')]);
+export async function paintPilot(base,mask,bike) {
+  const [image,coverage] = await Promise.all([loadWebP(base,'0.21.1-tr-16'),loadWebP(mask,'0.21.1-tr-16')]);
   for (const file of [image,coverage]) {
     if (file.naturalWidth!==640 || file.naturalHeight!==480) throw new Error('Pilot görselinin ölçüsü geçersiz.');
   }

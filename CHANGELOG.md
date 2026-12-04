@@ -6,6 +6,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
+- Grup 18, 15 KTM Duke model yılına altı yenilenmiş kasa çizimi uygular. Özel pakette 22 yılın eski ve yeni çizimleri karşılaştırılabilir. [Grup 18](docs/v0211-2d-grup-18.md)
+
 - Özel test paketine 519 model yıllık grafik karşılaştırması, KTM 1390 kalite referansı ve görünür alana göre yüklenen maske incelemesi eklendi. [Karşılaştırma raporu](docs/v0211-grafik-karsilastirma.md)
 
 - Grup 17’de beş model yılı eşleştirildi. Classic 350 2024 LED far çizimi ve beş modelli karşılaştırma ekranı eklendi. [Grup 17](docs/v0211-2d-grup-17.md)

@@ -26,6 +26,8 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
+Grup 18’de KTM Duke 125, 250, 790, 890 ve 990 çizimleri gözden geçirildi. Kapsam 462/519 ve fiziksel iPhone görsel onayı açık. [Grup 18](docs/v0211-2d-grup-18.md)
+
 Özel pakette 519 model yıllık karşılaştırma, KTM 1390 referansı ve maske denetimi hazır. Sıradaki denetim, işaretli çizimleri üretici kaynaklarıyla model yılı bazında inceleyecek. [Karşılaştırma ve öncelikler](docs/v0211-grafik-karsilastirma.md)
 
 Grup 17’de incelenen 20 model yılının beşi eşleştirildi. Test dalı kapsamı 462/519. [Grup 17](docs/v0211-2d-grup-17.md)
