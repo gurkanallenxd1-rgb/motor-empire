@@ -1,4 +1,4 @@
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.21.1-tr-23';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.21.1-tr-24';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
 

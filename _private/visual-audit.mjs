@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
-import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-23';
+import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-24';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.21.1-stage1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-23';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-24';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {
@@ -152,16 +152,17 @@ for (const group of ['',...Array.from({length:17},(_,index)=>index+8)]) {
 }
 
 if (query.get('dev') !== '1') location.replace('./');
-else if (query.get('group') === '18') import('./ktm-group18.mjs?v=0.21.1-tr-23').then(({startKtmReview})=>startKtmReview());
-else if (query.get('group') === '19') import('./group19.mjs?v=0.21.1-tr-23').then(({startGroup19Review})=>startGroup19Review());
-else if (query.get('group') === '25') import('./group25.mjs?v=0.21.1-tr-23').then(({startGroup25Review})=>startGroup25Review());
-else if (query.get('group') === '24') import('./group24.mjs?v=0.21.1-tr-23').then(({startGroup24Review})=>startGroup24Review());
-else if (query.get('group') === '23') import('./group23.mjs?v=0.21.1-tr-23').then(({startGroup23Review})=>startGroup23Review());
-else if (query.get('group') === '22') import('./group22.mjs?v=0.21.1-tr-23').then(({startGroup22Review})=>startGroup22Review());
-else if (query.get('group') === '21') import('./group21.mjs?v=0.21.1-tr-23').then(({startGroup21Review})=>startGroup21Review());
-else if (query.get('group') === '20') import('./group20.mjs?v=0.21.1-tr-23').then(({startGroup20Review})=>startGroup20Review());
+else if (query.get('group') === '18') import('./ktm-group18.mjs?v=0.21.1-tr-24').then(({startKtmReview})=>startKtmReview());
+else if (query.get('group') === '19') import('./group19.mjs?v=0.21.1-tr-24').then(({startGroup19Review})=>startGroup19Review());
+else if (query.get('group') === '26') import('./group26.mjs?v=0.21.1-tr-24').then(({startGroup26Review})=>startGroup26Review());
+else if (query.get('group') === '25') import('./group25.mjs?v=0.21.1-tr-24').then(({startGroup25Review})=>startGroup25Review());
+else if (query.get('group') === '24') import('./group24.mjs?v=0.21.1-tr-24').then(({startGroup24Review})=>startGroup24Review());
+else if (query.get('group') === '23') import('./group23.mjs?v=0.21.1-tr-24').then(({startGroup23Review})=>startGroup23Review());
+else if (query.get('group') === '22') import('./group22.mjs?v=0.21.1-tr-24').then(({startGroup22Review})=>startGroup22Review());
+else if (query.get('group') === '21') import('./group21.mjs?v=0.21.1-tr-24').then(({startGroup21Review})=>startGroup21Review());
+else if (query.get('group') === '20') import('./group20.mjs?v=0.21.1-tr-24').then(({startGroup20Review})=>startGroup20Review());
 else if (/^(?:[89]|1[0-7])$/.test(query.get('group'))) startAudit();
-else import('./graphics-comparison.mjs?v=0.21.1-audit-25').then(({startComparison})=>startComparison(query));
+else import('./graphics-comparison.mjs?v=0.21.1-audit-26').then(({startComparison})=>startComparison(query));
 
 function startAudit() {
   document.getElementById('group-audit-controls').hidden = false;
