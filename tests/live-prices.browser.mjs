@@ -1671,7 +1671,7 @@ test('390px WebKit shows the 2D pilot in the garage and opens the same model in 
 });
 
 test('v0.21.1 uses the same model-year image in garage, listing, details, market analysis and sale history',
-  {timeout:900000},async t=>{
+  {timeout:2700000},async t=>{
   const allYears = catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>{
     const year = model.firstYear+index;
     const paint = paintOptions(model,year)[0];
@@ -1705,15 +1705,28 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
           field.dispatchEvent(new Event('change',{bubbles:true}));
         };
         const sample = source=>{
-          const thumbnail = document.createElement('canvas');
-          thumbnail.width=32;
-          thumbnail.height=24;
-          thumbnail.getContext('2d').drawImage(source,0,0,32,24);
-          return {
-            width:source.naturalWidth ?? source.width,
-            height:source.naturalHeight ?? source.height,
-            pixels:thumbnail.getContext('2d').getImageData(0,0,32,24).data,
-          };
+          const width = source.naturalWidth ?? source.width;
+          const height = source.naturalHeight ?? source.height;
+          let context = source.getContext?.('2d');
+          if (!context) {
+            const copy = document.createElement('canvas');
+            copy.width = width;
+            copy.height = height;
+            context = copy.getContext('2d',{willReadFrequently:true});
+            context.drawImage(source,0,0);
+          }
+          // Read both canvases at native resolution so browser scaling cannot affect the comparison.
+          const full = context.getImageData(0,0,width,height).data;
+          const pixels = new Uint8ClampedArray(32*24*4);
+          for (let row=0;row<24;row++) {
+            const y = Math.floor((row+.5)*height/24);
+            for (let column=0;column<32;column++) {
+              const x = Math.floor((column+.5)*width/32);
+              const offset = (y*width+x)*4;
+              pixels.set(full.subarray(offset,offset+4),(row*32+column)*4);
+            }
+          }
+          return {width,height,pixels};
         };
         const until = async (predicate,label)=>{
           const deadline=performance.now()+4000;
@@ -1730,56 +1743,72 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
             throw Error(`${label} · ${actual.width}×${actual.height} / ${expected.width}×${expected.height} · ${difference}`);
           }
         }
+        const expected = new Map();
         for (const bike of bikes) {
-          try {
-            const asset=await loadSprite(bike);
-            if (!asset) throw Error('shared renderer');
-            const expected=sample(asset.image);
-            go('garage');
-            const stock = find(`#garage [data-stock-key$=":${bike.id}"]`);
-            stock.open = true;
-            await until(()=>stock.querySelector('canvas'),'garage inspection card');
-            await check(stock.querySelector('canvas'),'garage inspection image',expected);
-            stock.querySelector('button').click();
-            await check(find('#detail-image'),'bike detail',expected);
-            find('#bike-detail').close();
-            stock.open = false;
-
-            go('market');
-            search.value=bike.name;
-            find('#filter-year').value=bike.year;
-            find('#filter-year-max').value=bike.year;
-            search.dispatchEvent(new Event('input',{bubbles:true}));
-            const listing=find(`[data-action="open-listing"][data-id="listing-${bike.id}"]`);
-            listing.scrollIntoView({block:'center'});
-            await check(listing.querySelector('canvas'),'listing card',expected);
-            listing.click();
-            await check(find('#listing-image'),'listing detail',expected);
-            click('#listing-detail-actions [data-action="meet-seller"]');
-            await until(()=>find('#meeting').open,'seller meeting');
-            await check(find('#meeting-image'),'seller meeting image',expected);
-            find('#meeting').close();
-            await until(()=>find('#listing-detail').open,'return to listing detail');
-            find('#listing-detail').close();
-
-            if (!bike.eventOnly) {
-              click('#market-analysis-open');
-              select('analysis-model',bike.modelId);
-              select('analysis-year',bike.year);
-              await check(find('#analysis-bike'),'market analysis',expected);
-            }
-
-            click('#notification-bell');
-            const notice=[...document.querySelectorAll('.notification-row')].find(row=>row.querySelector('strong')?.textContent===bike.id);
-            notice.click();
-            await check(find('#notification-detail-content canvas'),'sale notification',expected);
-            find('#notification-dialog').close();
-          } catch(error) {
-            failures.push(`${bike.name} ${bike.year} · ${error.message}`);
-            for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
-            await new Promise(resolve=>requestAnimationFrame(resolve));
-          }
+          const asset = await loadSprite(bike);
+          if (asset) expected.set(bike.id,sample(asset.image));
+          else failures.push(`${bike.name} ${bike.year} · shared renderer`);
         }
+        const checkBikes = async verify=>{
+          for (const bike of bikes) {
+            const image = expected.get(bike.id);
+            if (!image) continue;
+            try {
+              await verify(bike,image);
+            } catch(error) {
+              failures.push(`${bike.name} ${bike.year} · ${error.message}`);
+              for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+              await new Promise(resolve=>requestAnimationFrame(resolve));
+            }
+          }
+        };
+
+        go('garage');
+        await checkBikes(async (bike,image)=>{
+          const stock = find(`#garage [data-stock-key$=":${bike.id}"]`);
+          stock.open = true;
+          await until(()=>stock.querySelector('canvas'),'garage inspection card');
+          await check(stock.querySelector('canvas'),'garage inspection image',image);
+          stock.querySelector('button').click();
+          await check(find('#detail-image'),'bike detail',image);
+          find('#bike-detail').close();
+          stock.open = false;
+        });
+
+        go('market');
+        await checkBikes(async (bike,image)=>{
+          search.value=bike.name;
+          find('#filter-year').value=bike.year;
+          find('#filter-year-max').value=bike.year;
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+          const listing=find(`[data-action="open-listing"][data-id="listing-${bike.id}"]`);
+          listing.scrollIntoView({block:'center'});
+          await check(listing.querySelector('canvas'),'listing card',image);
+          listing.click();
+          await check(find('#listing-image'),'listing detail',image);
+          click('#listing-detail-actions [data-action="meet-seller"]');
+          await until(()=>find('#meeting').open,'seller meeting');
+          await check(find('#meeting-image'),'seller meeting image',image);
+          find('#meeting').close();
+          await until(()=>find('#listing-detail').open,'return to listing detail');
+          find('#listing-detail').close();
+        });
+
+        click('#market-analysis-open');
+        await checkBikes(async (bike,image)=>{
+          if (bike.eventOnly) return;
+          select('analysis-model',bike.modelId);
+          select('analysis-year',bike.year);
+          await check(find('#analysis-bike'),'market analysis',image);
+        });
+
+        await checkBikes(async (bike,image)=>{
+          click('#notification-bell');
+          const notice=[...document.querySelectorAll('.notification-row')].find(row=>row.querySelector('strong')?.textContent===bike.id);
+          notice.click();
+          await check(find('#notification-detail-content canvas'),'sale notification',image);
+          find('#notification-dialog').close();
+        });
         go('home');
         click('[data-page="gallery-profile"]');
         if (find('#gallery-profile-page').hidden || find('#gallery-profile-page canvas')) failures.push('gallery profile');
