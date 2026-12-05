@@ -1,5 +1,7 @@
 # MOTOR EMPIRE v0.21.1
 
+[Final yayın denetimi](docs/v0211-final-yayin-denetimi.md) · [Taslak PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)
+
 MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motosiklet işletme oyunudur. HTML, CSS, JavaScript ES modülleri ve Canvas 2D kullanır. Oyun yerelde çalışırken hesap, sunucu API'si veya derleme gerektirmez.
 
 27 grafik grubu kullanıcı tarafından onaylandı. Katalogda 519 model yılı, 1.068 fabrika rengi ve kanıt düzeyi açıkça belirtilen 18 temsili yıl bulunur. Final adayının temel revizyonu `04fc996`.
@@ -90,9 +92,10 @@ test_deps="$(mktemp -d)"
 npm install --prefix "$test_deps" playwright
 "$test_deps/node_modules/.bin/playwright" install webkit
 PLAYWRIGHT_MODULE="$test_deps/node_modules/playwright" node --test --test-isolation=none tests/live-prices.browser.mjs
+GRAPHICS_CHROMIUM=1 PLAYWRIGHT_MODULE="$test_deps/node_modules/playwright" node --test --test-isolation=none tests/live-prices.browser.mjs
 ```
 
-Playwright WebKit, çalıştırıldığı işletim sisteminin tarayıcı bağımlılıklarını gerektirir. Görsel denetim `visual-audit.html?dev=1` özel pakette kullanılabilir. Piyasa ekranı görsellerini yeniden üretmek için WebKit çalıştırmadan önce `MARKET_SCREENSHOTS` değişkenini var olan bir çıktı klasörüne ayarla.
+Playwright WebKit, çalıştırıldığı işletim sisteminin tarayıcı bağımlılıklarını gerektirir. Chromium koşusu `/usr/bin/chromium` kullanır. Görsel denetim `visual-audit.html?dev=1` özel pakette kullanılabilir. Piyasa ekranı görsellerini yeniden üretmek için WebKit çalıştırmadan önce `MARKET_SCREENSHOTS` değişkenini var olan bir çıktı klasörüne ayarla.
 
 ## Yayınlama ve proje hafızası
 

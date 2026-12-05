@@ -1,5 +1,11 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Final yayın adayı
+
+Kullanıcı 27 grafik grubunu onayladı. Final adayının taslak PR’ı incelemeye açık. Özel iPhone sitesi 33. sürümde. [Final denetimi](docs/v0211-final-yayin-denetimi.md) · [PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)
+
+## Grup 27
+
 Grup 27, 17 model yılını 2D kapsama ekledi ve Bluebird 125 2022 çizimini düzeltti. Kapsam 519/519. 18 temsili eşleşme işaretli. Grup 27 dahil 27 grafik grubu kullanıcı tarafından görsel olarak onaylandı. [Grup 27](docs/v0211-2d-grup-27.md)
 
 Grup 26, üç RKS model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 502/519. Dokuz hedef yıl final grafik grubuna bırakıldı. Grup 26 görsel olarak onaylandı. [Grup 26](docs/v0211-2d-grup-26.md)

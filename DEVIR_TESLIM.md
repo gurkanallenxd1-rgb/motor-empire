@@ -7,6 +7,8 @@
 - Fiziksel iPhone’da Aşama 1 kayıt kalıcılığı ve v9 dosya kurtarma kullanıcı tarafından doğrulandı. Final adayının cihaz performansı ve fiziksel kota davranışı ayrı doğrulanır. 3D genişletmesi ertelendi. [Ayrı 3D PR’ı](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/42)
 - Özel iPhone test sitesi mevcut adresinde ve mevcut erişim kurallarıyla yönetilir. [Tam oyun](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/) · [Genel grafik karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/visual-audit.html?dev=1)
 
+- Final doğrulama ve açık maddeler [final denetim raporunda](docs/v0211-final-yayin-denetimi.md). Özel Site sürümü 33 ve Site commit’i `03e7598`. [Taslak PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)
+
 ## Kayıt ve görsel yükleme
 
 Kayıt biçimi v9 JSON veya gzip + Base64 olarak kalır. v1–v8 anahtarları mevcut taşıma yolundan okunur. `localStorage` kota hatasında mevcut sıkıştırma denemesi başarısız olursa aktif kayıt `motor-empire-clock` IndexedDB veritabanındaki `lock` deposunun `active-save` anahtarına yazılır. Bu giriş varsa sonraki açılışlar ve dışa aktarma onu kullanır. Önceki localStorage değeri korunur. Yazma tamamlanmadan ilerleme kullanıcıya uygulanmaz. IndexedDB erişim hatasında oyun salt okunur kalabilir. İki alan da dolabilir.

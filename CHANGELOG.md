@@ -1,5 +1,11 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21.1 · Final yayın adayı
+
+- 27 grafik grubu onaylandı. 519 model yılı 2D çizim kullanıyor ve 1.068 fabrika rengi var. 18 temsili model yılı karşılaştırmada işaretli.
+- Otomatik kayıt, eski sürüm uyumluluğu ve depolama kotasında IndexedDB’ye geçiş korunuyor. Özel grafik karşılaştırması ve manuel kayıt aktarımı iPhone test paketinde.
+- Ekonomi dengesi ve mevcut oyun kuralları korundu. 3D genişletmesi ertelendi. [Final denetim raporu](docs/v0211-final-yayin-denetimi.md)
+
 ## v0.21.1 · Kalite ve güvenlik Aşama 1
 
 - Uzun oyun kayıtları için kota geçişi ve doğrulamalı dosya aktarımı eklendi. Geçici görsel hatalarında yeniden deneme sağlandı. [Aşama 1 raporu](docs/v0211-asama-1.md)
