@@ -96,9 +96,8 @@ Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Bu aşamada üç me
 4. Gerçek oyuncular arası çevrim içi rekabet.
 5. Premium üyelik ve gelir sistemi.
 6. Android ve iOS uygulamaları.
-7. Tam kapsamlı 3D grafik geliştirmeleri.
 
-Lisanslı gerçek 3D motosikletler, ek garaj seviyeleri ve görsel hasar sonraki grafik kapsamındadır. [v0.18.4 eşit ekonomik rekabet raporu](docs/v0184-report.md)
+Lisanslı 3D motosikletler ve 3D garaj genişletmeleri süresiz ertelendi. Mevcut 3D prototipi depoda korunuyor. [v0.18.4 eşit ekonomik rekabet raporu](docs/v0184-report.md)
 
 ## Sunucu otoriteli ekonomi ve güvenli kayıt
 
