@@ -1,5 +1,6 @@
-import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g3';
-import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g3';
+import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g4';
+import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g4';
+import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g4';
 
 // Each footprint is clipped to a traced panel or component in the 640 × 480 source.
 const ktmTank = 'M247 149L267 115 287 111 321 130 360 145 310 152 320 178 281 193 258 186 274 177Z';
@@ -146,10 +147,11 @@ const groupOneLayouts = {
   },
 };
 
-export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts};
+export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts};
 export const groupOnePilotKeys = Object.keys(groupOneLayouts);
 export const groupTwoPilotKeys = Object.keys(groupTwoLayouts);
 export const groupThreePilotKeys = Object.keys(groupThreeLayouts);
+export const groupFourPilotKeys = Object.keys(groupFourLayouts);
 
 // Only documented same-generation years with the exact pilot sprite are enabled.
 export const damageYearAliases = Object.fromEntries([
@@ -177,5 +179,15 @@ export const damageYearAliases = Object.fromEntries([
   ['cfmoto-250nk',2023,2025,2022],
   ['cfmoto-800nk',2024,2025,2023],
   ['suzuki-hayabusa',2021,2023,2024],
+  ['honda-cb125r',2025,2025,2024],
+  ['honda-cb250r',2023,2024,2022],
+  ['honda-cbr600rr',2025,2025,2024],
+  ['honda-cbr1000rr-r',2021,2021,2022],
+  ['honda-cbr1000rr-r',2023,2023,2022],
+  ['yamaha-r125',2024,2025,2023],
+  ['yamaha-r3',2020,2024,2019],
+  ['yamaha-mt10',2023,2025,2022],
+  ['suzuki-gsxr1000',2020,2022,2019],
+  ['bmw-s1000r',2022,2024,2021],
 ].flatMap(([model,first,last,pilot])=>Array.from({length:last-first+1},(_,offset)=>
   [`${model}:${first+offset}`,`${model}:${pilot}`])));

@@ -1,8 +1,12 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 3 Grup 4
+
+Grup 3 fiziksel iPhone’da görsel olarak onaylandı. Grup 4 ile 40 motosiklet ve 127 model yılı desteklenir. 392 model yılı açık, kapsam %24,47. Grup 4 görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-4.md)
+
 ## v0.22 · Aşama 3 Grup 3
 
-Grup 2 fiziksel iPhone’da görsel olarak onaylandı. Grup 3 ile 30 motosiklet ve 95 model yılı desteklenir. 424 model yılı açık, kapsam %18,30. Grup 3 görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-3.md)
+Grup 2 fiziksel iPhone’da görsel olarak onaylandı. Grup 3 ile 30 motosiklet ve 95 model yılı desteklenir. 424 model yılı açık, kapsam %18,30. Grup 3 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve doğrulama](docs/v022-hasar-grup-3.md)
 
 ## v0.22 · Aşama 3 Grup 2
 

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Aşama 3 Grup 4
+
+- On yeni kasa ve ortak yıllarla görsel hasar desteği 40 motosiklet ve 127 model yılına çıktı. Supersport yan ve alt grenajlarında hasar sınırları ayrı tanımlandı. [Grup 4](docs/v022-hasar-grup-4.md)
+
 ## v0.22 · Aşama 3 Grup 3
 
 - On yeni kasa ve doğrulanmış ortak yıllarla görsel hasar 30 motosiklet ve 95 model yılını kapsar. Beş KTM çiziminde parça sınırları ayrı tanımlandı. [Grup 3](docs/v022-hasar-grup-3.md)
