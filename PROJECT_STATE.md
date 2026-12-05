@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Görsel hasar prototipi
+
+KTM 1390 Super Duke R 2024 çiziminde `grenaj` depo çiziklerini, `depo` eziği ve `ayna` kırık aynayı gösterir. Katmanlar aktif arızalardan gelir. Tamir karşılaştırması son onarım raporunu kullanır. 519 model yılı eşleştirmesi korunur. Özel pakette `damage-preview.html` tek dokunuşla tamir ve sıfırlama sağlar. 23 odaklı Node testi ve 320×568, 390×844, 844×390 Chromium dokunma denetimi geçti. WebKit çalıştırmak için ortamda sistem kitaplıkları eksik. Fiziksel iPhone testi ve görsel onay bekleniyor.
+
 ## v0.21.1 · Final yayın adayı
 
 Kullanıcı 27 grafik grubunu onayladı. Final adayının taslak PR’ı incelemeye açık. Özel iPhone sitesi 33. sürümde. [Final denetimi](docs/v0211-final-yayin-denetimi.md) · [PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)

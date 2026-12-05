@@ -26,11 +26,12 @@ import {
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
 } from './game.mjs?v=0.21.1-release-split';
-import { createGarageRenderer } from './art.mjs?v=0.21.1-tr-25';
+import { createGarageRenderer } from './art.mjs?v=0.22-prototype';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-25';
+import { ktmDamageDescription } from './ktm-damage.mjs?v=0.22-prototype';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-prototype';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';
@@ -461,7 +462,7 @@ function garageCard(bike, slot) {
     canvas.setAttribute('aria-label',bike.name + ' ekspertiz görseli');
     const missing = element('p','Görsel yüklenemedi','muted');
     media.append(canvas,missing);
-    renderSprite(canvas,missing,bike);
+    renderSprite(canvas,missing,bike,undefined,{damage:true});
     card.append(media);
   }
   for (const report of bike.inspections ?? []) if (report.result) card.append(reportCard(report));
@@ -547,8 +548,24 @@ function bikeSpecs(bike) {
 
 function openBike(bike,from3d=false) {
   const model = modelOf(bike);
-  byId('detail-image').setAttribute('aria-label',bike.name + ' model görseli');
-  renderSprite(byId('detail-image'),byId('detail-image-missing'),bike,byId('detail-representative'));
+  const currentDamage = ktmDamageDescription(bike);
+  const beforeRepair = {...bike,faults:bike.lastRepair?.fixed ?? []};
+  const previousDamage = ktmDamageDescription(beforeRepair);
+  const reference = byId('detail-reference');
+  reference.hidden = !currentDamage && !previousDamage;
+  byId('detail-image-label').hidden = reference.hidden;
+  const currentLabel = currentDamage ? 'Hasarlı' : 'Tamir sonrası';
+  byId('detail-image-label').textContent = currentLabel;
+  byId('detail-image').setAttribute('aria-label',[bike.name,currentDamage].filter(Boolean).join(' · '));
+  renderSprite(byId('detail-image'),byId('detail-image-missing'),bike,byId('detail-representative'),{damage:true});
+  if (!reference.hidden) {
+    const referenceLabel = currentDamage ? 'Sağlam referans' : 'Tamir öncesi';
+    byId('detail-reference-label').textContent = referenceLabel;
+    byId('detail-reference-image').setAttribute('aria-label',
+      [bike.name,referenceLabel,currentDamage ? '' : previousDamage].filter(Boolean).join(' · '));
+    renderSprite(byId('detail-reference-image'),byId('detail-reference-missing'),
+      currentDamage ? {...bike,faults:[]} : beforeRepair,undefined,{damage:true});
+  }
   byId('detail-name').textContent = bike.name;
   byId('detail-class').textContent = categoryLabel[model?.category] ?? '';
   byId('detail-spec').textContent = `${bikeSpecs(bike)} · ${stages[bike.stage]}`;
