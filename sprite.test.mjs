@@ -217,8 +217,9 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['suzuki-gsxr600',2012,2017,2011],
     ['suzuki-gsxr750',2012,2017,2011],
     ['suzuki-hayabusa',2021,2023,2024],
-    ['suzuki-vstrom650',2020,2021,2017],
-    ['suzuki-vstrom650',2022,2022,2017],
+    ['suzuki-vstrom650',2018,2024,2017],
+    ['aprilia-rs125',2022,2024,2021],
+    ['aprilia-tuono660',2022,2024,2021],
     ['triumph-street-triple765',2024,2025,2023],
     ['triumph-trident660',2022,2022,2021],
     ['triumph-trident660',2023,2023,2021],
@@ -275,7 +276,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,356);
+  assert.equal(mapped.size,366);
   assert.equal(pilotModelYears.length,140);
   let checked=0;
   for (const model of catalog)
