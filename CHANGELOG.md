@@ -6,7 +6,7 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
-- Grup 26, üç RKS model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 502/519. Dokuz hedef yıl final grafik grubuna bırakıldı. Grup 26 görsel onay bekliyor. [Grup 26](docs/v0211-2d-grup-26.md)
+- Grup 26, üç RKS model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 502/519. Dokuz hedef yıl final grafik grubuna bırakıldı. Grup 26 görsel olarak onaylandı. [Grup 26](docs/v0211-2d-grup-26.md)
 - Grup 25, sekiz model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 499/519. Mondial Drift L 2017 ve 2018 için üretici kanıtı bekleniyor. Grup 25 görsel olarak onaylandı. [Grup 25](docs/v0211-2d-grup-25.md)
 - Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel olarak onaylandı. [Grup 24](docs/v0211-2d-grup-24.md)
 - Grup 23’te altı KTM model yılı eşleştirildi. Kapsam 481/519’a çıktı. Grup 23 görsel olarak onaylandı. [Grup 23](docs/v0211-2d-grup-23.md)

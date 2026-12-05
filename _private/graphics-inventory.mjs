@@ -40,7 +40,7 @@ export function inventory(csv) {
       const status = wrong ? 'Uyumsuzluk bulundu' : group18 || group19 || group20 || group21 || group22 || group23 || group24 || group25 || group26 ? 'Kasa belgelendi' : 'Kanıt eksik';
       const priority = wrong || suspect ? 'Yüksek' : old || perspective || maskReview ? 'Orta' : '';
       const quality = perspective ? 'Perspektif farkı' : maskReview ? 'Maske kapsamı incelemesi' : old ? 'Eski çizim' :
-        source.kind==='original' ? 'Kalite referansı' : group26 ? 'Görsel onay bekliyor' : group18 || group19 || group20 || group21 || group22 ? 'Fiziksel iPhone’da onaylandı' : group23 || group24 || group25 ? 'Görsel onaylandı' : 'İnceleme bekliyor';
+        source.kind==='original' ? 'Kalite referansı' : group18 || group19 || group20 || group21 || group22 ? 'Fiziksel iPhone’da onaylandı' : group23 || group24 || group25 || group26 ? 'Görsel onaylandı' : 'İnceleme bekliyor';
       return {key,model,year,bike,source,old,note,priority,status,quality,suspect,
         dimensions:baseline ? [Number(baseline[9]),Number(baseline[10])] : source.rect?.slice(2),
         sourceYear:baseline?.[7] || source.firstYear,
