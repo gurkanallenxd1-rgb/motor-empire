@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { PARTS } from './damage.mjs?v=0.16.1';
-import { damageLayouts } from './damage-layouts.mjs?v=0.22-stage2';
-import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage2';
-import { renderSprite } from './sprite-display.mjs?v=0.22-stage2';
+import { damageLayouts } from './damage-layouts.mjs?v=0.22-stage2.1';
+import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage2.1';
+import { renderSprite } from './sprite-display.mjs?v=0.22-stage2.1';
 
 const byId = id => document.getElementById(id);
 function element(tag,text='') {

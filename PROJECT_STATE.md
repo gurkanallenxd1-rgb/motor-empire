@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 2.1
+
+Aşama 2 altyapısı beş pilotta fiziksel iPhone’da doğrulandı. Aşama 2.1 aynı beş çizimi kullanır. Efektler kaynak çizimdeki parça sınırlarına kırpılır. Kasa bazında sürtünme yönü ve kıvrım değişir. Ağır ayna katmanı kırık gövdeyi, ağır grenaj katmanı kırık kenarı ve açığa çıkan yüzeyi gösterir. Dar mobil ekranda motosiklet seçimi ayrı satıra yerleşir. 33 odaklı Node testi, üç Chromium ve üç WebKit denetimi geçti. 43 parça bölgesinde koyu fabrika renkleri, hasar şiddeti ve sınır kırpması ölçüldü. Aşama 2.1 fiziksel iPhone görsel onayı bekleniyor.
+
 ## v0.22 · Aşama 2
 
 Pilotlar KTM 1390 Super Duke R 2024, Yamaha R25 2024, Yamaha MT-07 2025, Honda PCX 125 2025 ve BMW R 1300 GS 2024. R 1250 GS katalogda bulunmadığı için adventure denetiminde mevcut R 1300 GS kullanıldı. PCX’in deposu gövdenin altında kaldığı için depo katmanları bu kasada görünmez.

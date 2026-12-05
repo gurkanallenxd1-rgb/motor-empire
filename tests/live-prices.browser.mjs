@@ -2625,6 +2625,10 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
     const {page} = await open(t,width,height,initial());
     await page.goto('https://motor.test/damage-preview.html');
     const cards = page.locator('#views canvas');
+    const modelBox = await page.locator('#model').boundingBox();
+    const paintBox = await page.locator('#paint').boundingBox();
+    assert.ok(modelBox.x+modelBox.width<=paintBox.x || modelBox.y+modelBox.height<=paintBox.y);
+    assert.ok(paintBox.x+paintBox.width<=width);
     async function pixels() {
       await page.waitForFunction(()=>[...document.querySelectorAll('#views canvas')].every(canvas=>!canvas.hidden));
       return cards.evaluateAll(nodes=>nodes.map(node=>node.toDataURL()));
@@ -2688,4 +2692,68 @@ test('v0.22 damage garage shows active layers and a clean current image after re
   const [previous,repaired] = await comparison();
   assert.equal(repaired,clean);
   assert.equal(previous,damaged);
+});
+
+test('v0.22 damage effects stay on their components and change with severity on dark factory paint',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const results = await page.evaluate(async()=>{
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
+    const {damageLayouts} = await import('/damage-layouts.mjs?v=0.22-stage2.1');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage2.1');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage2.1');
+    const canvas = document.createElement('canvas');
+    canvas.width=640;
+    canvas.height=480;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const checks=[];
+    function brightness({hex}) {
+      const rgb=Number.parseInt(hex.slice(1),16);
+      return (rgb>>16)*.21+((rgb>>8)&255)*.72+(rgb&255)*.07;
+    }
+    for (const [key,{base,character,...parts}] of Object.entries(damageLayouts)) {
+      const [id,year]=key.split(':');
+      const model=catalog.find(item=>item.id===id);
+      const paint=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b))[0];
+      const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name};
+      const sprite=await loadSprite(bike);
+      ctx.clearRect(0,0,640,480);
+      ctx.drawImage(sprite.image,0,0);
+      const original=ctx.getImageData(0,0,640,480);
+      for (const [type,region] of Object.entries(parts)) {
+        const boundary=new Path2D(region[5]);
+        const counts=[];
+        let leaks=0;
+        let removed=0;
+        for (const severity of [1,2,3]) {
+          ctx.putImageData(original,0,0);
+          drawVisualDamage(ctx,sprite.source,bike,[{type,severity}]);
+          const {data}=ctx.getImageData(0,0,640,480);
+          let changed=0;
+          for (let i=0;i<data.length;i+=4) {
+            if (data[i]===original.data[i] && data[i+1]===original.data[i+1] &&
+                data[i+2]===original.data[i+2] && data[i+3]===original.data[i+3]) continue;
+            const x=(i/4)%640;
+            const y=Math.floor(i/4/640);
+            // Include the one-pixel antialiasing fringe of the clipped path.
+            const nearBoundary=[-.5,.5,1.5].some(dx=>[-.5,.5,1.5].some(dy=>ctx.isPointInPath(boundary,x+dx,y+dy)));
+            if (!nearBoundary || data[i+3]>original.data[i+3]) leaks++;
+            if (severity===3 && original.data[i+3]>240 && data[i+3]<20) removed++;
+            if (Math.abs(data[i]-original.data[i])+Math.abs(data[i+1]-original.data[i+1])+
+                Math.abs(data[i+2]-original.data[i+2])>65) changed++;
+          }
+          counts.push(changed);
+        }
+        checks.push({key,type,counts,leaks,removed});
+      }
+    }
+    return checks;
+  });
+  assert.equal(results.length,43);
+  for (const {key,type,counts,leaks,removed} of results) {
+    const label=key+'/'+type;
+    assert.equal(leaks,0,label);
+    assert.ok(counts.every(count=>count>=5),label+' '+counts);
+    assert.ok(counts[2]>counts[0],label+' '+counts);
+    if (type==='mirror') assert.ok(removed>30,label);
+  }
 });

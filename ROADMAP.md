@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.22 · Aşama 2.1
+
+Beş pilotta hasar gerçekçiliği ve mobil karşılaştırma iyileştirildi. Görsel onay bekleniyor.
+
 ## v0.22 · Görsel hasar prototipi
 
 KTM 1390 ilk prototipinin hasar ve tamir karşılaştırması fiziksel iPhone’da doğrulandı. Aşama 2, beş pilotun görsel onayını bekliyor.

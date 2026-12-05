@@ -8,7 +8,7 @@ import { damageLayers, visualDamageTypes } from './visual-damage.mjs';
 
 test('pilot part layouts point to existing catalogue years and their displayed sources', () => {
   const classes = new Set();
-  for (const [key,{base,...regions}] of Object.entries(damageLayouts)) {
+  for (const [key,{base,character,...regions}] of Object.entries(damageLayouts)) {
     const [id,yearText] = key.split(':');
     const year = Number(yearText);
     const model = catalog.find(entry=>entry.id===id);
@@ -16,8 +16,10 @@ test('pilot part layouts point to existing catalogue years and their displayed s
     assert.ok(year>=model.firstYear && year<=model.lastYear,key);
     assert.ok(paintOptions(model,year).length,key);
     assert.equal(displaySpriteSources({name:model.name,year})[0].base,base,key);
-    for (const [type,[x,y,w,h,angle]] of Object.entries(regions)) {
+    assert.equal(character.length,3);
+    for (const [type,[x,y,w,h,angle,boundary]] of Object.entries(regions)) {
       assert.ok(visualDamageTypes[type],type);
+      assert.match(boundary,/^M.*Z$/);
       assert.ok([x,y,w,h,angle].every(Number.isFinite),type);
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
