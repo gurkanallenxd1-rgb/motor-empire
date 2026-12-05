@@ -98,15 +98,15 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
 });
 
 test('visual layers reveal only disclosed or verified faults and incident severity', () => {
-  const bike={name:'Yamaha MT-09',year:2025,condition:65,faults:['ayna','sinyal','saseIslem'],
+  const bike={name:'Yamaha MT-09',year:2025,condition:65,faults:['ayna','manet','saseIslem'],
     disclosure:{condition:88,hidden:['ayna','saseIslem']},
-    damageRecords:[{codes:['sinyal','saseIslem']}]};
-  assert.deepEqual(damageLayers(bike),[{type:'signal',severity:1}]);
+    damageRecords:[{codes:['manet','saseIslem']}]};
+  assert.deepEqual(damageLayers(bike),[{type:'lever',severity:1}]);
   const body={checked:true,codes:['ayna']};
   const frame={checked:true,codes:['saseIslem']};
   const inspected={...bike,inspections:[{result:[body,{...frame,checked:false}]}]};
-  assert.deepEqual(damageLayers(inspected),[{type:'mirror',severity:1},{type:'signal',severity:1}]);
+  assert.deepEqual(damageLayers(inspected),[{type:'mirror',severity:1},{type:'lever',severity:1}]);
   assert.deepEqual(damageLayers({...bike,garageInspection:{package:'full',result:[body,frame]}}),
-    [{type:'mirror',severity:1},{type:'signal',severity:3}]);
+    [{type:'mirror',severity:1},{type:'lever',severity:3}]);
   assert.deepEqual(bike.disclosure.hidden,['ayna','saseIslem']);
 });
