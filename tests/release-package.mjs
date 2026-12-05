@@ -18,7 +18,7 @@ test('public package ships autosave and excludes private code and URLs',async t=
   assert.doesNotMatch(index+app,/save-(?:export|import|settings)|visual-audit|URLSearchParams/);
   assert.match(app,/saveLock\(navigator,window\.indexedDB\)/);
   for (const route of ['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css',
-    'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','group22.mjs','group23.mjs','_private','assets/2d-preview']) {
+    'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','group22.mjs','group23.mjs','group24.mjs','_private','assets/2d-preview']) {
     await assert.rejects(stat(join(live,route)),{code:'ENOENT'});
     assert.ok(await stat(join(internal,route)));
   }
@@ -60,11 +60,12 @@ test('private comparison lists unique catalogue years and preserves the graphics
   assert.equal(new Set(rows.map(row=>row.key)).size,519);
   assert.equal(new Set(rows.map(row=>row.model.id)).size,101);
   assert.deepEqual(Object.fromEntries(['pilot','original','atlas','legacy'].map(kind=>
-    [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:480,original:1,atlas:25,legacy:13});
+    [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:490,original:1,atlas:15,legacy:13});
   assert.equal(rows.find(row=>row.key==='cfmoto-650nk:2023').quality,'Fiziksel iPhone’da onaylandı');
   assert.equal(rows.find(row=>row.key==='yamaha-mt10:2025').quality,'Fiziksel iPhone’da onaylandı');
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 22 ·') && row.quality==='Fiziksel iPhone’da onaylandı').length,7);
-  assert.equal(rows.filter(row=>row.note.startsWith('Grup 23 ·') && row.quality==='Görsel onay bekliyor').length,6);
+  assert.equal(rows.filter(row=>row.note.startsWith('Grup 23 ·') && row.quality==='Görsel onaylandı').length,6);
+  assert.equal(rows.filter(row=>row.note.startsWith('Grup 24 ·') && row.quality==='Görsel onay bekliyor').length,10);
   assert.ok(rows.every(row=>row.dimensions?.every(value=>value>0)));
   assert.equal(rows.find(row=>row.key==='kuba-bluebird125:2022').status,'Uyumsuzluk bulundu');
   assert.equal(rows.find(row=>row.key==='rks-freccia150:2024').quality,'Fiziksel iPhone’da onaylandı');

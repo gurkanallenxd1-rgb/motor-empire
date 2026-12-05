@@ -427,13 +427,13 @@ suzuki-hayabusa,Suzuki Hayabusa,2022,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d
 suzuki-hayabusa,Suzuki Hayabusa,2023,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d-pilot/suzuki-hayabusa-2024-mask.webp,,2024,atlas:expanded/pack-09.webp,640,480,81126,53566,13,
 suzuki-hayabusa,Suzuki Hayabusa,2024,pilot,2d-pilot/suzuki-hayabusa-2024.webp,2d-pilot/suzuki-hayabusa-2024-mask.webp,,2024,atlas:expanded/pack-09.webp,640,480,81126,53566,13,
 suzuki-vstrom650,Suzuki V-Strom 650,2017,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,
-suzuki-vstrom650,Suzuki V-Strom 650,2018,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[640, 0, 320, 248]",,,320,248,137916,2921,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-suzuki-vstrom650,Suzuki V-Strom 650,2019,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[640, 0, 320, 248]",,,320,248,137916,2921,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+suzuki-vstrom650,Suzuki V-Strom 650,2018,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,Grup 24 · Standart V-Strom 650 · döküm jantlı üçüncü nesil.
+suzuki-vstrom650,Suzuki V-Strom 650,2019,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,Grup 24 · Standart V-Strom 650 · döküm jantlı üçüncü nesil.
 suzuki-vstrom650,Suzuki V-Strom 650,2020,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,
 suzuki-vstrom650,Suzuki V-Strom 650,2021,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,
 suzuki-vstrom650,Suzuki V-Strom 650,2022,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,
-suzuki-vstrom650,Suzuki V-Strom 650,2023,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[640, 0, 320, 248]",,,320,248,137916,2921,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-suzuki-vstrom650,Suzuki V-Strom 650,2024,atlas,expanded/pack-09.webp,expanded/pack-09-mask.webp,"[640, 0, 320, 248]",,,320,248,137916,2921,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+suzuki-vstrom650,Suzuki V-Strom 650,2023,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,Grup 24 · Standart V-Strom 650 · döküm jantlı üçüncü nesil.
+suzuki-vstrom650,Suzuki V-Strom 650,2024,pilot,2d-pilot/suzuki-vstrom650-2017.webp,2d-pilot/suzuki-vstrom650-2017-mask.webp,,2017,atlas:expanded/pack-09.webp,640,480,82866,14757,32,Grup 24 · Standart V-Strom 650 · döküm jantlı üçüncü nesil.
 cfmoto-250nk,CFMoto 250NK,2022,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
 cfmoto-250nk,CFMoto 250NK,2023,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
 cfmoto-250nk,CFMoto 250NK,2024,pilot,2d-pilot/cfmoto-250nk-2022.webp,2d-pilot/cfmoto-250nk-2022-mask.webp,,2022,atlas:expanded/pack-09.webp,640,480,74522,9669,0,"Grup 20 · Standart ABS kasa, ters maşa ve açık kafes şasi."
@@ -456,17 +456,17 @@ cfmoto-800nk,CFMoto 800NK,2023,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cf
 cfmoto-800nk,CFMoto 800NK,2024,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,77090,15369,0,"Grup 20 · Sport kasası, ok biçimli LED ve yüksek sağ susturucu."
 cfmoto-800nk,CFMoto 800NK,2025,pilot,2d-pilot/cfmoto-800nk-2023.webp,2d-pilot/cfmoto-800nk-2023-mask.webp,,2023,atlas:expanded/pack-10.webp,640,480,77090,15369,0,"Grup 20 · Sport kasası, ok biçimli LED ve yüksek sağ susturucu."
 aprilia-rs125,Aprilia RS 125,2021,pilot,2d-pilot/aprilia-rs125-2021.webp,2d-pilot/aprilia-rs125-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,101168,40264,67,
-aprilia-rs125,Aprilia RS 125,2022,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 248, 320, 248]",,,320,248,145564,10964,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-aprilia-rs125,Aprilia RS 125,2023,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 248, 320, 248]",,,320,248,145564,10964,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-aprilia-rs125,Aprilia RS 125,2024,atlas,expanded/pack-10.webp,expanded/pack-10-mask.webp,"[320, 248, 320, 248]",,,320,248,145564,10964,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+aprilia-rs125,Aprilia RS 125,2022,pilot,2d-pilot/aprilia-rs125-2021.webp,2d-pilot/aprilia-rs125-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,101168,40264,67,Grup 24 · Standart Euro 5 RS 125 · üçlü LED ön yüz.
+aprilia-rs125,Aprilia RS 125,2023,pilot,2d-pilot/aprilia-rs125-2021.webp,2d-pilot/aprilia-rs125-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,101168,40264,67,Grup 24 · Standart Euro 5 RS 125 · üçlü LED ön yüz.
+aprilia-rs125,Aprilia RS 125,2024,pilot,2d-pilot/aprilia-rs125-2021.webp,2d-pilot/aprilia-rs125-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,101168,40264,67,Grup 24 · Standart Euro 5 RS 125 · üçlü LED ön yüz.
 aprilia-rs660,Aprilia RS 660,2021,pilot,2d-pilot/aprilia-rs660-2021.webp,2d-pilot/aprilia-rs660-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,104954,25726,12,
 aprilia-rs660,Aprilia RS 660,2022,pilot,2d-pilot/aprilia-rs660-2021.webp,2d-pilot/aprilia-rs660-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,104954,25726,12,
 aprilia-rs660,Aprilia RS 660,2023,pilot,2d-pilot/aprilia-rs660-2021.webp,2d-pilot/aprilia-rs660-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,104954,25726,12,
 aprilia-rs660,Aprilia RS 660,2024,pilot,2d-pilot/aprilia-rs660-2021.webp,2d-pilot/aprilia-rs660-2021-mask.webp,,2021,atlas:expanded/pack-10.webp,640,480,104954,25726,12,
 aprilia-tuono660,Aprilia Tuono 660,2021,pilot,2d-pilot/aprilia-tuono660-2021.webp,2d-pilot/aprilia-tuono660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,85844,18481,52,
-aprilia-tuono660,Aprilia Tuono 660,2022,atlas,expanded/pack-11.webp,expanded/pack-11-mask.webp,"[0, 0, 320, 248]",,,320,248,127046,5458,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-aprilia-tuono660,Aprilia Tuono 660,2023,atlas,expanded/pack-11.webp,expanded/pack-11-mask.webp,"[0, 0, 320, 248]",,,320,248,127046,5458,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-aprilia-tuono660,Aprilia Tuono 660,2024,atlas,expanded/pack-11.webp,expanded/pack-11-mask.webp,"[0, 0, 320, 248]",,,320,248,127046,5458,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+aprilia-tuono660,Aprilia Tuono 660,2022,pilot,2d-pilot/aprilia-tuono660-2021.webp,2d-pilot/aprilia-tuono660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,85844,18481,52,Grup 24 · Standart 95 PS Tuono 660 · yolcu seleli kasa.
+aprilia-tuono660,Aprilia Tuono 660,2023,pilot,2d-pilot/aprilia-tuono660-2021.webp,2d-pilot/aprilia-tuono660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,85844,18481,52,Grup 24 · Standart 95 PS Tuono 660 · yolcu seleli kasa.
+aprilia-tuono660,Aprilia Tuono 660,2024,pilot,2d-pilot/aprilia-tuono660-2021.webp,2d-pilot/aprilia-tuono660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,85844,18481,52,Grup 24 · Standart 95 PS Tuono 660 · yolcu seleli kasa.
 triumph-trident660,Triumph Trident 660,2021,pilot,2d-pilot/triumph-trident660-2021.webp,2d-pilot/triumph-trident660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,76144,8525,24,
 triumph-trident660,Triumph Trident 660,2022,pilot,2d-pilot/triumph-trident660-2021.webp,2d-pilot/triumph-trident660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,76144,8525,24,
 triumph-trident660,Triumph Trident 660,2023,pilot,2d-pilot/triumph-trident660-2021.webp,2d-pilot/triumph-trident660-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,76144,8525,24,

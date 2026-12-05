@@ -2,7 +2,7 @@ import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
 } from './sprite.mjs?v=0.21.1-stage1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-21';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-22';
 
 export { spriteFor };
 
@@ -51,7 +51,7 @@ export function applyPilotPaint(pixels,mask,color,source,accent=color) {
 }
 
 export async function paintPilot(base,mask,bike) {
-  const [image,coverage] = await Promise.all([loadWebP(base,'0.21.1-tr-21'),loadWebP(mask,'0.21.1-tr-21')]);
+  const [image,coverage] = await Promise.all([loadWebP(base,'0.21.1-tr-22'),loadWebP(mask,'0.21.1-tr-22')]);
   for (const file of [image,coverage]) {
     if (file.naturalWidth!==640 || file.naturalHeight!==480) throw new Error('Pilot görselinin ölçüsü geçersiz.');
   }

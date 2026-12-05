@@ -6,7 +6,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
-- Grup 23’te altı KTM model yılı mevcut 640 × 480 çizimlerle eşleştirildi. Kapsam 481/519. Üç fabrika model yılı açık. Grup 22 fiziksel iPhone’da onaylandı. Grup 23 görsel onay bekliyor. [Grup 23 ve kalan envanter](docs/v0211-2d-grup-23.md)
+- Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel onay bekliyor. [Grup 24](docs/v0211-2d-grup-24.md)
+- Grup 23’te altı KTM model yılı eşleştirildi. Kapsam 481/519’a çıktı. Grup 23 görsel olarak onaylandı. [Grup 23](docs/v0211-2d-grup-23.md)
 - Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 fiziksel iPhone’da onaylandı. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
 - Grup 21’de dört model yılı mevcut 640 × 480 kasa çizimlerine eşleştirildi. Kapsam 468/519’a ulaştı. [Grup 21](docs/v0211-2d-grup-21.md)
 - Grup 20, CFMoto 250NK, 650NK ve 800NK Sport çizimlerini ve boya maskelerini yeniler. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519 oldu. [Grup 20](docs/v0211-2d-grup-20.md)

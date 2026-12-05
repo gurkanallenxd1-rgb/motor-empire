@@ -1,4 +1,4 @@
-import {startBodyReview} from './group19.mjs?v=0.21.1-tr-21';
+import {startBodyReview} from './group19.mjs?v=0.21.1-tr-22';
 
 const cases = [
   {id:'ktm-duke125',art:2017,years:[2019,2021],archivedYears:[],

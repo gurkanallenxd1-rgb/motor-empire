@@ -1,7 +1,7 @@
 import {catalog} from './bikes.mjs?v=0.16.1';
 import {generationFor} from './generations.mjs?v=0.16.1';
-import {ktmEvidenceFor} from './ktm-group18.mjs?v=0.21.1-tr-21';
-import {displaySpriteSources} from './sprite-display.mjs?v=0.21.1-tr-21';
+import {ktmEvidenceFor} from './ktm-group18.mjs?v=0.21.1-tr-22';
+import {displaySpriteSources} from './sprite-display.mjs?v=0.21.1-tr-22';
 
 export const sourceLabels = {
   pilot:'Yeni pilot', original:'Özgün KTM', verified:'Onaylı çizim',
@@ -34,10 +34,11 @@ export function inventory(csv) {
       const group21 = note.startsWith('Grup 21 ·');
       const group22 = note.startsWith('Grup 22 ·');
       const group23 = note.startsWith('Grup 23 ·');
-      const status = wrong ? 'Uyumsuzluk bulundu' : group18 || group19 || group20 || group21 || group22 || group23 ? 'Kasa belgelendi' : 'Kanıt eksik';
+      const group24 = note.startsWith('Grup 24 ·');
+      const status = wrong ? 'Uyumsuzluk bulundu' : group18 || group19 || group20 || group21 || group22 || group23 || group24 ? 'Kasa belgelendi' : 'Kanıt eksik';
       const priority = wrong || suspect ? 'Yüksek' : old || perspective || maskReview ? 'Orta' : '';
       const quality = perspective ? 'Perspektif farkı' : maskReview ? 'Maske kapsamı incelemesi' : old ? 'Eski çizim' :
-        source.kind==='original' ? 'Kalite referansı' : group23 ? 'Görsel onay bekliyor' : group18 || group19 || group20 || group21 || group22 ? 'Fiziksel iPhone’da onaylandı' : 'İnceleme bekliyor';
+        source.kind==='original' ? 'Kalite referansı' : group24 ? 'Görsel onay bekliyor' : group18 || group19 || group20 || group21 || group22 ? 'Fiziksel iPhone’da onaylandı' : group23 ? 'Görsel onaylandı' : 'İnceleme bekliyor';
       return {key,model,year,bike,source,old,note,priority,status,quality,suspect,
         dimensions:baseline ? [Number(baseline[9]),Number(baseline[10])] : source.rect?.slice(2),
         sourceYear:baseline?.[7] || source.firstYear,
