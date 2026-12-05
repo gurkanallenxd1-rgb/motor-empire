@@ -26,7 +26,7 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
-Grup 27, 17 model yılını 2D kapsama ekledi ve Bluebird 125 2022 çizimini düzeltti. Kapsam 519/519. 18 temsili eşleşme işaretli. Grup 27 görsel onay bekliyor. [Grup 27](docs/v0211-2d-grup-27.md)
+Grup 27, 17 model yılını 2D kapsama ekledi ve Bluebird 125 2022 çizimini düzeltti. Kapsam 519/519. 18 temsili eşleşme işaretli. Grup 27 dahil 27 grafik grubu kullanıcı tarafından görsel olarak onaylandı. [Grup 27](docs/v0211-2d-grup-27.md)
 
 Grup 26, üç RKS model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 502/519. Dokuz hedef yıl final grafik grubuna bırakıldı. Grup 26 görsel olarak onaylandı. [Grup 26](docs/v0211-2d-grup-26.md)
 

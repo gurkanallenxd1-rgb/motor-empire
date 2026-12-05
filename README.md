@@ -2,7 +2,9 @@
 
 MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motosiklet işletme oyunudur. HTML, CSS, JavaScript ES modülleri ve Canvas 2D kullanır. Oyun yerelde çalışırken hesap, sunucu API'si veya derleme gerektirmez.
 
-[v0.21.1 grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [v0.21 özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site) · [v0.20 ile karşılaştırmalı test raporu](docs/v021-2d-regresyon.md)
+27 grafik grubu kullanıcı tarafından onaylandı. Katalogda 519 model yılı, 1.068 fabrika rengi ve kanıt düzeyi açıkça belirtilen 18 temsili yıl bulunur. Final adayının temel revizyonu `04fc996`.
+
+[Grafik envanteri](docs/v0211-grafik-envanteri-519.csv) · [Özel iPhone oyunu](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/) · [Genel grafik karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/visual-audit.html?dev=1)
 
 v0.21 2D incelemesi için [önce/sonra test sitesi](https://motor-empire-v021-2d-inceleme.affablerosemary16.chatgpt.site) ve [Grup 1](docs/v021-2d-grup-01.md) ve [Grup 2](docs/v021-2d-grup-02.md) kaynakları kullanılabilir.
 
