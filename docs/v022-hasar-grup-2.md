@@ -23,4 +23,4 @@ Garaj sahnesi, yakın plan, ekspertiz görseli ve ilan ayrıntısı mevcut açı
 
 45 odaklı Node, 4 Chromium ve 4 WebKit testi geçti. Üç mobil ekran boyutunda karşılaştırma, parça bazında tamir, açık ve koyu fabrika renkleri ve 172 parça bölgesi denetlendi. İlan ve garajda ekspertizden önce gizli hasar görünmedi. Tamir tamamlanınca çizim sağlam referansla piksel düzeyinde eşleşti. Özel iPhone sitesi 38. sürümde.
 
-Grup 2 fiziksel iPhone görsel onayı bekliyor. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)
+Grup 2 görselleri fiziksel iPhone’da kullanıcı tarafından onaylandı. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)

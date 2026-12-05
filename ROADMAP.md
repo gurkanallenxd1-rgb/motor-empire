@@ -1,8 +1,12 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.22 · Aşama 3 Grup 3
+
+Görsel hasar kapsamı 95 model yılına ulaştı. Grup 3 fiziksel iPhone görsel onayı bekliyor. [Grup 3](docs/v022-hasar-grup-3.md)
+
 ## v0.22 · Aşama 3 Grup 2
 
-Görsel hasar kapsamı 55 model yılına ulaştı. Grup 2 fiziksel iPhone görsel onayı bekleniyor. [Grup 2](docs/v022-hasar-grup-2.md)
+Görsel hasar kapsamı 55 model yılına ulaştı. Grup 2 fiziksel iPhone’da görsel olarak onaylandı. [Grup 2](docs/v022-hasar-grup-2.md)
 
 ## v0.22 · Aşama 3 Grup 1
 

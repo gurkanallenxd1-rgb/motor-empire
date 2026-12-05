@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { PARTS } from './damage.mjs?v=0.16.1';
-import { damageLayouts, damageYearAliases, groupOnePilotKeys, groupTwoPilotKeys } from './damage-layouts.mjs?v=0.22-stage3-g2';
-import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage3-g2';
-import { renderSprite } from './sprite-display.mjs?v=0.22-stage3-g2';
+import { damageLayouts, damageYearAliases, groupOnePilotKeys, groupTwoPilotKeys, groupThreePilotKeys } from './damage-layouts.mjs?v=0.22-stage3-g3';
+import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage3-g3';
+import { renderSprite } from './sprite-display.mjs?v=0.22-stage3-g3';
 
 const byId = id => document.getElementById(id);
 function element(tag,text='') {
@@ -35,9 +35,10 @@ const views = ['Sağlam','Hafif','Orta','Ağır','Tamir sonrası'].map(label=>{
 });
 const pilots = Object.keys(damageLayouts);
 const sharedYears = Object.keys(damageYearAliases);
-const previousPilots = pilots.filter(key=>!groupOnePilotKeys.includes(key) && !groupTwoPilotKeys.includes(key));
+const previousPilots = pilots.filter(key=>!groupOnePilotKeys.includes(key) && !groupTwoPilotKeys.includes(key) && !groupThreePilotKeys.includes(key));
 const modelOptions = new Map();
 for (const [label,keys] of [
+  ['Grup 3',groupThreePilotKeys],
   ['Grup 2',groupTwoPilotKeys],
   ['Grup 1',groupOnePilotKeys],
   ['Aşama 2.1',previousPilots],

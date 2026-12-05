@@ -24,7 +24,7 @@ test('pilot part layouts point to existing catalogue years and their displayed s
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
   }
-  assert.equal(Object.keys(damageLayouts).length,20);
+  assert.equal(Object.keys(damageLayouts).length,30);
   assert.deepEqual([...classes].sort(),['adventure','naked','scooter','sport']);
   let years = 0, colors = 0;
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
@@ -74,8 +74,18 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
     'ktm-duke250':[2022,2023],
     'bajaj-pulsar-ns200':[2024,2025],
     'cfmoto-450sr':[2024,2025],
+    'ktm-duke125':[2017,2018,2019,2020,2021,2022,2023],
+    'ktm-duke790':[2018,2019,2020],
+    'ktm-duke890':[2021,2022,2023],
+    'ktm-duke990':[2024,2025],
+    'ktm-super-duke1290':[2020,2021,2022,2023],
+    'kawasaki-ninja650':[2020,2021,2022,2023,2024],
+    'kawasaki-z650':[2020,2021,2022,2023,2024],
+    'cfmoto-250nk':[2022,2023,2024,2025],
+    'cfmoto-800nk':[2023,2024,2025],
+    'suzuki-hayabusa':[2021,2022,2023,2024],
   };
-  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,55);
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,95);
   for (const [id,years] of Object.entries(expected)) {
     const model = catalog.find(entry=>entry.id===id);
     for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {

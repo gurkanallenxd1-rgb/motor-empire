@@ -2619,9 +2619,9 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
 });
 
 test('v0.22 damage comparison renders all pilots, zoom and individual repairs on mobile',async t=>{
-  const pilots = ['yamaha-mt09:2024','yamaha-r1:2024','honda-cbr250r:2014','honda-forza250:2023',
-    'honda-cb650r:2023','kawasaki-ninja-h2:2024','bmw-s1000rr:2024','ktm-duke250:2023',
-    'bajaj-pulsar-ns200:2024','cfmoto-450sr:2024'];
+  const pilots = ['ktm-duke125:2017','ktm-duke790:2018','ktm-duke890:2021','ktm-duke990:2024',
+    'ktm-super-duke1290:2020','kawasaki-ninja650:2020','kawasaki-z650:2020','cfmoto-250nk:2022',
+    'cfmoto-800nk:2023','suzuki-hayabusa:2024'];
   for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     const {page} = await open(t,width,height,initial());
     await page.goto('https://motor.test/damage-preview.html');
@@ -2639,8 +2639,8 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         return hash>>>0;
       }));
     }
-    assert.equal(await page.locator('#model option').count(),55);
-    const reviewed = width===390 ? [...pilots,'yamaha-mt25:2020','ktm-super-duke1390:2024'] : [pilots[0],pilots[9]];
+    assert.equal(await page.locator('#model option').count(),95);
+    const reviewed = width===390 ? [...pilots,'ktm-duke125:2023','yamaha-mt09:2024','ktm-super-duke1390:2024'] : [pilots[0],pilots[9]];
     for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);
       const [clean,light,medium,heavy,repaired] = await pixels();
@@ -2696,7 +2696,7 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
 test('v0.22 damage garage hides undisclosed faults until inspection and restores the clean image after repair',async t=>{
   const seed = garageFixture(0,1);
   const bike = seed.branches[0].garage[0];
-  Object.assign(bike,{name:'Yamaha MT-09',year:2025,stage:'unchecked',condition:75,
+  Object.assign(bike,{name:'CFMoto 250NK',year:2025,stage:'unchecked',condition:75,
     faults:['depo','ayna','manet'],damageHistory:['depo','ayna','manet'],
     disclosure:{condition:95,hidden:['depo','ayna','manet']}});
   const ui = await open(t,390,844,seed);
@@ -2744,9 +2744,9 @@ test('v0.22 damage effects stay on their components and change with severity on 
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
     const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {damageLayouts,groupTwoPilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g2');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g2');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g2');
+    const {damageLayouts,groupThreePilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g3');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g3');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g3');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2760,9 +2760,9 @@ test('v0.22 damage effects stay on their components and change with severity on 
       const [id,year]=key.split(':');
       const model=catalog.find(item=>item.id===id);
       const palette=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b));
-      const paints=groupTwoPilotKeys.includes(key) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
+      const paints=groupThreePilotKeys.includes(key) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
       for (const paint of paints) {
-        const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name};
+        const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name,paintAccent:paint.accent};
         const sprite=await loadSprite(bike);
         ctx.clearRect(0,0,640,480);
         ctx.drawImage(sprite.image,0,0);
@@ -2797,7 +2797,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
     }
     return checks;
   });
-  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,172);
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,260);
   for (const {key,type,counts,leaks,removed,paint} of results) {
     const label=key+'/'+type+'/'+paint;
     assert.equal(leaks,0,label);
@@ -2810,7 +2810,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
 
 test('v0.22 damage listing reveals a hidden visual fault only after the checked report is ready',async t=>{
   const seed=initial();
-  const listing={...fixture,name:'Honda CBR250R',year:2015,faults:['ayna'],damageHistory:['ayna'],
+  const listing={...fixture,name:'Kawasaki Ninja 650',year:2024,faults:['ayna'],damageHistory:['ayna'],
     disclosure:{condition:95,hidden:['ayna']}};
   seed.listings=[listing];
   const ui=await open(t,390,844,seed);

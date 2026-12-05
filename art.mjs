@@ -1,5 +1,5 @@
-import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g2';
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g2';
+import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g3';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g3';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
