@@ -163,7 +163,7 @@ else if (query.get('group') === '22') import('./group22.mjs?v=0.21.1-tr-25').the
 else if (query.get('group') === '21') import('./group21.mjs?v=0.21.1-tr-25').then(({startGroup21Review})=>startGroup21Review());
 else if (query.get('group') === '20') import('./group20.mjs?v=0.21.1-tr-25').then(({startGroup20Review})=>startGroup20Review());
 else if (/^(?:[89]|1[0-7])$/.test(query.get('group'))) startAudit();
-else import('./graphics-comparison.mjs?v=0.21.1-audit-27').then(({startComparison})=>startComparison(query));
+else import('./graphics-comparison.mjs?v=0.21.1-audit-final').then(({startComparison})=>startComparison(query));
 
 function startAudit() {
   document.getElementById('group-audit-controls').hidden = false;

@@ -68,7 +68,9 @@ test('private comparison lists unique catalogue years and preserves the graphics
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 24 ·') && row.quality==='Görsel onaylandı').length,10);
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 25 ·') && row.quality==='Görsel onaylandı').length,8);
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 26 ·') && row.quality==='Görsel onaylandı').length,3);
-  assert.equal(rows.filter(row=>row.representative && row.status==='Temsili eşleşme').length,18);
+  assert.equal(rows.filter(row=>row.representative && row.status==='Temsili eşleşme' &&
+    row.quality==='Görsel onaylandı').length,18);
+  assert.equal(rows.find(row=>row.key==='honda-cb125f:2016').quality,'Görsel onaylandı');
   assert.equal(rows.filter(row=>!row.representative).length,501);
   assert.ok(rows.every(row=>row.dimensions?.every(value=>value>0)));
   assert.equal(rows.find(row=>row.key==='kuba-bluebird125:2022').status,'Temsili eşleşme');
