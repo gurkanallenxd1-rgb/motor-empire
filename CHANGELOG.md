@@ -6,7 +6,8 @@
 
 ## v0.21.1 · Grafik entegrasyonu
 
-- Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel onay bekliyor. [Grup 24](docs/v0211-2d-grup-24.md)
+- Grup 25, sekiz model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 499/519. Mondial Drift L 2017 ve 2018 için üretici kanıtı bekleniyor. Grup 25 görsel onay bekliyor. [Grup 25](docs/v0211-2d-grup-25.md)
+- Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel olarak onaylandı. [Grup 24](docs/v0211-2d-grup-24.md)
 - Grup 23’te altı KTM model yılı eşleştirildi. Kapsam 481/519’a çıktı. Grup 23 görsel olarak onaylandı. [Grup 23](docs/v0211-2d-grup-23.md)
 - Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 fiziksel iPhone’da onaylandı. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
 - Grup 21’de dört model yılı mevcut 640 × 480 kasa çizimlerine eşleştirildi. Kapsam 468/519’a ulaştı. [Grup 21](docs/v0211-2d-grup-21.md)

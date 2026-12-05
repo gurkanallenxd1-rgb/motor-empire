@@ -1,5 +1,5 @@
 import {paintOptions} from './bikes.mjs?v=0.16.1';
-import {watchSprite} from './sprite-display.mjs?v=0.21.1-tr-22';
+import {watchSprite} from './sprite-display.mjs?v=0.21.1-tr-23';
 import {loadWebP} from './sprite.mjs?v=0.21.1-stage1';
 import {inventory,sourceLabels} from './graphics-inventory.mjs?v=0.21.1-audit-20';
 
@@ -256,7 +256,7 @@ function draw(stage,image,rect) {
 }
 
 async function inspect(stage,source,mode) {
-  const version = source.kind==='pilot' ? '0.21.1-tr-22' : '0.16.1';
+  const version = source.kind==='pilot' ? '0.21.1-tr-23' : '0.16.1';
   const [base,mask] = await Promise.all([
     loadWebP(source.base,version).catch(()=>null),
     source.mask ? loadWebP(source.mask,version).catch(()=>null) : null,

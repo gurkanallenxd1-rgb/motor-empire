@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-22';
-import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-22';
+import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-23';
+import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-23';
 
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 
@@ -73,7 +73,7 @@ export function startBodyReview(cases,{group,title,summary,research,afterLabel='
     const modelYear = Number(year.value);
     const paint = paintOptions(selected,modelYear)[color.selectedIndex];
     const bike = {name:selected.name,year:modelYear,color:paint?.hex,paintAccent:paint?.accent};
-    const stem = entry.id+'-'+entry.art;
+    const stem = entry.id+'-'+(entry.artByYear?.[modelYear] ?? entry.art);
     const before = preview('Eski çizim');
     const cards = node('div');
     cards.className = 'ktm-comparison';

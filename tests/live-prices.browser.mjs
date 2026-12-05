@@ -1615,7 +1615,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-22');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-23');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1693,7 +1693,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-22');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-23');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2027,7 +2027,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-22');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-23');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2400,6 +2400,49 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
       for (const modelYear of years) {
         await year.selectOption(modelYear);
         await before.waitFor();
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        await color.selectOption('1');
+        await after.waitFor();
+        assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 25 compares eight verified and two pending model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=25');
+    await page.getByRole('heading',{name:/Grup 25/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/10 model yılı.*499\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Eşleşen çizim',exact:true});
+    for (const [id,years] of [
+      ['yamaha-ybr125',['2010']],
+      ['tvs-apache-rtr160',['2017','2018','2019','2021']],
+      ['mondial-drift-l',['2017','2018']],
+      ['yamaha-delight125',['2019','2020']],
+      ['bajaj-dominar400',['2022']],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        if (id==='mondial-drift-l') {
+          await page.getByText(new RegExp(modelYear+' Drift L fabrika model yılı doğrulanamadı')).waitFor();
+          assert.equal(await after.count(),0);
+          continue;
+        }
         await after.waitFor();
         assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
         const rendered = await after.evaluate(canvas=>canvas.toDataURL());
