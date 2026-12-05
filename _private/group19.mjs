@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-24';
-import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-24';
+import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-25';
+import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-25';
 
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 

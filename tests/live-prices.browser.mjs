@@ -1615,7 +1615,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-24');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1693,7 +1693,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-24');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2027,7 +2027,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-24');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2498,3 +2498,93 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   });
 }
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 27 compares 18 representative model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=27');
+    await page.getByRole('heading',{name:/Grup 27/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/519\/519.*501 önceki eşleşme.*18 temsili eşleşme/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Temsili çizim',exact:true});
+    for (const [id,years] of [
+      ['rks-arome125',['2022','2025']],
+      ['mondial-uag125',['2016','2017','2018','2019','2020','2021','2022']],
+      ['mondial-drift-l',['2017','2018']],
+      ['kuba-bluebird125',['2022','2023','2024','2025']],
+      ['ktm-duke890',['2023']],
+      ['ktm-duke990',['2025']],
+      ['ktm-rc125',['2021']],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        const colors = await color.locator('option').count();
+        for (let index=1;index<colors;index++) {
+          await color.selectOption(String(index));
+          await after.waitFor();
+          assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+        }
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+test('graphics final catalogue paints all 519 model years in every factory color',{timeout:300000},async t=>{
+  const {page} = await open(t,390,844,initial());
+  const counts = await page.evaluate(async()=>{
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    let years=0, colors=0;
+    const errors=[];
+    for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
+      years++;
+      for (const paint of paintOptions(model,year)) {
+        colors++;
+        const bike={name:model.name,modelId:model.id,year,color:paint.hex,paintAccent:paint.accent,colorName:paint.name};
+        const [primary] = displaySpriteSources(bike);
+        const sprite = await loadSprite(bike);
+        if (sprite?.source.base!==primary?.base || sprite?.source.mask!==primary?.mask ||
+            sprite?.image.width!==640 || sprite?.image.height!==480 || sprite.retry) {
+          errors.push([model.id,year,paint.name,sprite?.source]);
+        }
+      }
+    }
+    return {years,colors,errors};
+  });
+  assert.deepEqual(counts,{years:519,colors:1068,errors:[]});
+});
+
+test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its mask',async t=>{
+  const path = '/assets/2d-pilot/kuba-bluebird125-2022-mask.webp';
+  const {page} = await open(t,390,844,initial(),undefined,{expectedAsset404:path});
+  let attempts=0;
+  await page.route(url=>url.pathname===path,route=>
+    ++attempts===1 ? route.fulfill({status:404}) : route.fallback());
+  const result = await page.evaluate(async()=>{
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    const bike={name:'Kuba Bluebird 125',year:2022};
+    const [primary,...fallbacks] = displaySpriteSources(bike);
+    const fallback = await loadSprite(bike);
+    const recovered = await loadSprite(bike);
+    return {fallbacks,first: fallback.source,firstRetry:fallback.retry,next:recovered.source,primary};
+  });
+  assert.deepEqual(result.fallbacks,[]);
+  assert.equal(result.first.base,result.primary.base);
+  assert.equal(result.first.mask,null);
+  assert.equal(result.firstRetry,true);
+  assert.deepEqual(result.next,result.primary);
+  assert.equal(attempts,2);
+});

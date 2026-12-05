@@ -1,5 +1,5 @@
 import {paintOptions} from './bikes.mjs?v=0.16.1';
-import {watchSprite} from './sprite-display.mjs?v=0.21.1-tr-24';
+import {watchSprite} from './sprite-display.mjs?v=0.21.1-tr-25';
 import {loadWebP} from './sprite.mjs?v=0.21.1-stage1';
 import {inventory,sourceLabels} from './graphics-inventory.mjs?v=0.21.1-audit-20';
 
@@ -42,7 +42,7 @@ export async function startComparison(query) {
   summary.textContent = 'Katalog yükleniyor…';
   let rows;
   try {
-    const response = await fetch('./graphics-inventory.csv?v=0.21.1-audit-20');
+    const response = await fetch('./graphics-inventory.csv?v=0.21.1-audit-27');
     if (!response.ok) throw new Error('Envanter yüklenemedi.');
     rows = inventory(await response.text());
   } catch {
@@ -55,7 +55,8 @@ export async function startComparison(query) {
   const reference = byKey.get('ktm-super-duke1390:2024');
   const total = kind=>rows.filter(row=>row.source.kind===kind).length;
   const oldCount = rows.filter(row=>row.old).length;
-  summary.textContent = `${new Set(rows.map(row=>row.model.id)).size} model · ${rows.length} model yılı · ${rows.length-oldCount}/${rows.length} eşleştirme · ${oldCount}/${rows.length} eski yol. ${total('pilot')} pilot, ${total('original')} özgün KTM, ${total('atlas')} eski atlas, ${total('legacy')} eski bağımsız çizim.`;
+  const representativeCount = rows.filter(row=>row.representative).length;
+  summary.textContent = `${new Set(rows.map(row=>row.model.id)).size} model · ${rows.length} model yılı · ${rows.length-oldCount}/${rows.length} eşleştirme · ${oldCount}/${rows.length} eski yol. ${rows.length-oldCount-representativeCount} önceki eşleşme · ${representativeCount} temsili eşleşme.`;
 
   const filters = element('div');
   filters.className = 'graphics-filters';
@@ -70,7 +71,7 @@ export async function startComparison(query) {
   const kind = field(filters,'Görsel yolu',[option('','Tümü'),...Object.entries(sourceLabels)
     .filter(([kind])=>total(kind)).map(([kind,label])=>option(kind,label))]);
   const status = field(filters,'Denetim durumu',[option('','Tümü'),
-    ...['Uyumsuzluk bulundu','Kasa şüphesi','Perspektif farkı','Maske kapsamı incelemesi','Kasa belgelendi','Kanıt eksik'].map(status=>option(status))]);
+    ...['Temsili eşleşme','Kasa şüphesi','Perspektif farkı','Maske kapsamı incelemesi','Kasa belgelendi','Kanıt eksik'].map(status=>option(status))]);
   const count = element('p');
   count.setAttribute('role','status');
   const list = element('div');
@@ -105,8 +106,8 @@ export async function startComparison(query) {
         const anchor = link(`${row.model.name} · ${row.year}`,selectionURL(row));
         anchor.dataset.modelYear = row.key;
         if (row===selected) anchor.setAttribute('aria-current','true');
-        const mark = row.suspect ? 'Kasa şüphesi' : row.status==='Uyumsuzluk bulundu' ? row.status : row.quality;
-        const information = element('small',`${sourceLabels[row.source.kind]}${row.priority ? ' · '+mark : ''}`);
+        const mark = row.suspect ? 'Kasa şüphesi' : row.representative ? row.status : row.quality;
+        const information = element('small',`${sourceLabels[row.source.kind]}${row.priority || row.representative ? ' · '+mark : ''}`);
         if (row.priority && !row.old) information.className = 'graphics-priority';
         anchor.append(information);
         item.append(anchor);
@@ -256,7 +257,7 @@ function draw(stage,image,rect) {
 }
 
 async function inspect(stage,source,mode) {
-  const version = source.kind==='pilot' ? '0.21.1-tr-24' : '0.16.1';
+  const version = source.kind==='pilot' ? '0.21.1-tr-25' : '0.16.1';
   const [base,mask] = await Promise.all([
     loadWebP(source.base,version).catch(()=>null),
     source.mask ? loadWebP(source.mask,version).catch(()=>null) : null,

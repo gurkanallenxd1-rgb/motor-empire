@@ -76,3 +76,7 @@ KTM 1290, Freccia ve Mondial için yeni oyun illüstrasyonları ve piksel maskel
 CFMoto 250NK, 650NK ve 800NK Sport için üç oyun illüstrasyonu OpenAI görsel üretimiyle hazırlandı. Ayrı piksel boya maskeleri çizildi. Üretici fotoğrafları kasa referansı olarak kullanıldı ve yayın dosyalarına eklenmedi. [Model kaynakları](docs/v0211-2d-grup-20.md)
 
 Grup 22’deki Ténéré 700 2024 WebP çizimi, projenin Ténéré 700 2019 çiziminden OpenAI görsel üretimiyle türetildi. Depo ve yan panel için ayrı boya maskesi hazırlandı. Üretici sayfaları donanım doğrulamasında kullanıldı. [Grup 22 kaynakları](docs/v0211-2d-grup-22.md)
+
+## v0.21.1 · Grup 27
+
+Kuba Bluebird 125 için temsili 125 cc çizim OpenAI görsel üretimiyle hazırlandı. Kuba Brilliant 125 ürün görseli kasa ve donanım referansı, depodaki KTM 1390 çizimi açı ve ışık referansı olarak kullanıldı. Üretici fotoğrafı oyuna eklenmedi. Boya maskesi yeni çizime özel hazırlandı. Eski Bluebird 50 referanslı çizim ve maskesi özel karşılaştırma arşivinde tutuluyor. [Grup 27](docs/v0211-2d-grup-27.md) · [Kuba Brilliant 125](https://www.kubamotor.com.tr/model/brilliant-125) · [OpenAI kullanım şartları](https://openai.com/policies/terms-of-use/)

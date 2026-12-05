@@ -43,7 +43,7 @@ export async function buildRelease(target,destination) {
     await Promise.all([
       ...['save-tools.mjs','save-files.mjs'].map(name=>cp(join(source,name),join(out,'_private',name))),
       cp(join(root,'docs','v0211-grafik-envanteri-519.csv'),join(out,'graphics-inventory.csv')),
-      ...['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','group22.mjs','group23.mjs','group24.mjs','group25.mjs','group26.mjs'].map(name=>cp(join(source,name),join(out,name))),
+      ...['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','group22.mjs','group23.mjs','group24.mjs','group25.mjs','group26.mjs','group27.mjs'].map(name=>cp(join(source,name),join(out,name))),
     ]);
   }
   await writeFile(join(out,'index.html'),index);
