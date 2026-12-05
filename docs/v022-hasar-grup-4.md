@@ -19,4 +19,4 @@ Yıllar onaylı envanter ve çalışma anında yüklenen kaynakla doğrulandı. 
 
 Supersport çizimlerinde sürtünme izleri yan grenajda, çatlak ve ağır kenar kaybı alt grenajda ayrı poligonlara kırpılır. Kanatçık, hava kanalı veya komşu panel üzerindeki alanlar ayrı tutulur. CBR600RR’de belirgin egzoz yüzeyi, R125 ve S1000R’de ayrı sinyal lensi seçilemediği için bu bölgeler tanımlanmadı. Önceki hasar çizicisi ve ekspertiz görünürlük filtresi kullanılır. 519 model yılı, 1.068 fabrika rengi, ekonomi, kayıt ve arıza kuralları korunur.
 
-Grup 4 fiziksel iPhone görsel onayı bekleniyor. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)
+45 Node, 4 Chromium ve 4 WebKit testi geçti. 347 parça bölgesinde sınırlar ve şiddet farkı, yeni pilotların açık ve koyu fabrika renkleriyle kontrol edildi. CBR600RR 2025 garaj tamirinde ekspertizden önce gizli hasar görünmedi ve tamir sonrası çizim sağlam referansla piksel düzeyinde eşleşti. Grup 4 fiziksel iPhone görsel onayı bekleniyor. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)
