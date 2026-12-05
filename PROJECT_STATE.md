@@ -1,6 +1,6 @@
 # MOTOR EMPIRE proje durumu
 
-Grup 25, sekiz model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 499/519. Mondial Drift L 2017 ve 2018 için üretici kanıtı bekleniyor. Grup 25 görsel onay bekliyor. [Grup 25](docs/v0211-2d-grup-25.md)
+Grup 25, sekiz model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 499/519. Mondial Drift L 2017 ve 2018 için üretici kanıtı bekleniyor. Grup 25 görsel olarak onaylandı. [Grup 25](docs/v0211-2d-grup-25.md)
 
 Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel olarak onaylandı. [Grup 24](docs/v0211-2d-grup-24.md)
 
@@ -10,7 +10,7 @@ Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, 
 
 ## v0.21.1 · Grup 20
 
-CFMoto 250NK, 650NK ve 800NK Sport için 640 × 480 çizimler ve boya maskeleri hazır. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519. Kuba Bluebird 125 araştırma listesinde. Fiziksel iPhone görsel onayı bekleniyor. [Grup 20](docs/v0211-2d-grup-20.md)
+CFMoto 250NK, 650NK ve 800NK Sport için 640 × 480 çizimler ve boya maskeleri hazır. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519. Kuba Bluebird 125 araştırma listesinde. Grup 25 görsel olarak onaylandı. [Grup 20](docs/v0211-2d-grup-20.md)
 
 ## v0.21.1 · Grup 19
 
@@ -56,7 +56,7 @@ Grup 9 test dalında beş yeni kasa 18 model yılına uygulandı. Toplam 323 yen
 
 [BMW, Kawasaki ve KTM](docs/v0211-bmw-kawasaki-ktm.md) · [Türkiye katalog denetimi](docs/v0211-turkiye-2d.md) · [Grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [Kasa envanteri](docs/v0211-kasa-envanteri.md)
 
-Yeni grafik modülleri `0.21.1-tr-5` URL sürümünü kullanır. TMAX 560 2025 yalnızca görsel denetimde yer alır. Fiziksel iPhone görsel onayı bekleniyor. [Grup 8](docs/v0211-2d-grup-08.md)
+Yeni grafik modülleri `0.21.1-tr-5` URL sürümünü kullanır. TMAX 560 2025 yalnızca görsel denetimde yer alır. Grup 25 görsel olarak onaylandı. [Grup 8](docs/v0211-2d-grup-08.md)
 
 ## v0.21 · 2D güncellemesi
 

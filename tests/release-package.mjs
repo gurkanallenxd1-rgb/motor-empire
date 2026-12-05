@@ -66,7 +66,7 @@ test('private comparison lists unique catalogue years and preserves the graphics
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 22 ·') && row.quality==='Fiziksel iPhone’da onaylandı').length,7);
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 23 ·') && row.quality==='Görsel onaylandı').length,6);
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 24 ·') && row.quality==='Görsel onaylandı').length,10);
-  assert.equal(rows.filter(row=>row.note.startsWith('Grup 25 ·') && row.quality==='Görsel onay bekliyor').length,8);
+  assert.equal(rows.filter(row=>row.note.startsWith('Grup 25 ·') && row.quality==='Görsel onaylandı').length,8);
   assert.ok(rows.every(row=>row.dimensions?.every(value=>value>0)));
   assert.equal(rows.find(row=>row.key==='kuba-bluebird125:2022').status,'Uyumsuzluk bulundu');
   assert.equal(rows.find(row=>row.key==='rks-freccia150:2024').quality,'Fiziksel iPhone’da onaylandı');
