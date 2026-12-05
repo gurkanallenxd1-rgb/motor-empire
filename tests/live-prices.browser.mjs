@@ -997,8 +997,8 @@ test('graphics inventory refreshes after manager sale and excludes transport',as
   const withTransport=act(seed,'buy',listing.id);
   assert.equal(withTransport.branches[0].garage.length,2);
   const ui=await open(t,390,844,withTransport);
-  await ui.tap('[data-page=garage]');
-  await ui.tap('#graphics-settings summary');
+  await ui.tap('.bottom-nav [data-page=garage]');
+  await ui.page.locator('#graphics-settings summary').press('Enter');
   await ui.page.selectOption('#graphics-form [name=mode]','3d');
   await ui.page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#garage-3d').dataset.renderer));
   const canvas=ui.page.locator('#garage-webgl');
