@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { catalog, paintOptions } from './bikes.mjs';
 import { completeRepair } from './damage.mjs';
-import { damageLayouts } from './damage-layouts.mjs';
+import { damageLayouts, damageYearAliases } from './damage-layouts.mjs';
 import { displaySpriteSources } from './sprite-display.mjs';
-import { damageLayers, visualDamageTypes } from './visual-damage.mjs';
+import { damageLayout, damageLayers, drawVisualDamage, visualDamageTypes } from './visual-damage.mjs';
 
 test('pilot part layouts point to existing catalogue years and their displayed sources', () => {
   const classes = new Set();
@@ -24,7 +24,7 @@ test('pilot part layouts point to existing catalogue years and their displayed s
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
   }
-  assert.equal(Object.keys(damageLayouts).length,5);
+  assert.equal(Object.keys(damageLayouts).length,10);
   assert.deepEqual([...classes].sort(),['adventure','naked','scooter','sport']);
   let years = 0, colors = 0;
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
@@ -54,4 +54,35 @@ test('layers follow active faults and existing incident severity after individua
   assert.deepEqual(damageLayers(bike),[]);
   assert.ok(bike.damageHistory.includes('depo'));
   assert.deepEqual(damageLayers({...bike,faults:bike.lastRepair.fixed}),before);
+});
+
+
+test('only explicitly verified in-catalogue years inherit the correct pilot part layout', () => {
+  const expected = {
+    'yamaha-mt25':[2020,2021,2022,2023,2024],
+    'honda-cbr650r':[2021,2022,2023],
+    'kawasaki-z900':[2025],
+    'yamaha-tmax560':[2022,2023,2024],
+    'suzuki-vstrom650':[2017,2018,2019,2020,2021,2022,2023,2024],
+  };
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,25);
+  for (const [id,years] of Object.entries(expected)) {
+    const model = catalog.find(entry=>entry.id===id);
+    for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {
+      const bike={name:model.name,year,faults:['ayna']};
+      const layout=damageLayout(bike);
+      if (!years.includes(year)) {
+        assert.equal(layout,undefined,`${id} ${year}`);
+        assert.deepEqual(damageLayers(bike),[]);
+        continue;
+      }
+      assert.equal(layout.base,displaySpriteSources(bike)[0].base);
+      assert.equal(layout,damageLayout({...bike,year:years.at(-1)}));
+      assert.deepEqual(damageLayers(bike),[{type:'mirror',severity:1}]);
+    }
+  }
+  assert.equal(damageLayout({name:'Benelli TRK 502X',year:2024}),undefined);
+  const bike={name:'Yamaha MT-25',year:2024,faults:['ayna']};
+  assert.doesNotThrow(()=>drawVisualDamage(null,{base:'2d-pilot/yamaha-mt25-2025.webp'},bike));
+  assert.doesNotThrow(()=>drawVisualDamage(null,{base:damageLayout(bike).base},{...bike,year:2019}));
 });

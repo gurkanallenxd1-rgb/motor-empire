@@ -1,6 +1,6 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { activeIssues, PARTS } from './damage.mjs?v=0.16.1';
-import { damageLayouts } from './damage-layouts.mjs?v=0.22-stage2.1';
+import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.22-stage3-g1';
 
 export const visualDamageTypes = {
   tankScratch: {label:'Depo çizikleri', fault:'grenaj', render:'paint'},
@@ -17,7 +17,8 @@ export const visualDamageTypes = {
 const severityByGrade = {light:1,moderate:2,heavy:3,totaled:3};
 
 export function damageLayout(bike) {
-  return damageLayouts[`${modelOf(bike)?.id}:${bike.year}`];
+  const key = `${modelOf(bike)?.id}:${bike.year}`;
+  return damageLayouts[damageYearAliases[key] ?? key];
 }
 
 export function damageLayers(bike) {
@@ -57,7 +58,7 @@ function grain(seed) {
 }
 
 function wear(ctx,severity,material,random) {
-  const scale = [.67,.88,1][severity-1];
+  const scale = [.67,.82,1][severity-1];
   ctx.scale(scale,scale);
   const metal = material==='metal';
   const plastic = material==='plastic';
@@ -93,7 +94,7 @@ function wear(ctx,severity,material,random) {
 }
 
 function dent(ctx,severity,fold,dark) {
-  const scale = [.65,.86,1][severity-1];
+  const scale = [.65,.79,1][severity-1];
   ctx.scale(scale,scale);
   const cusp = 1+fold*17;
   // An off-centre crease redirects the panel highlight, with two lips at different angles.
@@ -125,7 +126,7 @@ function dent(ctx,severity,fold,dark) {
 
 function fracture(ctx,severity,material,random,dark) {
   const glass = material!=='plastic';
-  const span = [.65,.88,1][severity-1];
+  const span = [.65,.82,1][severity-1];
   const x = -6+12*random();
   const y = -4+7*random();
   if (material==='mirror' && severity===3) {
@@ -133,7 +134,7 @@ function fracture(ctx,severity,material,random,dark) {
     ctx.globalCompositeOperation = 'destination-out';
     fill(ctx,'M-58 -36H-9L-7 -15 -16 -10 -13 -4 -21 2 -22 12 -36 17 -58 18Z','#000');
     ctx.globalCompositeOperation = 'source-atop';
-    stroke(ctx,'M-9 -16l-7 6 3 6 -8 6 -1 10','#c9c4bcf0',3);
+    stroke(ctx,'M-9 -16l-7 6 3 6 -8 6 -1 10','#b0ada3da',3);
     stroke(ctx,'M-8 -14l-2 7 -5 6 -4 9','#252a30d9',2);
   }
   if (material==='plastic' && severity===3) {
@@ -153,10 +154,11 @@ function fracture(ctx,severity,material,random,dark) {
     const split = `M${x} ${y}L${midX} ${midY}L${endX} ${endY}${twig}`;
     stroke(ctx,split,glass ? '#1a2029ec' : '#201a1cec',glass ? 3 : 3.6);
     ctx.translate(0,-1);
-    stroke(ctx,split,glass ? '#effaffee' : dark ? '#dfd1bddb' : '#f0e4d6cc',glass ? 1.55 : 1.65);
+    const glint = material==='mirror' ? '#a8bcc6b8' : '#effaffee';
+    stroke(ctx,split,glass ? glint : dark ? '#dfd1bddb' : '#f0e4d6cc',glass ? 1.55 : 1.65);
     ctx.translate(0,1);
     if (glass && severity>1 && i%2===0) {
-      fill(ctx,`M${x} ${y}L${midX} ${midY} ${endX} ${endY}L${midX+3} ${midY-4}Z`,'#b2d6e35a');
+      fill(ctx,`M${x} ${y}L${midX} ${midY} ${endX} ${endY}L${midX+3} ${midY-4}Z`,material==='mirror' ? '#a4bcc548' : '#b2d6e35a');
     }
   }
 }
@@ -168,6 +170,13 @@ function brokenPart(ctx,severity,signal) {
   const edge = `M${cut} -20l-5 6 6 5 -7 5 8 6 -6 8 5 10`;
   stroke(ctx,edge,signal ? '#f7d09be8' : '#dfe4e7f0',severity===1 ? 4 : 5);
   if (signal) {
+    if (severity===3) {
+      fill(ctx,'M-45 -25H45V24H-45Z','#151e2bea');
+      stroke(ctx,'M-34 -10l13 -8 13 4 11 -6 12 5 17 1','#dbad74ea',4.2);
+      fill(ctx,'M7 -6l7 -6 9 3 -2 8 -10 5 -4 -4Z','#db9147db');
+      stroke(ctx,'M-6 8l6 -5 8 5 6 -3 9 4','#efc38be6',3);
+      return;
+    }
     fill(ctx,`M${cut+4} -7l8 -7 11 2 7 8 -3 5 -11 6 -10 -2Z`,'#e6a054a7');
     stroke(ctx,`M${cut+6} -5l7 7 7 -2 6 7`,'#fff0cbea',2.6);
   } else {

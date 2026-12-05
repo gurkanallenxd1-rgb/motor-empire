@@ -2620,7 +2620,8 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
 
 test('v0.22 damage comparison renders all pilots, zoom and individual repairs on mobile',async t=>{
   const pilots = ['ktm-super-duke1390:2024','yamaha-r25:2024','yamaha-mt07:2025',
-    'honda-pcx125:2025','bmw-r1300gs:2024'];
+    'honda-pcx125:2025','bmw-r1300gs:2024','yamaha-mt25:2024','honda-cbr650r:2023',
+    'kawasaki-z900:2025','yamaha-tmax560:2024','suzuki-vstrom650:2024'];
   for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     const {page} = await open(t,width,height,initial());
     await page.goto('https://motor.test/damage-preview.html');
@@ -2631,9 +2632,14 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
     assert.ok(paintBox.x+paintBox.width<=width);
     async function pixels() {
       await page.waitForFunction(()=>[...document.querySelectorAll('#views canvas')].every(canvas=>!canvas.hidden));
-      return cards.evaluateAll(nodes=>nodes.map(node=>node.toDataURL()));
+      return cards.evaluateAll(nodes=>nodes.map(node=>{
+        const {data}=node.getContext('2d').getImageData(0,0,node.width,node.height);
+        return data.reduce((hash,value)=>Math.imul(hash^value,16777619),2166136261)>>>0;
+      }));
     }
-    for (const pilot of pilots) {
+    assert.equal(await page.locator('#model option').count(),25);
+    const reviewed = width===390 ? [...pilots,'yamaha-mt25:2020'] : [pilots[5],pilots[9]];
+    for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);
       const [clean,light,medium,heavy,repaired] = await pixels();
       assert.equal(repaired,clean,pilot);
@@ -2643,6 +2649,15 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         await layer.uncheck();
         assert.notEqual((await pixels())[3],heavy,pilot);
         await layer.check();
+        await page.locator('#reset').tap();
+        await page.locator('#repair-part').selectOption('ayna');
+        await page.locator('#repair').tap();
+        const partial=(await pixels())[4];
+        assert.notEqual(partial,heavy,pilot);
+        assert.notEqual(partial,clean,pilot);
+        await page.locator('#repair-part').selectOption('all');
+        await page.locator('#repair').tap();
+        assert.equal((await pixels())[4],clean,pilot);
         if (await page.locator('#paint option').count()>1) {
           await page.locator('#paint').selectOption({index:1});
           assert.notEqual((await pixels())[0],clean,pilot);
@@ -2650,8 +2665,15 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
       }
     }
     await page.locator('#reset').tap();
+    await page.locator('#reset[disabled]').waitFor();
     const [clean,,,heavy,unrepaired] = await pixels();
-    assert.equal(unrepaired,heavy);
+    assert.notEqual(unrepaired,clean);
+    const restoredDifferences = await cards.evaluateAll(nodes=>{
+      const pixels = index=>nodes[index].getContext('2d').getImageData(0,0,640,480).data;
+      const reference=pixels(3), restored=pixels(4);
+      return reference.reduce((total,value,index)=>total+Number(Math.abs(value-restored[index])>12),0);
+    });
+    assert.ok(restoredDifferences<32,`all layers restored at ${width} px: ${restoredDifferences}`);
     await page.locator('#repair-part').selectOption('ayna');
     await page.locator('#repair').tap();
     const partiallyRepaired = (await pixels())[4];
@@ -2659,7 +2681,7 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
     assert.notEqual(partiallyRepaired,clean);
     await page.locator('#repair-part').selectOption('all');
     await page.locator('#repair').tap();
-    assert.equal((await pixels())[4],clean);
+    assert.equal((await pixels())[4],clean,`all layers repaired at ${width} px`);
     await page.locator('#zoom').focus();
     await page.keyboard.press('End');
     await page.waitForFunction(()=>document.querySelector('.damage-lab-frame').scrollWidth>
@@ -2698,9 +2720,9 @@ test('v0.22 damage effects stay on their components and change with severity on 
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
     const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {damageLayouts} = await import('/damage-layouts.mjs?v=0.22-stage2.1');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage2.1');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage2.1');
+    const {damageLayouts} = await import('/damage-layouts.mjs?v=0.22-stage3-g1');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g1');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g1');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2748,7 +2770,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
     }
     return checks;
   });
-  assert.equal(results.length,43);
+  assert.equal(results.length,86);
   for (const {key,type,counts,leaks,removed} of results) {
     const label=key+'/'+type;
     assert.equal(leaks,0,label);

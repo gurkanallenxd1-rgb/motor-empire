@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.22 · Aşama 3 Grup 1
+
+Hasar kapsamı 25 model yılına ulaştı. Grup 1 fiziksel iPhone görsel onayı bekliyor. [Grup 1](docs/v022-hasar-grup-1.md)
+
 ## v0.22 · Aşama 2.1
 
 Beş pilotta hasar gerçekçiliği ve mobil karşılaştırma iyileştirildi. Görsel onay bekleniyor.

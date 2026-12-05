@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Aşama 3 Grup 1
+
+- Hasar sistemi beş farklı kasaya genişletildi. Doğrulanmış aynı kasa yıllarıyla kapsam 25 model yılına çıktı. Ayna çatlağı yansıması azaltıldı ve ağır hasarın görünümü belirginleştirildi. [Grup 1](docs/v022-hasar-grup-1.md)
+
 ## v0.22 · Aşama 2.1
 
 - Beş pilotta hasar katmanları parça sınırlarına göre yeniden çizildi. Depo ışık yansıması, düzensiz boya kaybı, kırılmış grenaj ve ayna kenarları ile sinyal ve manet kırıkları güncellendi. Özel mobil karşılaştırmada seçim kutuları ayrıldı.

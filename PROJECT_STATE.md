@@ -1,8 +1,12 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 3 Grup 1
+
+Aşama 2.1 görsel kalite onayı fiziksel iPhone’da verildi. Grup 1 ile görsel hasar 10 motosiklette 25 model yılına ulaştı. CBR650R için katalogdaki 2023, TRK 502X için adventure sınıfındaki Suzuki V-Strom 650 2024 kullanıldı. Grup 1 görsel onayı bekleniyor. [Pilotlar ve kasa kaynakları](docs/v022-hasar-grup-1.md)
+
 ## v0.22 · Aşama 2.1
 
-Aşama 2 altyapısı beş pilotta fiziksel iPhone’da doğrulandı. Aşama 2.1 aynı beş çizimi kullanır. Efektler kaynak çizimdeki parça sınırlarına kırpılır. Kasa bazında sürtünme yönü ve kıvrım değişir. Ağır ayna katmanı kırık gövdeyi, ağır grenaj katmanı kırık kenarı ve açığa çıkan yüzeyi gösterir. Dar mobil ekranda motosiklet seçimi ayrı satıra yerleşir. 33 odaklı Node testi, üç Chromium ve üç WebKit denetimi geçti. 43 parça bölgesinde koyu fabrika renkleri, hasar şiddeti ve sınır kırpması ölçüldü. Aşama 2.1 fiziksel iPhone görsel onayı bekleniyor.
+Aşama 2 altyapısı beş pilotta fiziksel iPhone’da doğrulandı. Aşama 2.1 aynı beş çizimi kullanır. Efektler kaynak çizimdeki parça sınırlarına kırpılır. Kasa bazında sürtünme yönü ve kıvrım değişir. Ağır ayna katmanı kırık gövdeyi, ağır grenaj katmanı kırık kenarı ve açığa çıkan yüzeyi gösterir. Dar mobil ekranda motosiklet seçimi ayrı satıra yerleşir. 33 odaklı Node testi, üç Chromium ve üç WebKit denetimi geçti. 43 parça bölgesinde koyu fabrika renkleri, hasar şiddeti ve sınır kırpması ölçüldü. Aşama 2.1 görsel kaliteyi kullanıcı fiziksel iPhone’da onayladı.
 
 ## v0.22 · Aşama 2
 

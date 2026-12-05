@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { PARTS } from './damage.mjs?v=0.16.1';
-import { damageLayouts } from './damage-layouts.mjs?v=0.22-stage2.1';
-import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage2.1';
-import { renderSprite } from './sprite-display.mjs?v=0.22-stage2.1';
+import { damageLayouts, damageYearAliases, groupOnePilotKeys } from './damage-layouts.mjs?v=0.22-stage3-g1';
+import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage3-g1';
+import { renderSprite } from './sprite-display.mjs?v=0.22-stage3-g1';
 
 const byId = id => document.getElementById(id);
 function element(tag,text='') {
@@ -33,12 +33,26 @@ const views = ['Sağlam','Hafif','Orta','Ağır','Tamir sonrası'].map(label=>{
   grid.append(figure);
   return {canvas,missing,frame,label};
 });
-const modelOptions = Object.keys(damageLayouts).map(key=>{
-  const [id,year] = key.split(':');
-  const motorcycle = catalog.find(entry=>entry.id===id);
-  model.add(new Option(`${motorcycle.name} · ${year}`,key));
-  return {motorcycle,year:Number(year)};
-});
+const pilots = Object.keys(damageLayouts);
+const sharedYears = Object.keys(damageYearAliases);
+const previousPilots = pilots.filter(key=>!groupOnePilotKeys.includes(key));
+const modelOptions = new Map();
+for (const [label,keys] of [
+  ['Grup 1',groupOnePilotKeys],
+  ['Aşama 2.1',previousPilots],
+  ['Aynı kasadaki diğer yıllar',sharedYears],
+]) {
+  const group = element('optgroup');
+  group.label = label;
+  for (const key of keys) {
+    const [id,year] = key.split(':');
+    const motorcycle = catalog.find(entry=>entry.id===id);
+    group.append(new Option(`${motorcycle.name} · ${year}`,key));
+    modelOptions.set(key,{motorcycle,year:Number(year)});
+  }
+  model.append(group);
+}
+byId('coverage').textContent = `${modelOptions.size} desteklenen model yılı`;
 const toggles = types.map(([type,{label}])=>{
   const input = element('input');
   input.type = 'checkbox';
@@ -51,7 +65,7 @@ const toggles = types.map(([type,{label}])=>{
 let repaired = new Set();
 
 function currentBike() {
-  const {motorcycle,year} = modelOptions[model.selectedIndex];
+  const {motorcycle,year} = modelOptions.get(model.value);
   const color = paintOptions(motorcycle,year)[paint.selectedIndex];
   return {name:motorcycle.name,year,color:color.hex,colorName:color.name};
 }
@@ -60,9 +74,13 @@ function render() {
   const bike = currentBike();
   const enabled = toggles.filter(({input})=>input.checked && !input.disabled).map(({type})=>type);
   const pending = enabled.filter(type=>!repaired.has(repairKey(type)));
-  for (const [index,{canvas,missing,label}] of views.entries()) {
+  for (const [index,view] of views.entries()) {
+    const {canvas,missing,label} = view;
     const visible = index===4 ? pending : index===0 ? [] : enabled;
     const layers = visible.map(type=>({type,severity:index===4 ? 3 : index}));
+    const key = JSON.stringify([bike,layers]);
+    if (view.key===key && !canvas.hidden) continue;
+    view.key = key;
     canvas.setAttribute('aria-label',[bike.name,label,...visible.map(type=>visualDamageTypes[type].label)].join(' · '));
     renderSprite(canvas,missing,bike,undefined,{layers});
   }
@@ -80,7 +98,7 @@ function render() {
 }
 
 function selectModel() {
-  const {motorcycle,year} = modelOptions[model.selectedIndex];
+  const {motorcycle,year} = modelOptions.get(model.value);
   paint.replaceChildren(...paintOptions(motorcycle,year).map(({name,hex})=>new Option(name,hex)));
   const layout = damageLayout(currentBike());
   repaired = new Set();
@@ -92,7 +110,7 @@ function selectModel() {
   }
   const note = byId('model-note');
   note.hidden = Boolean(layout.tankDent);
-  note.textContent = 'PCX’in deposu taban altında kalır. Bu çizimde depo hasarı görünmez.';
+  note.textContent = 'Depo gövdenin altında kaldığı için bu çizimde depo hasarı görünmez.';
   render();
 }
 
