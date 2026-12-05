@@ -14,4 +14,4 @@ Katman çizimi hem açık model-yıl eşleştirmesini hem de yüklenen çizimin 
 
 34 odaklı Node testi, üç Chromium ve üç WebKit denetimi geçti. Mobil karşılaştırma üç ekran boyutunda çalıştı. Koyu fabrika renginde 86 parça bölgesi, parça bazında tamir ve MT-25 2021’in normal garaj tamiri doğrulandı. Kalıcı iPhone sitesi 37. sürümde.
 
-Grup 1 fiziksel iPhone görsel onayı bekleniyor. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)
+Grup 1 görselleri fiziksel iPhone’da kullanıcı tarafından onaylandı. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)

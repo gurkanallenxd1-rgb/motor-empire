@@ -26,12 +26,12 @@ import {
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
 } from './game.mjs?v=0.21.1-release-split';
-import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g1';
+import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g2';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { visualDamageDescription } from './visual-damage.mjs?v=0.22-stage3-g1';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-stage3-g1';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22-stage3-g2';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-stage3-g2';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';
@@ -469,7 +469,8 @@ function garageCard(bike, slot) {
   if (bike.garageInspection) card.append(reportCard(bike.garageInspection));
   if (bike.lastRepair) card.append(repairComparison(bike.lastRepair,`Tamir sonucu · Gün ${bike.lastRepair.day}`));
   if (bike.stage === 'unchecked') {
-    if (historicalIssues(bike).length) card.append(issueDetails(bike,{active:false}));
+    const visible = visibleDamageBike(bike);
+    if (historicalIssues(visible).length) card.append(issueDetails(visible,{active:false}));
     card.append(actionButton(`Ekspertiz · ${money(INSPECTION_FEE)}`, 'inspect', bike.id, state.cash < INSPECTION_FEE));
     if (workshopRate(activeBranch(),'internalInspection')) card.append(actionButton('Şirket içi ekspertiz','internal-inspect',bike.id));
   } else if (bike.stage === 'inspected') {
@@ -549,7 +550,7 @@ function bikeSpecs(bike) {
 function openBike(bike,from3d=false) {
   const model = modelOf(bike);
   const currentDamage = visualDamageDescription(bike);
-  const beforeRepair = {...bike,faults:bike.lastRepair?.fixed ?? []};
+  const beforeRepair = {...bike,disclosure:undefined,faults:bike.lastRepair?.fixed ?? []};
   // The completed report supplies the old faults; the matching repair records retain their impact codes.
   beforeRepair.damageRecords = bike.damageRecords?.filter(record=>record.codes.some(code=>beforeRepair.faults.includes(code)))
     .map(record=>({...record,method:undefined}));
@@ -789,8 +790,8 @@ function openListing(id) {
   byId('listing-class').textContent = listingClass(previous);
   byId('listing-spec').textContent = `${bikeSpecs(previous)} · ${provinceName(listing.province)}`;
   byId('listing-error').hidden = true;
-  byId('listing-image').setAttribute('aria-label',listing.name);
-  renderSprite(byId('listing-image'),byId('listing-image-missing'),listing,byId('listing-representative'));
+  byId('listing-image').setAttribute('aria-label',[listing.name,visualDamageDescription(listing)].filter(Boolean).join(' · '));
+  renderSprite(byId('listing-image'),byId('listing-image-missing'),listing,byId('listing-representative'),{damage:true});
   const analysis = purchaseAnalysis(listing,isActive(listing.seller) ? listing.seller : undefined,branchProvince(activeBranch()),state.economy);
   const payable = listing.price + analysis.delivery.fee;
   byId('listing-prices').replaceChildren(

@@ -1,6 +1,7 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { activeIssues, PARTS } from './damage.mjs?v=0.16.1';
-import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.22-stage3-g1';
+import { visibleListing } from './risk.mjs?v=0.20';
+import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.22-stage3-g2';
 
 export const visualDamageTypes = {
   tankScratch: {label:'Depo çizikleri', fault:'grenaj', render:'paint'},
@@ -21,14 +22,23 @@ export function damageLayout(bike) {
   return damageLayouts[damageYearAliases[key] ?? key];
 }
 
+export function visibleDamageBike(bike) {
+  if (!bike.disclosure) return bike;
+  const report = bike.garageInspection;
+  return visibleListing(report?.result
+    ? {...bike,inspections:[...(bike.inspections ?? []),report]}
+    : bike);
+}
+
 export function damageLayers(bike) {
   const layout = damageLayout(bike);
   if (!layout) return [];
-  const faults = activeIssues(bike);
+  const visible = visibleDamageBike(bike);
+  const faults = activeIssues(visible);
   return Object.entries(visualDamageTypes).flatMap(([type,{fault}])=>{
     if (!layout[type] || !faults.includes(fault)) return [];
     // Existing incident codes can describe a harder impact than the individual part.
-    const incidents = (bike.damageRecords ?? []).filter(record=>record.codes.includes(fault) && !record.method);
+    const incidents = (visible.damageRecords ?? []).filter(record=>record.codes.includes(fault) && !record.method);
     const severity = Math.max(severityByGrade[PARTS[fault].grade],
       ...incidents.flatMap(record=>record.codes.map(code=>severityByGrade[PARTS[code]?.grade] ?? 0)));
     return type==='fairingCrack' && severity===1 ? [] : [{type,severity}];

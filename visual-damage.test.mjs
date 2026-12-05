@@ -24,7 +24,7 @@ test('pilot part layouts point to existing catalogue years and their displayed s
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
   }
-  assert.equal(Object.keys(damageLayouts).length,10);
+  assert.equal(Object.keys(damageLayouts).length,20);
   assert.deepEqual([...classes].sort(),['adventure','naked','scooter','sport']);
   let years = 0, colors = 0;
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
@@ -64,8 +64,18 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
     'kawasaki-z900':[2025],
     'yamaha-tmax560':[2022,2023,2024],
     'suzuki-vstrom650':[2017,2018,2019,2020,2021,2022,2023,2024],
+    'yamaha-mt09':[2024,2025],
+    'yamaha-r1':[2020,2021,2022,2023,2024],
+    'honda-cbr250r':[2014,2015,2016],
+    'honda-forza250':[2023,2024,2025],
+    'honda-cb650r':[2021,2022,2023],
+    'kawasaki-ninja-h2':[2019,2020,2021,2022,2023,2024],
+    'bmw-s1000rr':[2023,2024],
+    'ktm-duke250':[2022,2023],
+    'bajaj-pulsar-ns200':[2024,2025],
+    'cfmoto-450sr':[2024,2025],
   };
-  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,25);
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,55);
   for (const [id,years] of Object.entries(expected)) {
     const model = catalog.find(entry=>entry.id===id);
     for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {
@@ -85,4 +95,18 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
   const bike={name:'Yamaha MT-25',year:2024,faults:['ayna']};
   assert.doesNotThrow(()=>drawVisualDamage(null,{base:'2d-pilot/yamaha-mt25-2025.webp'},bike));
   assert.doesNotThrow(()=>drawVisualDamage(null,{base:damageLayout(bike).base},{...bike,year:2019}));
+});
+
+test('visual layers reveal only disclosed or verified faults and incident severity', () => {
+  const bike={name:'Yamaha MT-09',year:2025,condition:65,faults:['ayna','sinyal','saseIslem'],
+    disclosure:{condition:88,hidden:['ayna','saseIslem']},
+    damageRecords:[{codes:['sinyal','saseIslem']}]};
+  assert.deepEqual(damageLayers(bike),[{type:'signal',severity:1}]);
+  const body={checked:true,codes:['ayna']};
+  const frame={checked:true,codes:['saseIslem']};
+  const inspected={...bike,inspections:[{result:[body,{...frame,checked:false}]}]};
+  assert.deepEqual(damageLayers(inspected),[{type:'mirror',severity:1},{type:'signal',severity:1}]);
+  assert.deepEqual(damageLayers({...bike,garageInspection:{package:'full',result:[body,frame]}}),
+    [{type:'mirror',severity:1},{type:'signal',severity:3}]);
+  assert.deepEqual(bike.disclosure.hidden,['ayna','saseIslem']);
 });

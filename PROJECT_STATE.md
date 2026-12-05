@@ -1,8 +1,12 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 3 Grup 2
+
+Grup 1 fiziksel iPhone’da görsel olarak onaylandı. Grup 2 ile 20 motosiklet ve 55 model yılı desteklenir. 464 model yılı açık, kapsam %10,60. Grup 2 görsel onayı bekleniyor. [Pilotlar, kasa eşleştirmeleri ve doğrulama](docs/v022-hasar-grup-2.md)
+
 ## v0.22 · Aşama 3 Grup 1
 
-Aşama 2.1 görsel kalite onayı fiziksel iPhone’da verildi. Grup 1 ile görsel hasar 10 motosiklette 25 model yılına ulaştı. CBR650R için katalogdaki 2023, TRK 502X için adventure sınıfındaki Suzuki V-Strom 650 2024 kullanıldı. Grup 1 görsel onayı bekleniyor. [Pilotlar ve kasa kaynakları](docs/v022-hasar-grup-1.md)
+Aşama 2.1 görsel kalite onayı fiziksel iPhone’da verildi. Grup 1 ile görsel hasar 10 motosiklette 25 model yılına ulaştı. CBR650R için katalogdaki 2023, TRK 502X için adventure sınıfındaki Suzuki V-Strom 650 2024 kullanıldı. Grup 1 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve kasa kaynakları](docs/v022-hasar-grup-1.md)
 
 ## v0.22 · Aşama 2.1
 

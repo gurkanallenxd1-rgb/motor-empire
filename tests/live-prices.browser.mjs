@@ -2619,9 +2619,9 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
 });
 
 test('v0.22 damage comparison renders all pilots, zoom and individual repairs on mobile',async t=>{
-  const pilots = ['ktm-super-duke1390:2024','yamaha-r25:2024','yamaha-mt07:2025',
-    'honda-pcx125:2025','bmw-r1300gs:2024','yamaha-mt25:2024','honda-cbr650r:2023',
-    'kawasaki-z900:2025','yamaha-tmax560:2024','suzuki-vstrom650:2024'];
+  const pilots = ['yamaha-mt09:2024','yamaha-r1:2024','honda-cbr250r:2014','honda-forza250:2023',
+    'honda-cb650r:2023','kawasaki-ninja-h2:2024','bmw-s1000rr:2024','ktm-duke250:2023',
+    'bajaj-pulsar-ns200:2024','cfmoto-450sr:2024'];
   for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     const {page} = await open(t,width,height,initial());
     await page.goto('https://motor.test/damage-preview.html');
@@ -2639,8 +2639,8 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         return hash>>>0;
       }));
     }
-    assert.equal(await page.locator('#model option').count(),25);
-    const reviewed = width===390 ? [...pilots,'yamaha-mt25:2020'] : [pilots[5],pilots[9]];
+    assert.equal(await page.locator('#model option').count(),55);
+    const reviewed = width===390 ? [...pilots,'yamaha-mt25:2020','ktm-super-duke1390:2024'] : [pilots[0],pilots[9]];
     for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);
       const [clean,light,medium,heavy,repaired] = await pixels();
@@ -2693,13 +2693,33 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
   }
 });
 
-test('v0.22 damage garage shows active layers and a clean current image after repair',async t=>{
+test('v0.22 damage garage hides undisclosed faults until inspection and restores the clean image after repair',async t=>{
   const seed = garageFixture(0,1);
   const bike = seed.branches[0].garage[0];
-  Object.assign(bike,{name:'Yamaha MT-25',year:2021,stage:'inspected',faults:['depo','ayna','sinyal']});
+  Object.assign(bike,{name:'Yamaha MT-09',year:2025,stage:'unchecked',condition:75,
+    faults:['depo','ayna','manet'],damageHistory:['depo','ayna','manet'],
+    disclosure:{condition:95,hidden:['depo','ayna','manet']}});
   const ui = await open(t,390,844,seed);
   await ui.tap('.bottom-nav [data-page=garage]');
-  await ui.page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();
+  const inspectionCanvas=ui.page.locator('.inspection-media canvas').first();
+  const detail=ui.page.locator('#detail-image');
+  const close=ui.page.getByRole('button',{name:'Yakın planı kapat'});
+  const openDetail=ui.page.getByRole('button',{name:'Motosiklet detayı',exact:true});
+  const image=async locator=>{
+    await locator.waitFor();
+    return locator.evaluate(canvas=>canvas.toDataURL());
+  };
+  const beforeInspection=await image(inspectionCanvas);
+  await openDetail.tap();
+  assert.equal(await image(detail),beforeInspection);
+  assert.equal(await detail.getAttribute('aria-label'),bike.name);
+  assert.equal(await ui.page.locator('#detail-reference').isVisible(),false);
+  await close.tap();
+  await ui.page.locator('[data-action=inspect]').first().tap();
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].stage==='inspected');
+  const afterInspection=await image(inspectionCanvas);
+  assert.notEqual(afterInspection,beforeInspection);
+  await openDetail.tap();
   async function comparison() {
     await ui.page.locator('#detail-image').waitFor();
     await ui.page.locator('#detail-reference-image').waitFor();
@@ -2707,7 +2727,8 @@ test('v0.22 damage garage shows active layers and a clean current image after re
       .evaluateAll(nodes=>nodes.map(node=>node.toDataURL()));
   }
   const [clean,damaged] = await comparison();
-  assert.notEqual(damaged,clean);
+  assert.equal(clean,beforeInspection);
+  assert.equal(damaged,afterInspection);
   await ui.page.getByRole('button',{name:'Yakın planı kapat'}).tap();
   await ui.page.locator('[data-action=repair]').first().tap();
   await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].stage==='repairing');
@@ -2719,13 +2740,13 @@ test('v0.22 damage garage shows active layers and a clean current image after re
   assert.equal(previous,damaged);
 });
 
-test('v0.22 damage effects stay on their components and change with severity on dark factory paint',async t=>{
+test('v0.22 damage effects stay on their components and change with severity on dark and light factory paint',async t=>{
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
     const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {damageLayouts} = await import('/damage-layouts.mjs?v=0.22-stage3-g1');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g1');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g1');
+    const {damageLayouts,groupTwoPilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g2');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g2');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g2');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2738,47 +2759,74 @@ test('v0.22 damage effects stay on their components and change with severity on 
     for (const [key,{base,character,...parts}] of Object.entries(damageLayouts)) {
       const [id,year]=key.split(':');
       const model=catalog.find(item=>item.id===id);
-      const paint=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b))[0];
-      const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name};
-      const sprite=await loadSprite(bike);
-      ctx.clearRect(0,0,640,480);
-      ctx.drawImage(sprite.image,0,0);
-      const original=ctx.getImageData(0,0,640,480);
-      for (const [type,region] of Object.entries(parts)) {
-        const boundary=new Path2D(region[5]);
-        const counts=[];
-        let leaks=0;
-        let removed=0;
-        for (const severity of [1,2,3]) {
-          ctx.putImageData(original,0,0);
-          drawVisualDamage(ctx,sprite.source,bike,[{type,severity}]);
-          const {data}=ctx.getImageData(0,0,640,480);
-          let changed=0;
-          for (let i=0;i<data.length;i+=4) {
-            if (data[i]===original.data[i] && data[i+1]===original.data[i+1] &&
-                data[i+2]===original.data[i+2] && data[i+3]===original.data[i+3]) continue;
-            const x=(i/4)%640;
-            const y=Math.floor(i/4/640);
-            // Include the one-pixel antialiasing fringe of the clipped path.
-            const nearBoundary=[-.5,.5,1.5].some(dx=>[-.5,.5,1.5].some(dy=>ctx.isPointInPath(boundary,x+dx,y+dy)));
-            if (!nearBoundary || data[i+3]>original.data[i+3]) leaks++;
-            if (severity===3 && original.data[i+3]>240 && data[i+3]<20) removed++;
-            if (Math.abs(data[i]-original.data[i])+Math.abs(data[i+1]-original.data[i+1])+
-                Math.abs(data[i+2]-original.data[i+2])>65) changed++;
+      const palette=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b));
+      const paints=groupTwoPilotKeys.includes(key) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
+      for (const paint of paints) {
+        const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name};
+        const sprite=await loadSprite(bike);
+        ctx.clearRect(0,0,640,480);
+        ctx.drawImage(sprite.image,0,0);
+        const original=ctx.getImageData(0,0,640,480);
+        for (const [type,region] of Object.entries(parts)) {
+          const boundary=new Path2D(region[5]);
+          const counts=[];
+          let leaks=0;
+          let removed=0;
+          for (const severity of [1,2,3]) {
+            ctx.putImageData(original,0,0);
+            drawVisualDamage(ctx,sprite.source,bike,[{type,severity}]);
+            const {data}=ctx.getImageData(0,0,640,480);
+            let changed=0;
+            for (let i=0;i<data.length;i+=4) {
+              if (data[i]===original.data[i] && data[i+1]===original.data[i+1] &&
+                  data[i+2]===original.data[i+2] && data[i+3]===original.data[i+3]) continue;
+              const x=(i/4)%640;
+              const y=Math.floor(i/4/640);
+              // Include the one-pixel antialiasing fringe of the clipped path.
+              const nearBoundary=[-.5,.5,1.5].some(dx=>[-.5,.5,1.5].some(dy=>ctx.isPointInPath(boundary,x+dx,y+dy)));
+              if (!nearBoundary || data[i+3]>original.data[i+3]) leaks++;
+              if (severity===3 && original.data[i+3]>240 && data[i+3]<20) removed++;
+              if (Math.abs(data[i]-original.data[i])+Math.abs(data[i+1]-original.data[i+1])+
+                  Math.abs(data[i+2]-original.data[i+2])>65) changed++;
+            }
+            counts.push(changed);
           }
-          counts.push(changed);
+          checks.push({key,type,counts,leaks,removed,paint:paint.name});
         }
-        checks.push({key,type,counts,leaks,removed});
       }
     }
     return checks;
   });
-  assert.equal(results.length,86);
-  for (const {key,type,counts,leaks,removed} of results) {
-    const label=key+'/'+type;
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,172);
+  for (const {key,type,counts,leaks,removed,paint} of results) {
+    const label=key+'/'+type+'/'+paint;
     assert.equal(leaks,0,label);
     assert.ok(counts.every(count=>count>=5),label+' '+counts);
     assert.ok(counts[2]>counts[0],label+' '+counts);
     if (type==='mirror') assert.ok(removed>30,label);
   }
+});
+
+
+test('v0.22 damage listing reveals a hidden visual fault only after the checked report is ready',async t=>{
+  const seed=initial();
+  const listing={...fixture,name:'Honda CBR250R',year:2015,faults:['ayna'],damageHistory:['ayna'],
+    disclosure:{condition:95,hidden:['ayna']}};
+  seed.listings=[listing];
+  const ui=await open(t,390,844,seed);
+  await ui.market();
+  await ui.row();
+  const image=ui.page.locator('#listing-image');
+  async function pixels() {
+    await image.waitFor();
+    return image.evaluate(canvas=>canvas.toDataURL());
+  }
+  const undisclosed=await pixels();
+  assert.equal(await image.getAttribute('aria-label'),listing.name);
+  await ui.tap('[data-action=pre-inspect][data-index=basic]');
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).listings[0].inspections?.length);
+  assert.equal(await pixels(),undisclosed);
+  await ui.jump(2*HOUR_MS);
+  await ui.page.waitForFunction(()=>document.querySelector('#listing-image').getAttribute('aria-label').includes('Kırık ayna'));
+  assert.notEqual(await pixels(),undisclosed);
 });

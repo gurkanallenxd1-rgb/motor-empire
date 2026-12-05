@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Aşama 3 Grup 2
+
+- On yeni kasa ve ortak model yıllarıyla 20 motosiklette 55 katalog yılına görsel hasar desteği sağlandı. Gizli hasar katmanları mevcut ekspertiz bulguları doğrulanınca görünür. [Grup 2](docs/v022-hasar-grup-2.md)
+
 ## v0.22 · Aşama 3 Grup 1
 
 - Hasar sistemi beş farklı kasaya genişletildi. Doğrulanmış aynı kasa yıllarıyla kapsam 25 model yılına çıktı. Ayna çatlağı yansıması azaltıldı ve ağır hasarın görünümü belirginleştirildi. [Grup 1](docs/v022-hasar-grup-1.md)

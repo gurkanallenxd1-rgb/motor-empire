@@ -1,4 +1,4 @@
-import { drawVisualDamage } from './visual-damage.mjs?v=0.22-stage3-g1';
+import { drawVisualDamage } from './visual-damage.mjs?v=0.22-stage3-g2';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
