@@ -111,6 +111,16 @@ test('the new body drawings preserve every previously approved mapping and cover
     ['royal-enfield-classic350',2023,2021],
     ['royal-enfield-classic350',2024,2024],
   ];
+  const group25 = [
+    ['yamaha-ybr125',2010,2012],
+    ['tvs-apache-rtr160',2017,2016],
+    ['tvs-apache-rtr160',2018,2016],
+    ['tvs-apache-rtr160',2019,2016],
+    ['tvs-apache-rtr160',2021,2020],
+    ['yamaha-delight125',2019,2018],
+    ['yamaha-delight125',2020,2018],
+    ['bajaj-dominar400',2022,2023],
+  ];
   const group24 = [
     ...[2018,2019,2023,2024].map(year=>['suzuki-vstrom650',year,2017]),
     ...[2022,2023,2024].map(year=>['aprilia-rs125',year,2021]),
@@ -133,7 +143,7 @@ test('the new body drawings preserve every previously approved mapping and cover
     ['suzuki-hayabusa',2021,2024],
     ['royal-enfield-himalayan450',2025,2024],
   ];
-  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15,...group16,...group16Baseline,...group17,...group22,...group23,...group24]) {
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15,...group16,...group16Baseline,...group17,...group22,...group23,...group24,...group25]) {
     const stem = `2d-pilot/${id}-${sourceYear}`;
     assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
   }
@@ -141,6 +151,7 @@ test('the new body drawings preserve every previously approved mapping and cover
     ['ktm-duke890',[2023]],
     ['ktm-duke990',[2025]],
     ['ktm-rc125',[2021]],
+    ['mondial-drift-l',[2017,2018]],
     ['mondial-uag125',[2016,2017,2018,2019,2020,2021,2022]],
     ['rks-arome125',[2022,2024,2025]],
     ['rks-freccia150',[2023,2025]],
@@ -149,7 +160,7 @@ test('the new body drawings preserve every previously approved mapping and cover
     for (const year of years) assert.equal(displayPilotSpriteFor(id,year),null,`${id} ${year}`);
   }
   assert.equal(catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
-    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,490);
+    displayPilotSpriteFor(model.id,model.firstYear+index))).filter(Boolean).length,498);
 });
 
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{

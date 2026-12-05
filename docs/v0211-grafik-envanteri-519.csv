@@ -20,7 +20,7 @@ bajaj-pulsar-ns200,Bajaj Pulsar NS 200,2023,pilot,2d-pilot/bajaj-pulsar-ns200-20
 bajaj-pulsar-ns200,Bajaj Pulsar NS 200,2024,pilot,2d-pilot/bajaj-pulsar-ns200-2024.webp,2d-pilot/bajaj-pulsar-ns200-2024-mask.webp,,2024,legacy:models/bajaj-pulsar-ns200.webp,640,480,116504,11784,0,"Grup 19 · Depo, yan kapak ve ön çamurluk boya maskesi genişletildi."
 bajaj-pulsar-ns200,Bajaj Pulsar NS 200,2025,pilot,2d-pilot/bajaj-pulsar-ns200-2024.webp,2d-pilot/bajaj-pulsar-ns200-2024-mask.webp,,2024,legacy:models/bajaj-pulsar-ns200.webp,640,480,116504,11784,0,"Grup 19 · Depo, yan kapak ve ön çamurluk boya maskesi genişletildi."
 yamaha-ybr125,Yamaha YBR 125,2009,pilot,2d-pilot/yamaha-ybr125-2009.webp,2d-pilot/yamaha-ybr125-2009-mask.webp,,2009,legacy:models/yamaha-ybr125.webp,640,480,80118,15857,37,
-yamaha-ybr125,Yamaha YBR 125,2010,legacy,models/yamaha-ybr125.webp,model-masks/yamaha-ybr125.webp,,,,480,400,52434,4903,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+yamaha-ybr125,Yamaha YBR 125,2010,pilot,2d-pilot/yamaha-ybr125-2012.webp,2d-pilot/yamaha-ybr125-2012-mask.webp,,2012,legacy:models/yamaha-ybr125.webp,640,480,74210,22765,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
 yamaha-ybr125,Yamaha YBR 125,2011,pilot,2d-pilot/yamaha-ybr125-2012.webp,2d-pilot/yamaha-ybr125-2012-mask.webp,,2012,legacy:models/yamaha-ybr125.webp,640,480,74210,22765,0,
 yamaha-ybr125,Yamaha YBR 125,2012,pilot,2d-pilot/yamaha-ybr125-2012.webp,2d-pilot/yamaha-ybr125-2012-mask.webp,,2012,legacy:models/yamaha-ybr125.webp,640,480,74210,22765,0,
 yamaha-ybr125,Yamaha YBR 125,2013,pilot,2d-pilot/yamaha-ybr125-2012.webp,2d-pilot/yamaha-ybr125-2012-mask.webp,,2012,legacy:models/yamaha-ybr125.webp,640,480,74210,22765,0,
@@ -43,17 +43,17 @@ suzuki-gn125,Suzuki GN 125,2016,pilot,2d-pilot/suzuki-gn125-2005.webp,2d-pilot/s
 suzuki-gn125,Suzuki GN 125,2017,pilot,2d-pilot/suzuki-gn125-2005.webp,2d-pilot/suzuki-gn125-2005-mask.webp,,2005,legacy:models/suzuki-gn125.webp,640,480,79030,9503,9,
 suzuki-gn125,Suzuki GN 125,2018,pilot,2d-pilot/suzuki-gn125-2005.webp,2d-pilot/suzuki-gn125-2005-mask.webp,,2005,legacy:models/suzuki-gn125.webp,640,480,79030,9503,9,
 tvs-apache-rtr160,TVS Apache RTR 160,2016,pilot,2d-pilot/tvs-apache-rtr160-2016.webp,2d-pilot/tvs-apache-rtr160-2016-mask.webp,,2016,legacy:models/tvs-apache-rtr160.webp,640,480,75642,15470,51,
-tvs-apache-rtr160,TVS Apache RTR 160,2017,legacy,models/tvs-apache-rtr160.webp,model-masks/tvs-apache-rtr160.webp,,,,480,400,50148,4511,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-tvs-apache-rtr160,TVS Apache RTR 160,2018,legacy,models/tvs-apache-rtr160.webp,model-masks/tvs-apache-rtr160.webp,,,,480,400,50148,4511,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-tvs-apache-rtr160,TVS Apache RTR 160,2019,legacy,models/tvs-apache-rtr160.webp,model-masks/tvs-apache-rtr160.webp,,,,480,400,50148,4511,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+tvs-apache-rtr160,TVS Apache RTR 160,2017,pilot,2d-pilot/tvs-apache-rtr160-2016.webp,2d-pilot/tvs-apache-rtr160-2016-mask.webp,,2016,legacy:models/tvs-apache-rtr160.webp,640,480,75642,15470,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
+tvs-apache-rtr160,TVS Apache RTR 160,2018,pilot,2d-pilot/tvs-apache-rtr160-2016.webp,2d-pilot/tvs-apache-rtr160-2016-mask.webp,,2016,legacy:models/tvs-apache-rtr160.webp,640,480,75642,15470,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
+tvs-apache-rtr160,TVS Apache RTR 160,2019,pilot,2d-pilot/tvs-apache-rtr160-2016.webp,2d-pilot/tvs-apache-rtr160-2016-mask.webp,,2016,legacy:models/tvs-apache-rtr160.webp,640,480,75642,15470,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
 tvs-apache-rtr160,TVS Apache RTR 160,2020,pilot,2d-pilot/tvs-apache-rtr160-2020.webp,2d-pilot/tvs-apache-rtr160-2020-mask.webp,,2020,legacy:models/tvs-apache-rtr160.webp,640,480,76872,16324,0,
-tvs-apache-rtr160,TVS Apache RTR 160,2021,legacy,models/tvs-apache-rtr160.webp,model-masks/tvs-apache-rtr160.webp,,,,480,400,50148,4511,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+tvs-apache-rtr160,TVS Apache RTR 160,2021,pilot,2d-pilot/tvs-apache-rtr160-2020.webp,2d-pilot/tvs-apache-rtr160-2020-mask.webp,,2020,legacy:models/tvs-apache-rtr160.webp,640,480,76872,16324,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
 tvs-apache-rtr160,TVS Apache RTR 160,2022,pilot,2d-pilot/tvs-apache-rtr160-2022.webp,2d-pilot/tvs-apache-rtr160-2022-mask.webp,,2022,legacy:models/tvs-apache-rtr160.webp,640,480,79306,21825,0,
 tvs-apache-rtr160,TVS Apache RTR 160,2023,pilot,2d-pilot/tvs-apache-rtr160-2022.webp,2d-pilot/tvs-apache-rtr160-2022-mask.webp,,2022,legacy:models/tvs-apache-rtr160.webp,640,480,79306,21825,0,
 tvs-apache-rtr160,TVS Apache RTR 160,2024,pilot,2d-pilot/tvs-apache-rtr160-2022.webp,2d-pilot/tvs-apache-rtr160-2022-mask.webp,,2022,legacy:models/tvs-apache-rtr160.webp,640,480,79306,21825,0,
 mondial-drift-l,Mondial Drift L,2016,pilot,2d-pilot/mondial-drift-l-2016.webp,2d-pilot/mondial-drift-l-2016-mask.webp,,2016,legacy:models/mondial-drift-l.webp,640,480,64900,8835,0,
-mondial-drift-l,Mondial Drift L,2017,legacy,models/mondial-drift-l.webp,model-masks/mondial-drift-l.webp,,,,480,400,58212,4573,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-drift-l,Mondial Drift L,2018,legacy,models/mondial-drift-l.webp,model-masks/mondial-drift-l.webp,,,,480,400,58212,4573,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+mondial-drift-l,Mondial Drift L,2017,legacy,models/mondial-drift-l.webp,model-masks/mondial-drift-l.webp,,,,480,400,58212,4573,0,Kasa şüphesi · Grup 25. Dönem belgesi 125 MH Drift’i gösteriyor. Drift L model yılı doğrulanamadı.
+mondial-drift-l,Mondial Drift L,2018,legacy,models/mondial-drift-l.webp,model-masks/mondial-drift-l.webp,,,,480,400,58212,4573,0,Kasa şüphesi · Grup 25. Dönem belgesi 125 MH Drift’i gösteriyor. Drift L model yılı doğrulanamadı.
 mondial-drift-l,Mondial Drift L,2019,pilot,2d-pilot/mondial-drift-l-2020.webp,2d-pilot/mondial-drift-l-2020-mask.webp,,2020,legacy:models/mondial-drift-l.webp,640,480,74890,13747,0,
 mondial-drift-l,Mondial Drift L,2020,pilot,2d-pilot/mondial-drift-l-2020.webp,2d-pilot/mondial-drift-l-2020-mask.webp,,2020,legacy:models/mondial-drift-l.webp,640,480,74890,13747,0,
 mondial-drift-l,Mondial Drift L,2021,pilot,2d-pilot/mondial-drift-l-2020.webp,2d-pilot/mondial-drift-l-2020-mask.webp,,2020,legacy:models/mondial-drift-l.webp,640,480,74890,13747,0,
@@ -67,8 +67,8 @@ honda-cbr125r,Honda CBR 125R,2015,pilot,2d-pilot/honda-cbr125r-2011.webp,2d-pilo
 honda-cbr125r,Honda CBR 125R,2016,pilot,2d-pilot/honda-cbr125r-2011.webp,2d-pilot/honda-cbr125r-2011-mask.webp,,2011,legacy:models/honda-cbr125r.webp,640,480,88440,40183,111,
 honda-cbr125r,Honda CBR 125R,2017,pilot,2d-pilot/honda-cbr125r-2011.webp,2d-pilot/honda-cbr125r-2011-mask.webp,,2011,legacy:models/honda-cbr125r.webp,640,480,88440,40183,111,
 yamaha-delight125,Yamaha Delight 125,2018,pilot,2d-pilot/yamaha-delight125-2018.webp,2d-pilot/yamaha-delight125-2018-mask.webp,,2018,legacy:models/yamaha-delight125.webp,640,480,60772,21473,79,
-yamaha-delight125,Yamaha Delight 125,2019,legacy,models/yamaha-delight125.webp,model-masks/yamaha-delight125.webp,,,,480,400,37620,8073,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-yamaha-delight125,Yamaha Delight 125,2020,legacy,models/yamaha-delight125.webp,model-masks/yamaha-delight125.webp,,,,480,400,37620,8073,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+yamaha-delight125,Yamaha Delight 125,2019,pilot,2d-pilot/yamaha-delight125-2018.webp,2d-pilot/yamaha-delight125-2018-mask.webp,,2018,legacy:models/yamaha-delight125.webp,640,480,60772,21473,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
+yamaha-delight125,Yamaha Delight 125,2020,pilot,2d-pilot/yamaha-delight125-2018.webp,2d-pilot/yamaha-delight125-2018-mask.webp,,2018,legacy:models/yamaha-delight125.webp,640,480,60772,21473,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
 yamaha-delight125,Yamaha Delight 125,2021,pilot,2d-pilot/yamaha-delight125-2021.webp,2d-pilot/yamaha-delight125-2021-mask.webp,,2021,legacy:models/yamaha-delight125.webp,640,480,57484,34018,0,
 yamaha-delight125,Yamaha Delight 125,2022,pilot,2d-pilot/yamaha-delight125-2021.webp,2d-pilot/yamaha-delight125-2021-mask.webp,,2021,legacy:models/yamaha-delight125.webp,640,480,57484,34018,0,
 yamaha-delight125,Yamaha Delight 125,2023,pilot,2d-pilot/yamaha-delight125-2021.webp,2d-pilot/yamaha-delight125-2021-mask.webp,,2021,legacy:models/yamaha-delight125.webp,640,480,57484,34018,0,
@@ -155,7 +155,7 @@ ktm-duke390,KTM Duke 390,2023,pilot,2d-pilot/ktm-duke390-2023.webp,2d-pilot/ktm-
 bajaj-dominar400,Bajaj Dominar 400,2019,pilot,2d-pilot/bajaj-dominar400-2019.webp,2d-pilot/bajaj-dominar400-2019-mask.webp,,2019,legacy:models/bajaj-dominar400.webp,640,480,63046,9955,0,
 bajaj-dominar400,Bajaj Dominar 400,2020,pilot,2d-pilot/bajaj-dominar400-2019.webp,2d-pilot/bajaj-dominar400-2019-mask.webp,,2019,legacy:models/bajaj-dominar400.webp,640,480,63046,9955,0,
 bajaj-dominar400,Bajaj Dominar 400,2021,pilot,2d-pilot/bajaj-dominar400-2019.webp,2d-pilot/bajaj-dominar400-2019-mask.webp,,2019,legacy:models/bajaj-dominar400.webp,640,480,63046,9955,0,
-bajaj-dominar400,Bajaj Dominar 400,2022,legacy,models/bajaj-dominar400.webp,model-masks/bajaj-dominar400.webp,,,,480,400,52078,5392,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+bajaj-dominar400,Bajaj Dominar 400,2022,pilot,2d-pilot/bajaj-dominar400-2023.webp,2d-pilot/bajaj-dominar400-2023-mask.webp,,2023,legacy:models/bajaj-dominar400.webp,640,480,76926,9802,0,Grup 25 · Üretici belgesine göre mevcut kasa çizimi.
 bajaj-dominar400,Bajaj Dominar 400,2023,pilot,2d-pilot/bajaj-dominar400-2023.webp,2d-pilot/bajaj-dominar400-2023-mask.webp,,2023,legacy:models/bajaj-dominar400.webp,640,480,76926,9802,0,
 bajaj-dominar400,Bajaj Dominar 400,2024,pilot,2d-pilot/bajaj-dominar400-2023.webp,2d-pilot/bajaj-dominar400-2023-mask.webp,,2023,legacy:models/bajaj-dominar400.webp,640,480,76926,9802,0,
 bajaj-dominar400,Bajaj Dominar 400,2025,pilot,2d-pilot/bajaj-dominar400-2023.webp,2d-pilot/bajaj-dominar400-2023-mask.webp,,2023,legacy:models/bajaj-dominar400.webp,640,480,76926,9802,0,

@@ -217,6 +217,11 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['suzuki-gsxr600',2012,2017,2011],
     ['suzuki-gsxr750',2012,2017,2011],
     ['suzuki-hayabusa',2021,2023,2024],
+    ['yamaha-ybr125',2010,2010,2012],
+    ['tvs-apache-rtr160',2017,2019,2016],
+    ['tvs-apache-rtr160',2021,2021,2020],
+    ['yamaha-delight125',2019,2020,2018],
+    ['bajaj-dominar400',2022,2022,2023],
     ['suzuki-vstrom650',2018,2024,2017],
     ['aprilia-rs125',2022,2024,2021],
     ['aprilia-tuono660',2022,2024,2021],
@@ -276,7 +281,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,366);
+  assert.equal(mapped.size,374);
   assert.equal(pilotModelYears.length,140);
   let checked=0;
   for (const model of catalog)
