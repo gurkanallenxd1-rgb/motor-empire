@@ -12,4 +12,6 @@ Aşama 2.1, beş pilotta fiziksel iPhone görsel onayı aldı. Grup 1, mevcut ç
 
 Katman çizimi hem açık model-yıl eşleştirmesini hem de yüklenen çizimin kaynak kimliğini denetler. Her kasa için parçaların sınırı ayrı tanımlıdır. Ayna çatlaklarının yansıması yumuşatıldı ve ağır hasarın orta hasardan ayrılması için yüzey alanı ve kırık sinyal iç yapısı güncellendi. Oyun mevcut aktif arızaları kullanır. Kayıt, ekonomi ve arıza kuralları ile 519 katalog yılı ve 1.068 fabrika rengi korunur.
 
+34 odaklı Node testi, üç Chromium ve üç WebKit denetimi geçti. Mobil karşılaştırma üç ekran boyutunda çalıştı. Koyu fabrika renginde 86 parça bölgesi, parça bazında tamir ve MT-25 2021’in normal garaj tamiri doğrulandı. Kalıcı iPhone sitesi 37. sürümde.
+
 Grup 1 fiziksel iPhone görsel onayı bekleniyor. [Özel karşılaştırma](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)

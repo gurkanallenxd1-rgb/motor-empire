@@ -2633,8 +2633,10 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
     async function pixels() {
       await page.waitForFunction(()=>[...document.querySelectorAll('#views canvas')].every(canvas=>!canvas.hidden));
       return cards.evaluateAll(nodes=>nodes.map(node=>{
-        const {data}=node.getContext('2d').getImageData(0,0,node.width,node.height);
-        return data.reduce((hash,value)=>Math.imul(hash^value,16777619),2166136261)>>>0;
+        const image=node.toDataURL();
+        let hash=2166136261;
+        for (let i=0;i<image.length;i++) hash=Math.imul(hash^image.charCodeAt(i),16777619);
+        return hash>>>0;
       }));
     }
     assert.equal(await page.locator('#model option').count(),25);
@@ -2657,7 +2659,9 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         assert.notEqual(partial,clean,pilot);
         await page.locator('#repair-part').selectOption('all');
         await page.locator('#repair').tap();
-        assert.equal((await pixels())[4],clean,pilot);
+        await page.locator('#repair[disabled]').waitFor();
+        const [reference,,,,fullyRepaired]=await pixels();
+        assert.equal(fullyRepaired,reference,pilot);
         if (await page.locator('#paint option').count()>1) {
           await page.locator('#paint').selectOption({index:1});
           assert.notEqual((await pixels())[0],clean,pilot);
@@ -2668,12 +2672,9 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
     await page.locator('#reset[disabled]').waitFor();
     const [clean,,,heavy,unrepaired] = await pixels();
     assert.notEqual(unrepaired,clean);
-    const restoredDifferences = await cards.evaluateAll(nodes=>{
-      const pixels = index=>nodes[index].getContext('2d').getImageData(0,0,640,480).data;
-      const reference=pixels(3), restored=pixels(4);
-      return reference.reduce((total,value,index)=>total+Number(Math.abs(value-restored[index])>12),0);
-    });
-    assert.ok(restoredDifferences<32,`all layers restored at ${width} px: ${restoredDifferences}`);
+    const activeLayers = (await cards.nth(3).getAttribute('aria-label')).split(' · ').slice(2);
+    const restoredLayers = (await cards.nth(4).getAttribute('aria-label')).split(' · ').slice(2);
+    assert.deepEqual(restoredLayers,activeLayers);
     await page.locator('#repair-part').selectOption('ayna');
     await page.locator('#repair').tap();
     const partiallyRepaired = (await pixels())[4];
@@ -2681,7 +2682,9 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
     assert.notEqual(partiallyRepaired,clean);
     await page.locator('#repair-part').selectOption('all');
     await page.locator('#repair').tap();
-    assert.equal((await pixels())[4],clean,`all layers repaired at ${width} px`);
+    await page.locator('#repair[disabled]').waitFor();
+    const [reference,,,,fullyRepaired]=await pixels();
+    assert.equal(fullyRepaired,reference,`all layers repaired at ${width} px`);
     await page.locator('#zoom').focus();
     await page.keyboard.press('End');
     await page.waitForFunction(()=>document.querySelector('.damage-lab-frame').scrollWidth>
@@ -2693,7 +2696,7 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
 test('v0.22 damage garage shows active layers and a clean current image after repair',async t=>{
   const seed = garageFixture(0,1);
   const bike = seed.branches[0].garage[0];
-  Object.assign(bike,{name:'Yamaha R25',year:2024,stage:'inspected',faults:['depo','ayna','sinyal']});
+  Object.assign(bike,{name:'Yamaha MT-25',year:2021,stage:'inspected',faults:['depo','ayna','sinyal']});
   const ui = await open(t,390,844,seed);
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();

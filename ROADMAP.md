@@ -6,7 +6,7 @@ Hasar kapsamı 25 model yılına ulaştı. Grup 1 fiziksel iPhone görsel onayı
 
 ## v0.22 · Aşama 2.1
 
-Beş pilotta hasar gerçekçiliği ve mobil karşılaştırma iyileştirildi. Görsel onay bekleniyor.
+Beş pilotta hasar gerçekçiliği ve mobil karşılaştırma fiziksel iPhone’da görsel olarak onaylandı.
 
 ## v0.22 · Görsel hasar prototipi
 
