@@ -2,7 +2,7 @@ import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.16.1';
 import { renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-25';
 import { renderSprite as renderPreviousSprite } from './sprite.mjs?v=0.21.1-stage1';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-25';
+import { displayPilotSpriteFor, isRepresentativePilotYear } from './sprite-pilot.mjs?v=0.21.1-tr-25';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 const observations = {
@@ -143,7 +143,7 @@ const group16Artwork = new Map([
   ['suzuki-gsxr125','2017 GSX-R125 · dikey LED farlı grenaj'],
 ]);
 
-for (const group of ['',...Array.from({length:17},(_,index)=>index+8)]) {
+for (const group of ['',...Array.from({length:20},(_,index)=>index+8)]) {
   const link = document.createElement('a');
   link.href = `?dev=1${group ? `&group=${group}` : ''}`;
   link.textContent = group ? `Grup ${group}` : 'Tüm model yılları';
@@ -339,8 +339,9 @@ function startAudit() {
     let renderCandidate = renderSprite;
     if (comparison) {
       if (group17) {
-        if (!displayPilotSpriteFor(model.id,selectedYear)) {
+        if (isRepresentativePilotYear(model.id,selectedYear) || !displayPilotSpriteFor(model.id,selectedYear)) {
           caption.textContent = group17OpenArtwork.get(model.id);
+          renderCandidate = renderPreviousSprite;
         } else if (model.id === 'royal-enfield-classic350') {
           caption.textContent = selectedYear === 2024 ? '2024 LED far ve pilot lambaları' : 'J platformu · Halojen farlı çizim';
         } else {
