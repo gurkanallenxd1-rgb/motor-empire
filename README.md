@@ -1,8 +1,12 @@
-# MOTOR EMPIRE v0.21
+# MOTOR EMPIRE v0.21.1
+
+[Final yayın denetimi](docs/v0211-final-yayin-denetimi.md) · [Taslak PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)
 
 MOTOR EMPIRE, iPhone Safari ve masaüstü tarayıcılar için Türkçe bir motosiklet işletme oyunudur. HTML, CSS, JavaScript ES modülleri ve Canvas 2D kullanır. Oyun yerelde çalışırken hesap, sunucu API'si veya derleme gerektirmez.
 
-[Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site) · [v0.20 ile karşılaştırmalı test raporu](docs/v021-2d-regresyon.md)
+27 grafik grubu kullanıcı tarafından onaylandı. Katalogda 519 model yılı, 1.068 fabrika rengi ve kanıt düzeyi açıkça belirtilen 18 temsili yıl bulunur. Final adayının temel revizyonu `04fc996`.
+
+[Grafik envanteri](docs/v0211-grafik-envanteri-519.csv) · [Özel iPhone oyunu](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/) · [Genel grafik karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/visual-audit.html?dev=1)
 
 v0.21 2D incelemesi için [önce/sonra test sitesi](https://motor-empire-v021-2d-inceleme.affablerosemary16.chatgpt.site) ve [Grup 1](docs/v021-2d-grup-01.md) ve [Grup 2](docs/v021-2d-grup-02.md) kaynakları kullanılabilir.
 
@@ -88,13 +92,14 @@ test_deps="$(mktemp -d)"
 npm install --prefix "$test_deps" playwright
 "$test_deps/node_modules/.bin/playwright" install webkit
 PLAYWRIGHT_MODULE="$test_deps/node_modules/playwright" node --test --test-isolation=none tests/live-prices.browser.mjs
+GRAPHICS_CHROMIUM=1 PLAYWRIGHT_MODULE="$test_deps/node_modules/playwright" node --test --test-isolation=none tests/live-prices.browser.mjs
 ```
 
-Playwright WebKit, çalıştırıldığı işletim sisteminin tarayıcı bağımlılıklarını gerektirir. Yalnızca görsel denetim için `visual-audit.html?dev=1` adresini aç. Piyasa ekranı görsellerini yeniden üretmek için WebKit çalıştırmadan önce `MARKET_SCREENSHOTS` değişkenini var olan bir çıktı klasörüne ayarla.
+Playwright WebKit, çalıştırıldığı işletim sisteminin tarayıcı bağımlılıklarını gerektirir. Chromium koşusu `/usr/bin/chromium` kullanır. Görsel denetim `visual-audit.html?dev=1` özel pakette kullanılabilir. Piyasa ekranı görsellerini yeniden üretmek için WebKit çalıştırmadan önce `MARKET_SCREENSHOTS` değişkenini var olan bir çıktı klasörüne ayarla.
 
 ## Yayınlama ve proje hafızası
 
-GitHub Pages kullanırken depo ayarlarında **Pages → Deploy from a branch** üzerinden etkin yayın dalını ve `/ (root)` dizinini seç. Bağıl varlık yolları proje alt adresinde çalışır. Tarayıcı önbelleği için HTML ve modül adreslerindeki `?v=` sürümü birlikte güncellenir.
+GitHub Pages `main` dalının kökünü Jekyll ile yayımlar. `_config.yml` özel araçları ve geliştirme dosyalarını dışarıda bırakır. Kökten yayın yaparken Jekyll’i devre dışı bırakma. Bağıl varlık yolları proje alt adresinde çalışır. Tarayıcı önbelleği için HTML ve modül adreslerindeki `?v=` sürümü birlikte güncellenir.
 
 - [AGENTS.md](AGENTS.md) geliştirme kuralları ve modül haritası
 - [PROJECT_STATE.md](PROJECT_STATE.md) güncel durum, kurallar, sınırlar ve testler
@@ -110,3 +115,12 @@ GitHub Pages kullanırken depo ayarlarında **Pages → Deploy from a branch** �
 ## v0.17.0.1 karşılaştırması
 
 Aynı stok ve kamera konumuyla [garaj karşılaştırmaları](docs/v01701-comparison.md). Ölçümler yazılımsal WebGL ve mobil tarayıcı emülasyonundan alınmıştır.
+
+### Yayın paketi ayrımı
+
+```sh
+node tools/build-release.mjs public /tmp/motor-empire-public
+node tools/build-release.mjs private /tmp/motor-empire-private
+```
+
+Çıktı dizinleri boş olmalı. Canlı paket otomatik kayıt ve kota korumasını içerir. Manuel kayıt araçları ve görsel denetim yalnızca `private` çıktısına eklenir. Bu çıktıyı yalnızca erişim kontrollü test sitesine gönder. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)

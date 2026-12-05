@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {decodeSave,encodeSave} from './save-codec.mjs';
 import {CLOCK_STORAGE_KEY,loadGame,newGame,readStoredSave,saveGame,STORAGE_KEY,synchronize} from './game.mjs';
+import {decodeSaveFile,validateSaveFile} from './_private/save-files.mjs';
 import {createTimeStore} from './time-store.mjs';
 import {garageLayout,garageParking,garageStock} from './garage-layout.mjs';
 
@@ -71,7 +72,12 @@ test('failed legacy migration leaves the old raw save available for download',as
   await assert.rejects(async()=>createTimeStore(storage,task=>task(),()=>wall)(),/kotası doldu/);
   assert.equal(entries.has(STORAGE_KEY),false);
   assert.deepEqual(readStoredSave(storage),{source:CLOCK_STORAGE_KEY,raw:oldRaw});
-  assert.equal(loadGame(storage).version,9);
+  const migrated = validateSaveFile(decodeSaveFile(oldRaw));
+  assert.equal(migrated.version,9);
+  assert.equal(migrated.cash,legacy.cash);
+  assert.deepEqual(migrated.branches,legacy.branches);
+  assert.throws(()=>validateSaveFile({...migrated,version:10}),/desteklenmiyor/);
+  assert.throws(()=>validateSaveFile({...migrated,competition:{companies:[null]}}),/geçersiz/);
   entries.set(STORAGE_KEY,'');
   assert.deepEqual(readStoredSave(storage),{source:STORAGE_KEY,raw:''});
   assert.throws(()=>loadGame(storage),/Kayıt okunamadı/);

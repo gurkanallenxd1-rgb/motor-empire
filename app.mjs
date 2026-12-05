@@ -1,13 +1,13 @@
 import { createMarketingView } from './marketing-view.mjs?v=0.20';
-import { SaveWriteError } from './save-codec.mjs?v=0.18.4';
+import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { personnelSummary } from './personnel-view.mjs?v=0.19';
 import { createGalleryView } from './gallery-view.mjs?v=0.19.0-review2';
 import { createCompetitionView } from './competition-view.mjs?v=0.20';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.21-2d-10';
-import { createMarketAnalysis } from './market-view.mjs?v=0.18.4';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-25';
+import { createMarketAnalysis } from './market-view.mjs?v=0.21.1-tr-25';
 import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.16.1';
-import { createNotifications } from './notification-view.mjs?v=0.18.4';
+import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-25';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
@@ -17,20 +17,20 @@ import { purchasePreview } from './valuation.mjs?v=0.16.1';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, saveLock } from './time-store.mjs?v=0.20';
+import { createTimeStore, saveLock } from './time-store.mjs?v=0.21.1-release-split';
 import { createFinanceView } from './finance-view.mjs?v=0.20';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
-  perform, purchaseAnalysis, purchaseForecast, readStoredSave, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.20';
-import { createGarageRenderer } from './art.mjs?v=0.21-2d-10';
+  perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
+} from './game.mjs?v=0.21.1-release-split';
+import { createGarageRenderer } from './art.mjs?v=0.21.1-tr-25';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.21-2d-10';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.21.1-tr-25';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';
@@ -70,6 +70,7 @@ function updateSave() {
   byId('save').dataset.error = !saveAvailable;
 }
 
+const saveUpdates = typeof BroadcastChannel === 'function' ? new BroadcastChannel('motor-empire-save') : null;
 let transact;
 let timer;
 let ticking = false;
@@ -79,7 +80,6 @@ function stopSaving(error) {
   saveAvailable = false;
   clearInterval(timer);
   updateSave();
-  byId('save-export').hidden=false;
   notice(error?.message ? `Kayıt kullanılamıyor · ${error.message}` : 'Kayıt kullanılamıyor.',true);
 }
 
@@ -244,7 +244,12 @@ function startTicker() {
 
 async function startGame() {
   try {
-    transact = createTimeStore(window.localStorage,saveLock(navigator,window.indexedDB));
+    const run = createTimeStore(window.localStorage,saveLock(navigator,window.indexedDB));
+    transact = async (...args)=>{
+      const result = await run(...args);
+      if (result.indexedWrite) saveUpdates?.postMessage('refresh');
+      return result;
+    };
     const result = await transact();
     acceptTime(result.state,{live:false});
     showOffline(result.summary);
@@ -1456,7 +1461,6 @@ byId('credit-form').addEventListener('submit', async event => {
 const brands = [...new Set(catalog.map(model=>model.brand))].sort((a,b)=>a.localeCompare(b,'tr'));
 byId('filter-brand').append(...brands.map(brand=>new Option(brand,brand)));
 byId('filter-category').append(...Object.entries(categoryLabel).map(([id,label])=>new Option(label,id)));
-byId('dev-audit-link').hidden = new URLSearchParams(location.search).get('dev') !== '1';
 
 function updateFilterModels() {
   const brand = byId('filter-brand').value;
@@ -1513,14 +1517,18 @@ for (const [id,delta] of [['market-prev',-1],['market-next',1]]) {
   });
 }
 
-window.addEventListener('storage',async event=>{
-  if (event.key !== STORAGE_KEY || !transact || !state || document.hidden) return;
+async function refreshSavedGame() {
+  if (!transact || !state || document.hidden) return;
   try {
     const result = await transact('refresh');
     acceptTime(result.state);
     startTicker();
   } catch (error) { stopSaving(error); }
+}
+window.addEventListener('storage',event=>{
+  if (event.key === STORAGE_KEY) refreshSavedGame();
 });
+saveUpdates?.addEventListener('message',refreshSavedGame);
 document.addEventListener('visibilitychange',async ()=>{
   clearInterval(timer);
   if (document.hidden || !state) return;
@@ -1543,16 +1551,3 @@ const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()
   if (currentPage==='garage') render();
 }});
 startGame();
-
-byId('save-export').addEventListener('click',()=>{
-  try {
-    const {raw}=readStoredSave(localStorage);
-    if(raw===null)throw new Error('Dışa aktarılabilir kayıt bulunamadı.');
-    const url=URL.createObjectURL(new Blob([raw],{type:'text/plain;charset=utf-8'}));
-    const link=document.createElement('a');
-    link.href=url;
-    link.download='motor-empire-kayit.txt';
-    link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  } catch(error) { notice(error.message,true); }
-});

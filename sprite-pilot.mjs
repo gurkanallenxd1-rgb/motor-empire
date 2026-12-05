@@ -1,10 +1,16 @@
+import { generationFor } from './generations.mjs?v=0.16.1';
+
 // Each entry names the production year used for the drawing.
 export const pilotModelYears = Object.freeze([
   Object.freeze(['aprilia-rs125',2021]),
   Object.freeze(['aprilia-rs660',2021]),
   Object.freeze(['aprilia-tuono660',2021]),
   Object.freeze(['bajaj-dominar400',2019]),
+  Object.freeze(['bajaj-dominar400',2023]),
   Object.freeze(['bajaj-pulsar-ns200',2015]),
+  Object.freeze(['bajaj-pulsar-ns200',2022]),
+  Object.freeze(['bajaj-pulsar-ns200',2023]),
+  Object.freeze(['bajaj-pulsar-ns200',2024]),
   Object.freeze(['benelli-tnt125',2018]),
   Object.freeze(['bmw-f900r',2020]),
   Object.freeze(['bmw-g310gs',2021]),
@@ -15,8 +21,10 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['bmw-s1000rr',2024]),
   Object.freeze(['cfmoto-250nk',2022]),
   Object.freeze(['cfmoto-250sr',2022]),
+  Object.freeze(['cfmoto-250sr',2023]),
   Object.freeze(['cfmoto-450nk',2023]),
   Object.freeze(['cfmoto-450sr',2023]),
+  Object.freeze(['cfmoto-450sr',2024]),
   Object.freeze(['cfmoto-650nk',2021]),
   Object.freeze(['cfmoto-675srr',2025]),
   Object.freeze(['cfmoto-800nk',2023]),
@@ -27,20 +35,29 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ducati-panigale-v4',2022]),
   Object.freeze(['ducati-streetfighter-v4',2020]),
   Object.freeze(['harley-iron883',2016]),
+  Object.freeze(['harley-iron883',2017]),
   Object.freeze(['harley-sportster-s',2021]),
   Object.freeze(['honda-adv350',2022]),
   Object.freeze(['honda-africa-twin',2020]),
   Object.freeze(['honda-cb125f',2016]),
   Object.freeze(['honda-cb125f',2021]),
   Object.freeze(['honda-cb125r',2021]),
+  Object.freeze(['honda-cb125r',2024]),
   Object.freeze(['honda-cb250r',2018]),
+  Object.freeze(['honda-cb250r',2022]),
   Object.freeze(['honda-cb650r',2019]),
+  Object.freeze(['honda-cb650r',2021]),
   Object.freeze(['honda-cbr1000rr-r',2020]),
+  Object.freeze(['honda-cbr1000rr-r',2022]),
   Object.freeze(['honda-cbr125r',2011]),
   Object.freeze(['honda-cbr250r',2011]),
+  Object.freeze(['honda-cbr250r',2014]),
   Object.freeze(['honda-cbr600rr',2024]),
   Object.freeze(['honda-cbr650r',2019]),
+  Object.freeze(['honda-cbr650r',2021]),
   Object.freeze(['honda-forza250',2018]),
+  Object.freeze(['honda-forza250',2021]),
+  Object.freeze(['honda-forza250',2023]),
   Object.freeze(['honda-nc750x',2021]),
   Object.freeze(['honda-pcx125',2021]),
   Object.freeze(['honda-pcx125',2025]),
@@ -60,6 +77,7 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ktm-duke125',2017]),
   Object.freeze(['ktm-duke200',2020]),
   Object.freeze(['ktm-duke250',2017]),
+  Object.freeze(['ktm-duke250',2022]),
   Object.freeze(['ktm-duke390',2017]),
   Object.freeze(['ktm-duke390',2023]),
   Object.freeze(['ktm-duke790',2018]),
@@ -70,13 +88,16 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['ktm-super-duke1290',2020]),
   Object.freeze(['kuba-bluebird125',2022]),
   Object.freeze(['mondial-drift-l',2016]),
+  Object.freeze(['mondial-drift-l',2020]),
   Object.freeze(['mondial-uag125',2015]),
   Object.freeze(['rks-arome125',2021]),
   Object.freeze(['rks-freccia150',2022]),
   Object.freeze(['royal-enfield-classic350',2021]),
+  Object.freeze(['royal-enfield-classic350',2024]),
   Object.freeze(['royal-enfield-himalayan450',2024]),
   Object.freeze(['suzuki-gn125',2005]),
   Object.freeze(['suzuki-gsxr1000',2017]),
+  Object.freeze(['suzuki-gsxr1000',2019]),
   Object.freeze(['suzuki-gsxr125',2017]),
   Object.freeze(['suzuki-gsxr600',2011]),
   Object.freeze(['suzuki-gsxr750',2011]),
@@ -86,10 +107,14 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['triumph-street-triple765',2023]),
   Object.freeze(['triumph-trident660',2021]),
   Object.freeze(['tvs-apache-rtr160',2016]),
+  Object.freeze(['tvs-apache-rtr160',2020]),
+  Object.freeze(['tvs-apache-rtr160',2022]),
   Object.freeze(['vespa-primavera125',2021]),
   Object.freeze(['vespa-primavera125',2024]),
   Object.freeze(['yamaha-delight125',2018]),
+  Object.freeze(['yamaha-delight125',2021]),
   Object.freeze(['yamaha-mt03',2020]),
+  Object.freeze(['yamaha-mt03',2025]),
   Object.freeze(['yamaha-mt07',2014]),
   Object.freeze(['yamaha-mt07',2018]),
   Object.freeze(['yamaha-mt07',2021]),
@@ -110,10 +135,13 @@ export const pilotModelYears = Object.freeze([
   Object.freeze(['yamaha-r6',2017]),
   Object.freeze(['yamaha-r7',2022]),
   Object.freeze(['yamaha-tenere700',2019]),
+  Object.freeze(['yamaha-tenere700',2024]),
   Object.freeze(['yamaha-tmax560',2020]),
+  Object.freeze(['yamaha-tmax560',2022]),
   Object.freeze(['yamaha-tracer9',2021]),
   Object.freeze(['yamaha-xmax250',2018]),
   Object.freeze(['yamaha-ybr125',2009]),
+  Object.freeze(['yamaha-ybr125',2012]),
 ]);
 
 const stems = new Set(pilotModelYears.map(([id,year])=>`${id}-${year}`));
@@ -124,4 +152,177 @@ export function pilotSpriteFor(modelId,year) {
   if (!stems.has(token)) return null;
   const stem = `2d-pilot/${token}`;
   return {base:`${stem}.webp`,mask:`${stem}-mask.webp`};
+}
+
+// Verified body ranges and market variants are documented in the v0.21.1 graphics audits.
+const verifiedPilotRanges = [
+  // Group 17: retain the source drawing years for bodywork verified in dated manufacturer material.
+  ['rks-arome125',2023,2024,2021],
+  ['rks-freccia150',2023,2025,2022],
+  ['royal-enfield-classic350',2022,2023,2021],
+  ['benelli-tnt125',2019,2024,2018],
+  ['harley-sportster-s',2022,2024,2021],
+  ['ktm-duke250',2018,2021,2017],
+  ['bmw-g310gs',2022,2024,2021],
+  ['bmw-g310r',2022,2024,2021],
+  ['kawasaki-ninja250',2014,2017,2013],
+  ['kawasaki-z125',2020,2024,2019],
+  ['suzuki-gsxs750',2018,2021,2017],
+  ['bajaj-dominar400',2020,2021,2019],
+  ['bajaj-pulsar-ns200',2016,2016,2015],
+  ['aprilia-rs660',2022,2023,2021],
+  ['aprilia-rs660',2024,2024,2021],
+  ['bmw-f900r',2021,2024,2020],
+  ['bmw-m1000rr',2024,2024,2023],
+  ['bmw-r1300gs',2025,2025,2024],
+  ['bmw-s1000r',2022,2024,2021],
+  ['ducati-multistrada',2022,2024,2021],
+  ['bmw-s1000rr',2023,2023,2024],
+  ['ducati-diavel',2024,2025,2023],
+  ['ducati-monster',2022,2024,2021],
+  ['ducati-panigale-v2',2021,2023,2020],
+  ['ducati-panigale-v2',2024,2024,2020],
+  ['ducati-panigale-v4',2023,2024,2022],
+  ['ducati-streetfighter-v4',2021,2022,2020],
+  ['honda-adv350',2023,2023,2022],
+  ['honda-adv350',2024,2024,2022],
+  ['honda-africa-twin',2021,2022,2020],
+  ['honda-africa-twin',2023,2023,2020],
+  ['honda-cb250r',2019,2020,2018],
+  ['honda-cb250r',2021,2021,2018],
+  ['honda-cb650r',2020,2020,2019],
+  ['honda-cbr125r',2012,2017,2011],
+  ['honda-cbr600rr',2025,2025,2024],
+  ['honda-cbr250r',2012,2013,2011],
+  ['honda-cbr650r',2020,2020,2019],
+  ['honda-forza250',2019,2020,2018],
+  ['honda-nc750x',2022,2022,2021],
+  ['honda-nc750x',2023,2024,2021],
+  ['kawasaki-ninja650',2021,2024,2020],
+  ['kawasaki-ninja-h2',2019,2023,2024],
+  ['kawasaki-z1000',2015,2020,2014],
+  ['kawasaki-z650',2021,2024,2020],
+  ['kawasaki-ninja400',2019,2023,2018],
+  ['kawasaki-z400',2020,2023,2019],
+  ['kawasaki-zx10r',2022,2024,2021],
+  ['kawasaki-zx6r',2025,2025,2024],
+  ['ktm-duke200',2021,2024,2020],
+  ['ktm-duke125',2018,2023,2017],
+  ['ktm-duke790',2019,2020,2018],
+  ['ktm-duke890',2022,2022,2021],
+  ['ktm-rc125',2018,2020,2017],
+  ['ktm-rc390',2023,2024,2022],
+  ['ktm-super-duke1290',2021,2023,2020],
+  ['suzuki-gn125',2006,2018,2005],
+  ['suzuki-gsxr1000',2018,2018,2017],
+  ['suzuki-gsxr125',2018,2021,2017],
+  ['suzuki-gsxr600',2012,2017,2011],
+  ['suzuki-gsxr750',2012,2017,2011],
+  ['royal-enfield-himalayan450',2025,2025,2024],
+  ['suzuki-hayabusa',2021,2023,2024],
+  ['suzuki-vstrom650',2018,2024,2017],
+  ['aprilia-rs125',2022,2024,2021],
+  ['aprilia-tuono660',2022,2024,2021],
+  ['triumph-street-triple765',2024,2025,2023],
+  ['triumph-trident660',2022,2022,2021],
+  ['triumph-trident660',2023,2023,2021],
+  ['triumph-trident660',2024,2024,2021],
+  ['yamaha-mt03',2021,2021,2020],
+  ['yamaha-mt03',2022,2024,2020],
+  ['yamaha-mt10',2023,2025,2022],
+  ['yamaha-mt125',2021,2024,2020],
+  ['yamaha-mt125',2025,2025,2020],
+  ['yamaha-r1',2021,2021,2020],
+  ['yamaha-r1',2022,2022,2020],
+  ['yamaha-r1',2023,2023,2020],
+  ['yamaha-r1',2024,2024,2020],
+  ['yamaha-r125',2024,2025,2023],
+  ['yamaha-r3',2020,2024,2019],
+  ['cfmoto-250nk',2023,2025,2022],
+  ['cfmoto-450nk',2024,2025,2023],
+  ['cfmoto-650nk',2022,2023,2021],
+  ['cfmoto-800nk',2024,2025,2023],
+  ['honda-cb125r',2022,2023,2021],
+  ['yamaha-r6',2018,2020,2017],
+  ['yamaha-r7',2023,2023,2022],
+  ['yamaha-r7',2024,2024,2022],
+  ['yamaha-r7',2025,2025,2022],
+  ['yamaha-tenere700',2020,2023,2019],
+  ['yamaha-tmax560',2021,2021,2020],
+  ['yamaha-tracer9',2022,2022,2021],
+  ['yamaha-tracer9',2023,2024,2021],
+  ['yamaha-xmax250',2019,2022,2018],
+];
+
+// New, independently drawn body generations take precedence over older
+// broad-generation fallbacks. Keep the earlier approved map intact elsewhere.
+const newlyDrawnBodyRanges = [
+  ['harley-iron883',2017,2022,2017],
+  ['honda-cbr250r',2014,2016,2014],
+  ['bajaj-pulsar-ns200',2023,2023,2023],
+  ['bajaj-pulsar-ns200',2024,2025,2024],
+  ['honda-forza250',2023,2025,2023],
+  ['yamaha-tmax560',2022,2024,2022],
+  ['honda-forza250',2021,2022,2021],
+  ['yamaha-ybr125',2010,2010,2012],
+  ['tvs-apache-rtr160',2017,2019,2016],
+  ['tvs-apache-rtr160',2021,2021,2020],
+  ['yamaha-delight125',2019,2020,2018],
+  ['bajaj-dominar400',2022,2022,2023],
+  ['tvs-apache-rtr160',2022,2024,2022],
+  ['yamaha-delight125',2021,2025,2021],
+  ['honda-cb250r',2022,2024,2022],
+  ['honda-cb650r',2021,2023,2021],
+  ['honda-cbr650r',2021,2023,2021],
+  ['ktm-duke250',2022,2023,2022],
+  ['yamaha-ybr125',2011,2017,2012],
+  ['bajaj-dominar400',2023,2025,2023],
+  ['bajaj-pulsar-ns200',2017,2022,2022],
+  ['mondial-drift-l',2019,2023,2020],
+  ['suzuki-gsxr1000',2019,2022,2019],
+  ['honda-cbr1000rr-r',2021,2023,2022],
+  ['cfmoto-250sr',2023,2025,2023],
+  ['cfmoto-450sr',2024,2025,2024],
+  ['honda-cb125r',2024,2025,2024],
+];
+
+// These drawings match the catalogue specifications. Their factory model years are unconfirmed.
+const representativePilotRanges = [
+  ['rks-arome125',2022,2022,2021],
+  ['rks-arome125',2025,2025,2021],
+  ['mondial-uag125',2016,2022,2015],
+  ['mondial-drift-l',2017,2018,2020],
+  ['kuba-bluebird125',2022,2025,2022],
+  ['ktm-duke890',2023,2023,2021],
+  ['ktm-duke990',2025,2025,2024],
+  ['ktm-rc125',2021,2021,2017],
+];
+
+function representativeRangeFor(modelId,year) {
+  return representativePilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
+}
+
+export function isRepresentativePilotYear(modelId,year) {
+  return Number.isInteger(year) && Boolean(representativeRangeFor(modelId,year));
+}
+
+// Keep the approved drawing for its own year. Only borrow a drawing from
+// an explicitly documented generation with a single approved source year.
+export function displayPilotSpriteFor(modelId,year) {
+  if (!Number.isInteger(year)) return null;
+  const exact = pilotSpriteFor(modelId,year);
+  if (exact) return exact;
+  const updatedBody = newlyDrawnBodyRanges.find(([id,first,last])=>
+    id===modelId && year>=first && year<=last);
+  if (updatedBody) return pilotSpriteFor(modelId,updatedBody[3]);
+  const generation = generationFor(modelId,year);
+  if (generation) {
+    const matches = pilotModelYears.filter(([id,sourceYear])=>id===modelId
+      && sourceYear>=generation.firstYear && sourceYear<=generation.lastYear);
+    if (matches.length===1) return pilotSpriteFor(modelId,matches[0][1]);
+  }
+  const local = verifiedPilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
+  if (local) return pilotSpriteFor(modelId,local[3]);
+  const representative = representativeRangeFor(modelId,year);
+  return representative ? pilotSpriteFor(modelId,representative[3]) : null;
 }

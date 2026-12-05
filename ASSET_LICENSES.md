@@ -37,6 +37,24 @@ Alternatif satıcı listeleri [Z900 TurboSquid](https://www.turbosquid.com/3d-mo
 
 Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görseller oyun varlığıdır. Düzeltme bekleyen adaylar kaynak arşivinde durur. [Katalog envanteri](docs/v021-2d-devralma.md)
 
+v0.21.1 Grup 7’deki beş yeni 2D çizim de OpenAI görsel üretimiyle hazırlandı. Üretici sayfaları kasa ve donanım referansı olarak incelendi; üretici fotoğrafları veya logoları dağıtım varlıklarına kopyalanmadı. Beş WebP çizimi ve beş boya maskesi oyun paketine aittir. Kaynaklar ve yıl kapsamı [Grup 7 raporunda](docs/v0211-2d-grup-07.md) listelenir.
+
+v0.21.1 Grup 8 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Dört çizim için boya maskesi eklendi. Üretici görselleri ve logoları dağıtım dosyalarına kopyalanmadı. [Grup 8 kasa kaynakları](docs/v0211-2d-grup-08.md)
+
+v0.21.1 Grup 9 için beş WebP çizimi OpenAI görsel üretimiyle hazırlandı. Her çizime ayrı boya maskesi eklendi. Üretici fotoğrafları dağıtım varlıklarına kopyalanmadı. [Grup 9 kasa kaynakları](docs/v0211-2d-grup-09.md)
+
+v0.21.1 Grup 16 Iron 883 çizimi mevcut proje çiziminden OpenAI görsel üretimiyle uyarlandı. 640 × 480 WebP çizimine boya maskesi eklendi. [Grup 16 kaynakları](docs/v0211-2d-grup-16.md)
+
+v0.21.1 Grup 17 Classic 350 2024 çizimi, mevcut proje çizimi ve üreticiye ait donanım referansları temel alınarak OpenAI ile uyarlandı. Yeni LED optikleri 640 × 480 saydam WebP’ye işlendi ve boyalı yüzeyler için ayrı WebP maske kullanıldı. [Grup 17 kaynakları](docs/v0211-2d-grup-17.md)
+
+v0.21.1 Grup 13 için 250SR, 450SR ve CB125R çizimleri, proje çizimlerinden OpenAI görsel üretimiyle uyarlandı. Üç 640 × 480 WebP çizimin boya maskesi ayrı hazırlandı. [Grup 13 kaynakları](docs/v0211-2d-grup-13.md)
+
+v0.21.1 Grup 12 Fireblade SP çizimi, projenin mevcut CBR1000RR-R çiziminden OpenAI görsel üretimiyle uyarlandı. Yeni 640 × 480 WebP çizimine boya maskesi eklendi. [Grup 12 kaynakları](docs/v0211-2d-grup-12.md)
+
+v0.21.1 Grup 11 çizimleri bu projenin mevcut GSX-R1000 ve Duke 200 çizimlerinden OpenAI görsel üretimi ile uyarlandı. GSX-R1000 için boya maskesi hazırlandı. Duke 200 LED varyantı inceleme ekranında yer alır. [Grup 11 kaynakları](docs/v0211-2d-grup-11.md)
+
+v0.21.1 Grup 10 için beş özgün WebP çizimi OpenAI görsel üretimiyle hazırlandı. Dört oyun çizimi boya maskelidir. Üretici fotoğrafı dağıtım varlıklarına kopyalanmadı. [Grup 10 kaynakları](docs/v0211-2d-grup-10.md)
+
 İlk beş kasa düzeltmesi mevcut temsili 2D çizimlerle aynı üretim ve dağıtım koşullarını izler. Üretici malzemesi kaynak doğrulamasında kullanıldı. [Model yılı kaynakları](docs/v021-2d-duzeltme-01.md)
 
 İkinci beş kasa düzeltmesi aynı temsili çizim ve dağıtım koşullarını izler. [Model yılı kaynakları](docs/v021-2d-duzeltme-02.md)
@@ -44,3 +62,21 @@ Grup 2–6 çizimleri de bu üretim yöntemiyle hazırlandı. Kabul edilen görs
 Üçüncü beş kasa düzeltmesi, dönem fotoğraflarından gövde ve donanım referansı alınarak OpenAI görsel üretimiyle çizildi. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model yılı kaynakları](docs/v021-2d-duzeltme-03.md)
 
 Son altı kasa çizimi, model kaynaklarındaki dış gövde ve donanım esas alınarak OpenAI görsel üretimiyle hazırlandı. Referans fotoğrafları dağıtım dosyalarına eklenmedi. [Model kaynakları](docs/v021-2d-sonuc.md)
+
+## v0.21.1 Grup 18 KTM Duke 2D çizimleri
+
+Altı özgün Duke görseli bu proje için OpenAI görsel üretimiyle hazırlandı ve ayrı boya maskeleriyle paketlendi. KTM’nin basın fotoğrafları ve teknik çizimleri görsel denetim kaynağıdır. Paket, bu kaynak fotoğrafları veya marka logolarını içermez. [Üretici referansları ve yıllar](docs/v0211-2d-grup-18.md)
+
+## v0.21.1 · Grup 19
+
+KTM 1290, Freccia ve Mondial için yeni oyun illüstrasyonları ve piksel maskeleri üretildi. Üretici fotoğrafları ve dönem kayıtları model incelemesinde kullanıldı. Yayın paketleri yalnızca oyun çizimlerini ve maskelerini içerir. [Model kaynakları](docs/v0211-2d-grup-19.md)
+
+## v0.21.1 · Grup 20
+
+CFMoto 250NK, 650NK ve 800NK Sport için üç oyun illüstrasyonu OpenAI görsel üretimiyle hazırlandı. Ayrı piksel boya maskeleri çizildi. Üretici fotoğrafları kasa referansı olarak kullanıldı ve yayın dosyalarına eklenmedi. [Model kaynakları](docs/v0211-2d-grup-20.md)
+
+Grup 22’deki Ténéré 700 2024 WebP çizimi, projenin Ténéré 700 2019 çiziminden OpenAI görsel üretimiyle türetildi. Depo ve yan panel için ayrı boya maskesi hazırlandı. Üretici sayfaları donanım doğrulamasında kullanıldı. [Grup 22 kaynakları](docs/v0211-2d-grup-22.md)
+
+## v0.21.1 · Grup 27
+
+Kuba Bluebird 125 için temsili 125 cc çizim OpenAI görsel üretimiyle hazırlandı. Kuba Brilliant 125 ürün görseli kasa ve donanım referansı, depodaki KTM 1390 çizimi açı ve ışık referansı olarak kullanıldı. Üretici fotoğrafı oyuna eklenmedi. Boya maskesi yeni çizime özel hazırlandı. Eski Bluebird 50 referanslı çizim ve maskesi özel karşılaştırma arşivinde tutuluyor. [Grup 27](docs/v0211-2d-grup-27.md) · [Kuba Brilliant 125](https://www.kubamotor.com.tr/model/brilliant-125) · [OpenAI kullanım şartları](https://openai.com/policies/terms-of-use/)

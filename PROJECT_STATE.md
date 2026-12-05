@@ -1,5 +1,73 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.21.1 · Final yayın adayı
+
+Kullanıcı 27 grafik grubunu onayladı. Final adayının taslak PR’ı incelemeye açık. Özel iPhone sitesi 33. sürümde. [Final denetimi](docs/v0211-final-yayin-denetimi.md) · [PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)
+
+## Grup 27
+
+Grup 27, 17 model yılını 2D kapsama ekledi ve Bluebird 125 2022 çizimini düzeltti. Kapsam 519/519. 18 temsili eşleşme işaretli. Grup 27 dahil 27 grafik grubu kullanıcı tarafından görsel olarak onaylandı. [Grup 27](docs/v0211-2d-grup-27.md)
+
+Grup 26, üç RKS model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 502/519. Dokuz hedef yıl final grafik grubuna bırakıldı. Grup 26 görsel olarak onaylandı. [Grup 26](docs/v0211-2d-grup-26.md)
+
+Grup 25, sekiz model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 499/519. Mondial Drift L 2017 ve 2018 için üretici kanıtı bekleniyor. Grup 25 görsel olarak onaylandı. [Grup 25](docs/v0211-2d-grup-25.md)
+
+Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel olarak onaylandı. [Grup 24](docs/v0211-2d-grup-24.md)
+
+Grup 23’te altı KTM model yılı eşleştirildi. Kapsam 481/519’a çıktı. Grup 23 görsel olarak onaylandı. [Grup 23](docs/v0211-2d-grup-23.md)
+
+Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 fiziksel iPhone’da onaylandı. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
+
+## v0.21.1 · Grup 20
+
+CFMoto 250NK, 650NK ve 800NK Sport için 640 × 480 çizimler ve boya maskeleri hazır. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519. Kuba Bluebird 125 araştırma listesinde. Grup 25 görsel olarak onaylandı. [Grup 20](docs/v0211-2d-grup-20.md)
+
+## v0.21.1 · Grup 19
+
+KTM 1290, Freccia ve Mondial çizimleriyle NS200 boya maskesi karşılaştırmaya eklendi. Bluebird 125 fabrika kasası açık. Kapsam 462/519. Dört güncelleme fiziksel iPhone’da görsel olarak onaylandı. [Grup 19](docs/v0211-2d-grup-19.md)
+
+## v0.21.1 · Grup 18 KTM Duke
+
+Beş Duke modelinde altı kaynak çizim ve maske yenilendi. 15 düzeltme ve yedi önizleme yılı özel pakette karşılaştırılabilir. Kapsam 462/519. Fiziksel iPhone görsel onayı kullanıcı tarafından verildi. [Grup 18](docs/v0211-2d-grup-18.md)
+
+## v0.21.1 · Yayın ayrımı
+
+Canlı paket otomatik kayıt ve IndexedDB korumasını içerir. Manuel kayıt ve geliştirici görsel denetimi özel test paketindedir. Bu ayrım geliştirme dalında doğrulandı. Özel iPhone test sitesi 18. sürüme güncellendi. GitHub Pages hâlâ main dalındaki önceki paketi yayımlıyor. [Yayın ayrımı ve veri riskleri](docs/v0211-yayin-ayrimi.md)
+
+## v0.21.1 · Kalite ve güvenlik Aşama 1
+
+Grup 18 duraklatıldı. Kayıt kotasında IndexedDB’ye güvenli geçiş, Ayarlar’da manuel kayıt aktarımı ve geçici görsel hatalarına yeniden deneme eklendi. Kapsam 462/519. Özel iPhone test sitesinin 17. sürümü yayında. Kayıt kalıcılığı, dışa aktarma ve v9 yedekten geri yükleme fiziksel iPhone’da kullanıcı tarafından doğrulandı. [Aşama 1](docs/v0211-asama-1.md) · [Devir teslim](DEVIR_TESLIM.md)
+
+## Sıradaki çalışma
+
+519 model yıllık karşılaştırma ekranı özel pakete eklendi. Kasa kanıtlarının yıl bazında yeniden incelenmesi ve fiziksel iPhone bellek ölçümü açık. [Karşılaştırma ekranı ve bulgular](docs/v0211-grafik-karsilastirma.md)
+
+## v0.21.1 · Grafik entegrasyonu
+
+Grup 17’de 20 model yılı incelendi, beş yıl eşleştirildi. Grafik kapsamı 462/519 ve grafik URL sürümü `0.21.1-tr-14`. Classic 350 2024 için LED far çizimi ve boya maskesi eklendi. 15 yıl açık. Özel iPhone test sitesi 15. sürüme güncellendi. Node, grafik ve mobil WebKit doğrulaması tamamlandı. [Grup 17](docs/v0211-2d-grup-17.md)
+
+Grup 16’da 22 model yılı eklendi. Grafik kapsamı 457/519 ve grafik URL sürümü `0.21.1-tr-13`. Siyah egzozlu Iron 883 çizimi altı yıla uygulanır. Grup 16, kullanıcı tarafından fiziksel iPhone üzerinde görsel olarak onaylandı. Kaynaklar, test ve devralma bilgileri GitHub’daki mevcut geliştirme dalıyla birlikte sürümlenir. [Grup 16 ve devralma](docs/v0211-2d-grup-16.md)
+
+Grup 15’te beş mevcut çizime 19 model yılı eklendi. Grafik kapsamı 435/519 ve grafik URL sürümü `0.21.1-tr-12`. [Grup 15](docs/v0211-2d-grup-15.md)
+
+Grup 14’te mevcut çizimlere 27 model yılı eklendi. Grafik kapsamı 416/519 ve grafik URL sürümü `0.21.1-tr-11`. [Grup 14](docs/v0211-2d-grup-14.md)
+
+Grup 13’te grafik kapsamı 389/519 oldu. Üreticinin uluslararası kaynakları doğrulama için yeterli. Önceden açık Yamaha R3 ve Honda CB125R yılları artık kapsama dahil. Grafik URL sürümü `0.21.1-tr-10`. [Grup 13](docs/v0211-2d-grup-13.md)
+
+Grup 12’de grafik kapsamı 369/519 oldu. Standart Ninja H2 için üç, Yamaha R3 ve Honda CB125R için dörder Türkiye model yılı açık. Grafik URL sürümü `0.21.1-tr-9`. [Grup 12](docs/v0211-2d-grup-12.md)
+
+Grup 11’de grafik kapsamı 361/519 oldu. Duke 200 için dört Türkiye model yılı açık. Grafik URL sürümü `0.21.1-tr-8`. [Grup 11](docs/v0211-2d-grup-11.md)
+
+Grup 10’da dört yeni oyun çizimi ve bir GN125F ihracat önizlemesi var. Toplam 341 yeni 2D eşleştirme ve özgün KTM 1390 ile kapsam 342/519. Önceki 324 eşleştirme ve TMAX 560 önizlemesi korundu. Grafik URL sürümü `0.21.1-tr-7`. [Grup 10](docs/v0211-2d-grup-10.md)
+
+Grup 9 test dalında beş yeni kasa 18 model yılına uygulandı. Toplam 323 yeni 2D eşleştirme ve özgün KTM 1390 ile kapsam 324/519. Grup 8’in 306 eşleştirmesi ve TMAX 560 2025 önizlemesi korundu. Grafik URL sürümü `0.21.1-tr-6`. [Grup 9](docs/v0211-2d-grup-09.md)
+
+101 modelin 519 yılı içinde 305 yıl yeni 2D çizime, KTM 1390 2024 özgün çizime bağlanır. Grup 8, denetimdeki beş yeni çizimden dördünü oyun içindeki 11 model yılına uyguladı. Onaylı kapsam 306/519. [Grup 8](docs/v0211-2d-grup-08.md) · [Grup 7](docs/v0211-2d-grup-07.md)
+
+[BMW, Kawasaki ve KTM](docs/v0211-bmw-kawasaki-ktm.md) · [Türkiye katalog denetimi](docs/v0211-turkiye-2d.md) · [Grafik entegrasyonu](docs/v0211-grafik-entegrasyonu.md) · [Kasa envanteri](docs/v0211-kasa-envanteri.md)
+
+Yeni grafik modülleri `0.21.1-tr-5` URL sürümünü kullanır. TMAX 560 2025 yalnızca görsel denetimde yer alır. Grup 25 görsel olarak onaylandı. [Grup 8](docs/v0211-2d-grup-08.md)
+
 ## v0.21 · 2D güncellemesi
 
 [Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)

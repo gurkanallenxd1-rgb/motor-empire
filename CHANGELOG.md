@@ -1,5 +1,55 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.21.1 · Final yayın adayı
+
+- 27 grafik grubu onaylandı. 519 model yılı 2D çizim kullanıyor ve 1.068 fabrika rengi var. 18 temsili model yılı karşılaştırmada işaretli.
+- Otomatik kayıt, eski sürüm uyumluluğu ve depolama kotasında IndexedDB’ye geçiş korunuyor. Özel grafik karşılaştırması ve manuel kayıt aktarımı iPhone test paketinde.
+- Ekonomi dengesi ve mevcut oyun kuralları korundu. 3D genişletmesi ertelendi. [Final denetim raporu](docs/v0211-final-yayin-denetimi.md)
+
+## v0.21.1 · Kalite ve güvenlik Aşama 1
+
+- Uzun oyun kayıtları için kota geçişi ve doğrulamalı dosya aktarımı eklendi. Geçici görsel hatalarında yeniden deneme sağlandı. [Aşama 1 raporu](docs/v0211-asama-1.md)
+
+## v0.21.1 · Grafik entegrasyonu
+
+- Grup 27, 17 model yılını 2D kapsama ekledi ve Bluebird 125 2022 çizimini düzeltti. Kapsam 519/519. 18 temsili eşleşme işaretli. Grup 27 görsel onay bekliyor. [Grup 27](docs/v0211-2d-grup-27.md)
+- Grup 26, üç RKS model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 502/519. Dokuz hedef yıl final grafik grubuna bırakıldı. Grup 26 görsel olarak onaylandı. [Grup 26](docs/v0211-2d-grup-26.md)
+- Grup 25, sekiz model yılını mevcut 640 × 480 çizimlere eşleştirdi. Kapsam 499/519. Mondial Drift L 2017 ve 2018 için üretici kanıtı bekleniyor. Grup 25 görsel olarak onaylandı. [Grup 25](docs/v0211-2d-grup-25.md)
+- Grup 24, 10 Suzuki ve Aprilia model yılını mevcut 640 × 480 çizimlerle eşleştirerek kapsamı 491/519’a çıkardı. Üç KTM model yılı final grafik grubuna bırakıldı. Grup 24 görsel olarak onaylandı. [Grup 24](docs/v0211-2d-grup-24.md)
+- Grup 23’te altı KTM model yılı eşleştirildi. Kapsam 481/519’a çıktı. Grup 23 görsel olarak onaylandı. [Grup 23](docs/v0211-2d-grup-23.md)
+- Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 fiziksel iPhone’da onaylandı. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
+- Grup 21’de dört model yılı mevcut 640 × 480 kasa çizimlerine eşleştirildi. Kapsam 468/519’a ulaştı. [Grup 21](docs/v0211-2d-grup-21.md)
+- Grup 20, CFMoto 250NK, 650NK ve 800NK Sport çizimlerini ve boya maskelerini yeniler. 650NK’nin 2022 ve 2023 yıllarıyla kapsam 464/519 oldu. [Grup 20](docs/v0211-2d-grup-20.md)
+
+- Grup 19, KTM 1290 Super Duke R, RKS Freccia 150 ve Mondial 125 UAG çizimlerini ve Bajaj Pulsar NS200 boya maskesini günceller. Özel karşılaştırmada Bluebird kasa kanıtı durumu görülebilir. [Grup 19](docs/v0211-2d-grup-19.md)
+
+- Grup 18, 15 KTM Duke model yılına altı yenilenmiş kasa çizimi uygular. Özel pakette 22 yılın eski ve yeni çizimleri karşılaştırılabilir. [Grup 18](docs/v0211-2d-grup-18.md)
+
+- Özel test paketine 519 model yıllık grafik karşılaştırması, KTM 1390 kalite referansı ve görünür alana göre yüklenen maske incelemesi eklendi. [Karşılaştırma raporu](docs/v0211-grafik-karsilastirma.md)
+
+- Grup 17’de beş model yılı eşleştirildi. Classic 350 2024 LED far çizimi ve beş modelli karşılaştırma ekranı eklendi. [Grup 17](docs/v0211-2d-grup-17.md)
+
+- Grup 16’da 22 model yılı eşleştirildi. Iron 883 için siyah fabrika egzozlu çizim eklendi. [Grup 16](docs/v0211-2d-grup-16.md)
+- Grup 15’te üreticilerin uluslararası belgeleriyle 19 model yılı mevcut çizimlere bağlandı. [Grup 15](docs/v0211-2d-grup-15.md)
+- Grup 14’te üreticilerin uluslararası kayıtlarıyla 27 model yılı mevcut çizimlere bağlandı. [Grup 14](docs/v0211-2d-grup-14.md)
+- Grup 13’te üreticinin uluslararası kaynaklarıyla 20 model yılı eşleştirildi. 250SR, 450SR ve CB125R için üç yeni çizim eklendi. [Grup 13](docs/v0211-2d-grup-13.md)
+- Grup 12’de sekiz model yılı eşleştirildi. Türkiye Fireblade SP çizimi ve Grup 12 karşılaştırma ekranı eklendi. [Grup 12](docs/v0211-2d-grup-12.md)
+- Grup 11’de 19 model yılı eşleştirildi. GSX-R1000 siyah egzoz çizimi ve KTM Duke 200 LED far önizlemesi eklendi. [Grup 11](docs/v0211-2d-grup-11.md)
+- Grup 10’da 15 model yılı yeni 2D çizimlere ve üç yıl mevcut çizimlere bağlandı. Suzuki GN125F ayrı önizleme olarak eklendi. [Grup 10](docs/v0211-2d-grup-10.md)
+- Grup 9’da beş yeni kasa çizimi 18 model yılına eklendi. Önceki 306 eşleştirme ve TMAX 560 2025 önizlemesi korundu. [Grup 9](docs/v0211-2d-grup-09.md)
+- Grup 8’de 11 model yılı dört yeni 2D çizimle eşleştirildi. TMAX 560 2025 ayrı görsel önizleme olarak eklendi. Önceki 295 eşleştirme korundu. [Grup 8](docs/v0211-2d-grup-08.md)
+- İnceleme için ilk yeni kasa çizim grubu eklendi: Honda CBR250R 2014, Bajaj Pulsar NS200 2023/2024, Honda Forza 250 2023 ve Yamaha TMAX 560 2022. Üretici kasa kaynaklarının doğruladığı ortak yıllarla 12 yıla eşlendi. Önceki 283 onaylı eşleşme korunur; kapsam 294 yeni 2D + özgün KTM olarak 295/519 olur. [Grup 7](docs/v0211-2d-grup-07.md)
+- Grafik modülü ve varlık önbelleği `0.21.1-tr-4` sürümüne alındı. 171 Node testi ve 30/90/365 günlük ekonomi simülasyonu geçti. Mobil WebKit, ortamda eksik sistem kütüphaneleri nedeniyle başlatılamadı; fiziksel iPhone görsel onayı kullanıcıdan beklenecek. [Test ve inceleme durumu](docs/v0211-2d-grup-07.md)
+
+- Aprilia, Ducati, Honda, Suzuki, Triumph ve Yamaha’da 45 model yılı doğrulandı ve mevcut çizimlere bağlandı. Aynı gövde adaylarında 43 yıl için yerel kanıt açık. [Kasa denetimi](docs/v0211-diger-markalar-2d.md)
+
+- BMW, Kawasaki ve KTM’de Türkiye ve Avrupa kaynaklarıyla doğrulanan 22 ek yıl mevcut çizimlere bağlandı. [Kasa denetimi](docs/v0211-bmw-kawasaki-ktm.md)
+
+- Türkiye katalog uyumu doğrulanan 52 model yılı mevcut çizimlere bağlandı. Grafik modülü URL’leri güncellendi. [Yerel eşleştirmeler](docs/v0211-turkiye-2d.md)
+
+- Belgelenmiş kasa aralıklarında mevcut 2D dosyaları 49 model yılına daha bağlandı. Piyasa Analizi ve satış bildirimleri ortak 2D çiziciyi kullanıyor.
+- Yeni grafik modülü adresleri v0.21.1 olarak sürümlendi. [Kapsama ve test raporu](docs/v0211-grafik-entegrasyonu.md)
+
 ## v0.21 · 2D görseller (incelemede)
 
 [Son oyun testi](docs/v021-2d-regresyon.md) · [Özel iPhone tam oyun sitesi](https://motor-empire-v021-2d-iphone.affablerosemary16.chatgpt.site)

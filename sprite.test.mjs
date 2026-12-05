@@ -136,3 +136,167 @@ test('Duke 390 retains independent primary and secondary factory paint areas',as
   assert.ok(pixels[0]>pixels[2] && pixels[6]>pixels[4]);
   assert.deepEqual([...pixels.slice(8)], [40,43,48,255]);
 });
+
+test('v0.21.1 preserves prior artwork and extends coverage only to verified model years and variants',async()=>{
+  const {catalog} = await import('./bikes.mjs');
+  const {displayPilotSpriteFor,pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const expected = [
+    ['honda-cb125f',2017,2020,2016], ['honda-cb125f',2022,2024,2021],
+    ['honda-pcx125',2022,2024,2021], ['kawasaki-z900',2018,2019,2017],
+    ['kawasaki-z900',2021,2024,2020], ['ktm-duke390',2018,2022,2017],
+    ['vespa-primavera125',2022,2023,2021], ['yamaha-mt07',2015,2017,2014],
+    ['yamaha-mt07',2019,2020,2018], ['yamaha-mt07',2022,2024,2021],
+    ['yamaha-mt09',2022,2023,2021], ['yamaha-mt09',2025,2025,2024],
+    ['yamaha-mt25',2017,2019,2016], ['yamaha-mt25',2021,2024,2020],
+    ['yamaha-r25',2016,2018,2015], ['yamaha-r25',2020,2024,2019],
+    ['honda-cbr250r',2014,2016,2014], ['bajaj-pulsar-ns200',2023,2023,2023],
+    ['bajaj-pulsar-ns200',2024,2025,2024], ['honda-forza250',2023,2025,2023],
+    ['yamaha-tmax560',2022,2024,2022],
+    ['honda-forza250',2021,2022,2021], ['tvs-apache-rtr160',2022,2024,2022],
+    ['yamaha-delight125',2021,2025,2021],
+    ['honda-cb250r',2022,2024,2022], ['honda-cb650r',2021,2023,2021],
+    ['honda-cbr650r',2021,2023,2021], ['ktm-duke250',2022,2023,2022],
+    ['yamaha-ybr125',2011,2017,2012],
+    ['bajaj-dominar400',2023,2025,2023], ['bajaj-pulsar-ns200',2017,2022,2022],
+    ['mondial-drift-l',2019,2023,2020],
+  ];
+  const mapped = new Map();
+  for (const [id,first,last,source] of expected)
+    for (let year=first;year<=last;year++) mapped.set(`${id}:${year}`,source);
+  assert.equal(mapped.size,103);
+  const verifiedRanges = [
+    ['benelli-tnt125',2019,2024,2018],
+    ['harley-sportster-s',2022,2024,2021],
+    ['ktm-duke250',2018,2021,2017],
+    ['harley-iron883',2018,2022,2017],
+    ['bmw-g310gs',2022,2024,2021],
+    ['bmw-g310r',2022,2024,2021],
+    ['kawasaki-ninja250',2014,2017,2013],
+    ['kawasaki-z125',2020,2024,2019],
+    ['suzuki-gsxs750',2018,2021,2017],
+    ['bajaj-dominar400',2020,2021,2019],
+    ['bajaj-pulsar-ns200',2016,2016,2015],
+    ['aprilia-rs660',2022,2023,2021],
+    ['aprilia-rs660',2024,2024,2021],
+    ['bmw-f900r',2021,2024,2020],
+    ['bmw-m1000rr',2024,2024,2023],
+    ['bmw-r1300gs',2025,2025,2024],
+    ['bmw-s1000r',2022,2024,2021],
+    ['ducati-multistrada',2022,2024,2021],
+    ['royal-enfield-himalayan450',2025,2025,2024],
+    ['bmw-s1000rr',2023,2023,2024],
+    ['ducati-diavel',2024,2025,2023],
+    ['ducati-monster',2022,2024,2021],
+    ['ducati-panigale-v2',2021,2023,2020],
+    ['ducati-panigale-v2',2024,2024,2020],
+    ['ducati-panigale-v4',2023,2024,2022],
+    ['ducati-streetfighter-v4',2021,2022,2020],
+    ['honda-adv350',2023,2023,2022],
+    ['honda-adv350',2024,2024,2022],
+    ['honda-africa-twin',2021,2022,2020],
+    ['honda-africa-twin',2023,2023,2020],
+    ['honda-cb250r',2019,2020,2018],
+    ['honda-cb250r',2021,2021,2018],
+    ['honda-cb650r',2020,2020,2019],
+    ['honda-cbr125r',2012,2017,2011],
+    ['honda-cbr600rr',2025,2025,2024],
+    ['honda-cbr250r',2012,2013,2011],
+    ['honda-cbr650r',2020,2020,2019],
+    ['honda-forza250',2019,2020,2018],
+    ['honda-nc750x',2022,2022,2021],
+    ['honda-nc750x',2023,2024,2021],
+    ['kawasaki-ninja400',2019,2023,2018],
+    ['kawasaki-zx10r',2022,2024,2021],
+    ['kawasaki-zx6r',2025,2025,2024],
+    ['ktm-duke125',2018,2023,2017],
+    ['ktm-duke790',2019,2020,2018],
+    ['ktm-duke890',2022,2022,2021],
+    ['ktm-rc125',2018,2020,2017],
+    ['ktm-rc390',2023,2024,2022],
+    ['suzuki-gsxr125',2018,2021,2017],
+    ['suzuki-gsxr600',2012,2017,2011],
+    ['suzuki-gsxr750',2012,2017,2011],
+    ['suzuki-hayabusa',2021,2023,2024],
+    ['yamaha-ybr125',2010,2010,2012],
+    ['tvs-apache-rtr160',2017,2019,2016],
+    ['tvs-apache-rtr160',2021,2021,2020],
+    ['yamaha-delight125',2019,2020,2018],
+    ['bajaj-dominar400',2022,2022,2023],
+    ['suzuki-vstrom650',2018,2024,2017],
+    ['aprilia-rs125',2022,2024,2021],
+    ['aprilia-tuono660',2022,2024,2021],
+    ['triumph-street-triple765',2024,2025,2023],
+    ['triumph-trident660',2022,2022,2021],
+    ['triumph-trident660',2023,2023,2021],
+    ['triumph-trident660',2024,2024,2021],
+    ['yamaha-mt03',2021,2021,2020],
+    ['yamaha-mt03',2022,2024,2020],
+    ['yamaha-mt10',2023,2025,2022],
+    ['yamaha-mt125',2021,2024,2020],
+    ['yamaha-mt125',2025,2025,2020],
+    ['yamaha-r1',2021,2021,2020],
+    ['yamaha-r1',2022,2022,2020],
+    ['yamaha-r1',2023,2023,2020],
+    ['yamaha-r1',2024,2024,2020],
+    ['yamaha-r125',2024,2025,2023],
+    ['yamaha-r3',2020,2024,2019],
+    ['cfmoto-250nk',2023,2025,2022],
+    ['cfmoto-650nk',2022,2023,2021],
+    ['cfmoto-250sr',2024,2025,2023],
+    ['cfmoto-450nk',2024,2025,2023],
+    ['cfmoto-450sr',2025,2025,2024],
+    ['cfmoto-800nk',2024,2025,2023],
+    ['honda-cb125r',2022,2023,2021],
+    ['honda-cb125r',2025,2025,2024],
+    ['yamaha-r6',2018,2020,2017],
+    ['yamaha-r7',2023,2023,2022],
+    ['yamaha-r7',2024,2024,2022],
+    ['yamaha-r7',2025,2025,2022],
+    ['yamaha-tenere700',2020,2023,2019],
+    ['yamaha-tmax560',2021,2021,2020],
+    ['yamaha-tracer9',2022,2022,2021],
+    ['yamaha-tracer9',2023,2024,2021],
+    ['yamaha-xmax250',2019,2022,2018],
+    ['kawasaki-z1000',2015,2020,2014],
+    ['kawasaki-z650',2021,2024,2020],
+    ['kawasaki-ninja650',2021,2024,2020],
+    ['suzuki-gsxr1000',2018,2018,2017],
+    ['suzuki-gsxr1000',2020,2022,2019],
+    ['kawasaki-ninja-h2',2019,2023,2024],
+    ['suzuki-gn125',2006,2018,2005],
+    ['ktm-duke200',2021,2024,2020],
+    ['kawasaki-z400',2020,2023,2019],
+    ['ktm-super-duke1290',2021,2023,2020],
+    ['honda-cbr1000rr-r',2021,2021,2022],
+    ['honda-cbr1000rr-r',2023,2023,2022],
+    ['rks-arome125',2023,2024,2021],
+    ['rks-freccia150',2023,2025,2022],
+    ['royal-enfield-classic350',2022,2023,2021],
+    ['rks-arome125',2022,2022,2021],
+    ['rks-arome125',2025,2025,2021],
+    ['mondial-uag125',2016,2022,2015],
+    ['mondial-drift-l',2017,2018,2020],
+    ['kuba-bluebird125',2023,2025,2022],
+    ['ktm-duke890',2023,2023,2021],
+    ['ktm-duke990',2025,2025,2024],
+    ['ktm-rc125',2021,2021,2017],
+  ];
+  for (const [id,first,last,source] of verifiedRanges)
+    for (let year=first;year<=last;year++) {
+      const key = `${id}:${year}`;
+      assert.equal(mapped.has(key),false,key);
+      assert.equal(pilotSpriteFor(id,year),null,key);
+      assert.ok(pilotSpriteFor(id,source),key);
+      mapped.set(key,source);
+    }
+  assert.equal(mapped.size,394);
+  assert.equal(pilotModelYears.length,140);
+  let checked=0;
+  for (const model of catalog)
+    for (let year=model.firstYear;year<=model.lastYear;year++) {
+      const original = mapped.get(`${model.id}:${year}`) ?? year;
+      assert.deepEqual(displayPilotSpriteFor(model.id,year),pilotSpriteFor(model.id,original),`${model.id} ${year}`);
+      checked++;
+    }
+  assert.equal(checked,519);
+});

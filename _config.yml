@@ -1,0 +1,7 @@
+# GitHub Pages publishes main at the root using Jekyll.
+exclude:
+  - _private
+  - tests
+  - tools
+  - assets/2d-preview
+  - "*.test.mjs"

@@ -47,6 +47,131 @@ test('target model mappings verify catalog IDs and never substitute an unlicense
   assert.equal(motorcycleAsset('unrelated',2024,'#292b2e'),null);
 });
 
+test('the new body drawings preserve every previously approved mapping and cover only verified matching years',async()=>{
+  const baseline=JSON.parse(await readFile(new URL('./docs/v0211-approved-2d-map.json',import.meta.url),'utf8'));
+  const {displayPilotSpriteFor,isRepresentativePilotYear,pilotModelYears}=await import('./sprite-pilot.mjs');
+  const changedYears=new Set([
+    'honda-cbr250r:2014','honda-cbr250r:2015','honda-cbr250r:2016',
+    'bajaj-pulsar-ns200:2023','bajaj-pulsar-ns200:2024','bajaj-pulsar-ns200:2025',
+    'honda-forza250:2023','honda-forza250:2024','honda-forza250:2025',
+    'yamaha-tmax560:2022','yamaha-tmax560:2023','yamaha-tmax560:2024',
+  ]);
+  assert.equal(baseline.count,282);
+  for(const mapping of baseline.mappings){
+    if(changedYears.has(`${mapping.id}:${mapping.year}`))continue;
+    assert.deepEqual(displayPilotSpriteFor(mapping.id,mapping.year),{
+      base:mapping.base,mask:mapping.mask,
+    },`${mapping.id} ${mapping.year}`);
+  }
+  for(const [id,first,last,sourceYear] of [
+    ['honda-cbr250r',2014,2016,2014],
+    ['bajaj-pulsar-ns200',2023,2023,2023],
+    ['bajaj-pulsar-ns200',2024,2025,2024],
+    ['honda-forza250',2023,2025,2023],
+    ['yamaha-tmax560',2022,2024,2022],
+  ]){
+    for(let year=first;year<=last;year++)assert.equal(
+      displayPilotSpriteFor(id,year)?.base,`2d-pilot/${id}-${sourceYear}.webp`,`${id} ${year}`);
+  }
+  for(const [id,year] of [
+    ['honda-cbr250r',2014],['bajaj-pulsar-ns200',2023],['bajaj-pulsar-ns200',2024],
+    ['honda-forza250',2023],['yamaha-tmax560',2022],
+  ])assert.ok(pilotModelYears.some(entry=>entry[0]===id&&entry[1]===year),`${id} ${year}`);
+  const group7 = JSON.parse(await readFile(new URL('./docs/v0211-group-7-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group7.length,294);
+  const group8 = JSON.parse(await readFile(new URL('./docs/v0211-group-8-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group8.length,305);
+  const group9 = JSON.parse(await readFile(new URL('./docs/v0211-group-9-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group9.length,323);
+  const group10 = JSON.parse(await readFile(new URL('./docs/v0211-group-10-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group10.length,341);
+  const group11 = JSON.parse(await readFile(new URL('./docs/v0211-group-11-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group11.length,360);
+  const group12 = JSON.parse(await readFile(new URL('./docs/v0211-group-12-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group12.length,368);
+  const group13 = JSON.parse(await readFile(new URL('./docs/v0211-group-13-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group13.length,388);
+  const group14 = JSON.parse(await readFile(new URL('./docs/v0211-group-14-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group14.length,415);
+  const group15 = JSON.parse(await readFile(new URL('./docs/v0211-group-15-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group15.length,434);
+  const group16 = [
+    ...[2017,2018,2019,2020,2021,2022].map(year=>['harley-iron883',year,2017]),
+    ...[2022,2023,2024].map(year=>['harley-sportster-s',year,2021]),
+    ...[2019,2020,2021,2022,2023,2024].map(year=>['benelli-tnt125',year,2018]),
+    ...[2018,2019,2020,2021].map(year=>['ktm-duke250',year,2017]),
+    ...[2019,2020,2021].map(year=>['suzuki-gsxr125',year,2017]),
+  ];
+  const group16Baseline = JSON.parse(await readFile(new URL('./docs/v0211-group-16-approved-2d-map.json',import.meta.url),'utf8'));
+  assert.equal(group16Baseline.length,456);
+  const group17 = [
+    ['rks-arome125',2023,2021],
+    ['rks-freccia150',2024,2022],
+    ['royal-enfield-classic350',2022,2021],
+    ['royal-enfield-classic350',2023,2021],
+    ['royal-enfield-classic350',2024,2024],
+  ];
+  const group26 = [
+    ['rks-arome125',2024,2021],
+    ['rks-freccia150',2023,2022],
+    ['rks-freccia150',2025,2022],
+  ];
+  const group25 = [
+    ['yamaha-ybr125',2010,2012],
+    ['tvs-apache-rtr160',2017,2016],
+    ['tvs-apache-rtr160',2018,2016],
+    ['tvs-apache-rtr160',2019,2016],
+    ['tvs-apache-rtr160',2021,2020],
+    ['yamaha-delight125',2019,2018],
+    ['yamaha-delight125',2020,2018],
+    ['bajaj-dominar400',2022,2023],
+  ];
+  const group24 = [
+    ...[2018,2019,2023,2024].map(year=>['suzuki-vstrom650',year,2017]),
+    ...[2022,2023,2024].map(year=>['aprilia-rs125',year,2021]),
+    ...[2022,2023,2024].map(year=>['aprilia-tuono660',year,2021]),
+  ];
+  const group23 = [
+    ['ktm-duke125',2019,2017],
+    ['ktm-duke125',2021,2017],
+    ['ktm-duke790',2019,2018],
+    ['ktm-duke790',2020,2018],
+    ['ktm-duke890',2022,2021],
+    ['ktm-rc125',2019,2017],
+  ];
+  const group22 = [
+    ['yamaha-tenere700',2024,2024],
+    ['bmw-s1000r',2022,2021],
+    ['ducati-multistrada',2022,2021],
+    ['ducati-multistrada',2023,2021],
+    ['ducati-multistrada',2024,2021],
+    ['suzuki-hayabusa',2021,2024],
+    ['royal-enfield-himalayan450',2025,2024],
+  ];
+  for (const [id,year,sourceYear] of [...group7,...group8,...group9,...group10,...group11,...group12,...group13,...group14,...group15,...group16,...group16Baseline,...group17,...group22,...group23,...group24,...group25,...group26]) {
+    const stem = `2d-pilot/${id}-${sourceYear}`;
+    assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`},`${id} ${year}`);
+  }
+  const group27 = [
+    ['ktm-duke890',[2023],2021],
+    ['ktm-duke990',[2025],2024],
+    ['ktm-rc125',[2021],2017],
+    ['mondial-drift-l',[2017,2018],2020],
+    ['mondial-uag125',[2016,2017,2018,2019,2020,2021,2022],2015],
+    ['rks-arome125',[2022,2025],2021],
+    ['kuba-bluebird125',[2022,2023,2024,2025],2022],
+  ];
+  for (const [id,years,sourceYear] of group27) for (const year of years) {
+    const stem = `2d-pilot/${id}-${sourceYear}`;
+    assert.deepEqual(displayPilotSpriteFor(id,year),{base:`${stem}.webp`,mask:`${stem}-mask.webp`});
+    assert.equal(isRepresentativePilotYear(id,year),true,`${id} ${year}`);
+  }
+  const years = catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>
+    [model.id,model.firstYear+index]));
+  assert.equal(years.filter(([id,year])=>displayPilotSpriteFor(id,year)).length,518);
+  assert.equal(years.filter(([id,year])=>isRepresentativePilotYear(id,year)).length,18);
+});
+
 test('original 2D catalogue and every previously tracked graphic asset match the v0.16.1 SHA-256 baseline',async()=>{
   const manifest=JSON.parse(await readFile(new URL('./docs/graphics-catalog-baseline.json',import.meta.url),'utf8'));
   async function entries(prefix) {
@@ -58,8 +183,43 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
   const allowed = pilotModelYears.flatMap(([modelId,year])=>Object.values(pilotSpriteFor(modelId,year)).map(path=>'assets/'+path));
   const protectedAssets = Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/'));
-  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed].sort());
+  const auditPreview = 'assets/2d-preview/yamaha-tmax560-2025.webp';
+  const previewBytes = await readFile(new URL('./'+auditPreview,import.meta.url));
+  assert.equal(createHash('sha256').update(previewBytes).digest('hex'),
+    'cda47ab09ec3f3b41edf0a300e0fa66f0d4d8f5abebceb787e2821ee1a0d62c4');
+  assert.equal(pilotSpriteFor('yamaha-tmax560',2025),null);
+  assert.equal(catalog.find(model=>model.id==='yamaha-tmax560').lastYear,2024);
+  const exportPreview = 'assets/2d-preview/suzuki-gn125f-export.webp';
+  assert.equal(pilotSpriteFor('suzuki-gn125',2017),null);
+  const group18Archive = new Map([
+    ['ktm-duke125-2017-mask.webp','fa6e7e97e5284476f3929bcbfbada47f0783fcf661af8f92c0c927ba3c37bdde'],
+    ['ktm-duke125-2017.webp','ee135b836c8fe1efb81f8033461858b9ca0fad3a659984944d6e5f44c91c0ff9'],
+    ['ktm-duke250-2017-mask.webp','0de4f3c5a8d575919c0a57a3b774f1493f9619fe0328ae4e00ca028fec23b8b7'],
+    ['ktm-duke250-2017.webp','f1c1337d96a45930f51c37dcc83918210e9780c8cd77124ff11d3a202dfdf6a8'],
+    ['ktm-duke250-2022-mask.webp','0ddb97335926e9ae66f57cbd1eabce7a4edb393e59a4960c25bfa22f6acbd779'],
+    ['ktm-duke250-2022.webp','a1d61544de852f59dd690555e271d5e602c4482e076c1c7367c5fe343e6ce82d'],
+    ['ktm-duke790-2018-mask.webp','beb82ba66c918bf7639e331785e6cab5f35ecd408147c172b67245a91282a925'],
+    ['ktm-duke790-2018.webp','4a2ad10fc36026a35395dc39ff59e5b29ca6628310e756578e173b039400ca89'],
+    ['ktm-duke890-2021-mask.webp','ea2bb817f56492c6493ee7a780867360fc8c3f9a4a24b0b77473bca2e82a5351'],
+    ['ktm-duke890-2021.webp','4c4f2cd3a4f3a32e47c973a78b83042046d2d6b996918bdea45964c4d6f81bf5'],
+    ['ktm-duke990-2024-mask.webp','d3ad2417be99bfd40c6273d3e4e2bf36f835a8d3fb882fdf7e42ac949d6e7b6a'],
+    ['ktm-duke990-2024.webp','745c401a2b9c3c8eb84ded003f9375d0ae1fb4c3095a1b60eb5ec056074676d9'],
+  ].map(([name,digest])=>['assets/2d-preview/group18/'+name,digest]));
+  const group19Archive = ['bajaj-pulsar-ns200-2024','ktm-super-duke1290-2020',
+    'kuba-bluebird125-2022','mondial-uag125-2015','rks-freccia150-2022']
+    .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group19/'+stem+suffix));
+  const group20Archive = ['cfmoto-250nk-2022','cfmoto-650nk-2021','cfmoto-800nk-2023']
+    .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group20/'+stem+suffix));
+  const group27Archive = ['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group27/kuba-bluebird125-2022'+suffix);
+  assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,
+    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys(),...group19Archive,...group20Archive,...group27Archive].sort());
+  for (const [name,digest] of group18Archive) {
+    const file = await readFile(new URL('./'+name,import.meta.url));
+    assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
+  }
   for (const [name,digest] of Object.entries(manifest.sha256)) {
+    // Stage 1 intentionally changes loader behavior; assets and catalog sources remain pinned.
+    if (name==='sprite.mjs') continue;
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
   }

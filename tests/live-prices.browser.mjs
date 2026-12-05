@@ -1,7 +1,10 @@
-import {encodeSave} from '../save-codec.mjs';
+import {decodeSave,encodeSave} from '../save-codec.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildRelease } from '../tools/build-release.mjs';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 import { DAY_MS,HOUR_MS } from '../clock.mjs';
@@ -18,7 +21,7 @@ import { fitGarage,garageLayout,garageParking } from '../garage-layout.mjs';
 const require = createRequire(import.meta.url);
 const {webkit,chromium,devices} = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const T = 1800000000000;
-const contentTypes = {html:'text/html',mjs:'text/javascript',css:'text/css',webp:'image/webp',js:'text/javascript',glb:'model/gltf-binary',wasm:'application/wasm'};
+const contentTypes = {html:'text/html',mjs:'text/javascript',css:'text/css',csv:'text/csv',webp:'image/webp',js:'text/javascript',glb:'model/gltf-binary',wasm:'application/wasm'};
 const fixture = {id:'holiday-prices',name:'Yamaha R25',year:2021,km:22000,price:48000,value:100000,
   province:41,condition:47,faults:['saseDegisim','lastik'],damageHistory:['saseDegisim'],color:'#3560ab',colorName:'Mavi',
   disclosure:{trust:.11,condition:85,hidden:['saseDegisim','lastik']}};
@@ -33,15 +36,33 @@ const inspected = ()=>{
   return synchronize(requested,T+6*HOUR_MS).state;
 };
 
-let browser;
-before(async()=>{browser=process.env.GRAPHICS_CHROMIUM ? await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']}) : await webkit.launch();});
-after(async()=>{await browser?.close();});
+let browser, releaseDirectory, publicRoot, privateRoot;
+before(async()=>{
+  releaseDirectory = await mkdtemp(join(tmpdir(),'motor-release-test-'));
+  publicRoot = join(releaseDirectory,'public');
+  privateRoot = process.env.MOTOR_BASE_ROOT ?? join(releaseDirectory,'private');
+  await Promise.all([buildRelease('public',publicRoot),
+    process.env.MOTOR_BASE_ROOT ? undefined : buildRelease('private',privateRoot)]);
+  browser = process.env.GRAPHICS_CHROMIUM
+    ? await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+    : await webkit.launch();
+});
+after(async()=>{
+  await browser?.close();
+  if (releaseDirectory) await rm(releaseDirectory,{recursive:true,force:true});
+});
 
-async function open(t,width,height,seed,encoded) {
+async function open(t,width,height,seed,encoded,{expectedAsset404,release='private',search='',basePath='/'}={}) {
   const page = await browser.newPage({...devices['iPhone 13'],viewport:{width,height}});
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
-  page.on('console',entry=>{if(entry.type()==='error') errors.push(entry.text());});
+  page.on('console',entry=>{
+    if (entry.type()!=='error') return;
+    const url = entry.location().url;
+    if ((release==='public' || (expectedAsset404 && (!url || new URL(url).pathname===expectedAsset404)))
+        && entry.text().includes('status of 404')) return;
+    errors.push(entry.text());
+  });
   t.after(async()=>{
     try {
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -53,12 +74,21 @@ async function open(t,width,height,seed,encoded) {
     Date.now=()=>window.testWall;
     if (!localStorage.getItem('motor-empire.v9')) localStorage.setItem('motor-empire.v9',encoded??JSON.stringify(seed));
   },{seed:encoded?null:seed,T:seed.clock.wall,encoded});
-  await page.route('https://motor.test/**',async route=>{
+  await page.route('https://motor.test'+basePath+'**',async route=>{
     const url = new URL(route.request().url());
-    const file = url.pathname.slice(1)||'index.html';
+    const file = url.pathname.slice(basePath.length)||'index.html';
     if(file==='favicon.ico')return route.fulfill({status:204});
-    const body = await readFile(new URL(file,process.env.MOTOR_BASE_ROOT ? pathToFileURL(process.env.MOTOR_BASE_ROOT+'/') : new URL('../',import.meta.url)));
-    return route.fulfill({body,contentType:contentTypes[file.split('.').at(-1)]});
+    const root = (release==='public' ? publicRoot : privateRoot)+'/';
+    try {
+      const source = release==='private' && file==='tests/fixtures/checker-basis.glb'
+        ? new URL('./fixtures/checker-basis.glb',import.meta.url)
+        : new URL(file,pathToFileURL(root));
+      const body = await readFile(source);
+      return route.fulfill({body,contentType:contentTypes[file.split('.').at(-1)]});
+    } catch (error) {
+      if (error.code!=='ENOENT') throw error;
+      return route.fulfill({status:404});
+    }
   });
   const tap = selector=>page.locator(selector).first().tap();
   const ready = ()=>page.waitForFunction(()=>document.querySelector('#save').textContent.includes('açık'));
@@ -70,7 +100,7 @@ async function open(t,width,height,seed,encoded) {
   const row = ()=>tap('.listing-row');
   const negotiation = ()=>tap('#listing-detail-actions [data-action=meet-seller]');
   const editOffer = ()=>tap('#purchase-offer-editor > summary');
-  await page.goto('https://motor.test/');
+  await page.goto('https://motor.test'+basePath+search);
   await ready().catch(error=>{throw new Error(errors.join(' | ') || error.message);});
   return {page,tap,ready,state,jump,text,market,row,negotiation,editOffer};
 }
@@ -288,6 +318,7 @@ for (const [id,urgency,discounted] of [['auto-0','urgent',true],['auto-2','patie
     await ui.text('#meeting-negotiate','Pazarlık yap');
     assert.equal(await ui.page.locator('#player-offer').isVisible(),false);
     assert.equal(await ui.page.locator('#meeting-submit-offer').isVisible(),false);
+    await ui.page.locator('#meeting-negotiate').waitFor({state:'visible'});
     const mainButtons = await ui.page.locator('#meeting-actions button:visible').allTextContents();
     assert.deepEqual(mainButtons.slice(0,2),['Pazarlık yap','Reddet']);
     assert.match(mainButtons[2],/^Satın al/);
@@ -448,7 +479,7 @@ test('320px WebKit configures staff stages and shows queue, deadline and complet
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.tap('[data-action=pause-bike-automation]');
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].autoPaused);
-  assert.match(await page.locator('[data-action=pause-bike-automation]').innerText(),/Otomasyona bırak/);
+  await ui.text('[data-action=pause-bike-automation]','Otomasyona bırak');
 });
 
 test('390px WebKit renders both Primavera generations and changes only masked pixels',async t=>{
@@ -966,8 +997,8 @@ test('graphics inventory refreshes after manager sale and excludes transport',as
   const withTransport=act(seed,'buy',listing.id);
   assert.equal(withTransport.branches[0].garage.length,2);
   const ui=await open(t,390,844,withTransport);
-  await ui.tap('[data-page=garage]');
-  await ui.tap('#graphics-settings summary');
+  await ui.tap('.bottom-nav [data-page=garage]');
+  await ui.page.locator('#graphics-settings summary').press('Enter');
   await ui.page.selectOption('#graphics-form [name=mode]','3d');
   await ui.page.waitForFunction(()=>['ready','unavailable'].includes(document.querySelector('#garage-3d').dataset.renderer));
   const canvas=ui.page.locator('#garage-webgl');
@@ -1444,7 +1475,7 @@ test('v0.19 legacy sales remain visible separately even without customer memory'
   assert.deepEqual(await ui.state(),before);
 });
 
-test('v0.19 WebKit real localStorage quota preserves a long save, warns and exports the exact previous bytes',async t=>{
+test('Stage 1 real localStorage quota uses IndexedDB and preserves the latest save if both stores reject writes',async t=>{
   const seed=garageFixture(2,8);
   seed.archivedAudit=Array.from({length:60_000},(_,index)=>[index,'Çanakkale servis kaydı',1500]);
   const packed=encodeSave(seed);
@@ -1468,29 +1499,58 @@ test('v0.19 WebKit real localStorage quota preserves a long save, warns and expo
   assert.ok(capacity.padding>0 && capacity.padding<12*1024*1024);
   t.diagnostic(JSON.stringify(capacity));
   await ui.jump(DAY_MS);
-  await ui.page.locator('#save-export').waitFor({state:'visible'});
-  assert.match(await ui.page.locator('#save').innerText(),/Kayıt kullanılamıyor/);
-  assert.match(await ui.page.locator('#notice').innerText(),/kotası doldu.*Son sağlam kayıt korunuyor/);
-  const saved=()=>ui.page.evaluate(()=>localStorage.getItem('motor-empire.v9'));
-  assert.equal(await saved(),packed);
-  const [download]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
-  assert.equal(await readFile(await download.path(),'utf8'),packed);
-  await ui.page.evaluate(wall=>{
-    localStorage.removeItem('test-quota-padding');
-    sessionStorage.setItem('testWall',String(wall));
-  },seed.clock.wall);
+  await ui.page.waitForFunction(()=>document.querySelector('#day').textContent==='02');
+  await ui.ready();
+  const local = ()=>ui.page.evaluate(()=>localStorage.getItem('motor-empire.v9'));
+  assert.equal(await local(),packed);
   await ui.page.reload();
   await ui.ready();
-  assert.equal(await saved(),packed);
-  await ui.tap('.bottom-nav [data-page=garage]');
-  assert.match(await ui.page.locator('#garage-stock-summary').innerText(),/Parkta 8/);
+  assert.equal(await ui.page.locator('#day').textContent(),'02');
+  await ui.tap('#save-settings summary');
+  const [download]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
+  const durable = await readFile(await download.path(),'utf8');
+  assert.equal(decodeSave(durable).day,2);
+  assert.equal(decodeSave(durable).branches[0].garage.length,8);
 
-  const corrupted=packed.slice(0,-50);
-  await ui.page.evaluate(value=>localStorage.setItem('motor-empire.v9',value),corrupted);
-  await ui.page.reload();
-  await ui.page.locator('#save-export').waitFor({state:'visible'});
-  assert.match(await ui.page.locator('#notice').innerText(),/Kayıt okunamadı/);
-  assert.equal(await saved(),corrupted);
+  await ui.page.evaluate(()=>{
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function(value,key) {
+      if (key==='active-save') throw new DOMException('Test storage full','QuotaExceededError');
+      return put.call(this,value,key);
+    };
+  });
+  await ui.jump(2*DAY_MS);
+  await ui.page.waitForFunction(()=>document.querySelector('#save').textContent.includes('kullanılamıyor'));
+  assert.match(await ui.page.locator('#notice').innerText(),/Son sağlam kayıt korunuyor/);
+  const [backup]=await Promise.all([ui.page.waitForEvent('download'),ui.tap('#save-export')]);
+  assert.equal(await readFile(await backup.path(),'utf8'),durable);
+  assert.equal(await local(),packed);
+});
+
+test('Stage 1 manual restore rejects broken and incompatible saves and reloads a valid one',async t=>{
+  const seed = garageFixture(2,3);
+  const ui = await open(t,390,844,seed);
+  const {page} = ui;
+  await ui.tap('#save-settings summary');
+  const file = page.locator('#save-file');
+  const choose = content=>file.setInputFiles({name:'motor-empire-kayit.txt',mimeType:'text/plain',buffer:Buffer.from(content)});
+  const source = await ui.state();
+  await choose('motor:gzip:1:truncated');
+  await page.getByText('Kayıt okunamadı. Mevcut kayıt korunuyor.',{exact:true}).waitFor();
+  assert.equal(await page.locator('#save-import-confirm').isVisible(),false);
+  await choose(JSON.stringify({...source,version:99}));
+  await page.getByText('Bu kayıt sürümü desteklenmiyor.',{exact:true}).waitFor();
+  assert.deepEqual(await ui.state(),source);
+
+  const candidate = {...source,cash:321000};
+  await choose(encodeSave(candidate,{force:true}));
+  await page.locator('#save-import-confirm').waitFor();
+  assert.equal((await ui.state()).cash,source.cash);
+  await Promise.all([page.waitForNavigation(),ui.tap('#save-import-confirm')]);
+  await ui.ready();
+  const restored = await ui.state();
+  assert.equal(restored.cash,321000);
+  assert.deepEqual(restored.branches,source.branches);
 });
 
 for (const [width,height] of [[320,568],[390,844],[844,390]]) {
@@ -1555,7 +1615,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21-2d-10');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1608,4 +1668,952 @@ test('390px WebKit shows the 2D pilot in the garage and opens the same model in 
   const detail = ui.page.locator('#detail-image');
   await detail.waitFor({state:'visible'});
   assert.equal(await detail.getAttribute('width'),'640');
+});
+
+test('v0.21.1 uses the same model-year image in garage, listing, details, market analysis and sale history',
+  {timeout:2700000},async t=>{
+  const allYears = catalog.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},(_,index)=>{
+    const year = model.firstYear+index;
+    const paint = paintOptions(model,year)[0];
+    return {id:`graphics-${model.id}-${year}`,name:model.name,modelId:model.id,year,eventOnly:model.eventOnly,
+      color:paint.hex,paintAccent:paint.accent,colorName:paint.name};
+  }));
+  assert.equal(allYears.length,519);
+  for (let offset=0;offset<allYears.length;offset+=40) {
+    const batch = allYears.slice(offset,offset+40);
+    const seed = garageFixture(4,0);
+    const items = batch.map((bike,slot)=>({...fixture,...bike,slot,province:34,condition:100,
+      stage:'unchecked',faults:[],damageHistory:[],spent:fixture.price}));
+    seed.branches[0].garage = items;
+    seed.listings = items.map(bike=>({...bike,id:`listing-${bike.id}`}));
+    seed.inbox = {sequence:items.length,muted:{},sound:false,items:items.map((bike,index)=>({
+      id:index+1,type:'sale',time:0,title:bike.id,branch:seed.branches[0].name,read:true,
+      sale:{bike,worker:'Oyuncu',price:65000,total:60000,profit:5000,roi:.0833,costs:null},
+    }))};
+    await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
+      const {page} = await open(sub,390,844,seed);
+      const failures = await page.evaluate(async bikes=>{
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+        const failures = [];
+        const find = selector=>document.querySelector(selector);
+        const click = selector=>find(selector).click();
+        const go = name=>click(`.bottom-nav [data-page="${name}"]`);
+        const search = find('#market-search');
+        const select = (id,value)=>{
+          const field = document.getElementById(id);
+          field.value = value;
+          field.dispatchEvent(new Event('change',{bubbles:true}));
+        };
+        const sample = source=>{
+          const width = source.naturalWidth ?? source.width;
+          const height = source.naturalHeight ?? source.height;
+          let context = source.getContext?.('2d');
+          if (!context) {
+            const copy = document.createElement('canvas');
+            copy.width = width;
+            copy.height = height;
+            context = copy.getContext('2d',{willReadFrequently:true});
+            context.drawImage(source,0,0);
+          }
+          // Read both canvases at native resolution so browser scaling cannot affect the comparison.
+          const full = context.getImageData(0,0,width,height).data;
+          const pixels = new Uint8ClampedArray(32*24*4);
+          for (let row=0;row<24;row++) {
+            const y = Math.floor((row+.5)*height/24);
+            for (let column=0;column<32;column++) {
+              const x = Math.floor((column+.5)*width/32);
+              const offset = (y*width+x)*4;
+              pixels.set(full.subarray(offset,offset+4),(row*32+column)*4);
+            }
+          }
+          return {width,height,pixels};
+        };
+        const until = async (predicate,label)=>{
+          const deadline=performance.now()+4000;
+          while (!predicate()) {
+            if (performance.now()>deadline) throw Error(label);
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+          }
+        };
+        async function check(canvas,label,expected) {
+          await until(()=>canvas && !canvas.hidden,`${label} yüklenmedi`);
+          const actual = sample(canvas);
+          const difference = actual.pixels.reduce((sum,value,index)=>sum+Math.abs(value-expected.pixels[index]),0);
+          if (actual.width!==expected.width || actual.height!==expected.height || difference/actual.pixels.length>.75) {
+            throw Error(`${label} · ${actual.width}×${actual.height} / ${expected.width}×${expected.height} · ${difference}`);
+          }
+        }
+        const expected = new Map();
+        for (const bike of bikes) {
+          const asset = await loadSprite(bike);
+          if (asset) expected.set(bike.id,sample(asset.image));
+          else failures.push(`${bike.name} ${bike.year} · shared renderer`);
+        }
+        const checkBikes = async verify=>{
+          for (const bike of bikes) {
+            const image = expected.get(bike.id);
+            if (!image) continue;
+            try {
+              await verify(bike,image);
+            } catch(error) {
+              failures.push(`${bike.name} ${bike.year} · ${error.message}`);
+              for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+              await new Promise(resolve=>requestAnimationFrame(resolve));
+            }
+          }
+        };
+
+        go('garage');
+        await checkBikes(async (bike,image)=>{
+          const stock = find(`#garage [data-stock-key$=":${bike.id}"]`);
+          stock.open = true;
+          await until(()=>stock.querySelector('canvas'),'garage inspection card');
+          await check(stock.querySelector('canvas'),'garage inspection image',image);
+          stock.querySelector('button').click();
+          await check(find('#detail-image'),'bike detail',image);
+          find('#bike-detail').close();
+          stock.open = false;
+        });
+
+        go('market');
+        await checkBikes(async (bike,image)=>{
+          search.value=bike.name;
+          find('#filter-year').value=bike.year;
+          find('#filter-year-max').value=bike.year;
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+          const listing=find(`[data-action="open-listing"][data-id="listing-${bike.id}"]`);
+          listing.scrollIntoView({block:'center'});
+          await check(listing.querySelector('canvas'),'listing card',image);
+          listing.click();
+          await check(find('#listing-image'),'listing detail',image);
+          click('#listing-detail-actions [data-action="meet-seller"]');
+          await until(()=>find('#meeting').open,'seller meeting');
+          await check(find('#meeting-image'),'seller meeting image',image);
+          find('#meeting').close();
+          await until(()=>find('#listing-detail').open,'return to listing detail');
+          find('#listing-detail').close();
+        });
+
+        click('#market-analysis-open');
+        await checkBikes(async (bike,image)=>{
+          if (bike.eventOnly) return;
+          select('analysis-model',bike.modelId);
+          select('analysis-year',bike.year);
+          await check(find('#analysis-bike'),'market analysis',image);
+        });
+
+        await checkBikes(async (bike,image)=>{
+          click('#notification-bell');
+          const notice=[...document.querySelectorAll('.notification-row')].find(row=>row.querySelector('strong')?.textContent===bike.id);
+          notice.click();
+          await check(find('#notification-detail-content canvas'),'sale notification',image);
+          find('#notification-dialog').close();
+        });
+        go('home');
+        click('[data-page="gallery-profile"]');
+        if (find('#gallery-profile-page').hidden || find('#gallery-profile-page canvas')) failures.push('gallery profile');
+        return failures;
+      },batch);
+      assert.deepEqual(failures,[]);
+    });
+  }
+});
+
+test('Group 11 compares all requested years and keeps both earlier export previews',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  const revised = page.waitForResponse(response=>response.url().includes('/suzuki-gsxr1000-2019-mask.webp'));
+  await page.goto(audit+'11');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 11 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/23 model yılı · 19 eşleştirme · 4 açık yıl/);
+  assert.equal(await page.locator('#audit-grid select option').count(),23);
+  const suzuki = page.locator('article').filter({has:page.getByRole('heading',{name:'Suzuki GSX-R1000',exact:true})});
+  const suzukiYear = suzuki.getByRole('combobox');
+  await suzuki.scrollIntoViewIfNeeded();
+  assert.equal((await revised).ok(),true);
+  const original = page.waitForResponse(response=>response.url().includes('/suzuki-gsxr1000-2017-mask.webp'));
+  await suzukiYear.selectOption('2018');
+  assert.equal((await original).ok(),true);
+  for (const [group,asset] of [[11,'ktm-duke200-led-export'],[10,'suzuki-gn125f-export'],[8,'yamaha-tmax560-2025']]) {
+    await page.goto(audit+group);
+    const preview = page.locator(`img[src*="${asset}"]`);
+    await preview.scrollIntoViewIfNeeded();
+    await preview.evaluate(image=>image.decode());
+    assert.equal(await preview.evaluate(image=>image.naturalWidth),640);
+  }
+});
+
+test('Group 12 compares nineteen years and distinguishes mapped artwork from a reference',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  const spMask = page.waitForResponse(response=>response.url().includes('/honda-cbr1000rr-r-2022-mask.webp'));
+  await page.goto(audit+'12');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 12 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/19 model yılı · 8 eşleştirme · 11 açık yıl/);
+  assert.equal(await page.locator('#audit-grid select option').count(),19);
+  const card = name=>page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+  const fireblade = card('Honda CBR1000RR-R');
+  await fireblade.scrollIntoViewIfNeeded();
+  assert.equal((await spMask).ok(),true);
+  await fireblade.getByText('Yeni Türkiye Fireblade SP çizimi',{exact:true}).waitFor();
+  const h2 = card('Kawasaki Ninja H2');
+  await h2.scrollIntoViewIfNeeded();
+  await h2.getByText('2024 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
+  await h2.getByRole('combobox').selectOption('2020');
+  await h2.getByText('Mevcut onaylı kasa çizimi',{exact:true}).waitFor();
+  await page.goto(audit+'11');
+  const duke = page.locator('img[src*="ktm-duke200-led-export.webp"]');
+  await duke.evaluate(image=>image.decode());
+  assert.equal(await duke.evaluate(image=>image.naturalWidth),640);
+});
+
+test('Group 13 displays all internationally verified years and distinguishes the CB125R TFT',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  await page.goto(audit+'13');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 13 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/20 model yılı · 20 eşleştirme · 3 yeni çizim/);
+  assert.equal(await page.locator('#audit-grid select option').count(),20);
+  const cb = page.locator('article').filter({has:page.getByRole('heading',{name:'Honda CB125R',exact:true})});
+  await cb.scrollIntoViewIfNeeded();
+  await cb.getByText('2024 TFT ve yeni gidon kumandaları',{exact:true}).waitFor();
+  const previousMask = page.waitForResponse(response=>response.url().includes('/honda-cb125r-2021-mask.webp'));
+  await cb.getByRole('combobox').selectOption('2023');
+  assert.equal((await previousMask).ok(),true);
+  await cb.getByText('Üretici kaynaklarıyla doğrulanan mevcut çizim',{exact:true}).waitFor();
+  await page.goto(audit+'12');
+  const oldCb = page.locator('article').filter({has:page.getByRole('heading',{name:'Honda CB125R',exact:true})});
+  await oldCb.scrollIntoViewIfNeeded();
+  await oldCb.getByText('2021 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
+});
+
+test('Group 14 compares 27 standard model years and preserves earlier variant previews',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const audit = 'https://motor.test/visual-audit.html?dev=1&group=';
+  const gnMask = page.waitForResponse(response=>response.url().includes('/suzuki-gn125-2005-mask.webp'));
+  await page.goto(audit+'14');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 14 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/27 model yılı · 27 mevcut çizim eşleştirmesi/);
+  assert.equal(await page.locator('#audit-grid select option').count(),27);
+  const card = name=>page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+  const suzuki = card('Suzuki GN 125');
+  await suzuki.scrollIntoViewIfNeeded();
+  assert.equal((await gnMask).ok(),true);
+  await suzuki.getByRole('combobox').selectOption('2006');
+  await suzuki.getByText('Standart GN125H · krom çamurluk ve yuvarlak far',{exact:true}).waitFor();
+  const duke = card('KTM Duke 200');
+  await duke.scrollIntoViewIfNeeded();
+  await duke.getByText('Standart Duke 200 · halojen far',{exact:true}).waitFor();
+  await page.goto(audit+'12');
+  const h2 = card('Kawasaki Ninja H2');
+  await h2.scrollIntoViewIfNeeded();
+  await h2.getByText('2024 kasa referansı · Türkiye model yılı açık',{exact:true}).waitFor();
+});
+
+test('Group 15 compares nineteen years using each model’s own body',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const masks = new Set();
+  page.on('response',response=>{
+    if (response.ok()) masks.add(new URL(response.url()).pathname);
+  });
+  await page.goto('https://motor.test/visual-audit.html?dev=1&group=15');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 15 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/19 model yılı · 19 mevcut çizim eşleştirmesi/);
+  assert.equal(await page.locator('#audit-grid select option').count(),19);
+  for (const [name,year,stem,caption] of [
+    ['Kawasaki Z125','2020','kawasaki-z125-2019','2019 Avrupa Z125 · 17 inç jantlı tam boy kasa'],
+    ['Kawasaki Ninja 250','2014','kawasaki-ninja250-2013','2013 Ninja 250 · çift silindirli EX250 grenajı'],
+    ['BMW G310R','2022','bmw-g310r-2021','2021 G 310 R · LED farlı roadster'],
+    ['BMW G310GS','2022','bmw-g310gs-2021','2021 G 310 GS · LED farlı GS kasası'],
+    ['Suzuki GSX-S750','2018','suzuki-gsxs750-2017','2017 GSX-S750 · standart kasa ve egzoz'],
+  ]) {
+    const card = page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+    await card.scrollIntoViewIfNeeded();
+    await card.getByRole('combobox').selectOption(year);
+    await card.getByText(caption,{exact:true}).waitFor();
+    await card.getByRole('img',{name:name+' kasa görseli',exact:true}).waitFor({state:'visible'});
+    assert.equal(masks.has('/assets/2d-pilot/'+stem+'-mask.webp'),true,stem);
+  }
+});
+
+test('Group 16 compares 22 years and uses the factory black Iron 883 exhaust drawing',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const masks = new Map();
+  page.on('response',response=>{
+    if (response.ok()) masks.set(new URL(response.url()).pathname,response);
+  });
+  await page.goto('https://motor.test/visual-audit.html?dev=1&group=16');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 16 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/22 model yılı · 22 eşleştirme · 1 yeni çizim/);
+  assert.equal(await page.locator('#audit-grid select option').count(),22);
+  for (const [name,year,stem] of [
+    ['Harley-Davidson Iron 883','2017','harley-iron883-2017'],
+    ['Harley-Davidson Sportster S','2022','harley-sportster-s-2021'],
+    ['Benelli TNT 125','2019','benelli-tnt125-2018'],
+    ['KTM Duke 250','2021','ktm-duke250-2017'],
+    ['Suzuki GSX-R125','2019','suzuki-gsxr125-2017'],
+  ]) {
+    const card = page.locator('article').filter({has:page.getByRole('heading',{name,exact:true})});
+    const path = '/assets/2d-pilot/'+stem+'-mask.webp';
+    const mask = masks.get(path) ?? page.waitForResponse(response=>new URL(response.url()).pathname===path);
+    await card.scrollIntoViewIfNeeded();
+    await card.getByRole('combobox').selectOption(year);
+    assert.equal((await mask).ok(),true,stem);
+    await card.getByRole('img',{name:name+' kasa görseli',exact:true}).waitFor({state:'visible'});
+  }
+});
+
+test('Group 17 shows five models, distinguishes open years and loads the Classic 350 LED paint mask',async t=>{
+  const {page} = await open(t,390,844,initial());
+  await page.goto('https://motor.test/visual-audit.html?dev=1&group=17');
+  assert.equal(await page.locator('main h1').textContent(),'Grup 17 görsel karşılaştırması');
+  assert.match(await page.locator('#audit-summary').textContent(),/20 model yılı · 5 eşleştirme · 15 açık yıl · 1 yeni çizim/);
+  assert.equal(await page.locator('#audit-grid article').count(),5);
+  assert.equal(await page.locator('#audit-grid select option').count(),20);
+
+  const classic = page.locator('article').filter({has:page.getByRole('heading',{name:'Royal Enfield Classic 350',exact:true})});
+  const classicMask = page.waitForResponse(response=>
+    new URL(response.url()).pathname==='/assets/2d-pilot/royal-enfield-classic350-2024-mask.webp');
+  await classic.scrollIntoViewIfNeeded();
+  await classic.getByRole('combobox').selectOption('2024');
+  await classic.getByText('2024 LED far ve pilot lambaları',{exact:true}).waitFor();
+  assert.ok((await classicMask).ok());
+  await classic.getByRole('img',{name:'Royal Enfield Classic 350 kasa görseli',exact:true}).waitFor({state:'visible'});
+  await classic.getByRole('combobox').selectOption('2023');
+  await classic.getByText('J platformu · Halojen farlı çizim',{exact:true}).waitFor();
+
+  const arome = page.locator('article').filter({has:page.getByRole('heading',{name:'RKS Arome 125',exact:true})});
+  await arome.scrollIntoViewIfNeeded();
+  await arome.getByRole('combobox').selectOption('2022');
+  await arome.getByText('Açık · Model yılına ait Arome 125 kasa doğrulaması eksik',{exact:true}).waitFor();
+  await arome.getByRole('combobox').selectOption('2023');
+  await arome.getByText('Üretici görselleriyle doğrulanan mevcut çizim',{exact:true}).waitFor();
+
+  const kuba = page.locator('article').filter({has:page.getByRole('heading',{name:'Kuba Bluebird 125',exact:true})});
+  await kuba.scrollIntoViewIfNeeded();
+  await kuba.getByText('Açık · 125 cc varyantına ait kasa doğrulaması eksik',{exact:true}).waitFor();
+});
+
+for (const surface of ['garage','listing','detail','analysis','notification']) {
+  test(`Stage 1 recovers a temporary Classic 350 asset failure in ${surface}`,async t=>{
+    const seed = garageFixture(0,1);
+    const bike = {...seed.branches[0].garage[0],name:'Royal Enfield Classic 350',year:2024};
+    if (surface==='garage' || surface==='detail') seed.branches[0].garage = [bike];
+    else seed.branches[0].garage = [];
+    seed.listings = surface==='listing' ? [{...bike,id:'audit-listing',province:34,faults:[],damageHistory:[]}] : [];
+    if (surface==='notification') seed.inbox = {sequence:1,muted:{},sound:false,items:[{
+      id:1,type:'sale',time:0,title:'Classic satış denetimi',branch:seed.branches[0].name,read:true,
+      sale:{bike,worker:'Oyuncu',price:65000,total:60000,profit:5000,roi:.0833,costs:null},
+    }]};
+    const path = '/assets/2d-pilot/royal-enfield-classic350-2024-mask.webp';
+    const ui = await open(t,390,844,seed,undefined,{expectedAsset404:path});
+    const {page} = ui;
+    let unavailable = true;
+    await page.route(url=>url.pathname===path,route=>unavailable ? route.fulfill({status:404}) : route.fallback());
+    const failed = page.waitForResponse(response=>new URL(response.url()).pathname===path && response.status()===404);
+    await page.reload();
+    await ui.ready();
+    let canvas;
+    if (surface==='garage' || surface==='detail') {
+      await ui.tap('.bottom-nav [data-page=garage]');
+      canvas = page.locator('#garage-art');
+      if (surface==='detail') {
+        await page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();
+        canvas = page.locator('#detail-image');
+      }
+    } else if (surface==='listing') {
+      await ui.market();
+      await ui.row();
+      canvas = page.locator('#listing-image');
+    } else if (surface==='analysis') {
+      await ui.market();
+      await ui.tap('#market-analysis-open');
+      await page.locator('#analysis-model').selectOption('royal-enfield-classic350');
+      await page.locator('#analysis-year').selectOption('2024');
+      canvas = page.locator('#analysis-bike');
+    } else {
+      await ui.tap('#notification-bell');
+      await page.getByText('Classic satış denetimi',{exact:true}).click();
+      canvas = page.locator('#notification-detail-content canvas');
+    }
+    await failed;
+    const before = surface==='garage' ? await canvas.evaluate(value=>value.toDataURL()) : null;
+    const recovered = page.waitForResponse(response=>new URL(response.url()).pathname===path && response.ok());
+    unavailable = false;
+    await recovered;
+    if (surface==='garage') {
+      await page.waitForFunction(saved=>document.querySelector('#garage-art').toDataURL()!==saved,before);
+    } else {
+      await page.waitForFunction(el=>el.width===640 && !el.hidden,await canvas.elementHandle());
+    }
+  });
+}
+
+test('Stage 1 restores the original KTM 1390 after the mask fails and retries the same source',async t=>{
+  const path = '/assets/generations/ktm-super-duke1390-2024-mask.webp';
+  const ui = await open(t,390,844,initial(),undefined,{expectedAsset404:path});
+  const {page} = ui;
+  let attempts = 0;
+  await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
+  const result = await page.evaluate(async()=>{
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    const states = [];
+    await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
+    return states;
+  });
+  assert.deepEqual(result,[null,640]);
+  assert.equal(attempts,2);
+});
+
+test('public release rejects developer URL flags and private routes while IndexedDB autosave survives reload',async t=>{
+  const seed = garageFixture(2,8);
+  seed.archivedAudit = Array.from({length:60_000},(_,index)=>[index,'Çanakkale servis kaydı',1500]);
+  const packed = encodeSave(seed);
+  const {page,ready,jump} = await open(t,390,844,seed,packed,{release:'public',basePath:'/motor-empire/',search:'?dev=1&group=17&debug=1'});
+  await page.locator('.bottom-nav [data-page=market]').tap();
+  assert.equal(await page.locator('#dev-audit-link,#save-settings,#save-export,#save-import,a[href*="visual-audit"]').count(),0);
+  const response = await page.evaluate(async()=>{
+    const paths = ['visual-audit.html?dev=1','visual-audit.mjs','_private/save-tools.mjs',
+      '_private/save-files.mjs','_private/visual-audit.html?dev=1','graphics-comparison.mjs','graphics-inventory.csv'];
+    return Promise.all(paths.map(async path=>{
+      const result = await fetch(path);
+      return result.status;
+    }));
+  });
+  assert.deepEqual(response,[404,404,404,404,404,404,404]);
+  await page.evaluate(()=>{
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(key,value) {
+      if (key==='motor-empire.v9') throw new DOMException('Test quota','QuotaExceededError');
+      return set.call(this,key,value);
+    };
+  });
+  await jump(DAY_MS);
+  await page.waitForFunction(()=>document.querySelector('#day').textContent==='02');
+  assert.equal(await page.evaluate(()=>localStorage.getItem('motor-empire.v9')),packed);
+  await page.reload();
+  await ready();
+  assert.equal(await page.locator('#day').textContent(),'02');
+  assert.equal(await page.locator('#save-settings').count(),0);
+});
+
+test('mobile graphics comparison filters without image requests and loads only visible cards',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const images = [];
+  page.on('request',request=>{
+    if (request.resourceType()==='image') images.push(new URL(request.url()).pathname);
+  });
+  await page.goto('https://motor.test/visual-audit.html?dev=1');
+  await page.getByText('519 model yılı listeleniyor').waitFor();
+  assert.equal(await page.locator('[data-model-year]').count(),519);
+  await page.getByLabel('Marka',{exact:true}).selectOption('KTM');
+  await page.getByLabel('Model ara').fill('Duke 390');
+  await page.getByLabel('İlk yıl').selectOption('2023');
+  await page.getByLabel('Son yıl').selectOption('2023');
+  const match = page.locator('[data-model-year]');
+  assert.equal(await match.count(),1);
+  assert.deepEqual(images,[]);
+  await match.tap();
+  assert.match(page.url(),/model=ktm-duke390&year=2023/);
+  const current = page.locator('.graphics-card').first();
+  await current.scrollIntoViewIfNeeded();
+  await current.getByText(/Planlanan kaynak yüklendi/).waitFor();
+  assert.ok(!images.some(path=>path.includes('ktm-super-duke1390')));
+  const before = await current.locator('canvas').evaluate(canvas=>canvas.toDataURL());
+  await page.getByLabel('Görünüm').selectOption('b');
+  await current.getByText(/Planlanan kaynak yüklendi/).waitFor();
+  assert.notEqual(await current.locator('canvas').evaluate(canvas=>canvas.toDataURL()),before);
+  await page.getByLabel('Görünüm').selectOption('mask');
+  await current.getByText(/Maske · 640 × 480 px/).waitFor();
+  await page.getByLabel('Ölçek').selectOption('native');
+  assert.equal(await current.locator('canvas').evaluate(canvas=>canvas.getBoundingClientRect().width),640);
+  const reference = page.locator('.graphics-card').last();
+  await reference.scrollIntoViewIfNeeded();
+  await reference.getByText(/Planlanan kaynak yüklendi/).waitFor();
+  assert.ok(images.some(path=>path.includes('ktm-super-duke1390')));
+  await page.reload();
+  await page.getByRole('heading',{name:'KTM Duke 390 · 2023',exact:true}).waitFor();
+});
+
+test('graphics comparison shows fallback, recovery, and a separate mask dimensions finding',async t=>{
+  const path = '/assets/2d-pilot/royal-enfield-classic350-2024-mask.webp';
+  const {page} = await open(t,320,568,initial(),undefined,{expectedAsset404:path});
+  let attempts = 0;
+  const recovery = Promise.withResolvers();
+  await page.route(url=>url.pathname===path,async route=>{
+    if (++attempts===1) return route.fulfill({status:404});
+    await recovery.promise;
+    return route.fallback();
+  });
+  const current = page.locator('.graphics-card').first();
+  try {
+    await page.goto('https://motor.test/visual-audit.html?dev=1&model=royal-enfield-classic350&year=2024#comparison');
+    await current.scrollIntoViewIfNeeded();
+    await current.getByText(/Geri dönüş · yeniden deneniyor/).waitFor();
+  } finally {
+    recovery.resolve();
+  }
+  await current.getByText(/Özgün kaynağa toparlandı/).waitFor();
+
+  await page.unroute(url=>url.pathname===path);
+  const smallMask = await readFile(join(privateRoot,'assets','models','honda-cb125f.webp'));
+  await page.route(url=>url.pathname===path,route=>route.fulfill({body:smallMask,contentType:'image/webp'}));
+  await page.reload();
+  const planned = page.locator('[data-role="planned"]');
+  await planned.scrollIntoViewIfNeeded();
+  await planned.getByText(/Maske ölçüsü geçersiz/).waitFor();
+});
+
+for (const [width,height] of [[320,568],[844,390]]) {
+  test(`Group 18 compares all KTM years and preserves game coverage at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=18');
+    await page.getByRole('heading',{name:'Grup 18 · KTM Duke kasa karşılaştırması'}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/5 model · 22 model yılı · 15 oyun eşleştirmesi · 7 önizleme yılı · 462\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    assert.equal(await model.locator('option').count(),5);
+    for (const [id,first,last] of [['ktm-duke125',2017,2023],['ktm-duke250',2017,2023],
+      ['ktm-duke790',2018,2020],['ktm-duke890',2021,2023],['ktm-duke990',2024,2025]]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(rows=>rows.map(row=>Number(row.value))),
+        Array.from({length:last-first+1},(_,offset)=>first+offset));
+    }
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Yeni çizim',exact:true});
+    await before.waitFor();
+    await after.waitFor();
+    const oldAsset = await before.evaluate(canvas=>canvas.toDataURL());
+    const newAsset = await after.evaluate(canvas=>({url:canvas.toDataURL(),width:canvas.width,height:canvas.height}));
+    assert.deepEqual([newAsset.width,newAsset.height],[640,480]);
+    assert.notEqual(oldAsset,newAsset.url);
+    assert.ok((await before.boundingBox()).x<(await after.boundingBox()).x);
+    await page.getByRole('combobox',{name:'Boya rengi',exact:true}).selectOption('1');
+    await after.waitFor();
+    assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),newAsset.url);
+    await year.selectOption('2025');
+    await page.getByText(/Oyundaki eski çizim korunuyor/).waitFor();
+    await page.getByRole('img',{name:'Yeni çizim adayı'}).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+  });
+}
+
+for (const [width,height] of [[320,568],[844,390]]) {
+  test(`Group 19 shows archived art, current art and source gaps at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=19');
+    await page.getByRole('heading',{name:/Grup 19/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/462\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    assert.equal(await model.locator('option').count(),5);
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Yeni çizim',exact:true});
+    const readImage = async canvas=>{
+      await canvas.waitFor();
+      return canvas.evaluate(element=>({
+        width:element.width,height:element.height,content:element.toDataURL(),
+      }));
+    };
+    for (const id of ['ktm-super-duke1290','rks-freccia150','bajaj-pulsar-ns200']) {
+      await model.selectOption(id);
+      const current = await readImage(after);
+      assert.deepEqual([current.width,current.height],[640,480]);
+      assert.notEqual((await readImage(before)).content,current.content);
+    }
+    const panelPixels = async canvas=>canvas.evaluate(element=>[[305,130],[140,185],[504,244],[550,370]].map(([x,y])=>
+      Array.from(element.getContext('2d').getImageData(x,y,1,1).data)));
+    const originalPaint = await panelPixels(after);
+    await page.getByRole('combobox',{name:'Boya rengi',exact:true}).selectOption('1');
+    await after.waitFor();
+    const selectedPaint = await panelPixels(after);
+    for (const [index,pixel] of selectedPaint.slice(0,3).entries()) {
+      assert.notDeepEqual(pixel,originalPaint[index]);
+      assert.equal(pixel[3],originalPaint[index][3]);
+    }
+    assert.deepEqual(selectedPaint[3],originalPaint[3]);
+    await model.selectOption('mondial-uag125');
+    const mondial = await readImage(after);
+    assert.deepEqual([mondial.width,mondial.height],[640,480]);
+    assert.notEqual((await readImage(before)).content,mondial.content);
+    await model.selectOption('kuba-bluebird125');
+    await before.waitFor();
+    await page.getByText('125 cc çizimi için üretici kanıtı bekleniyor.').waitFor();
+    assert.equal(await after.count(),0);
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 20 compares and recolors all CFMoto model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=20');
+    await page.getByRole('heading',{name:/Grup 20/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/10 model yılı.*464\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Yeni çizim',exact:true});
+    assert.equal(await model.locator('option').count(),3);
+    const readImage = async (locator,points=[])=>{
+      await locator.waitFor();
+      return locator.evaluate((canvas,pixels)=>({
+        dimensions:[canvas.width,canvas.height],
+        image:canvas.toDataURL(),
+        pixels:pixels.map(([x,y])=>Array.from(canvas.getContext('2d').getImageData(x,y,1,1).data)),
+      }),points);
+    };
+    const newDrawings = new Set();
+    for (const [id,years,paintPoint,wheelPoint] of [
+      ['cfmoto-250nk',[2022,2023,2024,2025],[303,153],[511,332]],
+      ['cfmoto-650nk',[2021,2022,2023],[348,201],[515,333]],
+      ['cfmoto-800nk',[2023,2024,2025],[334,147],[518,332]],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>Number(option.value))),years);
+      for (const value of years) {
+        await year.selectOption(String(value));
+        const current = await readImage(after);
+        assert.deepEqual(current.dimensions,[640,480]);
+        assert.notEqual((await readImage(before)).image,current.image);
+      }
+      const points = [paintPoint,wheelPoint];
+      const current = await readImage(after,points);
+      newDrawings.add(current.image);
+      await color.selectOption('1');
+      const recolored = await readImage(after,points);
+      assert.notDeepEqual(recolored.pixels[0],current.pixels[0],id);
+      assert.deepEqual(recolored.pixels[1],current.pixels[1],id);
+    }
+    assert.equal(newDrawings.size,3);
+    await page.getByText(/Kuba Bluebird 125 için fabrika kasası/).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 21 compares four verified model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=21');
+    await page.getByRole('heading',{name:/Grup 21/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/4 model yılı.*468\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Eşleşen kasa çizimi',exact:true});
+    for (const [id,value] of [['yamaha-mt10','2025'],['yamaha-r125','2025'],
+      ['honda-cbr600rr','2025'],['kawasaki-zx10r','2022']]) {
+      await model.selectOption(id);
+      assert.equal(await year.inputValue(),value);
+      await before.waitFor();
+      await after.waitFor();
+      assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+      const original = await after.evaluate(canvas=>canvas.toDataURL());
+      assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),original);
+      await color.selectOption('1');
+      await after.waitFor();
+      assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),original,id);
+    }
+    await page.getByText(/Kuba Bluebird 125 araştırma listesinde/).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 22 compares all seven model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=22');
+    await page.getByRole('heading',{name:/Grup 22/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/7 model yılı.*475\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Grup 22 çizimi',exact:true});
+    for (const [id,years] of [['yamaha-tenere700',['2024']],['bmw-s1000r',['2022']],
+      ['ducati-multistrada',['2022','2023','2024']],['suzuki-hayabusa',['2021']],
+      ['royal-enfield-himalayan450',['2025']]]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const value of years) {
+        await year.selectOption(value);
+        await before.waitFor();
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        if (await color.locator('option').count()>1) {
+          await color.selectOption('1');
+          await after.waitFor();
+          assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+        }
+      }
+    }
+    await page.getByText(/Kuba Bluebird 125 araştırma listesinde/).waitFor();
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 23 compares verified and unresolved KTM years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=23');
+    await page.getByRole('heading',{name:/Grup 23/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/9 model yılı.*6 eşleştirme.*3 açık yıl.*481\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Eşleşen çizim',exact:true});
+    const cases = [
+      ['ktm-duke125',['2019','2021']],['ktm-duke790',['2019','2020']],
+      ['ktm-duke890',['2022','2023'],'2023'],['ktm-duke990',['2025'],'2025'],
+      ['ktm-rc125',['2019','2021'],'2021'],
+    ];
+    for (const [id,years,pendingYear] of cases) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        if (modelYear===pendingYear) {
+          await page.getByText(/fabrika model yılı doğrulanamadı/).waitFor();
+          assert.equal(await after.count(),0);
+          continue;
+        }
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const sample = ()=>after.evaluate(canvas=>canvas.toDataURL());
+        const rendered = await sample();
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        if (await color.locator('option').count()>1) {
+          await color.selectOption('1');
+          await after.waitFor();
+          assert.notEqual(await sample(),rendered,id);
+        }
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 24 compares all ten standard model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=24');
+    await page.getByRole('heading',{name:/Grup 24/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/10 model yılı.*491\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Eşleşen çizim',exact:true});
+    for (const [id,years] of [
+      ['suzuki-vstrom650',['2018','2019','2023','2024']],
+      ['aprilia-rs125',['2022','2023','2024']],
+      ['aprilia-tuono660',['2022','2023','2024']],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        await color.selectOption('1');
+        await after.waitFor();
+        assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 25 compares eight verified and two pending model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=25');
+    await page.getByRole('heading',{name:/Grup 25/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/10 model yılı.*499\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Eşleşen çizim',exact:true});
+    for (const [id,years] of [
+      ['yamaha-ybr125',['2010']],
+      ['tvs-apache-rtr160',['2017','2018','2019','2021']],
+      ['mondial-drift-l',['2017','2018']],
+      ['yamaha-delight125',['2019','2020']],
+      ['bajaj-dominar400',['2022']],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        if (id==='mondial-drift-l') {
+          await page.getByText(new RegExp(modelYear+' Drift L fabrika model yılı doğrulanamadı')).waitFor();
+          assert.equal(await after.count(),0);
+          continue;
+        }
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        await color.selectOption('1');
+        await after.waitFor();
+        assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 26 compares three verified and nine pending model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=26');
+    await page.getByRole('heading',{name:/Grup 26/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/12 model yılı.*502\/519/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Eşleşen çizim',exact:true});
+    for (const [id,years] of [
+      ['rks-arome125',['2022','2024','2025']],
+      ['rks-freccia150',['2023','2025']],
+      ['mondial-uag125',['2016','2017','2018','2019','2020','2021','2022']],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        if (id==='mondial-uag125' || (id==='rks-arome125' && modelYear!=='2024')) {
+          await page.getByText(/fabrika model yılı ve kasası birlikte doğrulanamadı|125 cc çizimi için üretici kanıtı bekleniyor/).waitFor();
+          assert.equal(await after.count(),0);
+          continue;
+        }
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        await color.selectOption('1');
+        await after.waitFor();
+        assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Group 27 compares 18 representative model years at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/visual-audit.html?dev=1&group=27');
+    await page.getByRole('heading',{name:/Grup 27/}).waitFor();
+    assert.match(await page.locator('#audit-summary').textContent(),/519\/519.*501 önceki eşleşme.*18 temsili eşleşme/);
+    const model = page.getByLabel('Model',{exact:true});
+    const year = page.getByLabel('Model yılı',{exact:true});
+    const color = page.getByRole('combobox',{name:'Boya rengi',exact:true});
+    const before = page.getByRole('img',{name:'Eski çizim',exact:true});
+    const after = page.getByRole('img',{name:'Temsili çizim',exact:true});
+    for (const [id,years] of [
+      ['rks-arome125',['2022','2025']],
+      ['mondial-uag125',['2016','2017','2018','2019','2020','2021','2022']],
+      ['mondial-drift-l',['2017','2018']],
+      ['kuba-bluebird125',['2022','2023','2024','2025']],
+      ['ktm-duke890',['2023']],
+      ['ktm-duke990',['2025']],
+      ['ktm-rc125',['2021']],
+    ]) {
+      await model.selectOption(id);
+      assert.deepEqual(await year.locator('option').evaluateAll(options=>options.map(option=>option.value)),years);
+      for (const modelYear of years) {
+        await year.selectOption(modelYear);
+        await before.waitFor();
+        await after.waitFor();
+        assert.deepEqual(await after.evaluate(canvas=>[canvas.width,canvas.height]),[640,480]);
+        const rendered = await after.evaluate(canvas=>canvas.toDataURL());
+        assert.notEqual(await before.evaluate(canvas=>canvas.toDataURL()),rendered);
+        const colors = await color.locator('option').count();
+        for (let index=1;index<colors;index++) {
+          await color.selectOption(String(index));
+          await after.waitFor();
+          assert.notEqual(await after.evaluate(canvas=>canvas.toDataURL()),rendered,id);
+        }
+      }
+    }
+    await page.getByText('KTM 1390 kalite referansını göster',{exact:true}).tap();
+    await page.getByRole('img',{name:/KTM 1390 Super Duke R 2024/}).waitFor();
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  });
+}
+
+test('graphics final catalogue paints all 519 model years in every factory color',{timeout:300000},async t=>{
+  const {page} = await open(t,390,844,initial());
+  const counts = await page.evaluate(async()=>{
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    let years=0, colors=0;
+    const errors=[];
+    for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
+      years++;
+      for (const paint of paintOptions(model,year)) {
+        colors++;
+        const bike={name:model.name,modelId:model.id,year,color:paint.hex,paintAccent:paint.accent,colorName:paint.name};
+        const [primary] = displaySpriteSources(bike);
+        const sprite = await loadSprite(bike);
+        if (sprite?.source.base!==primary?.base || sprite?.source.mask!==primary?.mask ||
+            sprite?.image.width!==640 || sprite?.image.height!==480 || sprite.retry) {
+          errors.push([model.id,year,paint.name,sprite?.source]);
+        }
+      }
+    }
+    return {years,colors,errors};
+  });
+  assert.deepEqual(counts,{years:519,colors:1068,errors:[]});
+});
+
+test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its mask',async t=>{
+  const path = '/assets/2d-pilot/kuba-bluebird125-2022-mask.webp';
+  const {page} = await open(t,390,844,initial(),undefined,{expectedAsset404:path});
+  let attempts=0;
+  await page.route(url=>url.pathname===path,route=>
+    ++attempts===1 ? route.fulfill({status:404}) : route.fallback());
+  const result = await page.evaluate(async()=>{
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    const bike={name:'Kuba Bluebird 125',year:2022};
+    const [primary,...fallbacks] = displaySpriteSources(bike);
+    const fallback = await loadSprite(bike);
+    const recovered = await loadSprite(bike);
+    return {fallbacks,first: fallback.source,firstRetry:fallback.retry,next:recovered.source,primary};
+  });
+  assert.deepEqual(result.fallbacks,[]);
+  assert.equal(result.first.base,result.primary.base);
+  assert.equal(result.first.mask,null);
+  assert.equal(result.firstRetry,true);
+  assert.deepEqual(result.next,result.primary);
+  assert.equal(attempts,2);
 });

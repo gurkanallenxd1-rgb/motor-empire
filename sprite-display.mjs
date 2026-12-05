@@ -1,28 +1,30 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
-  applyPaint, loadSprite as loadOriginal, paintFor, spriteFor, spriteKey as originalKey,
-} from './sprite.mjs?v=0.16.1';
-import { pilotSpriteFor } from './sprite-pilot.mjs?v=0.21-2d-10';
+  applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
+} from './sprite.mjs?v=0.21.1-stage1';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-25';
 
 export { spriteFor };
 
 function pilotFor(bike) {
-  return pilotSpriteFor(modelOf(bike)?.id,bike.year);
+  return displayPilotSpriteFor(modelOf(bike)?.id,bike.year);
+}
+
+function hasSafeOriginal(bike) {
+  // The Bluebird atlas predates the documented 125 cc donor. Keep it for comparison only.
+  return modelOf(bike)?.id!=='kuba-bluebird125';
+}
+
+export function displaySpriteSources(bike) {
+  const original = hasSafeOriginal(bike) ? originalSpriteSources(bike) : [];
+  const pilot = pilotFor(bike);
+  return pilot && !spriteFor(bike) ? [{...pilot,kind:'pilot'}, ...original] : original;
 }
 
 export function spriteKey(bike) {
   const key = originalKey(bike);
   const pilot = pilotFor(bike);
   return pilot ? JSON.stringify([key,pilot.base]) : key;
-}
-
-function loadImage(path) {
-  return new Promise((resolve,reject)=>{
-    const image = new Image();
-    image.onload = ()=>resolve(image);
-    image.onerror = reject;
-    image.src = new URL(`./assets/${path}?v=0.21-2d-10`,import.meta.url).href;
-  });
 }
 
 const finishes = new Map([
@@ -53,8 +55,8 @@ export function applyPilotPaint(pixels,mask,color,source,accent=color) {
   if (source==='2d-pilot/ktm-duke390-2023.webp') applyPaint(pixels,mask,accent,2);
 }
 
-async function paintPilot(base,mask,bike) {
-  const [image,coverage] = await Promise.all([loadImage(base),loadImage(mask)]);
+export async function paintPilot(base,mask,bike) {
+  const [image,coverage] = await Promise.all([loadWebP(base,'0.21.1-tr-25'),loadWebP(mask,'0.21.1-tr-25')]);
   for (const file of [image,coverage]) {
     if (file.naturalWidth!==640 || file.naturalHeight!==480) throw new Error('Pilot görselinin ölçüsü geçersiz.');
   }
@@ -71,7 +73,7 @@ async function paintPilot(base,mask,bike) {
   // R marks body paint, G marks darkened trim and B marks the second body color.
   applyPilotPaint(pixels.data,maskPixels.data,color,base,accent);
   context.putImageData(pixels,0,0);
-  return {image:canvas,representative:true};
+  return {image:canvas,source:{kind:'pilot',base,mask},representative:true};
 }
 
 const cache = new Map();
@@ -81,31 +83,57 @@ export function loadSprite(bike) {
   if (!pilot || spriteFor(bike)) return loadOriginal(bike);
   const key = spriteKey(bike);
   if (cache.has(key)) return cache.get(key);
-  const pending = paintPilot(pilot.base,pilot.mask,bike).catch(()=>{
+  const pending = paintPilot(pilot.base,pilot.mask,bike).catch(async()=>{
     if (cache.get(key)===pending) cache.delete(key);
-    return loadOriginal(bike);
+    if (!hasSafeOriginal(bike)) {
+      const image = await loadWebP(pilot.base,'0.21.1-tr-25').catch(()=>null);
+      return image ? {image,source:{kind:'pilot',base:pilot.base,mask:null},representative:true,retry:true} : null;
+    }
+    const original = await loadOriginal(bike);
+    return original ? {...original,retry:true} : null;
   });
   if (cache.size>=6) cache.delete(cache.keys().next().value);
   cache.set(key,pending);
   return pending;
 }
 
+const retryDelays = [350,1000,2500];
+
+export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{}) {
+  if (!modelOf(bike)) {
+    onAsset(null);
+    return;
+  }
+  let displayed = false;
+  for (let attempt=0;attempt<=retryDelays.length && active();attempt++) {
+    onAttempt(attempt+1);
+    const sprite = await loadSprite(bike);
+    if (!active()) return;
+    if (sprite || !displayed) onAsset(sprite);
+    if (sprite) displayed = true;
+    if (sprite && !sprite.retry) return;
+    if (attempt<retryDelays.length) await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+  }
+}
+
 const previews = new WeakMap();
 
-export async function renderSprite(canvas,fallback,bike,label) {
+export function renderSprite(canvas,fallback,bike,label) {
   if (label) label.hidden = true;
-  const pending = loadSprite(bike);
-  previews.set(canvas,pending);
+  const token = {};
+  previews.set(canvas,token);
   canvas.hidden = true;
   fallback.hidden = Boolean(modelOf(bike));
-  const sprite = await pending;
-  if (previews.get(canvas)!==pending) return;
-  fallback.hidden = Boolean(sprite);
-  if (!sprite) return;
-  const {image,representative} = sprite;
-  canvas.width = image.naturalWidth ?? image.width;
-  canvas.height = image.naturalHeight ?? image.height;
-  canvas.getContext('2d').drawImage(image,0,0);
-  canvas.hidden = false;
-  if (label) label.hidden = !representative;
+  let started = false;
+  return watchSprite(bike,sprite=>{
+    started = true;
+    fallback.hidden = Boolean(sprite);
+    if (!sprite) return;
+    const {image,representative} = sprite;
+    canvas.width = image.naturalWidth ?? image.width;
+    canvas.height = image.naturalHeight ?? image.height;
+    canvas.getContext('2d').drawImage(image,0,0);
+    canvas.hidden = false;
+    if (label) label.hidden = !representative;
+  },()=>previews.get(canvas)===token && (!started || canvas.isConnected));
 }

@@ -1,4 +1,4 @@
-import {gzip,ungzip} from './vendor/pako/pako.mjs?v=1.0.11';
+import {gzip,ungzip} from './vendor/pako/pako.mjs?v=0.21.1-stage1';
 
 const PREFIX='motor:gzip:1:';
 const CHUNK=16384;
@@ -16,10 +16,10 @@ export function encodeSave(state,{force=false}={}) {
 
 export function decodeSave(raw) {
   try {
-    if(!raw.startsWith(PREFIX))return JSON.parse(raw);
-    const binary=atob(raw.slice(PREFIX.length));
-    const bytes=new Uint8Array(binary.length);
-    for(let index=0;index<binary.length;index++)bytes[index]=binary.charCodeAt(index);
+    if (!raw.startsWith(PREFIX)) return JSON.parse(raw);
+    const binary = atob(raw.slice(PREFIX.length));
+    const bytes = new Uint8Array(binary.length);
+    for (let index=0;index<binary.length;index++) bytes[index]=binary.charCodeAt(index);
     return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(ungzip(bytes)));
   } catch (cause) {
     throw new Error('Kayıt okunamadı. Mevcut kayıt korunuyor.',{cause});

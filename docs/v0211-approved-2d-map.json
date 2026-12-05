@@ -1,0 +1,1697 @@
+{
+  "count": 282,
+  "mappings": [
+    {
+      "id": "honda-cb125f",
+      "year": 2016,
+      "base": "2d-pilot/honda-cb125f-2016.webp",
+      "mask": "2d-pilot/honda-cb125f-2016-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2017,
+      "base": "2d-pilot/honda-cb125f-2016.webp",
+      "mask": "2d-pilot/honda-cb125f-2016-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2018,
+      "base": "2d-pilot/honda-cb125f-2016.webp",
+      "mask": "2d-pilot/honda-cb125f-2016-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2019,
+      "base": "2d-pilot/honda-cb125f-2016.webp",
+      "mask": "2d-pilot/honda-cb125f-2016-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2020,
+      "base": "2d-pilot/honda-cb125f-2016.webp",
+      "mask": "2d-pilot/honda-cb125f-2016-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2021,
+      "base": "2d-pilot/honda-cb125f-2021.webp",
+      "mask": "2d-pilot/honda-cb125f-2021-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2022,
+      "base": "2d-pilot/honda-cb125f-2021.webp",
+      "mask": "2d-pilot/honda-cb125f-2021-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2023,
+      "base": "2d-pilot/honda-cb125f-2021.webp",
+      "mask": "2d-pilot/honda-cb125f-2021-mask.webp"
+    },
+    {
+      "id": "honda-cb125f",
+      "year": 2024,
+      "base": "2d-pilot/honda-cb125f-2021.webp",
+      "mask": "2d-pilot/honda-cb125f-2021-mask.webp"
+    },
+    {
+      "id": "bajaj-pulsar-ns200",
+      "year": 2015,
+      "base": "2d-pilot/bajaj-pulsar-ns200-2015.webp",
+      "mask": "2d-pilot/bajaj-pulsar-ns200-2015-mask.webp"
+    },
+    {
+      "id": "yamaha-ybr125",
+      "year": 2009,
+      "base": "2d-pilot/yamaha-ybr125-2009.webp",
+      "mask": "2d-pilot/yamaha-ybr125-2009-mask.webp"
+    },
+    {
+      "id": "suzuki-gn125",
+      "year": 2005,
+      "base": "2d-pilot/suzuki-gn125-2005.webp",
+      "mask": "2d-pilot/suzuki-gn125-2005-mask.webp"
+    },
+    {
+      "id": "tvs-apache-rtr160",
+      "year": 2016,
+      "base": "2d-pilot/tvs-apache-rtr160-2016.webp",
+      "mask": "2d-pilot/tvs-apache-rtr160-2016-mask.webp"
+    },
+    {
+      "id": "mondial-drift-l",
+      "year": 2016,
+      "base": "2d-pilot/mondial-drift-l-2016.webp",
+      "mask": "2d-pilot/mondial-drift-l-2016-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2011,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2012,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2013,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2014,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2015,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2016,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr125r",
+      "year": 2017,
+      "base": "2d-pilot/honda-cbr125r-2011.webp",
+      "mask": "2d-pilot/honda-cbr125r-2011-mask.webp"
+    },
+    {
+      "id": "yamaha-delight125",
+      "year": 2018,
+      "base": "2d-pilot/yamaha-delight125-2018.webp",
+      "mask": "2d-pilot/yamaha-delight125-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2016,
+      "base": "2d-pilot/yamaha-mt25-2016.webp",
+      "mask": "2d-pilot/yamaha-mt25-2016-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2017,
+      "base": "2d-pilot/yamaha-mt25-2016.webp",
+      "mask": "2d-pilot/yamaha-mt25-2016-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2018,
+      "base": "2d-pilot/yamaha-mt25-2016.webp",
+      "mask": "2d-pilot/yamaha-mt25-2016-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-mt25-2016.webp",
+      "mask": "2d-pilot/yamaha-mt25-2016-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-mt25-2020.webp",
+      "mask": "2d-pilot/yamaha-mt25-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-mt25-2020.webp",
+      "mask": "2d-pilot/yamaha-mt25-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-mt25-2020.webp",
+      "mask": "2d-pilot/yamaha-mt25-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-mt25-2020.webp",
+      "mask": "2d-pilot/yamaha-mt25-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-mt25-2020.webp",
+      "mask": "2d-pilot/yamaha-mt25-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt25",
+      "year": 2025,
+      "base": "2d-pilot/yamaha-mt25-2025.webp",
+      "mask": "2d-pilot/yamaha-mt25-2025-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2015,
+      "base": "2d-pilot/yamaha-r25-2015.webp",
+      "mask": "2d-pilot/yamaha-r25-2015-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2016,
+      "base": "2d-pilot/yamaha-r25-2015.webp",
+      "mask": "2d-pilot/yamaha-r25-2015-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2017,
+      "base": "2d-pilot/yamaha-r25-2015.webp",
+      "mask": "2d-pilot/yamaha-r25-2015-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2018,
+      "base": "2d-pilot/yamaha-r25-2015.webp",
+      "mask": "2d-pilot/yamaha-r25-2015-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-r25-2019.webp",
+      "mask": "2d-pilot/yamaha-r25-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-r25-2019.webp",
+      "mask": "2d-pilot/yamaha-r25-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-r25-2019.webp",
+      "mask": "2d-pilot/yamaha-r25-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-r25-2019.webp",
+      "mask": "2d-pilot/yamaha-r25-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-r25-2019.webp",
+      "mask": "2d-pilot/yamaha-r25-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-r25-2019.webp",
+      "mask": "2d-pilot/yamaha-r25-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r25",
+      "year": 2025,
+      "base": "2d-pilot/yamaha-r25-2025.webp",
+      "mask": "2d-pilot/yamaha-r25-2025-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2014,
+      "base": "2d-pilot/yamaha-mt07-2014.webp",
+      "mask": "2d-pilot/yamaha-mt07-2014-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2015,
+      "base": "2d-pilot/yamaha-mt07-2014.webp",
+      "mask": "2d-pilot/yamaha-mt07-2014-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2016,
+      "base": "2d-pilot/yamaha-mt07-2014.webp",
+      "mask": "2d-pilot/yamaha-mt07-2014-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2017,
+      "base": "2d-pilot/yamaha-mt07-2014.webp",
+      "mask": "2d-pilot/yamaha-mt07-2014-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2018,
+      "base": "2d-pilot/yamaha-mt07-2018.webp",
+      "mask": "2d-pilot/yamaha-mt07-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-mt07-2018.webp",
+      "mask": "2d-pilot/yamaha-mt07-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-mt07-2018.webp",
+      "mask": "2d-pilot/yamaha-mt07-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-mt07-2021.webp",
+      "mask": "2d-pilot/yamaha-mt07-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-mt07-2021.webp",
+      "mask": "2d-pilot/yamaha-mt07-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-mt07-2021.webp",
+      "mask": "2d-pilot/yamaha-mt07-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-mt07-2021.webp",
+      "mask": "2d-pilot/yamaha-mt07-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt07",
+      "year": 2025,
+      "base": "2d-pilot/yamaha-mt07-2025.webp",
+      "mask": "2d-pilot/yamaha-mt07-2025-mask.webp"
+    },
+    {
+      "id": "yamaha-mt09",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-mt09-2021.webp",
+      "mask": "2d-pilot/yamaha-mt09-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt09",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-mt09-2021.webp",
+      "mask": "2d-pilot/yamaha-mt09-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt09",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-mt09-2021.webp",
+      "mask": "2d-pilot/yamaha-mt09-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt09",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-mt09-2024.webp",
+      "mask": "2d-pilot/yamaha-mt09-2024-mask.webp"
+    },
+    {
+      "id": "yamaha-mt09",
+      "year": 2025,
+      "base": "2d-pilot/yamaha-mt09-2024.webp",
+      "mask": "2d-pilot/yamaha-mt09-2024-mask.webp"
+    },
+    {
+      "id": "honda-cb250r",
+      "year": 2018,
+      "base": "2d-pilot/honda-cb250r-2018.webp",
+      "mask": "2d-pilot/honda-cb250r-2018-mask.webp"
+    },
+    {
+      "id": "honda-cb250r",
+      "year": 2019,
+      "base": "2d-pilot/honda-cb250r-2018.webp",
+      "mask": "2d-pilot/honda-cb250r-2018-mask.webp"
+    },
+    {
+      "id": "honda-cb250r",
+      "year": 2020,
+      "base": "2d-pilot/honda-cb250r-2018.webp",
+      "mask": "2d-pilot/honda-cb250r-2018-mask.webp"
+    },
+    {
+      "id": "honda-cb250r",
+      "year": 2021,
+      "base": "2d-pilot/honda-cb250r-2018.webp",
+      "mask": "2d-pilot/honda-cb250r-2018-mask.webp"
+    },
+    {
+      "id": "honda-cbr250r",
+      "year": 2011,
+      "base": "2d-pilot/honda-cbr250r-2011.webp",
+      "mask": "2d-pilot/honda-cbr250r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr250r",
+      "year": 2012,
+      "base": "2d-pilot/honda-cbr250r-2011.webp",
+      "mask": "2d-pilot/honda-cbr250r-2011-mask.webp"
+    },
+    {
+      "id": "honda-cbr250r",
+      "year": 2013,
+      "base": "2d-pilot/honda-cbr250r-2011.webp",
+      "mask": "2d-pilot/honda-cbr250r-2011-mask.webp"
+    },
+    {
+      "id": "honda-pcx125",
+      "year": 2021,
+      "base": "2d-pilot/honda-pcx125-2021.webp",
+      "mask": "2d-pilot/honda-pcx125-2021-mask.webp"
+    },
+    {
+      "id": "honda-pcx125",
+      "year": 2022,
+      "base": "2d-pilot/honda-pcx125-2021.webp",
+      "mask": "2d-pilot/honda-pcx125-2021-mask.webp"
+    },
+    {
+      "id": "honda-pcx125",
+      "year": 2023,
+      "base": "2d-pilot/honda-pcx125-2021.webp",
+      "mask": "2d-pilot/honda-pcx125-2021-mask.webp"
+    },
+    {
+      "id": "honda-pcx125",
+      "year": 2024,
+      "base": "2d-pilot/honda-pcx125-2021.webp",
+      "mask": "2d-pilot/honda-pcx125-2021-mask.webp"
+    },
+    {
+      "id": "honda-pcx125",
+      "year": 2025,
+      "base": "2d-pilot/honda-pcx125-2025.webp",
+      "mask": "2d-pilot/honda-pcx125-2025-mask.webp"
+    },
+    {
+      "id": "honda-forza250",
+      "year": 2018,
+      "base": "2d-pilot/honda-forza250-2018.webp",
+      "mask": "2d-pilot/honda-forza250-2018-mask.webp"
+    },
+    {
+      "id": "honda-forza250",
+      "year": 2019,
+      "base": "2d-pilot/honda-forza250-2018.webp",
+      "mask": "2d-pilot/honda-forza250-2018-mask.webp"
+    },
+    {
+      "id": "honda-forza250",
+      "year": 2020,
+      "base": "2d-pilot/honda-forza250-2018.webp",
+      "mask": "2d-pilot/honda-forza250-2018-mask.webp"
+    },
+    {
+      "id": "ktm-duke250",
+      "year": 2017,
+      "base": "2d-pilot/ktm-duke250-2017.webp",
+      "mask": "2d-pilot/ktm-duke250-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2017,
+      "base": "2d-pilot/ktm-duke390-2017.webp",
+      "mask": "2d-pilot/ktm-duke390-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2018,
+      "base": "2d-pilot/ktm-duke390-2017.webp",
+      "mask": "2d-pilot/ktm-duke390-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2019,
+      "base": "2d-pilot/ktm-duke390-2017.webp",
+      "mask": "2d-pilot/ktm-duke390-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2020,
+      "base": "2d-pilot/ktm-duke390-2017.webp",
+      "mask": "2d-pilot/ktm-duke390-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2021,
+      "base": "2d-pilot/ktm-duke390-2017.webp",
+      "mask": "2d-pilot/ktm-duke390-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2022,
+      "base": "2d-pilot/ktm-duke390-2017.webp",
+      "mask": "2d-pilot/ktm-duke390-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke390",
+      "year": 2023,
+      "base": "2d-pilot/ktm-duke390-2023.webp",
+      "mask": "2d-pilot/ktm-duke390-2023-mask.webp"
+    },
+    {
+      "id": "bajaj-dominar400",
+      "year": 2019,
+      "base": "2d-pilot/bajaj-dominar400-2019.webp",
+      "mask": "2d-pilot/bajaj-dominar400-2019-mask.webp"
+    },
+    {
+      "id": "kawasaki-ninja400",
+      "year": 2018,
+      "base": "2d-pilot/kawasaki-ninja400-2018.webp",
+      "mask": "2d-pilot/kawasaki-ninja400-2018-mask.webp"
+    },
+    {
+      "id": "kawasaki-ninja400",
+      "year": 2019,
+      "base": "2d-pilot/kawasaki-ninja400-2018.webp",
+      "mask": "2d-pilot/kawasaki-ninja400-2018-mask.webp"
+    },
+    {
+      "id": "kawasaki-ninja400",
+      "year": 2023,
+      "base": "2d-pilot/kawasaki-ninja400-2018.webp",
+      "mask": "2d-pilot/kawasaki-ninja400-2018-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2017,
+      "base": "2d-pilot/kawasaki-z900-2017.webp",
+      "mask": "2d-pilot/kawasaki-z900-2017-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2018,
+      "base": "2d-pilot/kawasaki-z900-2017.webp",
+      "mask": "2d-pilot/kawasaki-z900-2017-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2019,
+      "base": "2d-pilot/kawasaki-z900-2017.webp",
+      "mask": "2d-pilot/kawasaki-z900-2017-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2020,
+      "base": "2d-pilot/kawasaki-z900-2020.webp",
+      "mask": "2d-pilot/kawasaki-z900-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2021,
+      "base": "2d-pilot/kawasaki-z900-2020.webp",
+      "mask": "2d-pilot/kawasaki-z900-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2022,
+      "base": "2d-pilot/kawasaki-z900-2020.webp",
+      "mask": "2d-pilot/kawasaki-z900-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2023,
+      "base": "2d-pilot/kawasaki-z900-2020.webp",
+      "mask": "2d-pilot/kawasaki-z900-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2024,
+      "base": "2d-pilot/kawasaki-z900-2020.webp",
+      "mask": "2d-pilot/kawasaki-z900-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-z900",
+      "year": 2025,
+      "base": "2d-pilot/kawasaki-z900-2025.webp",
+      "mask": "2d-pilot/kawasaki-z900-2025-mask.webp"
+    },
+    {
+      "id": "rks-arome125",
+      "year": 2021,
+      "base": "2d-pilot/rks-arome125-2021.webp",
+      "mask": "2d-pilot/rks-arome125-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-mt125",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-mt125-2020.webp",
+      "mask": "2d-pilot/yamaha-mt125-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt125",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-mt125-2020.webp",
+      "mask": "2d-pilot/yamaha-mt125-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt125",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-mt125-2020.webp",
+      "mask": "2d-pilot/yamaha-mt125-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt125",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-mt125-2020.webp",
+      "mask": "2d-pilot/yamaha-mt125-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt125",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-mt125-2020.webp",
+      "mask": "2d-pilot/yamaha-mt125-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt125",
+      "year": 2025,
+      "base": "2d-pilot/yamaha-mt125-2020.webp",
+      "mask": "2d-pilot/yamaha-mt125-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt03",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-mt03-2020.webp",
+      "mask": "2d-pilot/yamaha-mt03-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt03",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-mt03-2020.webp",
+      "mask": "2d-pilot/yamaha-mt03-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt03",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-mt03-2020.webp",
+      "mask": "2d-pilot/yamaha-mt03-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt03",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-mt03-2020.webp",
+      "mask": "2d-pilot/yamaha-mt03-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt03",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-mt03-2020.webp",
+      "mask": "2d-pilot/yamaha-mt03-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-mt10",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-mt10-2022.webp",
+      "mask": "2d-pilot/yamaha-mt10-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-mt10",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-mt10-2022.webp",
+      "mask": "2d-pilot/yamaha-mt10-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-mt10",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-mt10-2022.webp",
+      "mask": "2d-pilot/yamaha-mt10-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-r125",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-r125-2023.webp",
+      "mask": "2d-pilot/yamaha-r125-2023-mask.webp"
+    },
+    {
+      "id": "yamaha-r125",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-r125-2023.webp",
+      "mask": "2d-pilot/yamaha-r125-2023-mask.webp"
+    },
+    {
+      "id": "yamaha-r3",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-r3-2019.webp",
+      "mask": "2d-pilot/yamaha-r3-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r3",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-r3-2019.webp",
+      "mask": "2d-pilot/yamaha-r3-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-r6",
+      "year": 2017,
+      "base": "2d-pilot/yamaha-r6-2017.webp",
+      "mask": "2d-pilot/yamaha-r6-2017-mask.webp"
+    },
+    {
+      "id": "yamaha-r6",
+      "year": 2018,
+      "base": "2d-pilot/yamaha-r6-2017.webp",
+      "mask": "2d-pilot/yamaha-r6-2017-mask.webp"
+    },
+    {
+      "id": "yamaha-r6",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-r6-2017.webp",
+      "mask": "2d-pilot/yamaha-r6-2017-mask.webp"
+    },
+    {
+      "id": "yamaha-r6",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-r6-2017.webp",
+      "mask": "2d-pilot/yamaha-r6-2017-mask.webp"
+    },
+    {
+      "id": "yamaha-r7",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-r7-2022.webp",
+      "mask": "2d-pilot/yamaha-r7-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-r7",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-r7-2022.webp",
+      "mask": "2d-pilot/yamaha-r7-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-r7",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-r7-2022.webp",
+      "mask": "2d-pilot/yamaha-r7-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-r7",
+      "year": 2025,
+      "base": "2d-pilot/yamaha-r7-2022.webp",
+      "mask": "2d-pilot/yamaha-r7-2022-mask.webp"
+    },
+    {
+      "id": "yamaha-r1",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-r1-2020.webp",
+      "mask": "2d-pilot/yamaha-r1-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-r1",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-r1-2020.webp",
+      "mask": "2d-pilot/yamaha-r1-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-r1",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-r1-2020.webp",
+      "mask": "2d-pilot/yamaha-r1-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-r1",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-r1-2020.webp",
+      "mask": "2d-pilot/yamaha-r1-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-r1",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-r1-2020.webp",
+      "mask": "2d-pilot/yamaha-r1-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-xmax250",
+      "year": 2018,
+      "base": "2d-pilot/yamaha-xmax250-2018.webp",
+      "mask": "2d-pilot/yamaha-xmax250-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-xmax250",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-xmax250-2018.webp",
+      "mask": "2d-pilot/yamaha-xmax250-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-xmax250",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-xmax250-2018.webp",
+      "mask": "2d-pilot/yamaha-xmax250-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-xmax250",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-xmax250-2018.webp",
+      "mask": "2d-pilot/yamaha-xmax250-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-xmax250",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-xmax250-2018.webp",
+      "mask": "2d-pilot/yamaha-xmax250-2018-mask.webp"
+    },
+    {
+      "id": "yamaha-tmax560",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-tmax560-2020.webp",
+      "mask": "2d-pilot/yamaha-tmax560-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-tmax560",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-tmax560-2020.webp",
+      "mask": "2d-pilot/yamaha-tmax560-2020-mask.webp"
+    },
+    {
+      "id": "yamaha-tracer9",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-tracer9-2021.webp",
+      "mask": "2d-pilot/yamaha-tracer9-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-tracer9",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-tracer9-2021.webp",
+      "mask": "2d-pilot/yamaha-tracer9-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-tracer9",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-tracer9-2021.webp",
+      "mask": "2d-pilot/yamaha-tracer9-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-tracer9",
+      "year": 2024,
+      "base": "2d-pilot/yamaha-tracer9-2021.webp",
+      "mask": "2d-pilot/yamaha-tracer9-2021-mask.webp"
+    },
+    {
+      "id": "yamaha-tenere700",
+      "year": 2019,
+      "base": "2d-pilot/yamaha-tenere700-2019.webp",
+      "mask": "2d-pilot/yamaha-tenere700-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-tenere700",
+      "year": 2020,
+      "base": "2d-pilot/yamaha-tenere700-2019.webp",
+      "mask": "2d-pilot/yamaha-tenere700-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-tenere700",
+      "year": 2021,
+      "base": "2d-pilot/yamaha-tenere700-2019.webp",
+      "mask": "2d-pilot/yamaha-tenere700-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-tenere700",
+      "year": 2022,
+      "base": "2d-pilot/yamaha-tenere700-2019.webp",
+      "mask": "2d-pilot/yamaha-tenere700-2019-mask.webp"
+    },
+    {
+      "id": "yamaha-tenere700",
+      "year": 2023,
+      "base": "2d-pilot/yamaha-tenere700-2019.webp",
+      "mask": "2d-pilot/yamaha-tenere700-2019-mask.webp"
+    },
+    {
+      "id": "honda-cb125r",
+      "year": 2021,
+      "base": "2d-pilot/honda-cb125r-2021.webp",
+      "mask": "2d-pilot/honda-cb125r-2021-mask.webp"
+    },
+    {
+      "id": "honda-cb650r",
+      "year": 2019,
+      "base": "2d-pilot/honda-cb650r-2019.webp",
+      "mask": "2d-pilot/honda-cb650r-2019-mask.webp"
+    },
+    {
+      "id": "honda-cb650r",
+      "year": 2020,
+      "base": "2d-pilot/honda-cb650r-2019.webp",
+      "mask": "2d-pilot/honda-cb650r-2019-mask.webp"
+    },
+    {
+      "id": "honda-cbr650r",
+      "year": 2019,
+      "base": "2d-pilot/honda-cbr650r-2019.webp",
+      "mask": "2d-pilot/honda-cbr650r-2019-mask.webp"
+    },
+    {
+      "id": "honda-cbr650r",
+      "year": 2020,
+      "base": "2d-pilot/honda-cbr650r-2019.webp",
+      "mask": "2d-pilot/honda-cbr650r-2019-mask.webp"
+    },
+    {
+      "id": "honda-cbr600rr",
+      "year": 2024,
+      "base": "2d-pilot/honda-cbr600rr-2024.webp",
+      "mask": "2d-pilot/honda-cbr600rr-2024-mask.webp"
+    },
+    {
+      "id": "honda-cbr1000rr-r",
+      "year": 2020,
+      "base": "2d-pilot/honda-cbr1000rr-r-2020.webp",
+      "mask": "2d-pilot/honda-cbr1000rr-r-2020-mask.webp"
+    },
+    {
+      "id": "honda-adv350",
+      "year": 2022,
+      "base": "2d-pilot/honda-adv350-2022.webp",
+      "mask": "2d-pilot/honda-adv350-2022-mask.webp"
+    },
+    {
+      "id": "honda-adv350",
+      "year": 2023,
+      "base": "2d-pilot/honda-adv350-2022.webp",
+      "mask": "2d-pilot/honda-adv350-2022-mask.webp"
+    },
+    {
+      "id": "honda-adv350",
+      "year": 2024,
+      "base": "2d-pilot/honda-adv350-2022.webp",
+      "mask": "2d-pilot/honda-adv350-2022-mask.webp"
+    },
+    {
+      "id": "honda-africa-twin",
+      "year": 2020,
+      "base": "2d-pilot/honda-africa-twin-2020.webp",
+      "mask": "2d-pilot/honda-africa-twin-2020-mask.webp"
+    },
+    {
+      "id": "honda-africa-twin",
+      "year": 2021,
+      "base": "2d-pilot/honda-africa-twin-2020.webp",
+      "mask": "2d-pilot/honda-africa-twin-2020-mask.webp"
+    },
+    {
+      "id": "honda-africa-twin",
+      "year": 2022,
+      "base": "2d-pilot/honda-africa-twin-2020.webp",
+      "mask": "2d-pilot/honda-africa-twin-2020-mask.webp"
+    },
+    {
+      "id": "honda-africa-twin",
+      "year": 2023,
+      "base": "2d-pilot/honda-africa-twin-2020.webp",
+      "mask": "2d-pilot/honda-africa-twin-2020-mask.webp"
+    },
+    {
+      "id": "honda-nc750x",
+      "year": 2021,
+      "base": "2d-pilot/honda-nc750x-2021.webp",
+      "mask": "2d-pilot/honda-nc750x-2021-mask.webp"
+    },
+    {
+      "id": "honda-nc750x",
+      "year": 2022,
+      "base": "2d-pilot/honda-nc750x-2021.webp",
+      "mask": "2d-pilot/honda-nc750x-2021-mask.webp"
+    },
+    {
+      "id": "honda-nc750x",
+      "year": 2023,
+      "base": "2d-pilot/honda-nc750x-2021.webp",
+      "mask": "2d-pilot/honda-nc750x-2021-mask.webp"
+    },
+    {
+      "id": "honda-nc750x",
+      "year": 2024,
+      "base": "2d-pilot/honda-nc750x-2021.webp",
+      "mask": "2d-pilot/honda-nc750x-2021-mask.webp"
+    },
+    {
+      "id": "kawasaki-z125",
+      "year": 2019,
+      "base": "2d-pilot/kawasaki-z125-2019.webp",
+      "mask": "2d-pilot/kawasaki-z125-2019-mask.webp"
+    },
+    {
+      "id": "kawasaki-z400",
+      "year": 2019,
+      "base": "2d-pilot/kawasaki-z400-2019.webp",
+      "mask": "2d-pilot/kawasaki-z400-2019-mask.webp"
+    },
+    {
+      "id": "kawasaki-z650",
+      "year": 2020,
+      "base": "2d-pilot/kawasaki-z650-2020.webp",
+      "mask": "2d-pilot/kawasaki-z650-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-z1000",
+      "year": 2014,
+      "base": "2d-pilot/kawasaki-z1000-2014.webp",
+      "mask": "2d-pilot/kawasaki-z1000-2014-mask.webp"
+    },
+    {
+      "id": "kawasaki-ninja250",
+      "year": 2013,
+      "base": "2d-pilot/kawasaki-ninja250-2013.webp",
+      "mask": "2d-pilot/kawasaki-ninja250-2013-mask.webp"
+    },
+    {
+      "id": "kawasaki-ninja650",
+      "year": 2020,
+      "base": "2d-pilot/kawasaki-ninja650-2020.webp",
+      "mask": "2d-pilot/kawasaki-ninja650-2020-mask.webp"
+    },
+    {
+      "id": "kawasaki-zx6r",
+      "year": 2024,
+      "base": "2d-pilot/kawasaki-zx6r-2024.webp",
+      "mask": "2d-pilot/kawasaki-zx6r-2024-mask.webp"
+    },
+    {
+      "id": "kawasaki-zx6r",
+      "year": 2025,
+      "base": "2d-pilot/kawasaki-zx6r-2024.webp",
+      "mask": "2d-pilot/kawasaki-zx6r-2024-mask.webp"
+    },
+    {
+      "id": "kawasaki-zx10r",
+      "year": 2021,
+      "base": "2d-pilot/kawasaki-zx10r-2021.webp",
+      "mask": "2d-pilot/kawasaki-zx10r-2021-mask.webp"
+    },
+    {
+      "id": "kawasaki-zx10r",
+      "year": 2023,
+      "base": "2d-pilot/kawasaki-zx10r-2021.webp",
+      "mask": "2d-pilot/kawasaki-zx10r-2021-mask.webp"
+    },
+    {
+      "id": "kawasaki-zx10r",
+      "year": 2024,
+      "base": "2d-pilot/kawasaki-zx10r-2021.webp",
+      "mask": "2d-pilot/kawasaki-zx10r-2021-mask.webp"
+    },
+    {
+      "id": "kawasaki-ninja-h2",
+      "year": 2024,
+      "base": "2d-pilot/kawasaki-ninja-h2-2024.webp",
+      "mask": "2d-pilot/kawasaki-ninja-h2-2024-mask.webp"
+    },
+    {
+      "id": "bmw-g310r",
+      "year": 2021,
+      "base": "2d-pilot/bmw-g310r-2021.webp",
+      "mask": "2d-pilot/bmw-g310r-2021-mask.webp"
+    },
+    {
+      "id": "bmw-g310gs",
+      "year": 2021,
+      "base": "2d-pilot/bmw-g310gs-2021.webp",
+      "mask": "2d-pilot/bmw-g310gs-2021-mask.webp"
+    },
+    {
+      "id": "bmw-f900r",
+      "year": 2020,
+      "base": "2d-pilot/bmw-f900r-2020.webp",
+      "mask": "2d-pilot/bmw-f900r-2020-mask.webp"
+    },
+    {
+      "id": "bmw-f900r",
+      "year": 2021,
+      "base": "2d-pilot/bmw-f900r-2020.webp",
+      "mask": "2d-pilot/bmw-f900r-2020-mask.webp"
+    },
+    {
+      "id": "bmw-f900r",
+      "year": 2022,
+      "base": "2d-pilot/bmw-f900r-2020.webp",
+      "mask": "2d-pilot/bmw-f900r-2020-mask.webp"
+    },
+    {
+      "id": "bmw-f900r",
+      "year": 2023,
+      "base": "2d-pilot/bmw-f900r-2020.webp",
+      "mask": "2d-pilot/bmw-f900r-2020-mask.webp"
+    },
+    {
+      "id": "bmw-f900r",
+      "year": 2024,
+      "base": "2d-pilot/bmw-f900r-2020.webp",
+      "mask": "2d-pilot/bmw-f900r-2020-mask.webp"
+    },
+    {
+      "id": "bmw-s1000r",
+      "year": 2021,
+      "base": "2d-pilot/bmw-s1000r-2021.webp",
+      "mask": "2d-pilot/bmw-s1000r-2021-mask.webp"
+    },
+    {
+      "id": "bmw-s1000r",
+      "year": 2023,
+      "base": "2d-pilot/bmw-s1000r-2021.webp",
+      "mask": "2d-pilot/bmw-s1000r-2021-mask.webp"
+    },
+    {
+      "id": "bmw-s1000r",
+      "year": 2024,
+      "base": "2d-pilot/bmw-s1000r-2021.webp",
+      "mask": "2d-pilot/bmw-s1000r-2021-mask.webp"
+    },
+    {
+      "id": "bmw-s1000rr",
+      "year": 2023,
+      "base": "2d-pilot/bmw-s1000rr-2024.webp",
+      "mask": "2d-pilot/bmw-s1000rr-2024-mask.webp"
+    },
+    {
+      "id": "bmw-s1000rr",
+      "year": 2024,
+      "base": "2d-pilot/bmw-s1000rr-2024.webp",
+      "mask": "2d-pilot/bmw-s1000rr-2024-mask.webp"
+    },
+    {
+      "id": "bmw-m1000rr",
+      "year": 2023,
+      "base": "2d-pilot/bmw-m1000rr-2023.webp",
+      "mask": "2d-pilot/bmw-m1000rr-2023-mask.webp"
+    },
+    {
+      "id": "bmw-m1000rr",
+      "year": 2024,
+      "base": "2d-pilot/bmw-m1000rr-2023.webp",
+      "mask": "2d-pilot/bmw-m1000rr-2023-mask.webp"
+    },
+    {
+      "id": "bmw-r1300gs",
+      "year": 2024,
+      "base": "2d-pilot/bmw-r1300gs-2024.webp",
+      "mask": "2d-pilot/bmw-r1300gs-2024-mask.webp"
+    },
+    {
+      "id": "bmw-r1300gs",
+      "year": 2025,
+      "base": "2d-pilot/bmw-r1300gs-2024.webp",
+      "mask": "2d-pilot/bmw-r1300gs-2024-mask.webp"
+    },
+    {
+      "id": "ducati-monster",
+      "year": 2021,
+      "base": "2d-pilot/ducati-monster-2021.webp",
+      "mask": "2d-pilot/ducati-monster-2021-mask.webp"
+    },
+    {
+      "id": "ducati-monster",
+      "year": 2022,
+      "base": "2d-pilot/ducati-monster-2021.webp",
+      "mask": "2d-pilot/ducati-monster-2021-mask.webp"
+    },
+    {
+      "id": "ducati-monster",
+      "year": 2023,
+      "base": "2d-pilot/ducati-monster-2021.webp",
+      "mask": "2d-pilot/ducati-monster-2021-mask.webp"
+    },
+    {
+      "id": "ducati-monster",
+      "year": 2024,
+      "base": "2d-pilot/ducati-monster-2021.webp",
+      "mask": "2d-pilot/ducati-monster-2021-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v2",
+      "year": 2020,
+      "base": "2d-pilot/ducati-panigale-v2-2020.webp",
+      "mask": "2d-pilot/ducati-panigale-v2-2020-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v2",
+      "year": 2021,
+      "base": "2d-pilot/ducati-panigale-v2-2020.webp",
+      "mask": "2d-pilot/ducati-panigale-v2-2020-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v2",
+      "year": 2022,
+      "base": "2d-pilot/ducati-panigale-v2-2020.webp",
+      "mask": "2d-pilot/ducati-panigale-v2-2020-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v2",
+      "year": 2023,
+      "base": "2d-pilot/ducati-panigale-v2-2020.webp",
+      "mask": "2d-pilot/ducati-panigale-v2-2020-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v2",
+      "year": 2024,
+      "base": "2d-pilot/ducati-panigale-v2-2020.webp",
+      "mask": "2d-pilot/ducati-panigale-v2-2020-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v4",
+      "year": 2022,
+      "base": "2d-pilot/ducati-panigale-v4-2022.webp",
+      "mask": "2d-pilot/ducati-panigale-v4-2022-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v4",
+      "year": 2023,
+      "base": "2d-pilot/ducati-panigale-v4-2022.webp",
+      "mask": "2d-pilot/ducati-panigale-v4-2022-mask.webp"
+    },
+    {
+      "id": "ducati-panigale-v4",
+      "year": 2024,
+      "base": "2d-pilot/ducati-panigale-v4-2022.webp",
+      "mask": "2d-pilot/ducati-panigale-v4-2022-mask.webp"
+    },
+    {
+      "id": "ducati-streetfighter-v4",
+      "year": 2020,
+      "base": "2d-pilot/ducati-streetfighter-v4-2020.webp",
+      "mask": "2d-pilot/ducati-streetfighter-v4-2020-mask.webp"
+    },
+    {
+      "id": "ducati-streetfighter-v4",
+      "year": 2021,
+      "base": "2d-pilot/ducati-streetfighter-v4-2020.webp",
+      "mask": "2d-pilot/ducati-streetfighter-v4-2020-mask.webp"
+    },
+    {
+      "id": "ducati-streetfighter-v4",
+      "year": 2022,
+      "base": "2d-pilot/ducati-streetfighter-v4-2020.webp",
+      "mask": "2d-pilot/ducati-streetfighter-v4-2020-mask.webp"
+    },
+    {
+      "id": "ducati-diavel",
+      "year": 2023,
+      "base": "2d-pilot/ducati-diavel-2023.webp",
+      "mask": "2d-pilot/ducati-diavel-2023-mask.webp"
+    },
+    {
+      "id": "ducati-diavel",
+      "year": 2024,
+      "base": "2d-pilot/ducati-diavel-2023.webp",
+      "mask": "2d-pilot/ducati-diavel-2023-mask.webp"
+    },
+    {
+      "id": "ducati-diavel",
+      "year": 2025,
+      "base": "2d-pilot/ducati-diavel-2023.webp",
+      "mask": "2d-pilot/ducati-diavel-2023-mask.webp"
+    },
+    {
+      "id": "ducati-multistrada",
+      "year": 2021,
+      "base": "2d-pilot/ducati-multistrada-2021.webp",
+      "mask": "2d-pilot/ducati-multistrada-2021-mask.webp"
+    },
+    {
+      "id": "ktm-duke125",
+      "year": 2017,
+      "base": "2d-pilot/ktm-duke125-2017.webp",
+      "mask": "2d-pilot/ktm-duke125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke125",
+      "year": 2018,
+      "base": "2d-pilot/ktm-duke125-2017.webp",
+      "mask": "2d-pilot/ktm-duke125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke125",
+      "year": 2020,
+      "base": "2d-pilot/ktm-duke125-2017.webp",
+      "mask": "2d-pilot/ktm-duke125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke125",
+      "year": 2022,
+      "base": "2d-pilot/ktm-duke125-2017.webp",
+      "mask": "2d-pilot/ktm-duke125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke125",
+      "year": 2023,
+      "base": "2d-pilot/ktm-duke125-2017.webp",
+      "mask": "2d-pilot/ktm-duke125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-duke200",
+      "year": 2020,
+      "base": "2d-pilot/ktm-duke200-2020.webp",
+      "mask": "2d-pilot/ktm-duke200-2020-mask.webp"
+    },
+    {
+      "id": "ktm-duke790",
+      "year": 2018,
+      "base": "2d-pilot/ktm-duke790-2018.webp",
+      "mask": "2d-pilot/ktm-duke790-2018-mask.webp"
+    },
+    {
+      "id": "ktm-duke890",
+      "year": 2021,
+      "base": "2d-pilot/ktm-duke890-2021.webp",
+      "mask": "2d-pilot/ktm-duke890-2021-mask.webp"
+    },
+    {
+      "id": "ktm-duke990",
+      "year": 2024,
+      "base": "2d-pilot/ktm-duke990-2024.webp",
+      "mask": "2d-pilot/ktm-duke990-2024-mask.webp"
+    },
+    {
+      "id": "ktm-super-duke1290",
+      "year": 2020,
+      "base": "2d-pilot/ktm-super-duke1290-2020.webp",
+      "mask": "2d-pilot/ktm-super-duke1290-2020-mask.webp"
+    },
+    {
+      "id": "ktm-rc125",
+      "year": 2017,
+      "base": "2d-pilot/ktm-rc125-2017.webp",
+      "mask": "2d-pilot/ktm-rc125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-rc125",
+      "year": 2018,
+      "base": "2d-pilot/ktm-rc125-2017.webp",
+      "mask": "2d-pilot/ktm-rc125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-rc125",
+      "year": 2020,
+      "base": "2d-pilot/ktm-rc125-2017.webp",
+      "mask": "2d-pilot/ktm-rc125-2017-mask.webp"
+    },
+    {
+      "id": "ktm-rc390",
+      "year": 2022,
+      "base": "2d-pilot/ktm-rc390-2022.webp",
+      "mask": "2d-pilot/ktm-rc390-2022-mask.webp"
+    },
+    {
+      "id": "ktm-rc390",
+      "year": 2023,
+      "base": "2d-pilot/ktm-rc390-2022.webp",
+      "mask": "2d-pilot/ktm-rc390-2022-mask.webp"
+    },
+    {
+      "id": "ktm-rc390",
+      "year": 2024,
+      "base": "2d-pilot/ktm-rc390-2022.webp",
+      "mask": "2d-pilot/ktm-rc390-2022-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr125",
+      "year": 2017,
+      "base": "2d-pilot/suzuki-gsxr125-2017.webp",
+      "mask": "2d-pilot/suzuki-gsxr125-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr125",
+      "year": 2018,
+      "base": "2d-pilot/suzuki-gsxr125-2017.webp",
+      "mask": "2d-pilot/suzuki-gsxr125-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2011,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2012,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2013,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2014,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2015,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2016,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr600",
+      "year": 2017,
+      "base": "2d-pilot/suzuki-gsxr600-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr600-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2011,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2012,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2013,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2014,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2015,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2016,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr750",
+      "year": 2017,
+      "base": "2d-pilot/suzuki-gsxr750-2011.webp",
+      "mask": "2d-pilot/suzuki-gsxr750-2011-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxr1000",
+      "year": 2017,
+      "base": "2d-pilot/suzuki-gsxr1000-2017.webp",
+      "mask": "2d-pilot/suzuki-gsxr1000-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-gsxs750",
+      "year": 2017,
+      "base": "2d-pilot/suzuki-gsxs750-2017.webp",
+      "mask": "2d-pilot/suzuki-gsxs750-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-hayabusa",
+      "year": 2022,
+      "base": "2d-pilot/suzuki-hayabusa-2024.webp",
+      "mask": "2d-pilot/suzuki-hayabusa-2024-mask.webp"
+    },
+    {
+      "id": "suzuki-hayabusa",
+      "year": 2023,
+      "base": "2d-pilot/suzuki-hayabusa-2024.webp",
+      "mask": "2d-pilot/suzuki-hayabusa-2024-mask.webp"
+    },
+    {
+      "id": "suzuki-hayabusa",
+      "year": 2024,
+      "base": "2d-pilot/suzuki-hayabusa-2024.webp",
+      "mask": "2d-pilot/suzuki-hayabusa-2024-mask.webp"
+    },
+    {
+      "id": "suzuki-vstrom650",
+      "year": 2017,
+      "base": "2d-pilot/suzuki-vstrom650-2017.webp",
+      "mask": "2d-pilot/suzuki-vstrom650-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-vstrom650",
+      "year": 2020,
+      "base": "2d-pilot/suzuki-vstrom650-2017.webp",
+      "mask": "2d-pilot/suzuki-vstrom650-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-vstrom650",
+      "year": 2021,
+      "base": "2d-pilot/suzuki-vstrom650-2017.webp",
+      "mask": "2d-pilot/suzuki-vstrom650-2017-mask.webp"
+    },
+    {
+      "id": "suzuki-vstrom650",
+      "year": 2022,
+      "base": "2d-pilot/suzuki-vstrom650-2017.webp",
+      "mask": "2d-pilot/suzuki-vstrom650-2017-mask.webp"
+    },
+    {
+      "id": "cfmoto-250nk",
+      "year": 2022,
+      "base": "2d-pilot/cfmoto-250nk-2022.webp",
+      "mask": "2d-pilot/cfmoto-250nk-2022-mask.webp"
+    },
+    {
+      "id": "cfmoto-250sr",
+      "year": 2022,
+      "base": "2d-pilot/cfmoto-250sr-2022.webp",
+      "mask": "2d-pilot/cfmoto-250sr-2022-mask.webp"
+    },
+    {
+      "id": "cfmoto-450nk",
+      "year": 2023,
+      "base": "2d-pilot/cfmoto-450nk-2023.webp",
+      "mask": "2d-pilot/cfmoto-450nk-2023-mask.webp"
+    },
+    {
+      "id": "cfmoto-450sr",
+      "year": 2023,
+      "base": "2d-pilot/cfmoto-450sr-2023.webp",
+      "mask": "2d-pilot/cfmoto-450sr-2023-mask.webp"
+    },
+    {
+      "id": "cfmoto-650nk",
+      "year": 2021,
+      "base": "2d-pilot/cfmoto-650nk-2021.webp",
+      "mask": "2d-pilot/cfmoto-650nk-2021-mask.webp"
+    },
+    {
+      "id": "cfmoto-675srr",
+      "year": 2025,
+      "base": "2d-pilot/cfmoto-675srr-2025.webp",
+      "mask": "2d-pilot/cfmoto-675srr-2025-mask.webp"
+    },
+    {
+      "id": "cfmoto-800nk",
+      "year": 2023,
+      "base": "2d-pilot/cfmoto-800nk-2023.webp",
+      "mask": "2d-pilot/cfmoto-800nk-2023-mask.webp"
+    },
+    {
+      "id": "aprilia-rs125",
+      "year": 2021,
+      "base": "2d-pilot/aprilia-rs125-2021.webp",
+      "mask": "2d-pilot/aprilia-rs125-2021-mask.webp"
+    },
+    {
+      "id": "aprilia-rs660",
+      "year": 2021,
+      "base": "2d-pilot/aprilia-rs660-2021.webp",
+      "mask": "2d-pilot/aprilia-rs660-2021-mask.webp"
+    },
+    {
+      "id": "aprilia-rs660",
+      "year": 2022,
+      "base": "2d-pilot/aprilia-rs660-2021.webp",
+      "mask": "2d-pilot/aprilia-rs660-2021-mask.webp"
+    },
+    {
+      "id": "aprilia-rs660",
+      "year": 2023,
+      "base": "2d-pilot/aprilia-rs660-2021.webp",
+      "mask": "2d-pilot/aprilia-rs660-2021-mask.webp"
+    },
+    {
+      "id": "aprilia-rs660",
+      "year": 2024,
+      "base": "2d-pilot/aprilia-rs660-2021.webp",
+      "mask": "2d-pilot/aprilia-rs660-2021-mask.webp"
+    },
+    {
+      "id": "aprilia-tuono660",
+      "year": 2021,
+      "base": "2d-pilot/aprilia-tuono660-2021.webp",
+      "mask": "2d-pilot/aprilia-tuono660-2021-mask.webp"
+    },
+    {
+      "id": "triumph-trident660",
+      "year": 2021,
+      "base": "2d-pilot/triumph-trident660-2021.webp",
+      "mask": "2d-pilot/triumph-trident660-2021-mask.webp"
+    },
+    {
+      "id": "triumph-trident660",
+      "year": 2022,
+      "base": "2d-pilot/triumph-trident660-2021.webp",
+      "mask": "2d-pilot/triumph-trident660-2021-mask.webp"
+    },
+    {
+      "id": "triumph-trident660",
+      "year": 2023,
+      "base": "2d-pilot/triumph-trident660-2021.webp",
+      "mask": "2d-pilot/triumph-trident660-2021-mask.webp"
+    },
+    {
+      "id": "triumph-trident660",
+      "year": 2024,
+      "base": "2d-pilot/triumph-trident660-2021.webp",
+      "mask": "2d-pilot/triumph-trident660-2021-mask.webp"
+    },
+    {
+      "id": "triumph-street-triple765",
+      "year": 2023,
+      "base": "2d-pilot/triumph-street-triple765-2023.webp",
+      "mask": "2d-pilot/triumph-street-triple765-2023-mask.webp"
+    },
+    {
+      "id": "triumph-street-triple765",
+      "year": 2024,
+      "base": "2d-pilot/triumph-street-triple765-2023.webp",
+      "mask": "2d-pilot/triumph-street-triple765-2023-mask.webp"
+    },
+    {
+      "id": "triumph-street-triple765",
+      "year": 2025,
+      "base": "2d-pilot/triumph-street-triple765-2023.webp",
+      "mask": "2d-pilot/triumph-street-triple765-2023-mask.webp"
+    },
+    {
+      "id": "harley-iron883",
+      "year": 2016,
+      "base": "2d-pilot/harley-iron883-2016.webp",
+      "mask": "2d-pilot/harley-iron883-2016-mask.webp"
+    },
+    {
+      "id": "harley-sportster-s",
+      "year": 2021,
+      "base": "2d-pilot/harley-sportster-s-2021.webp",
+      "mask": "2d-pilot/harley-sportster-s-2021-mask.webp"
+    },
+    {
+      "id": "rks-freccia150",
+      "year": 2022,
+      "base": "2d-pilot/rks-freccia150-2022.webp",
+      "mask": "2d-pilot/rks-freccia150-2022-mask.webp"
+    },
+    {
+      "id": "mondial-uag125",
+      "year": 2015,
+      "base": "2d-pilot/mondial-uag125-2015.webp",
+      "mask": "2d-pilot/mondial-uag125-2015-mask.webp"
+    },
+    {
+      "id": "kuba-bluebird125",
+      "year": 2022,
+      "base": "2d-pilot/kuba-bluebird125-2022.webp",
+      "mask": "2d-pilot/kuba-bluebird125-2022-mask.webp"
+    },
+    {
+      "id": "benelli-tnt125",
+      "year": 2018,
+      "base": "2d-pilot/benelli-tnt125-2018.webp",
+      "mask": "2d-pilot/benelli-tnt125-2018-mask.webp"
+    },
+    {
+      "id": "royal-enfield-classic350",
+      "year": 2021,
+      "base": "2d-pilot/royal-enfield-classic350-2021.webp",
+      "mask": "2d-pilot/royal-enfield-classic350-2021-mask.webp"
+    },
+    {
+      "id": "royal-enfield-himalayan450",
+      "year": 2024,
+      "base": "2d-pilot/royal-enfield-himalayan450-2024.webp",
+      "mask": "2d-pilot/royal-enfield-himalayan450-2024-mask.webp"
+    },
+    {
+      "id": "vespa-primavera125",
+      "year": 2021,
+      "base": "2d-pilot/vespa-primavera125-2021.webp",
+      "mask": "2d-pilot/vespa-primavera125-2021-mask.webp"
+    },
+    {
+      "id": "vespa-primavera125",
+      "year": 2022,
+      "base": "2d-pilot/vespa-primavera125-2021.webp",
+      "mask": "2d-pilot/vespa-primavera125-2021-mask.webp"
+    },
+    {
+      "id": "vespa-primavera125",
+      "year": 2023,
+      "base": "2d-pilot/vespa-primavera125-2021.webp",
+      "mask": "2d-pilot/vespa-primavera125-2021-mask.webp"
+    },
+    {
+      "id": "vespa-primavera125",
+      "year": 2024,
+      "base": "2d-pilot/vespa-primavera125-2024.webp",
+      "mask": "2d-pilot/vespa-primavera125-2024-mask.webp"
+    }
+  ]
+}

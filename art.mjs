@@ -1,4 +1,4 @@
-import { loadSprite, spriteKey } from './sprite-display.mjs?v=0.21-2d-10';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.21.1-tr-25';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
@@ -16,6 +16,8 @@ export function createGarageRenderer(scene,openBike) {
   const sprites = new Map();
   const queued = new Map();
   let loads = 0;
+  const spriteLoads = new Map();
+  const retryableSprites = new Set();
   let layout;
   let branch;
   let background;
@@ -136,11 +138,28 @@ export function createGarageRenderer(scene,openBike) {
       queued.delete(key);
       if (!sprites.has(key)) continue;
       loads++;
-      loadSprite(bike).then(sprite=>{
-        if (!sprites.has(key)) return;
-        sprites.set(key,sprite ? sceneSprite(sprite.image) : false);
+      const token = {};
+      spriteLoads.set(key,token);
+      let started = false;
+      let failed = true;
+      const release = ()=>{
+        if (started) return;
+        started = true;
+        loads--;
+        queueMicrotask(loadQueued);
+      };
+      watchSprite(bike,sprite=>{
+        failed = !sprite || sprite.retry;
+        if (sprite) sprites.set(key,sceneSprite(sprite.image));
         invalidate();
-      }).finally(()=>{loads--;loadQueued();});
+        release();
+      },()=>spriteLoads.get(key)===token).finally(()=>{
+        if (spriteLoads.get(key)===token) {
+          spriteLoads.delete(key);
+          if (failed) retryableSprites.add(key);
+        }
+        release();
+      });
     }
   }
 
@@ -159,10 +178,14 @@ export function createGarageRenderer(scene,openBike) {
   function syncSprites() {
     const stock = [...parking,...(motion?.action==='sell' ? [motion.entry] : [])];
     const keys = new Set(stock.map(entry=>entry.key));
-    for (const key of sprites.keys()) if (!keys.has(key)) sprites.delete(key);
+    for (const key of sprites.keys()) if (!keys.has(key)) {
+      sprites.delete(key);
+      spriteLoads.delete(key);
+      retryableSprites.delete(key);
+    }
     for (const key of queued.keys()) if (!keys.has(key)) queued.delete(key);
-    for (const {key,bike} of stock) if (key && !sprites.has(key)) {
-      sprites.set(key,null);
+    for (const {key,bike} of stock) if (key && (!sprites.has(key) || retryableSprites.delete(key))) {
+      if (!sprites.has(key)) sprites.set(key,null);
       queued.set(key,bike);
     }
     loadQueued();
@@ -308,7 +331,7 @@ export function createGarageRenderer(scene,openBike) {
       const animated = action==='sell' && !changed ? last : action==='buy' ? parking.find(entry=>entry.bike.id===animationBike.id) : null;
       if (animated) motion = {entry:animated,start:performance.now(),action};
     }
-    if (changed || fingerprint!==signature || motion) {
+    if (changed || fingerprint!==signature || motion || retryableSprites.size) {
       signature = fingerprint;
       syncSprites();
       invalidate();

@@ -2,7 +2,7 @@ import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promo
 import { generateMarket } from './market-generation.mjs?v=0.18.4';
 import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.20';
 export {generateMarket,purchaseForecast};
-import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.18.4';
+import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
@@ -154,7 +154,7 @@ export function realizedSales(sales,day) {
 }
 
 const decimal = value => Math.round(value * 100) / 100;
-const validMoney = value => Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 100));
+export const validMoney = value => Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 100));
 const validAmount = value => validMoney(value) && value > 0 && decimal(value) === value;
 
 export function perform(state, action, id, amount, branchId = 1) {
@@ -1356,7 +1356,7 @@ export function synchronize(state, now) {
   return {state:next,summary};
 }
 
-function validBike(bike) {
+export function validBike(bike) {
   return bike && typeof bike.id === 'string' && typeof bike.name === 'string'
     && Number.isSafeInteger(bike.year) && Number.isSafeInteger(bike.km) && bike.km >= 0
     && validAmount(bike.price) && validAmount(bike.value) && bike.value >= 50
@@ -1497,15 +1497,18 @@ export function readStoredSave(storage) {
 export function loadGame(storage) {
   const {raw:stored,source} = readStoredSave(storage);
   if (stored===null) return newGame();
-  const raw = source===STORAGE_KEY ? stored : null;
-  let state = decodeSave(stored);
+  return migrateSave(decodeSave(stored),source);
+}
+
+function migrateSave(state,source) {
+  const legacy = source!==STORAGE_KEY;
   if (source === LEGACY_STORAGE_KEY && state?.version === 1 && Array.isArray(state.garage)) {
     const branch = createBranch(1);
     branch.garage = state.garage.map(bike=>({...bike,condition:100}));
     const { day,cash,listings,sales } = state;
     state = {version:2,day,cash,listings,sales,debt:0,ledger:[],branches:[branch]};
   }
-  if (raw === null && state?.version === 2 && Array.isArray(state.branches)) {
+  if (legacy && state?.version === 2 && Array.isArray(state.branches)) {
     state.version = 3;
     state.trade = createTrade();
     for (const branch of state.branches) {
@@ -1518,11 +1521,11 @@ export function loadGame(storage) {
       }
     }
   }
-  if (raw === null && state?.version === 3 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
+  if (legacy && state?.version === 3 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
     state.version = 4;
     for (const bike of [...state.listings,...state.branches.flatMap(branch=>branch.garage)]) normalizePaint(bike);
   }
-  if (raw === null && state?.version === 4 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
+  if (legacy && state?.version === 4 && Array.isArray(state.branches) && Array.isArray(state.listings)) {
     state.version = 5;
     for (const bike of [...state.listings,...state.branches.flatMap(branch=>branch.garage)]) {
       bike.damageHistory = historicalIssues(bike);
@@ -1530,7 +1533,7 @@ export function loadGame(storage) {
       if (['ready','listed','rented'].includes(bike.stage)) bike.faults = [];
     }
   }
-  if (raw === null && state?.version === 5 && Array.isArray(state.listings) && Number.isSafeInteger(state.day)) {
+  if (legacy && state?.version === 5 && Array.isArray(state.listings) && Number.isSafeInteger(state.day)) {
     state.version = 6;
     for (const listing of state.listings) if (listing) listing.province ??= ISTANBUL;
     // Keep the old day's inventory, including its negotiated offers and purchased gaps.
@@ -1544,13 +1547,13 @@ export function loadGame(storage) {
       .map(bike=>bike?.id));
     state.listings.push(...generateMarket(state.day,random,false).filter(bike=>!occupied.has(bike.id)));
   }
-  if (raw === null && state?.version === 6 && Array.isArray(state.ledger)) {
+  if (legacy && state?.version === 6 && Array.isArray(state.ledger)) {
     state.version = 7;
     state.financeSnapshots = [];
     state.ledger = state.ledger.map(entry=>entry && ({...entry,...entryDetails(entry)}));
   }
-  if (raw === null && state?.version === 7) state.version = 8;
-  if (raw === null && state?.version === 8) state.version = 9;
+  if (legacy && state?.version === 7) state.version = 8;
+  if (legacy && state?.version === 8) state.version = 9;
   if (!validSave(state)) throw new Error('Kayıt biçimi geçersiz.');
   const motorcycles = [...state.listings,...state.branches.flatMap(branch=>branch.garage),
     ...(state.inspectionArchive ?? []).map(entry=>entry.listing),
