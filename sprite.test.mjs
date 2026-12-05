@@ -208,11 +208,10 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['kawasaki-ninja400',2019,2023,2018],
     ['kawasaki-zx10r',2022,2024,2021],
     ['kawasaki-zx6r',2025,2025,2024],
-    ['ktm-duke125',2018,2018,2017],
-    ['ktm-duke125',2020,2020,2017],
-    ['ktm-duke125',2022,2023,2017],
-    ['ktm-rc125',2018,2018,2017],
-    ['ktm-rc125',2020,2020,2017],
+    ['ktm-duke125',2018,2023,2017],
+    ['ktm-duke790',2019,2020,2018],
+    ['ktm-duke890',2022,2022,2021],
+    ['ktm-rc125',2018,2020,2017],
     ['ktm-rc390',2023,2024,2022],
     ['suzuki-gsxr125',2018,2021,2017],
     ['suzuki-gsxr600',2012,2017,2011],
@@ -276,7 +275,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,350);
+  assert.equal(mapped.size,356);
   assert.equal(pilotModelYears.length,140);
   let checked=0;
   for (const model of catalog)

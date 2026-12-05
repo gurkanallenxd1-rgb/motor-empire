@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {displayPilotSpriteFor} from './sprite-pilot.mjs?v=0.21.1-tr-20';
-import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.21.1-tr-20';
+import {pilotSpriteFor} from './sprite-pilot.mjs?v=0.21.1-tr-21';
+import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.21.1-tr-21';
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 
 const cases = {
@@ -35,6 +35,12 @@ const cases = {
       evidence:'https://press.ktm.com/news-punish-the-competition-with-the-tougher-new-2025-ktm-990-duke-r?id=207098&l=international&menueid=3050'},
   ],
 };
+
+// Preserve the game coverage that the Group 18 review originally compared.
+const previewYears = new Set([
+  'ktm-duke125:2019','ktm-duke125:2021','ktm-duke790:2019','ktm-duke790:2020',
+  'ktm-duke890:2022','ktm-duke890:2023','ktm-duke990:2025',
+]);
 
 export function ktmEvidenceFor(id,year) {
   return cases[id]?.find(entry=>year<=entry.last);
@@ -90,7 +96,7 @@ export function startKtmReview() {
   const models = catalog.filter(model=>cases[model.id]).sort((a,b)=>a.cc-b.cc);
   const years = models.flatMap(model=>Array.from({length:model.lastYear-model.firstYear+1},
     (_,offset)=>[model.id,model.firstYear+offset]));
-  const covered = years.filter(([id,year])=>displayPilotSpriteFor(id,year)).length;
+  const covered = years.filter(([id,year])=>!previewYears.has(id+':'+year)).length;
   document.getElementById('audit-summary').textContent =
     `${models.length} model · ${years.length} model yılı · ${covered} oyun eşleştirmesi · ${years.length-covered} önizleme yılı · 462/519 kapsam`;
 
@@ -118,7 +124,7 @@ export function startKtmReview() {
     const {art,detail,evidence} = ktmEvidenceFor(selected.id,modelYear);
     const paint = paintOptions(selected,modelYear)[color.selectedIndex];
     const bike = {name:selected.name,year:modelYear,color:paint?.hex,paintAccent:paint?.accent};
-    const matched = displayPilotSpriteFor(selected.id,modelYear);
+    const matched = previewYears.has(selected.id+':'+modelYear) ? null : pilotSpriteFor(selected.id,art);
     const before = preview('Eski çizim');
     const after = preview(matched ? 'Yeni çizim' : 'Yeni çizim adayı');
     const cards = node('div');

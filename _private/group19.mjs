@@ -1,6 +1,6 @@
 import {catalog,paintOptions} from './bikes.mjs?v=0.16.1';
-import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-20';
-import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-20';
+import {renderSprite} from './sprite-display.mjs?v=0.21.1-tr-21';
+import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.21.1-tr-21';
 
 import {renderSprite as renderLegacy} from './sprite.mjs?v=0.21.1-stage1';
 
@@ -78,7 +78,8 @@ export function startBodyReview(cases,{group,title,summary,research,afterLabel='
     const cards = node('div');
     cards.className = 'ktm-comparison';
     cards.append(before.figure);
-    const after = entry.open ? node('p','125 cc çizimi için üretici kanıtı bekleniyor.')
+    const pending = entry.unmappedYears?.[modelYear] ?? (entry.open && '125 cc çizimi için üretici kanıtı bekleniyor.');
+    const after = pending ? node('p',pending)
       : preview(afterLabel);
     cards.append(after.figure ?? after);
     const sources = node('ul');
@@ -93,7 +94,7 @@ export function startBodyReview(cases,{group,title,summary,research,afterLabel='
     } else {
       renderPilot(before,`2d-preview/group${group}/${stem}`,bike);
     }
-    if (!entry.open) renderPilot(after,'2d-pilot/'+stem,bike);
+    if (!pending) renderPilot(after,'2d-pilot/'+stem,bike);
   }
 
   function selectYear() {

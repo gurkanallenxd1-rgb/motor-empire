@@ -26,7 +26,9 @@ Sürüm ve kaynak PR ayrıntıları [CHANGELOG.md](CHANGELOG.md) dosyasında bul
 
 ## v0.21.1 · Grafik entegrasyonu
 
-Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 görsel onay bekliyor. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
+Grup 23’te altı KTM model yılı mevcut 640 × 480 çizimlerle eşleştirildi. Kapsam 481/519. Üç fabrika model yılı açık. Grup 22 fiziksel iPhone’da onaylandı. Grup 23 görsel onay bekliyor. [Grup 23 ve kalan envanter](docs/v0211-2d-grup-23.md)
+
+Grup 22’de beş modelin yedi katalog yılı güncellendi. Ténéré 700 2024, TFT ve LED sinyalli yeni çizim kullanıyor. Kapsam 475/519. Grup 21 fiziksel iPhone’da onaylandı. Grup 22 fiziksel iPhone’da onaylandı. [Grup 22 ve kalan envanter](docs/v0211-2d-grup-22.md)
 
 Grup 21’de dört model yılı mevcut kasa çizimlerine eşleştirildi. Kapsam 468/519. [Grup 21](docs/v0211-2d-grup-21.md)
 

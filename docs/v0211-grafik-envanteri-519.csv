@@ -361,9 +361,9 @@ ducati-multistrada,Ducati Multistrada,2023,pilot,2d-pilot/ducati-multistrada-202
 ducati-multistrada,Ducati Multistrada,2024,pilot,2d-pilot/ducati-multistrada-2021.webp,2d-pilot/ducati-multistrada-2021-mask.webp,,2021,atlas:expanded/pack-06.webp,640,480,79184,15275,7,Grup 22 · Standart 1158 cc Multistrada V4 kasası.
 ktm-duke125,KTM Duke 125,2017,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
 ktm-duke125,KTM Duke 125,2018,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
-ktm-duke125,KTM Duke 125,2019,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[0, 0, 320, 248]",,,320,248,157930,3172,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-duke125,KTM Duke 125,2019,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 23 · İkinci nesil Avrupa kasası ve ayrık LED ön yüz.
 ktm-duke125,KTM Duke 125,2020,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
-ktm-duke125,KTM Duke 125,2021,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[0, 0, 320, 248]",,,320,248,157930,3172,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-duke125,KTM Duke 125,2021,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 23 · İkinci nesil Avrupa kasası ve ayrık LED ön yüz.
 ktm-duke125,KTM Duke 125,2022,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
 ktm-duke125,KTM Duke 125,2023,pilot,2d-pilot/ktm-duke125-2017.webp,2d-pilot/ktm-duke125-2017-mask.webp,,2017,atlas:expanded/pack-07.webp,640,480,70962,9816,0,Grup 18 · İkinci nesil LED far ve dar tek silindir. Görsel onay bekliyor.
 ktm-duke200,KTM Duke 200,2020,pilot,2d-pilot/ktm-duke200-2020.webp,2d-pilot/ktm-duke200-2020-mask.webp,,2020,atlas:expanded/pack-07.webp,640,480,85804,11799,0,
@@ -372,13 +372,13 @@ ktm-duke200,KTM Duke 200,2022,pilot,2d-pilot/ktm-duke200-2020.webp,2d-pilot/ktm-
 ktm-duke200,KTM Duke 200,2023,pilot,2d-pilot/ktm-duke200-2020.webp,2d-pilot/ktm-duke200-2020-mask.webp,,2020,atlas:expanded/pack-07.webp,640,480,85804,11799,0,
 ktm-duke200,KTM Duke 200,2024,pilot,2d-pilot/ktm-duke200-2020.webp,2d-pilot/ktm-duke200-2020-mask.webp,,2020,atlas:expanded/pack-07.webp,640,480,85804,11799,0,
 ktm-duke790,KTM Duke 790,2018,pilot,2d-pilot/ktm-duke790-2018.webp,2d-pilot/ktm-duke790-2018-mask.webp,,2018,atlas:expanded/pack-07.webp,640,480,71946,9626,0,Grup 18 · İlk Scalpel; paralel çift ve yüksek sağ gümüş susturucu. Görsel onay bekliyor.
-ktm-duke790,KTM Duke 790,2019,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[640, 0, 320, 248]",,,320,248,157930,3071,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-ktm-duke790,KTM Duke 790,2020,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[640, 0, 320, 248]",,,320,248,157930,3071,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-duke790,KTM Duke 790,2019,pilot,2d-pilot/ktm-duke790-2018.webp,2d-pilot/ktm-duke790-2018-mask.webp,,2018,atlas:expanded/pack-07.webp,640,480,71946,9626,0,Grup 23 · İlk 799 cc standart Scalpel kasası.
+ktm-duke790,KTM Duke 790,2020,pilot,2d-pilot/ktm-duke790-2018.webp,2d-pilot/ktm-duke790-2018-mask.webp,,2018,atlas:expanded/pack-07.webp,640,480,71946,9626,0,Grup 23 · İlk 799 cc standart Scalpel kasası.
 ktm-duke890,KTM Duke 890,2021,pilot,2d-pilot/ktm-duke890-2021.webp,2d-pilot/ktm-duke890-2021-mask.webp,,2021,atlas:expanded/pack-07.webp,640,480,68184,8290,0,Grup 18 · Standart 890; 889 cc blok ve açık yolcu selesi. Görsel onay bekliyor.
-ktm-duke890,KTM Duke 890,2022,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[0, 248, 320, 248]",,,320,248,157930,2772,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-ktm-duke890,KTM Duke 890,2023,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[0, 248, 320, 248]",,,320,248,157930,2772,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-duke890,KTM Duke 890,2022,pilot,2d-pilot/ktm-duke890-2021.webp,2d-pilot/ktm-duke890-2021-mask.webp,,2021,atlas:expanded/pack-07.webp,640,480,68184,8290,0,Grup 23 · F9703V2 standart kasa ve yolcu selesi.
+ktm-duke890,KTM Duke 890,2023,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[0, 248, 320, 248]",,,320,248,157930,2772,0,KTM 2023 GP ve R listeliyor. Standart model yılı açık.
 ktm-duke990,KTM Duke 990,2024,pilot,2d-pilot/ktm-duke990-2024.webp,2d-pilot/ktm-duke990-2024-mask.webp,,2024,atlas:expanded/pack-07.webp,640,480,64706,12319,0,Grup 18 · İlk Sniper; dikey projektörler ve açılı sağ susturucu. Görsel onay bekliyor.
-ktm-duke990,KTM Duke 990,2025,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[320, 248, 320, 248]",,,320,248,157930,4147,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-duke990,KTM Duke 990,2025,atlas,expanded/pack-07.webp,expanded/pack-07-mask.webp,"[320, 248, 320, 248]",,,320,248,157930,4147,0,Standart 2025 fabrika model yılı açık. 2025 R ayrı.
 ktm-super-duke1290,KTM 1290 Super Duke R,2020,pilot,2d-pilot/ktm-super-duke1290-2020.webp,2d-pilot/ktm-super-duke1290-2020-mask.webp,,2020,atlas:expanded/pack-07.webp,640,480,113538,14925,0,Grup 19 · Üçüncü nesil 1290 R kasa ve donanım çizimi.
 ktm-super-duke1290,KTM 1290 Super Duke R,2021,pilot,2d-pilot/ktm-super-duke1290-2020.webp,2d-pilot/ktm-super-duke1290-2020-mask.webp,,2020,atlas:expanded/pack-07.webp,640,480,113538,14925,0,Grup 19 · Üçüncü nesil 1290 R kasa ve donanım çizimi.
 ktm-super-duke1290,KTM 1290 Super Duke R,2022,pilot,2d-pilot/ktm-super-duke1290-2020.webp,2d-pilot/ktm-super-duke1290-2020-mask.webp,,2020,atlas:expanded/pack-07.webp,640,480,113538,14925,0,Grup 19 · Üçüncü nesil 1290 R kasa ve donanım çizimi.
@@ -386,9 +386,9 @@ ktm-super-duke1290,KTM 1290 Super Duke R,2023,pilot,2d-pilot/ktm-super-duke1290-
 ktm-super-duke1390,KTM 1390 Super Duke R,2024,original,generations/ktm-super-duke1390-2024.webp,generations/ktm-super-duke1390-2024-mask.webp,,2024,,640,480,76768,307200,156593,Kalite referansı. Maske yüklenemezse görünüm kayboluyor; aynı oturumda toparlanmıyor.
 ktm-rc125,KTM RC 125,2017,pilot,2d-pilot/ktm-rc125-2017.webp,2d-pilot/ktm-rc125-2017-mask.webp,,2017,atlas:expanded/pack-08.webp,640,480,90446,35547,42,
 ktm-rc125,KTM RC 125,2018,pilot,2d-pilot/ktm-rc125-2017.webp,2d-pilot/ktm-rc125-2017-mask.webp,,2017,atlas:expanded/pack-08.webp,640,480,90446,35547,42,
-ktm-rc125,KTM RC 125,2019,atlas,expanded/pack-08.webp,expanded/pack-08-mask.webp,"[0, 0, 320, 248]",,,320,248,160984,12150,1,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-rc125,KTM RC 125,2019,pilot,2d-pilot/ktm-rc125-2017.webp,2d-pilot/ktm-rc125-2017-mask.webp,,2017,atlas:expanded/pack-08.webp,640,480,90446,35547,42,Grup 23 · F5003S1 ilk nesil ve ortak aydınlatma şeması.
 ktm-rc125,KTM RC 125,2020,pilot,2d-pilot/ktm-rc125-2017.webp,2d-pilot/ktm-rc125-2017-mask.webp,,2017,atlas:expanded/pack-08.webp,640,480,90446,35547,42,
-ktm-rc125,KTM RC 125,2021,atlas,expanded/pack-08.webp,expanded/pack-08-mask.webp,"[0, 0, 320, 248]",,,320,248,160984,12150,1,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+ktm-rc125,KTM RC 125,2021,atlas,expanded/pack-08.webp,expanded/pack-08-mask.webp,"[0, 0, 320, 248]",,,320,248,160984,12150,1,İlk nesil 2021 fabrika model yılı açık. İkinci nesil Hindistan lansmanı 2021.
 ktm-rc390,KTM RC 390,2022,pilot,2d-pilot/ktm-rc390-2022.webp,2d-pilot/ktm-rc390-2022-mask.webp,,2022,atlas:expanded/pack-08.webp,640,480,91824,27860,16,
 ktm-rc390,KTM RC 390,2023,pilot,2d-pilot/ktm-rc390-2022.webp,2d-pilot/ktm-rc390-2022-mask.webp,,2022,atlas:expanded/pack-08.webp,640,480,91824,27860,16,
 ktm-rc390,KTM RC 390,2024,pilot,2d-pilot/ktm-rc390-2022.webp,2d-pilot/ktm-rc390-2022-mask.webp,,2022,atlas:expanded/pack-08.webp,640,480,91824,27860,16,
