@@ -272,6 +272,14 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
     ['rks-arome125',2023,2024,2021],
     ['rks-freccia150',2023,2025,2022],
     ['royal-enfield-classic350',2022,2023,2021],
+    ['rks-arome125',2022,2022,2021],
+    ['rks-arome125',2025,2025,2021],
+    ['mondial-uag125',2016,2022,2015],
+    ['mondial-drift-l',2017,2018,2020],
+    ['kuba-bluebird125',2023,2025,2022],
+    ['ktm-duke890',2023,2023,2021],
+    ['ktm-duke990',2025,2025,2024],
+    ['ktm-rc125',2021,2021,2017],
   ];
   for (const [id,first,last,source] of verifiedRanges)
     for (let year=first;year<=last;year++) {
@@ -281,7 +289,7 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.ok(pilotSpriteFor(id,source),key);
       mapped.set(key,source);
     }
-  assert.equal(mapped.size,377);
+  assert.equal(mapped.size,394);
   assert.equal(pilotModelYears.length,140);
   let checked=0;
   for (const model of catalog)

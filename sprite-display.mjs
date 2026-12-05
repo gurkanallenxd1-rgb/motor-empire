@@ -10,8 +10,13 @@ function pilotFor(bike) {
   return displayPilotSpriteFor(modelOf(bike)?.id,bike.year);
 }
 
+function hasSafeOriginal(bike) {
+  // The Bluebird atlas predates the documented 125 cc donor. Keep it for comparison only.
+  return modelOf(bike)?.id!=='kuba-bluebird125';
+}
+
 export function displaySpriteSources(bike) {
-  const original = originalSpriteSources(bike);
+  const original = hasSafeOriginal(bike) ? originalSpriteSources(bike) : [];
   const pilot = pilotFor(bike);
   return pilot && !spriteFor(bike) ? [{...pilot,kind:'pilot'}, ...original] : original;
 }
@@ -80,6 +85,10 @@ export function loadSprite(bike) {
   if (cache.has(key)) return cache.get(key);
   const pending = paintPilot(pilot.base,pilot.mask,bike).catch(async()=>{
     if (cache.get(key)===pending) cache.delete(key);
+    if (!hasSafeOriginal(bike)) {
+      const image = await loadWebP(pilot.base,'0.21.1-tr-25').catch(()=>null);
+      return image ? {image,source:{kind:'pilot',base:pilot.base,mask:null},representative:true,retry:true} : null;
+    }
     const original = await loadOriginal(bike);
     return original ? {...original,retry:true} : null;
   });

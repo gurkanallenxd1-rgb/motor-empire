@@ -286,6 +286,26 @@ const newlyDrawnBodyRanges = [
   ['honda-cb125r',2024,2025,2024],
 ];
 
+// These drawings match the catalogue specifications. Their factory model years are unconfirmed.
+const representativePilotRanges = [
+  ['rks-arome125',2022,2022,2021],
+  ['rks-arome125',2025,2025,2021],
+  ['mondial-uag125',2016,2022,2015],
+  ['mondial-drift-l',2017,2018,2020],
+  ['kuba-bluebird125',2022,2025,2022],
+  ['ktm-duke890',2023,2023,2021],
+  ['ktm-duke990',2025,2025,2024],
+  ['ktm-rc125',2021,2021,2017],
+];
+
+function representativeRangeFor(modelId,year) {
+  return representativePilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
+}
+
+export function isRepresentativePilotYear(modelId,year) {
+  return Number.isInteger(year) && Boolean(representativeRangeFor(modelId,year));
+}
+
 // Keep the approved drawing for its own year. Only borrow a drawing from
 // an explicitly documented generation with a single approved source year.
 export function displayPilotSpriteFor(modelId,year) {
@@ -302,5 +322,7 @@ export function displayPilotSpriteFor(modelId,year) {
     if (matches.length===1) return pilotSpriteFor(modelId,matches[0][1]);
   }
   const local = verifiedPilotRanges.find(([id,first,last])=>id===modelId && year>=first && year<=last);
-  return local ? pilotSpriteFor(modelId,local[3]) : null;
+  if (local) return pilotSpriteFor(modelId,local[3]);
+  const representative = representativeRangeFor(modelId,year);
+  return representative ? pilotSpriteFor(modelId,representative[3]) : null;
 }
