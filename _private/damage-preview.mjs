@@ -1,30 +1,124 @@
-import { completeRepair } from './damage.mjs?v=0.16.1';
-import { ktmDamageDescription } from './ktm-damage.mjs?v=0.22-prototype';
-import { renderSprite } from './sprite-display.mjs?v=0.22-prototype';
+import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
+import { PARTS } from './damage.mjs?v=0.16.1';
+import { damageLayouts } from './damage-layouts.mjs?v=0.22-stage2';
+import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage2';
+import { renderSprite } from './sprite-display.mjs?v=0.22-stage2';
 
 const byId = id => document.getElementById(id);
-const original = {name:'KTM 1390 Super Duke R',year:2024,condition:85,value:1_000_000,
-  faults:['grenaj','depo','ayna']};
-let bike = structuredClone(original);
+function element(tag,text='') {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+const model = byId('model');
+const paint = byId('paint');
+const zoom = byId('zoom');
+const part = byId('repair-part');
+const grid = byId('views');
+const types = Object.entries(visualDamageTypes);
+const repairKey = type => visualDamageTypes[type].fault ?? type;
+const views = ['Sağlam','Hafif','Orta','Ağır','Tamir sonrası'].map(label=>{
+  const figure = element('figure');
+  const caption = element('figcaption',label);
+  const frame = element('div');
+  frame.className = 'damage-lab-frame';
+  frame.setAttribute('role','region');
+  frame.setAttribute('aria-label',label+' görseli');
+  const canvas = element('canvas');
+  canvas.setAttribute('role','img');
+  const missing = element('p','Görsel yüklenemedi');
+  canvas.hidden = missing.hidden = true;
+  frame.append(canvas,missing);
+  figure.append(caption,frame);
+  grid.append(figure);
+  return {canvas,missing,frame,label};
+});
+const modelOptions = Object.keys(damageLayouts).map(key=>{
+  const [id,year] = key.split(':');
+  const motorcycle = catalog.find(entry=>entry.id===id);
+  model.add(new Option(`${motorcycle.name} · ${year}`,key));
+  return {motorcycle,year:Number(year)};
+});
+const toggles = types.map(([type,{label}])=>{
+  const input = element('input');
+  input.type = 'checkbox';
+  const wrapper = element('label');
+  wrapper.append(input,label);
+  byId('layers').append(wrapper);
+  return {type,input,wrapper};
+});
 
-function render() {
-  const damage = ktmDamageDescription(bike);
-  byId('status').textContent = damage ? 'Hasarlı' : 'Tamir sonrası';
-  byId('damage-summary').textContent = damage || 'Aktif görsel hasar giderildi.';
-  byId('repair').disabled = !damage;
-  byId('reset').disabled = Boolean(damage);
-  const sample = byId('sample');
-  sample.setAttribute('aria-label',damage || 'Tamir edilmiş KTM 1390');
-  renderSprite(sample,byId('sample-missing'),bike,undefined,{damage:true});
+let repaired = new Set();
+
+function currentBike() {
+  const {motorcycle,year} = modelOptions[model.selectedIndex];
+  const color = paintOptions(motorcycle,year)[paint.selectedIndex];
+  return {name:motorcycle.name,year,color:color.hex,colorName:color.name};
 }
 
+function render() {
+  const bike = currentBike();
+  const enabled = toggles.filter(({input})=>input.checked && !input.disabled).map(({type})=>type);
+  const pending = enabled.filter(type=>!repaired.has(repairKey(type)));
+  for (const [index,{canvas,missing,label}] of views.entries()) {
+    const visible = index===4 ? pending : index===0 ? [] : enabled;
+    const layers = visible.map(type=>({type,severity:index===4 ? 3 : index}));
+    canvas.setAttribute('aria-label',[bike.name,label,...visible.map(type=>visualDamageTypes[type].label)].join(' · '));
+    renderSprite(canvas,missing,bike,undefined,{layers});
+  }
+  const selected = part.value;
+  part.replaceChildren(new Option('Tüm görünür hasarlar','all'));
+  for (const key of new Set(pending.map(repairKey))) {
+    part.add(new Option(PARTS[key]?.name ?? visualDamageTypes[key].label,key));
+  }
+  if (Array.from(part.options).some(option=>option.value===selected)) part.value = selected;
+  byId('repair').disabled = !pending.length;
+  byId('reset').disabled = !repaired.size;
+  byId('repair-status').textContent = pending.length
+    ? `Tamir sonrası kalan hasarlar: ${pending.map(type=>visualDamageTypes[type].label).join(', ')}.`
+    : 'Tamir sonrası görünümde aktif hasar yok.';
+}
+
+function selectModel() {
+  const {motorcycle,year} = modelOptions[model.selectedIndex];
+  paint.replaceChildren(...paintOptions(motorcycle,year).map(({name,hex})=>new Option(name,hex)));
+  const layout = damageLayout(currentBike());
+  repaired = new Set();
+  for (const {type,input,wrapper} of toggles) {
+    input.disabled = !layout[type];
+    wrapper.hidden = input.disabled;
+    input.checked = Boolean(layout[type]);
+    if (input.checked) repaired.add(repairKey(type));
+  }
+  const note = byId('model-note');
+  note.hidden = Boolean(layout.tankDent);
+  note.textContent = 'PCX’in deposu taban altında kalır. Bu çizimde depo hasarı görünmez.';
+  render();
+}
+
+function updateZoom() {
+  const value = Number(zoom.value);
+  grid.style.setProperty('--image-zoom',value+'%');
+  byId('zoom-value').value = '%'+value;
+  for (const {frame,canvas} of views) {
+    frame.tabIndex = value>100 ? 0 : -1;
+    const center = ()=>frame.scrollTo((frame.scrollWidth-frame.clientWidth)/2,(frame.scrollHeight-frame.clientHeight)/2);
+    if (!canvas.hidden) center();
+  }
+}
+
+model.addEventListener('change',selectModel);
+paint.addEventListener('change',render);
+zoom.addEventListener('input',updateZoom);
+byId('layers').addEventListener('change',render);
 byId('repair').addEventListener('click',()=>{
-  completeRepair(bike,1);
+  if (part.value==='all') {
+    for (const {type,input} of toggles) if (input.checked && !input.disabled) repaired.add(repairKey(type));
+  } else repaired.add(part.value);
   render();
 });
 byId('reset').addEventListener('click',()=>{
-  bike = structuredClone(original);
+  repaired.clear();
   render();
 });
-renderSprite(byId('clean'),byId('clean-missing'),{...original,faults:[]});
-render();
+selectModel();

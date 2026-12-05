@@ -1,5 +1,5 @@
-import { drawKtmDamage, ktmDamageLayers } from './ktm-damage.mjs?v=0.22-prototype';
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.21.1-tr-25';
+import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage2';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage2';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
@@ -168,15 +168,17 @@ export function createGarageRenderer(scene,openBike) {
     const w = image.naturalWidth ?? image.width;
     const h = image.naturalHeight ?? image.height;
     const limit = layout?.bays.length<=5 ? 640 : 480;
-    const damage = ktmDamageLayers(bike);
+    const damage = damageLayers(bike);
     if (w<=limit && !damage.length) return image;
     const imageCanvas = document.createElement('canvas');
-    // Keep the source coordinate space for the rare damaged sprite.
-    imageCanvas.width = damage.length ? w : limit;
+    imageCanvas.width = Math.min(w,limit);
     imageCanvas.height = Math.round(h*imageCanvas.width/w);
     const context = imageCanvas.getContext('2d');
     context.drawImage(image,0,0,imageCanvas.width,imageCanvas.height);
-    if (damage.length) drawKtmDamage(context,source,bike);
+    if (damage.length && w===640 && h===480) {
+      context.scale(imageCanvas.width/w,imageCanvas.height/h);
+      drawVisualDamage(context,source,bike,damage);
+    }
     return imageCanvas;
   }
 
@@ -326,7 +328,7 @@ export function createGarageRenderer(scene,openBike) {
     }
     parking = garage.map(entry=>{
       const key = spriteKey(entry.bike);
-      const damage = ktmDamageLayers(entry.bike);
+      const damage = damageLayers(entry.bike);
       return {...entry,key:damage.length ? JSON.stringify([key,damage]) : key};
     });
     zones = new Map(parking.filter(({bay,zone})=>bay.zone!==zone).map(({bay,zone})=>[bay.index,zone]));

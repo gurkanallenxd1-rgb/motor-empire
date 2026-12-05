@@ -164,8 +164,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
 .damage-comparison { display: flex; gap: 10px; }
 .damage-comparison figure { flex: 1; min-width: 0; margin: 0; }
 .damage-comparison figcaption { text-align: center; font-size: .9rem; }
-.damage-comparison:has(#detail-reference:not([hidden])) canvas,
-.damage-comparison .damage-demo-image { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+.damage-comparison:has(#detail-reference:not([hidden])) canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; }
 .detail-info { padding: 10px; }
 @media (max-width: 520px) {
   .workshop .scene { margin-inline: -7px; }

@@ -2,7 +2,7 @@
 
 ## v0.22 · Görsel hasar prototipi
 
-İlk prototip KTM 1390 Super Duke R 2024 ile sınırlı. Görsel onay bekleniyor.
+KTM 1390 ilk prototipinin hasar ve tamir karşılaştırması fiziksel iPhone’da doğrulandı. Aşama 2, beş pilotun görsel onayını bekliyor.
 
 ## Tamamlanan sürümler
 

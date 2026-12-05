@@ -26,12 +26,12 @@ import {
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
 } from './game.mjs?v=0.21.1-release-split';
-import { createGarageRenderer } from './art.mjs?v=0.22-prototype';
+import { createGarageRenderer } from './art.mjs?v=0.22-stage2';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { ktmDamageDescription } from './ktm-damage.mjs?v=0.22-prototype';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-prototype';
+import { visualDamageDescription } from './visual-damage.mjs?v=0.22-stage2';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-stage2';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';
@@ -548,9 +548,12 @@ function bikeSpecs(bike) {
 
 function openBike(bike,from3d=false) {
   const model = modelOf(bike);
-  const currentDamage = ktmDamageDescription(bike);
+  const currentDamage = visualDamageDescription(bike);
   const beforeRepair = {...bike,faults:bike.lastRepair?.fixed ?? []};
-  const previousDamage = ktmDamageDescription(beforeRepair);
+  // The completed report supplies the old faults; the matching repair records retain their impact codes.
+  beforeRepair.damageRecords = bike.damageRecords?.filter(record=>record.codes.some(code=>beforeRepair.faults.includes(code)))
+    .map(record=>({...record,method:undefined}));
+  const previousDamage = visualDamageDescription(beforeRepair);
   const reference = byId('detail-reference');
   reference.hidden = !currentDamage && !previousDamage;
   byId('detail-image-label').hidden = reference.hidden;

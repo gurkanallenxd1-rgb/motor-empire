@@ -3,29 +3,36 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>KTM 1390 · Görsel hasar testi</title>
-  <link rel="stylesheet" href="./style.css?v=0.22-prototype">
-  <script type="module" src="./damage-preview.mjs?v=0.22-prototype"></script>
+  <title>MOTOR EMPIRE · v0.22 Hasar Karşılaştırması</title>
+  <link rel="stylesheet" href="./style.css?v=0.22-stage2">
+  <link rel="stylesheet" href="./damage-preview.css?v=0.22-stage2">
+  <script type="module" src="./damage-preview.mjs?v=0.22-stage2"></script>
 </head>
 <body>
-  <main class="shell" style="max-width: 900px">
-    <h1>KTM 1390 Super Duke R · 2024</h1>
-    <p class="spec">MOTOR EMPIRE v0.22 · 2D hasar prototipi</p>
-    <section class="card damage-comparison" aria-label="Hasar karşılaştırması">
-      <figure>
-        <figcaption>Sağlam referans</figcaption>
-        <canvas id="clean" class="damage-demo-image" role="img" aria-label="Sağlam KTM 1390" hidden></canvas>
-        <p id="clean-missing" hidden>Görsel yüklenemedi</p>
-      </figure>
-      <figure>
-        <figcaption id="status">Hasarlı</figcaption>
-        <canvas id="sample" class="damage-demo-image" role="img" hidden></canvas>
-        <p id="sample-missing" hidden>Görsel yüklenemedi</p>
-      </figure>
-    </section>
-    <p id="damage-summary" aria-live="polite"></p>
-    <button id="repair" class="primary" type="button">Tamiri tamamla</button>
-    <button id="reset" type="button">Hasarı geri yükle</button>
+  <main class="shell damage-lab">
+    <a class="jump" href="./">Tam oyun</a>
+    <h1>Hasar karşılaştırması</h1>
+    <p class="spec">MOTOR EMPIRE v0.22 · Aşama 2</p>
+    <div class="damage-lab-controls">
+      <label>Motosiklet <select id="model"></select></label>
+      <label>Fabrika rengi <select id="paint"></select></label>
+      <label for="zoom">Yakınlaştırma <output id="zoom-value" for="zoom">%100</output>
+        <input id="zoom" type="range" min="100" max="250" step="25" value="100">
+      </label>
+    </div>
+    <p id="model-note" class="spec" hidden></p>
+    <section class="damage-lab-grid" id="views" aria-label="Beş hasar görünümü"></section>
+    <div class="damage-lab-controls damage-lab-repairs">
+      <label>Tamir edilecek parça <select id="repair-part"></select></label>
+      <button id="repair" class="primary" type="button">Tamiri uygula</button>
+      <button id="reset" type="button">Tamiri sıfırla</button>
+    </div>
+    <p id="repair-status" class="spec" role="status"></p>
+    <fieldset>
+      <legend>Görünür hasarlar</legend>
+      <div id="layers" class="damage-lab-toggles"></div>
+    </fieldset>
+    <p class="spec">Far camı ve egzoz bu ekranda denenebilir. Bu karşılaştırma oyun kaydı kullanmaz.</p>
   </main>
 </body>
 </html>

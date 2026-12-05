@@ -1,8 +1,16 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 2
+
+Pilotlar KTM 1390 Super Duke R 2024, Yamaha R25 2024, Yamaha MT-07 2025, Honda PCX 125 2025 ve BMW R 1300 GS 2024. R 1250 GS katalogda bulunmadığı için adventure denetiminde mevcut R 1300 GS kullanıldı. PCX’in deposu gövdenin altında kaldığı için depo katmanları bu kasada görünmez.
+
+Aktif `grenaj`, `depo`, `ayna`, `sinyal` ve `manet` arızaları 2D garaj katmanlarını belirler. Görsel şiddet mevcut parça sınıfını ve aynı arızaya ait olay kodlarını okur. Far ve egzoz efektleri bağımsız arıza kodları bulunmadığı için özel karşılaştırmada denenir. Parça tamiri denemesi geçici önizleme durumunu kullanır. Tam oyunun servis akışı ve kayıt biçimi korunur.
+
+519 model yılı ve 1.068 fabrika rengi korundu. 33 odaklı Node testi ve Chromium ile WebKit’te ikişer tarayıcı testi geçti. Karşılaştırma 320×568, 390×844 ve 844×390 boyutlarında doğrulandı. Aşama 2 fiziksel iPhone görsel onayı bekleniyor. [Özel iPhone karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)
+
 ## v0.22 · Görsel hasar prototipi
 
-KTM 1390 Super Duke R 2024 çiziminde `grenaj` depo çiziklerini, `depo` eziği ve `ayna` kırık aynayı gösterir. Katmanlar aktif arızalardan gelir. Tamir karşılaştırması son onarım raporunu kullanır. 519 model yılı eşleştirmesi korunur. Özel pakette `damage-preview.html` tek dokunuşla tamir ve sıfırlama sağlar. 23 odaklı Node testi ve 320×568, 390×844, 844×390 Chromium dokunma denetimi geçti. WebKit çalıştırmak için ortamda sistem kitaplıkları eksik. Fiziksel iPhone testi ve görsel onay bekleniyor.
+KTM 1390 Super Duke R 2024 çiziminde `grenaj` depo çiziklerini, `depo` eziği ve `ayna` kırık aynayı gösterir. Katmanlar aktif arızalardan gelir. Tamir karşılaştırması son onarım raporunu kullanır. 519 model yılı eşleştirmesi korunur. Özel pakette `damage-preview.html` tek dokunuşla tamir ve sıfırlama sağlar. 23 odaklı Node testi ve 320×568, 390×844, 844×390 Chromium dokunma denetimi geçti. WebKit çalıştırmak için ortamda sistem kitaplıkları eksik. Kullanıcı fiziksel iPhone’da hasar ve tamir karşılaştırmasını doğruladı.
 
 ## v0.21.1 · Final yayın adayı
 
