@@ -175,10 +175,10 @@ kawasaki-z900,Kawasaki Z900,2023,pilot,2d-pilot/kawasaki-z900-2020.webp,2d-pilot
 kawasaki-z900,Kawasaki Z900,2024,pilot,2d-pilot/kawasaki-z900-2020.webp,2d-pilot/kawasaki-z900-2020-mask.webp,,2020,generation:generations/gen-3.webp | legacy:models/kawasaki-z900.webp,640,480,86252,11688,22,
 kawasaki-z900,Kawasaki Z900,2025,pilot,2d-pilot/kawasaki-z900-2025.webp,2d-pilot/kawasaki-z900-2025-mask.webp,,2025,generation:generations/gen-3.webp | legacy:models/kawasaki-z900.webp,640,480,86348,12412,27,
 rks-arome125,RKS Arome 125,2021,pilot,2d-pilot/rks-arome125-2021.webp,2d-pilot/rks-arome125-2021-mask.webp,,2021,legacy:models/rks-arome125.webp,640,480,51994,10565,0,
-rks-arome125,RKS Arome 125,2022,legacy,models/rks-arome125.webp,model-masks/rks-arome125.webp,,,,480,400,42330,8663,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+rks-arome125,RKS Arome 125,2022,legacy,models/rks-arome125.webp,model-masks/rks-arome125.webp,,,,480,400,42330,8663,0,Kasa şüphesi · Grup 26. Modele ve yıla bağlanan kasa fotoğrafı doğrulanamadı.
 rks-arome125,RKS Arome 125,2023,pilot,2d-pilot/rks-arome125-2021.webp,2d-pilot/rks-arome125-2021-mask.webp,,2021,legacy:models/rks-arome125.webp,640,480,51994,10565,0,
-rks-arome125,RKS Arome 125,2024,legacy,models/rks-arome125.webp,model-masks/rks-arome125.webp,,,,480,400,42330,8663,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-rks-arome125,RKS Arome 125,2025,legacy,models/rks-arome125.webp,model-masks/rks-arome125.webp,,,,480,400,42330,8663,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+rks-arome125,RKS Arome 125,2024,pilot,2d-pilot/rks-arome125-2021.webp,2d-pilot/rks-arome125-2021-mask.webp,,2021,legacy:models/rks-arome125.webp,640,480,51994,10565,0,Grup 26 · Üretici görseli model yılına ait fotoğraflarla karşılaştırıldı.
+rks-arome125,RKS Arome 125,2025,legacy,models/rks-arome125.webp,model-masks/rks-arome125.webp,,,,480,400,42330,8663,0,Kasa şüphesi · Grup 26. Modele ve yıla bağlanan kasa fotoğrafı doğrulanamadı.
 yamaha-mt125,Yamaha MT-125,2020,pilot,2d-pilot/yamaha-mt125-2020.webp,2d-pilot/yamaha-mt125-2020-mask.webp,,2020,atlas:expanded/pack-00.webp,640,480,81394,11801,29,
 yamaha-mt125,Yamaha MT-125,2021,pilot,2d-pilot/yamaha-mt125-2020.webp,2d-pilot/yamaha-mt125-2020-mask.webp,,2020,atlas:expanded/pack-00.webp,640,480,81394,11801,29,
 yamaha-mt125,Yamaha MT-125,2022,pilot,2d-pilot/yamaha-mt125-2020.webp,2d-pilot/yamaha-mt125-2020-mask.webp,,2020,atlas:expanded/pack-00.webp,640,480,81394,11801,29,
@@ -486,17 +486,17 @@ harley-sportster-s,Harley-Davidson Sportster S,2022,pilot,2d-pilot/harley-sports
 harley-sportster-s,Harley-Davidson Sportster S,2023,pilot,2d-pilot/harley-sportster-s-2021.webp,2d-pilot/harley-sportster-s-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,73776,10962,69,
 harley-sportster-s,Harley-Davidson Sportster S,2024,pilot,2d-pilot/harley-sportster-s-2021.webp,2d-pilot/harley-sportster-s-2021-mask.webp,,2021,atlas:expanded/pack-11.webp,640,480,73776,10962,69,
 rks-freccia150,RKS Freccia 150,2022,pilot,2d-pilot/rks-freccia150-2022.webp,2d-pilot/rks-freccia150-2022-mask.webp,,2022,atlas:expanded/pack-11.webp,640,480,86790,16824,0,Grup 19 · Sağ ön üç çeyrek görünüm. 2024 üretici kasası ve 2022 dönem kaydı.
-rks-freccia150,RKS Freccia 150,2023,atlas,expanded/pack-11.webp,expanded/pack-11-mask.webp,"[640, 248, 320, 248]",,,320,248,127046,6977,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+rks-freccia150,RKS Freccia 150,2023,pilot,2d-pilot/rks-freccia150-2022.webp,2d-pilot/rks-freccia150-2022-mask.webp,,2022,atlas:expanded/pack-11.webp,640,480,86790,16824,0,Grup 26 · Üretici görseli model yılına ait fotoğraflarla karşılaştırıldı.
 rks-freccia150,RKS Freccia 150,2024,pilot,2d-pilot/rks-freccia150-2022.webp,2d-pilot/rks-freccia150-2022-mask.webp,,2022,atlas:expanded/pack-11.webp,640,480,86790,16824,0,Grup 19 · Sağ ön üç çeyrek görünüm. 2024 üretici kasası ve 2022 dönem kaydı.
-rks-freccia150,RKS Freccia 150,2025,atlas,expanded/pack-11.webp,expanded/pack-11-mask.webp,"[640, 248, 320, 248]",,,320,248,127046,6977,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+rks-freccia150,RKS Freccia 150,2025,pilot,2d-pilot/rks-freccia150-2022.webp,2d-pilot/rks-freccia150-2022-mask.webp,,2022,atlas:expanded/pack-11.webp,640,480,86790,16824,0,Grup 26 · Üretici görseli model yılına ait fotoğraflarla karşılaştırıldı.
 mondial-uag125,Mondial 125 UAG,2015,pilot,2d-pilot/mondial-uag125-2015.webp,2d-pilot/mondial-uag125-2015-mask.webp,,2015,atlas:expanded/pack-12.webp,640,480,134826,10464,0,Grup 19 · Sağ ön üç çeyrek görünüm ve Mondial şemalarındaki dikdörtgen far.
-mondial-uag125,Mondial 125 UAG,2016,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-uag125,Mondial 125 UAG,2017,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-uag125,Mondial 125 UAG,2018,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-uag125,Mondial 125 UAG,2019,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-uag125,Mondial 125 UAG,2020,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-uag125,Mondial 125 UAG,2021,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
-mondial-uag125,Mondial 125 UAG,2022,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
+mondial-uag125,Mondial 125 UAG,2016,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
+mondial-uag125,Mondial 125 UAG,2017,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
+mondial-uag125,Mondial 125 UAG,2018,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
+mondial-uag125,Mondial 125 UAG,2019,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
+mondial-uag125,Mondial 125 UAG,2020,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
+mondial-uag125,Mondial 125 UAG,2021,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
+mondial-uag125,Mondial 125 UAG,2022,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[0, 0, 320, 248]",,,320,248,196066,5843,0,Kasa şüphesi · Grup 26. 125 UAG için model yılı ve kasa kanıtı eksik.
 kuba-bluebird125,Kuba Bluebird 125,2022,pilot,2d-pilot/kuba-bluebird125-2022.webp,2d-pilot/kuba-bluebird125-2022-mask.webp,,2022,atlas:expanded/pack-12.webp,640,480,46058,21793,0,125 cc model için 50 cc referansı kullanılmış.
 kuba-bluebird125,Kuba Bluebird 125,2023,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[320, 0, 320, 248]",,,320,248,196066,9018,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.
 kuba-bluebird125,Kuba Bluebird 125,2024,atlas,expanded/pack-12.webp,expanded/pack-12-mask.webp,"[320, 0, 320, 248]",,,320,248,196066,9018,0,Eski temsili yol; model yılına özgü kasa kanıtı gerektirir.

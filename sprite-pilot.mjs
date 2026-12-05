@@ -157,8 +157,8 @@ export function pilotSpriteFor(modelId,year) {
 // Verified body ranges and market variants are documented in the v0.21.1 graphics audits.
 const verifiedPilotRanges = [
   // Group 17: retain the source drawing years for bodywork verified in dated manufacturer material.
-  ['rks-arome125',2023,2023,2021],
-  ['rks-freccia150',2024,2024,2022],
+  ['rks-arome125',2023,2024,2021],
+  ['rks-freccia150',2023,2025,2022],
   ['royal-enfield-classic350',2022,2023,2021],
   ['benelli-tnt125',2019,2024,2018],
   ['harley-sportster-s',2022,2024,2021],
