@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Görsel hasar prototipi
+
+- KTM 1390 Super Duke R 2024 için depo çizikleri, depo eziği ve kırık ayna aktif arızalardan çiziliyor. Garaj ayrıntısında sağlam referans ve tamir öncesi/sonrası görselleri karşılaştırılabiliyor.
+
 ## v0.21.1 · Final yayın adayı
 
 - 27 grafik grubu onaylandı. 519 model yılı 2D çizim kullanıyor ve 1.068 fabrika rengi var. 18 temsili model yılı karşılaştırmada işaretli.

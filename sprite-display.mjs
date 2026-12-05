@@ -1,3 +1,4 @@
+import { drawKtmDamage } from './ktm-damage.mjs?v=0.22-prototype';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
@@ -118,7 +119,7 @@ export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{})
 
 const previews = new WeakMap();
 
-export function renderSprite(canvas,fallback,bike,label) {
+export function renderSprite(canvas,fallback,bike,label,{damage=false}={}) {
   if (label) label.hidden = true;
   const token = {};
   previews.set(canvas,token);
@@ -132,7 +133,9 @@ export function renderSprite(canvas,fallback,bike,label) {
     const {image,representative} = sprite;
     canvas.width = image.naturalWidth ?? image.width;
     canvas.height = image.naturalHeight ?? image.height;
-    canvas.getContext('2d').drawImage(image,0,0);
+    const context = canvas.getContext('2d');
+    context.drawImage(image,0,0);
+    if (damage) drawKtmDamage(context,sprite.source,bike);
     canvas.hidden = false;
     if (label) label.hidden = !representative;
   },()=>previews.get(canvas)===token && (!started || canvas.isConnected));

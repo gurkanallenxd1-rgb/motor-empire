@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.22 · Görsel hasar prototipi
+
+İlk prototip KTM 1390 Super Duke R 2024 ile sınırlı. Görsel onay bekleniyor.
+
 ## Tamamlanan sürümler
 
 | Sürümler | Kapsam |

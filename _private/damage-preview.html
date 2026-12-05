@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KTM 1390 · Görsel hasar testi</title>
+  <link rel="stylesheet" href="./style.css?v=0.22-prototype">
+  <script type="module" src="./damage-preview.mjs?v=0.22-prototype"></script>
+</head>
+<body>
+  <main class="shell" style="max-width: 900px">
+    <h1>KTM 1390 Super Duke R · 2024</h1>
+    <p class="spec">MOTOR EMPIRE v0.22 · 2D hasar prototipi</p>
+    <section class="card damage-comparison" aria-label="Hasar karşılaştırması">
+      <figure>
+        <figcaption>Sağlam referans</figcaption>
+        <canvas id="clean" class="damage-demo-image" role="img" aria-label="Sağlam KTM 1390" hidden></canvas>
+        <p id="clean-missing" hidden>Görsel yüklenemedi</p>
+      </figure>
+      <figure>
+        <figcaption id="status">Hasarlı</figcaption>
+        <canvas id="sample" class="damage-demo-image" role="img" hidden></canvas>
+        <p id="sample-missing" hidden>Görsel yüklenemedi</p>
+      </figure>
+    </section>
+    <p id="damage-summary" aria-live="polite"></p>
+    <button id="repair" class="primary" type="button">Tamiri tamamla</button>
+    <button id="reset" type="button">Hasarı geri yükle</button>
+  </main>
+</body>
+</html>
