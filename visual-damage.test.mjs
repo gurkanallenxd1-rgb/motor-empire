@@ -24,7 +24,7 @@ test('pilot part layouts point to existing catalogue years and their displayed s
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
   }
-  assert.equal(Object.keys(damageLayouts).length,40);
+  assert.equal(Object.keys(damageLayouts).length,50);
   assert.deepEqual([...classes].sort(),['adventure','naked','scooter','sport']);
   let years = 0, colors = 0;
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
@@ -94,8 +94,18 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
     'yamaha-mt10':[2022,2023,2024,2025],
     'suzuki-gsxr1000':[2019,2020,2021,2022],
     'bmw-s1000r':[2021,2022,2023,2024],
+    'yamaha-tenere700':[2024],
+    'bmw-g310gs':[2021,2022,2023,2024],
+    'bmw-g310r':[2021,2022,2023,2024],
+    'ducati-multistrada':[2021,2022,2023,2024],
+    'royal-enfield-himalayan450':[2024,2025],
+    'kawasaki-z1000':[2014,2015,2016,2017,2018,2019,2020],
+    'kawasaki-zx10r':[2021,2022,2023,2024],
+    'suzuki-gsxs750':[2017,2018,2019,2020,2021],
+    'cfmoto-450nk':[2023,2024,2025],
+    'cfmoto-650nk':[2021,2022,2023],
   };
-  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,127);
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,164);
   for (const [id,years] of Object.entries(expected)) {
     const model = catalog.find(entry=>entry.id===id);
     for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {

@@ -2619,9 +2619,9 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
 });
 
 test('v0.22 damage comparison renders all pilots, zoom and individual repairs on mobile',async t=>{
-  const pilots = ['honda-cb125r:2024','honda-cb250r:2022','honda-cbr600rr:2024','honda-cbr1000rr-r:2022',
-    'yamaha-r125:2023','yamaha-r3:2019','yamaha-mt03:2025','yamaha-mt10:2022',
-    'suzuki-gsxr1000:2019','bmw-s1000r:2021'];
+  const pilots = ['yamaha-tenere700:2024','bmw-g310gs:2021','bmw-g310r:2021','ducati-multistrada:2024',
+    'royal-enfield-himalayan450:2024','kawasaki-z1000:2014','kawasaki-zx10r:2021','suzuki-gsxs750:2017',
+    'cfmoto-450nk:2024','cfmoto-650nk:2021'];
   for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     const {page} = await open(t,width,height,initial());
     await page.goto('https://motor.test/damage-preview.html');
@@ -2639,8 +2639,8 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         return hash>>>0;
       }));
     }
-    assert.equal(await page.locator('#model option').count(),127);
-    const reviewed = width===390 ? [...pilots,'honda-cbr600rr:2025','ktm-duke125:2023','ktm-super-duke1390:2024'] : [pilots[0],pilots[9]];
+    assert.equal(await page.locator('#model option').count(),164);
+    const reviewed = width===390 ? [...pilots,'kawasaki-z1000:2020','honda-cbr600rr:2025','ktm-super-duke1390:2024'] : [pilots[0],pilots[9]];
     for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);
       const [clean,light,medium,heavy,repaired] = await pixels();
@@ -2696,7 +2696,7 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
 test('v0.22 damage garage hides undisclosed faults until inspection and restores the clean image after repair',async t=>{
   const seed = garageFixture(0,1);
   const bike = seed.branches[0].garage[0];
-  Object.assign(bike,{name:'Honda CBR600RR',year:2025,stage:'unchecked',condition:75,
+  Object.assign(bike,{name:'Kawasaki Z1000',year:2020,stage:'unchecked',condition:75,
     faults:['depo','ayna','manet'],damageHistory:['depo','ayna','manet'],
     disclosure:{condition:95,hidden:['depo','ayna','manet']}});
   const ui = await open(t,390,844,seed);
@@ -2744,9 +2744,9 @@ test('v0.22 damage effects stay on their components and change with severity on 
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
     const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {damageLayouts,groupFourPilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g4');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g4');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g4');
+    const {damageLayouts,groupFivePilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g5');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g5');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g5');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2760,7 +2760,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
       const [id,year]=key.split(':');
       const model=catalog.find(item=>item.id===id);
       const palette=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b));
-      const paints=groupFourPilotKeys.includes(key) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
+      const paints=groupFivePilotKeys.includes(key) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
       for (const paint of paints) {
         const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name,paintAccent:paint.accent};
         const sprite=await loadSprite(bike);
@@ -2797,7 +2797,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
     }
     return checks;
   });
-  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,347);
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,434);
   for (const {key,type,counts,leaks,removed,paint} of results) {
     const label=key+'/'+type+'/'+paint;
     assert.equal(leaks,0,label);

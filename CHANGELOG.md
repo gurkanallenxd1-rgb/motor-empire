@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Aşama 3 Grup 5
+
+- On yeni kasa ve doğrulanmış ortak yıllarla görsel hasar desteği 50 motosiklet ve 164 model yılına çıktı. On yeni gövde için parça sınırları ve 434 toplam parça bölgesi doğrulandı. [Grup 5](docs/v022-hasar-grup-5.md)
+
 ## v0.22 · Aşama 3 Grup 4
 
 - On yeni kasa ve ortak yıllarla görsel hasar desteği 40 motosiklet ve 127 model yılına çıktı. Supersport yan ve alt grenajlarında hasar sınırları ayrı tanımlandı. [Grup 4](docs/v022-hasar-grup-4.md)

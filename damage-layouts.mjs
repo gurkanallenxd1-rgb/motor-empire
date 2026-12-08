@@ -1,6 +1,7 @@
-import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g4';
-import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g4';
-import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g4';
+import { groupFiveLayouts } from './damage-group-five.mjs?v=0.22-stage3-g5';
+import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g5';
+import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g5';
+import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g5';
 
 // Each footprint is clipped to a traced panel or component in the 640 × 480 source.
 const ktmTank = 'M247 149L267 115 287 111 321 130 360 145 310 152 320 178 281 193 258 186 274 177Z';
@@ -147,11 +148,12 @@ const groupOneLayouts = {
   },
 };
 
-export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts};
+export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts};
 export const groupOnePilotKeys = Object.keys(groupOneLayouts);
 export const groupTwoPilotKeys = Object.keys(groupTwoLayouts);
 export const groupThreePilotKeys = Object.keys(groupThreeLayouts);
 export const groupFourPilotKeys = Object.keys(groupFourLayouts);
+export const groupFivePilotKeys = Object.keys(groupFiveLayouts);
 
 // Only documented same-generation years with the exact pilot sprite are enabled.
 export const damageYearAliases = Object.fromEntries([
@@ -189,5 +191,15 @@ export const damageYearAliases = Object.fromEntries([
   ['yamaha-mt10',2023,2025,2022],
   ['suzuki-gsxr1000',2020,2022,2019],
   ['bmw-s1000r',2022,2024,2021],
+  ['bmw-g310gs',2022,2024,2021],
+  ['bmw-g310r',2022,2024,2021],
+  ['ducati-multistrada',2021,2023,2024],
+  ['royal-enfield-himalayan450',2025,2025,2024],
+  ['kawasaki-z1000',2015,2020,2014],
+  ['kawasaki-zx10r',2022,2024,2021],
+  ['suzuki-gsxs750',2018,2021,2017],
+  ['cfmoto-450nk',2023,2023,2024],
+  ['cfmoto-450nk',2025,2025,2024],
+  ['cfmoto-650nk',2022,2023,2021],
 ].flatMap(([model,first,last,pilot])=>Array.from({length:last-first+1},(_,offset)=>
   [`${model}:${first+offset}`,`${model}:${pilot}`])));
