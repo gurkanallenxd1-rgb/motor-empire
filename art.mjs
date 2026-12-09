@@ -362,7 +362,7 @@ function drawBike(ctx,image,x,y,width,stage,opacity,original) {
   ctx.translate(x,y);
   ctx.rotate(original ? -.36 : -.13);
   ctx.save();
-  if (!original) ctx.rotate(.10);
+  if (!original) ctx.rotate(.01);
   function shadow(x,y,w,h,opacity) {
     ctx.save();
     ctx.translate(x,y);

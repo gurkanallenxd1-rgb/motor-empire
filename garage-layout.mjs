@@ -1,10 +1,14 @@
 // Coordinates are in scene units. The artboard, camera and hit testing share this plan.
 const plans = {
   2:{name:'Küçük atölye',area:80},
-  4:{name:'Geniş atölye',area:150,rows:[2,2],serviceRows:1,material:'concrete',rooms:['inspection'],artwork:'workshop-4.webp'},
-  5:{name:'Geniş atölye',area:180,rows:[2,3],serviceRows:1,material:'concrete',rooms:['inspection','stock'],artwork:'workshop-5.webp'},
-  6:{name:'Servis ve galeri',area:220,rows:[3,3],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-6.webp'},
-  10:{name:'Servis ve galeri',area:350,rows:[3,3,4],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-10.webp'},
+  4:{name:'Geniş atölye',area:150,rows:[2,2],serviceRows:1,material:'concrete',rooms:['inspection'],artwork:'workshop-4.webp',bikeWidth:180,
+    visualBays:[{x:490,y:530},{x:755,y:545},{x:445,y:710},{x:675,y:725}]},
+  5:{name:'Geniş atölye',area:180,rows:[2,3],serviceRows:1,material:'concrete',rooms:['inspection','stock'],artwork:'workshop-5.webp',bikeWidth:163,
+    visualBays:[{x:515,y:396},{x:700,y:503},{x:304,y:526},{x:489,y:633},{x:674,y:740}]},
+  6:{name:'Servis ve galeri',area:220,rows:[3,3],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-6.webp',bikeWidth:172,
+    visualBays:[{x:435,y:560},{x:635,y:605},{x:835,y:650},{x:380,y:735},{x:580,y:780},{x:780,y:825}]},
+  10:{name:'Servis ve galeri',area:350,rows:[3,3,4],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-10.webp',bikeWidth:163,
+    visualBays:[{x:470,y:520},{x:655,y:455},{x:840,y:395},{x:750,y:735},{x:940,y:670},{x:1130,y:610},{x:760,y:900},{x:945,y:835},{x:1130,y:775},{x:950,y:1000}]},
   20:{name:'Premium galeri',area:700,rows:[4,4,4,4,4],serviceRows:2,material:'stone',rooms:['stock','office','reception']},
   40:{name:'Büyük satış merkezi',area:1400,rows:[6,6,6,6,6,6,4],serviceRows:3,material:'center',
     rooms:['loading','stock','office','office','reception']},
@@ -53,10 +57,14 @@ export function garageLayout(capacity) {
   const rooms = spec.rooms.map((type,index)=>({
     type,x:36+index*roomWidth,y:25,width:roomWidth,depth,
   }));
-  const plan = {...spec,rooms,bays,uSize,vSize,project,wallHeight,rear,
+  const legacyBays = bays;
+  const activeBays = spec.visualBays
+    ? bays.map((bay,index)=>({...bay,x:spec.visualBays[index].x,y:spec.visualBays[index].y}))
+    : bays;
+  const plan = {...spec,rooms,bays:activeBays,legacyBays,uSize,vSize,project,wallHeight,rear,
     boundary:rear+20+spec.serviceRows*cellY,
     width:Math.ceil((uSize+vSize)*.866+2*pad),
-    height:Math.ceil((uSize+vSize)*.5+wallHeight+2*pad+12),bikeWidth:163};
+    height:Math.ceil((uSize+vSize)*.5+wallHeight+2*pad+12),bikeWidth:spec.bikeWidth ?? 163,legacyBikeWidth:163};
   layouts.set(capacity,plan);
   return plan;
 }

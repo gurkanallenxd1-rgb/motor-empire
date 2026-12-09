@@ -266,7 +266,7 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
     ctx.translate(x, y);
     ctx.rotate(original ? -.36 : -.13);
     ctx.save();
-    if (!original) ctx.rotate(.10);
+    if (!original) ctx.rotate(.01);
     const shadow = (sx, sy, w, h, opacity) => {
       ctx.save();
       ctx.translate(sx, sy);
@@ -527,7 +527,10 @@ function updateScenario() {
   const compareCapacity = compareLegacy ? Number(compareRaw.split('-')[0]) : Number(compareRaw);
 
   const primaryLayout = garageLayout(capacity);
-  const compareLayout = compareLegacy ? { ...garageLayout(compareCapacity), legacy: true } : garageLayout(compareCapacity);
+  const baseCompare = garageLayout(compareCapacity);
+  const compareLayout = compareLegacy
+    ? { ...baseCompare, legacy: true, bays: baseCompare.legacyBays ?? baseCompare.bays, bikeWidth: baseCompare.legacyBikeWidth ?? baseCompare.bikeWidth }
+    : baseCompare;
   const primaryFleet = buildFleet(capacity, occupancy, conditionMix, fleetMode, singleModelSelect.value, seedOffset);
   const compareFleet = compareCapacity === capacity
     ? primaryFleet
