@@ -285,9 +285,9 @@ function paintCustomBay(ctx,plan,bay,zone) {
 }
 
 export function paintBay(ctx,plan,bay,zone=bay.zone) {
-  if (plan.original || (plan.artwork && !plan.legacy && plan.bakedPads && !bay.drawPad)) return;
+  if (plan.original) return;
   if (plan.artwork && !plan.legacy) {
-    paintCustomBay(ctx,plan,bay,zone);
+    paintCustomBay(ctx,plan,bay,bay.zone);
     return;
   }
   const {u,v,x,y} = bay;
