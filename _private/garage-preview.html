@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MOTOR EMPIRE · v0.23 Garaj Test Merkezi</title>
+  <link rel="stylesheet" href="./style.css?v=0.22.1">
+  <link rel="stylesheet" href="./garage-preview.css?v=0.23-stage1">
+  <script type="module" src="./garage-preview.mjs?v=0.23-stage1"></script>
+</head>
+<body>
+  <main class="shell garage-lab">
+    <header class="garage-lab-head">
+      <div>
+        <a class="jump" href="./">Tam oyun</a>
+        <h1>Garaj test merkezi</h1>
+        <p class="spec">MOTOR EMPIRE v0.23 · Aşama 1 · Referans: mevcut 2 kapasiteli garaj grafik kalitesi</p>
+      </div>
+      <div class="garage-lab-metrics" aria-live="polite">
+        <div class="metric"><span class="spec">FPS</span><strong id="metric-fps">—</strong></div>
+        <div class="metric"><span class="spec">Çizim süresi</span><strong id="metric-draw">—</strong></div>
+        <div class="metric"><span class="spec">Yükleme süresi</span><strong id="metric-load">—</strong></div>
+      </div>
+    </header>
+
+    <section class="garage-lab-controls" aria-label="Test senaryosu ayarları">
+      <label>Garaj kapasitesi
+        <select id="capacity">
+          <option value="2">2 · Küçük atölye (Referans)</option>
+          <option value="4">4 · Geniş atölye</option>
+          <option value="5">5 · Geniş atölye</option>
+          <option value="6">6 · Servis ve galeri</option>
+          <option value="10" selected>10 · Servis ve galeri</option>
+          <option value="20">20 · Premium galeri</option>
+          <option value="40">40 · Büyük satış merkezi</option>
+        </select>
+      </label>
+      <label>Doluluk oranı
+        <select id="occupancy">
+          <option value="0">Boş (%0)</option>
+          <option value="0.25">%25 dolu</option>
+          <option value="0.5">%50 dolu</option>
+          <option value="0.75" selected>%75 dolu</option>
+          <option value="1">%100 dolu</option>
+        </select>
+      </label>
+      <label>Motosiklet durumu
+        <select id="condition-mix">
+          <option value="mixed" selected>Karma (Sağlam, Hasarlı, Tamirde, Satışta)</option>
+          <option value="healthy">Tamamı sağlam</option>
+          <option value="damaged">Tamamı hasarlı</option>
+          <option value="repairing">Tamamı tamirde</option>
+          <option value="listed">Tamamı satışta</option>
+        </select>
+      </label>
+      <label>Marka / Model dağılımı
+        <select id="fleet-mode">
+          <option value="mixed" selected>Karma filo (Farklı marka ve modeller)</option>
+          <option value="single">Tek model ile doldur</option>
+        </select>
+      </label>
+      <label id="single-model-wrap" hidden>Seçili model
+        <select id="single-model"></select>
+      </label>
+      <label>Karşılaştırma sağ paneli
+        <select id="compare-capacity">
+          <option value="2" selected>Referans · 2 kapasiteli garaj</option>
+          <option value="4">Mevcut · 4 kapasiteli garaj</option>
+          <option value="5">Mevcut · 5 kapasiteli garaj</option>
+          <option value="6">Mevcut · 6 kapasiteli garaj</option>
+          <option value="10">Mevcut · 10 kapasiteli garaj</option>
+          <option value="20">Mevcut · 20 kapasiteli garaj</option>
+          <option value="40">Mevcut · 40 kapasiteli garaj</option>
+        </select>
+      </label>
+    </section>
+
+    <div class="garage-lab-status-bar">
+      <p id="scenario-summary" class="spec" role="status"></p>
+      <button id="reroll-fleet" type="button">Filoyu yenile</button>
+    </div>
+
+    <section class="garage-lab-compare" aria-label="Yan yana garaj karşılaştırması">
+      <article class="garage-lab-pane">
+        <div class="pane-head">
+          <h2>Mevcut garaj motoru</h2>
+          <span id="primary-spec" class="spec"></span>
+        </div>
+        <div class="scene" id="garage-scene">
+          <canvas tabindex="0" aria-label="Mevcut garaj sahnesi"></canvas>
+        </div>
+        <div class="camera-bar" role="group" aria-label="Mevcut garaj kamerası">
+          <span class="zoom-value" aria-hidden="true">%100</span>
+          <button type="button" id="zoom-out" aria-label="Uzaklaştır">−</button>
+          <button type="button" id="zoom-reset">Tüm garajı göster</button>
+          <button type="button" id="zoom-in" aria-label="Yakınlaştır">+</button>
+        </div>
+      </article>
+
+      <article class="garage-lab-pane">
+        <div class="pane-head">
+          <h2>Referans / Yeni grafik karşılaştırması</h2>
+          <span id="compare-spec" class="spec"></span>
+        </div>
+        <div class="scene" id="compare-scene">
+          <canvas id="compare-canvas" tabindex="0" aria-label="Karşılaştırma garaj sahnesi"></canvas>
+        </div>
+        <div class="camera-bar" role="group" aria-label="Karşılaştırma garaj kamerası">
+          <span class="zoom-value" id="compare-zoom-value" aria-hidden="true">%100</span>
+          <button type="button" id="compare-zoom-out" aria-label="Karşılaştırmayı uzaklaştır">−</button>
+          <button type="button" id="compare-zoom-reset">Tüm garajı göster</button>
+          <button type="button" id="compare-zoom-in" aria-label="Karşılaştırmayı yakınlaştır">+</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="card garage-lab-inspector" id="bike-inspector" hidden aria-live="polite">
+      <div class="inspector-head">
+        <strong id="inspector-title"></strong>
+        <button type="button" id="inspector-close">Kapat</button>
+      </div>
+      <p id="inspector-meta" class="spec"></p>
+    </section>
+
+    <p class="spec garage-lab-foot">Bu test merkezi yalnızca özel test paketinde yer alır. Gerçek oyun kayıtlarına (<code>motor-empire.v9</code>) ve grafik ayarlarına dokunmaz.</p>
+  </main>
+</body>
+</html>
