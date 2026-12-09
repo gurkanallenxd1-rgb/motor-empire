@@ -806,7 +806,7 @@ function openListing(id) {
   byId('listing-spec').textContent = `${bikeSpecs(previous)} · ${provinceName(listing.province)}`;
   byId('listing-error').hidden = true;
   byId('listing-image').setAttribute('aria-label',[listing.name,visualDamageDescription(listing)].filter(Boolean).join(' · '));
-  renderSprite(byId('listing-image'),byId('listing-image-missing'),listing,byId('listing-representative'),{damage:true});
+  renderSprite(byId('listing-image'),byId('listing-image-missing'),listing,byId('listing-representative'),{damage:true,compact:true});
   const analysis = purchaseAnalysis(listing,isActive(listing.seller) ? listing.seller : undefined,branchProvince(activeBranch()),state.economy);
   const payable = listing.price + analysis.delivery.fee;
   byId('listing-prices').replaceChildren(
@@ -1391,7 +1391,7 @@ function updateMeeting() {
   byId('meeting-bike').textContent = bike.name;
   byId('meeting-spec').textContent = bikeSpecs(isSale ? bike : visibleListing(bike));
   byId('meeting-image').setAttribute('aria-label',bike.name);
-  renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'),{damage:true});
+  renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'),{damage:true,compact:true});
   const forecast = isSale ? null : purchaseAnalysis(bike,meeting,branchProvince(state.branches.find(branch=>branch.id===view.branchId)),state.economy);
   const value = isSale ? roadValue(bike) : forecast.beforeValue;
   byId('meeting-price-label').textContent = isSale && meeting.promotion ? `Müşteri teklifi · %${meeting.promotion.discount} kampanya indirimi`

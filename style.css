@@ -439,7 +439,7 @@ main { padding-bottom: calc(91px + env(safe-area-inset-bottom, 0px)); }
 .vehicle-heading button { min-width:44px; }
 .vehicle-art { position:relative; background:radial-gradient(ellipse at 50% 65%,#524439,#202322 72%); border-radius:7px; margin:0; }
 .vehicle-art canvas, #meeting-image { display:block; width:100%; height:64px; object-fit:contain; }
-.vehicle-art .representative-label { position:absolute; bottom:3px; left:3px; font-size:8px; }
+.vehicle-art .representative-label { position:absolute; top:4px; bottom:auto; left:4px; font-size:8px; }
 .vehicle-price-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 .vehicle-price-pair > div { display:grid; align-content:start; gap:3px; min-width:0; padding:8px;
   border:1px solid var(--line); border-radius:8px; background:#1c201e; }
