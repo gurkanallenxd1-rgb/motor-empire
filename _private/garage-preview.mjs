@@ -342,9 +342,9 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
       ctx.fillRect(-1, -1, 2, 2);
       ctx.restore();
     };
-    shadow(bikeWidth * .065, bikeWidth * .037, bikeWidth * .51, bikeWidth * .137, .58);
-    shadow(-bikeWidth * .27, bikeWidth * .02, bikeWidth * .16, bikeWidth * .070, .84);
-    shadow(bikeWidth * .28, bikeWidth * .035, bikeWidth * .16, bikeWidth * .066, .87);
+    shadow(bikeWidth * .04, bikeWidth * .024, bikeWidth * .46, bikeWidth * .112, .68);
+    shadow(-bikeWidth * .25, bikeWidth * .015, bikeWidth * .145, bikeWidth * .058, .92);
+    shadow(bikeWidth * .26, bikeWidth * .022, bikeWidth * .145, bikeWidth * .055, .94);
     ctx.restore();
     if (image) {
       const h = Math.min(bikeWidth * .85, bikeWidth * (image.naturalHeight ?? image.height) / (image.naturalWidth ?? image.width));

@@ -241,47 +241,135 @@ function drawProp(ctx,atlas,cell,x,y,width,rise=1) {
 }
 
 const PAD_THEMES = {
-  brick:{liftTop:'#2e3236',liftSide:'#b85624',liftEdge:'#e17634',liftTread:'#202326',padFill:'rgba(26,29,32,0.72)',padEdge:'rgba(210,175,95,0.62)',label:'#ebcc8c'},
-  concrete:{liftTop:'#2e3236',liftSide:'#b85624',liftEdge:'#e17634',liftTread:'#202326',padFill:'rgba(28,31,34,0.76)',padEdge:'rgba(205,195,175,0.58)',label:'#e3d9c6'},
-  epoxy:{liftTop:'#2c3642',liftSide:'#38739c',liftEdge:'#60aad7',liftTread:'#1e2630',padFill:'rgba(24,32,40,0.74)',padEdge:'rgba(130,178,205,0.66)',label:'#c3e0f0'},
-  corporate:{liftTop:'#2a2e34',liftSide:'#af482c',liftEdge:'#da663e',liftTread:'#1c1f24',padFill:'rgba(22,25,29,0.72)',padEdge:'rgba(205,186,148,0.62)',label:'#e1d4bc'},
+  brick:{
+    liftTop:'#383c40',liftTopHi:'#4b5056',liftSide:'#a8481b',liftRail:'#de6a2b',liftTread:'#24272a',
+    ramp:'#3a3f44',rampEdge:'#757a80',frame:'#23272b',piston:'#aeb8c2',bayLine:'rgba(225,180,82,0.34)',
+    padFill:'#272b2f',padTop:'#33383d',padSide:'#1a1d20',padEdge:'rgba(218,178,92,0.68)',padTrim:'rgba(255,255,255,0.14)',label:'#ebd094',
+  },
+  concrete:{
+    liftTop:'#373c41',liftTopHi:'#495057',liftSide:'#b05420',liftRail:'#e07b32',liftTread:'#22262a',
+    ramp:'#3c4146',rampEdge:'#7c8288',frame:'#25292d',piston:'#b6c0ca',bayLine:'rgba(215,190,130,0.30)',
+    padFill:'#2b3035',padTop:'#393f45',padSide:'#1c1f22',padEdge:'rgba(182,192,202,0.66)',padTrim:'rgba(255,255,255,0.16)',label:'#e5dcc8',
+  },
+  epoxy:{
+    liftTop:'#313c48',liftTopHi:'#425060',liftSide:'#2d6286',liftRail:'#589ec9',liftTread:'#202832',
+    ramp:'#384450',rampEdge:'#7990a6',frame:'#1f2730',piston:'#c2d0dc',bayLine:'rgba(120,185,225,0.32)',
+    padFill:'#222c36',padTop:'#2d3946',padSide:'#161d24',padEdge:'rgba(118,176,210,0.70)',padTrim:'rgba(185,225,245,0.16)',label:'#c6e2f2',
+  },
+  corporate:{
+    liftTop:'#32363d',liftTopHi:'#444952',liftSide:'#963622',liftRail:'#cc5234',liftTread:'#1e2126',
+    ramp:'#383c44',rampEdge:'#767c86',frame:'#1f2228',piston:'#bcc4ce',bayLine:'rgba(215,180,120,0.28)',
+    padFill:'#1f2227',padTop:'#2c3037',padSide:'#15171b',padEdge:'rgba(212,188,140,0.72)',padTrim:'rgba(235,214,172,0.20)',label:'#e6d8be',
+  },
 };
 
-function isoPadPoints(cx,cy,w,h,angle=-0.36) {
+function isoPt(cx,cy,du,dv,angle=-0.26) {
   const ux = Math.cos(angle), uy = Math.sin(angle);
-  const vx = Math.cos(-angle), vy = Math.sin(-angle);
-  const hw = w/2, hh = h/2;
-  const pt = (du,dv)=>[cx+du*ux+dv*vx, cy+du*uy+dv*vy];
-  return [pt(-hw,-hh), pt(hw,-hh), pt(hw,hh), pt(-hw,hh)];
+  const vx = Math.cos(-angle)*0.88, vy = Math.sin(-angle)*0.88;
+  return [cx+du*ux+dv*vx, cy+du*uy+dv*vy];
+}
+
+function isoQuad(cx,cy,u0,u1,v0,v1,angle=-0.26,z=0) {
+  return [
+    isoPt(cx,cy-z,u0,v0,angle),
+    isoPt(cx,cy-z,u1,v0,angle),
+    isoPt(cx,cy-z,u1,v1,angle),
+    isoPt(cx,cy-z,u0,v1,angle),
+  ];
 }
 
 function paintCustomBay(ctx,plan,bay,zone) {
   const theme = PAD_THEMES[plan.padTheme] ?? PAD_THEMES.brick;
-  const w = bay.padW ?? 136;
-  const h = bay.padH ?? 54;
-  const angle = bay.padAngle ?? -0.36;
+  const w = bay.padW ?? 144;
+  const h = bay.padH ?? 56;
+  const angle = bay.padAngle ?? -0.26;
+  const hw = w/2, hh = h/2;
   const cx = bay.x;
-  const cy = bay.y + 2;
+  const cy = bay.y + 3;
+
   if (zone==='service') {
-    polygon(ctx,isoPadPoints(cx+2,cy+11,w*1.08,h*1.18,angle),'rgba(6,8,10,0.58)');
-    polygon(ctx,isoPadPoints(cx,cy+7,w*0.82,h*0.82,angle),'#181b1e','#0f1114',1.2);
-    const topPts = isoPadPoints(cx,cy-1,w,h,angle);
-    const botPts = isoPadPoints(cx,cy+5,w,h,angle);
-    polygon(ctx,[topPts[3],topPts[2],botPts[2],botPts[3]],theme.liftSide);
-    polygon(ctx,[topPts[2],topPts[1],botPts[1],botPts[2]],theme.liftEdge);
-    polygon(ctx,topPts,theme.liftTop,theme.liftEdge,1.5);
-    polygon(ctx,isoPadPoints(cx,cy-1,w*0.80,h*0.54,angle),theme.liftTread);
-    const ux = Math.cos(angle), uy = Math.sin(angle);
-    polygon(ctx,isoPadPoints(cx+ux*(w*0.36),cy-2+uy*(w*0.36),w*0.09,h*0.60,angle),theme.liftEdge);
+    // Painted floor bay outline
+    polygon(ctx,isoQuad(cx,cy+6,-hw*1.26,hw*1.16,-hh*1.32,hh*1.32,angle),null,theme.bayLine,1.4);
+    // Soft ambient drop shadow under raised lift
+    polygon(ctx,isoQuad(cx+2,cy+9,-hw*1.12,hw*1.08,-hh*1.08,hh*1.18,angle),'rgba(5,7,9,0.58)');
+
+    // Sloped diamond-plate steel entry ramp at rear-left (-hw)
+    const rTop = [isoPt(cx,cy-6,-hw,-hh*0.78,angle), isoPt(cx,cy-6,-hw,hh*0.78,angle)];
+    const rBot = [isoPt(cx,cy+6,-hw-w*0.20,hh*0.80,angle), isoPt(cx,cy+6,-hw-w*0.20,-hh*0.80,angle)];
+    polygon(ctx,[rBot[1],rTop[0],rTop[1],rBot[0]],theme.ramp,theme.rampEdge,1.1);
+    for (let t=0.25;t<=0.75;t+=0.25) {
+      const a = isoPt(cx,cy-6+t*12,-hw-w*0.20*t,-hh*0.66,angle);
+      const b = isoPt(cx,cy-6+t*12,-hw-w*0.20*t,hh*0.66,angle);
+      line(ctx,a,b,'rgba(255,255,255,0.16)',1);
+    }
+
+    // Bolted steel floor base rails & scissor linkage
+    for (const side of [-hh*0.58, hh*0.58]) {
+      line(ctx,isoPt(cx,cy+7,-hw*0.72,side,angle),isoPt(cx,cy+7,hw*0.74,side,angle),theme.frame,3.4);
+      line(ctx,isoPt(cx,cy+7,-hw*0.64,side,angle),isoPt(cx,cy-1,hw*0.42,side,angle),'#4a5058',2.2);
+      line(ctx,isoPt(cx,cy+7,hw*0.56,side,angle),isoPt(cx,cy-1,-hw*0.44,side,angle),'#393e45',2.2);
+    }
+    // Central hydraulic piston cylinder
+    line(ctx,isoPt(cx,cy+6,-hw*0.28,0,angle),isoPt(cx,cy-1,hw*0.24,0,angle),'#2d3339',3.5);
+    line(ctx,isoPt(cx,cy+3,-hw*0.02,0,angle),isoPt(cx,cy-1,hw*0.26,0,angle),theme.piston,2.0);
+
+    // 3D raised lift deck (z = 6px)
+    const topPts = isoQuad(cx,cy,-hw,hw,-hh,hh,angle,6);
+    const botPts = isoQuad(cx,cy,-hw,hw,-hh,hh,angle,0.5);
+    polygon(ctx,[topPts[3],topPts[2],botPts[2],botPts[3]],theme.liftSide,'#14171a',1);
+    polygon(ctx,[topPts[2],topPts[1],botPts[1],botPts[2]],theme.liftRail,'#14171a',1);
+
+    // Metallic deck surface with directional sheen
+    const deckGrad = ctx.createLinearGradient(...topPts[0],...topPts[2]);
+    deckGrad.addColorStop(0,theme.liftTop);
+    deckGrad.addColorStop(0.5,theme.liftTopHi);
+    deckGrad.addColorStop(1,theme.liftTop);
+    polygon(ctx,topPts,deckGrad,theme.liftRail,1.6);
+
+    // Inner diamond-plate anti-slip tread strip
+    polygon(ctx,isoQuad(cx,cy,-hw*0.88,hw*0.84,-hh*0.62,hh*0.62,angle,6),theme.liftTread,'rgba(255,255,255,0.10)',0.9);
+    for (let u=-hw*0.72;u<=hw*0.72;u+=w*0.12) {
+      line(ctx,isoPt(cx,cy-6,u,-hh*0.48,angle),isoPt(cx,cy-6,u+w*0.04,hh*0.48,angle),'rgba(255,255,255,0.08)',0.9);
+    }
+    // Tie-down bolts / rivets along front & back rail
+    for (const u of [-hw*0.75, 0, hw*0.72]) {
+      const [rx,ry] = isoPt(cx,cy-4,u,hh*0.88,angle);
+      ctx.fillStyle = '#d6dce2';
+      ctx.fillRect(rx-1.2,ry-1.2,2.4,2.4);
+    }
+
+    // 3D Upright front wheel chock stopper at +hw
+    const cFront = isoQuad(cx,cy,hw*0.72,hw*0.92,-hh*0.42,hh*0.42,angle,6);
+    const cTop = isoQuad(cx,cy,hw*0.72,hw*0.92,-hh*0.42,hh*0.42,angle,16);
+    polygon(ctx,[cFront[3],cFront[2],cTop[2],cTop[3]],theme.liftSide,'#14171a',1);
+    polygon(ctx,[cFront[2],cFront[1],cTop[1],cTop[2]],theme.liftRail,'#14171a',1);
+    polygon(ctx,cTop,theme.liftRail,'#f0d8be',0.9);
   } else {
-    polygon(ctx,isoPadPoints(cx+1,cy+5,w*1.04,h*1.06,angle),'rgba(6,8,10,0.38)');
-    polygon(ctx,isoPadPoints(cx,cy+2,w,h,angle),theme.padFill,theme.padEdge,1.4);
-    polygon(ctx,isoPadPoints(cx,cy+2,w*0.86,h*0.74,angle),null,'rgba(255,255,255,0.16)',1);
+    // Gallery / Showroom platform: 3D beveled metallic or granite plinth
+    const elev = plan.padTheme==='corporate' ? 4.5 : 3;
+    polygon(ctx,isoQuad(cx+1.5,cy+5.5,-hw*1.05,hw*1.05,-hh*1.08,hh*1.08,angle),'rgba(5,7,9,0.46)');
+    const topPts = isoQuad(cx,cy,-hw,hw,-hh,hh,angle,elev);
+    const botPts = isoQuad(cx,cy,-hw,hw,-hh,hh,angle,0);
+    polygon(ctx,[topPts[3],topPts[2],botPts[2],botPts[3]],theme.padSide,'#111417',1);
+    polygon(ctx,[topPts[2],topPts[1],botPts[1],botPts[2]],theme.padFill,'#111417',1);
+
+    const padGrad = ctx.createLinearGradient(...topPts[0],...topPts[2]);
+    padGrad.addColorStop(0,theme.padFill);
+    padGrad.addColorStop(0.48,theme.padTop);
+    padGrad.addColorStop(1,theme.padFill);
+    polygon(ctx,topPts,padGrad,theme.padEdge,1.4);
+    polygon(ctx,isoQuad(cx,cy,-hw*0.86,hw*0.86,-hh*0.72,hh*0.72,angle,elev),null,theme.padTrim,1);
+    // Corner anchor plates
+    for (const [cu,cv] of [[-hw*0.88,-hh*0.74],[hw*0.88,-hh*0.74],[hw*0.88,hh*0.74],[-hw*0.88,hh*0.74]]) {
+      const [ax,ay] = isoPt(cx,cy-elev,cu,cv,angle);
+      ctx.fillStyle = theme.padEdge;
+      ctx.fillRect(ax-1.3,ay-1.3,2.6,2.6);
+    }
   }
   ctx.fillStyle = theme.label;
   ctx.textAlign = 'center';
-  ctx.font = '700 12px system-ui';
-  ctx.fillText(String(bay.index+1).padStart(2,'0'),cx,cy+(zone==='service'?24:22));
+  ctx.font = '700 11px system-ui';
+  ctx.fillText(String(bay.index+1).padStart(2,'0'),cx,cy+(zone==='service'?24:20));
 }
 
 export function paintBay(ctx,plan,bay,zone=bay.zone) {
