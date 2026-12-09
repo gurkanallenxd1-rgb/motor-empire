@@ -1,4 +1,4 @@
-import { drawVisualDamage } from './visual-damage.mjs?v=0.22-stage3-g7';
+import { drawVisualDamage } from './visual-damage.mjs?v=0.22.1';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
@@ -119,7 +119,7 @@ export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{})
 
 const previews = new WeakMap();
 
-export function renderSprite(canvas,fallback,bike,label,{damage=false,layers}={}) {
+export function renderSprite(canvas,fallback,bike,label,{damage=false,compact=false,layers}={}) {
   if (label) label.hidden = true;
   const token = {};
   previews.set(canvas,token);
@@ -136,7 +136,7 @@ export function renderSprite(canvas,fallback,bike,label,{damage=false,layers}={}
     const context = canvas.getContext('2d');
     context.drawImage(image,0,0);
     if ((damage || layers) && canvas.width===640 && canvas.height===480) {
-      drawVisualDamage(context,sprite.source,bike,layers);
+      drawVisualDamage(context,sprite.source,bike,layers,{compact});
     }
     canvas.hidden = false;
     if (label) label.hidden = !representative;

@@ -22,6 +22,7 @@ const structuralVisuals = {
   pert: {tankScratch:3,tankDent:3,mirror:3,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:3},
   agir: {tankScratch:3,tankDent:2,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:2},
   saseDegisim: {tankDent:2,fairingScratch:3,fairingCrack:3,headlight:2,exhaust:3},
+  saseIslem: {tankScratch:2,fairingScratch:2,fairingCrack:2,headlight:2},
   masa: {headlight:2},
   jant: {headlight:2},
   radyator: {fairingScratch:2},
@@ -47,6 +48,10 @@ export function damageLayers(bike) {
   const faults = activeIssues(visible);
   const structuralFloor = faults.some(code=>code==='agir' || code==='pert' || code==='saseDegisim')
     ? 3 : faults.some(code=>code==='saseIslem' || code==='masa' || code==='jant' || code==='radyator') ? 2 : 0;
+  const fallbackMap = {};
+  if (faults.includes('depo') && !layout.tankDent && layout.tankScratch) {
+    fallbackMap.tankScratch = Math.max(fallbackMap.tankScratch ?? 0, 2);
+  }
   return Object.entries(visualDamageTypes).flatMap(([type,{fault}])=>{
     if (!layout[type]) return [];
     let severity = 0;
@@ -64,6 +69,7 @@ export function damageLayers(bike) {
       const mapped = structuralVisuals[code]?.[type] ?? 0;
       if (mapped > severity) severity = mapped;
     }
+    if ((fallbackMap[type] ?? 0) > severity) severity = fallbackMap[type];
     if (!severity || (type==='fairingCrack' && severity===1)) return [];
     return [{type,severity}];
   });
@@ -117,7 +123,7 @@ function wear(ctx,severity,material,random) {
       i%3 ? '#eee3cfac' : '#342c27aa');
   }
   const gouge = `M-28 6Q-20 0 -14 1L-8 ${bend+1} -3 ${bend+3} 5 -5Q13 -1 25 -6`;
-  stroke(ctx,gouge,'#291f20ba',severity+1.3);
+  stroke(ctx,gouge,severity>=3 ? '#1e1617dc' : '#291f20ba',severity===1 ? 1.9 : severity===2 ? 3.2 : 4.6);
   ctx.translate(0,1.35);
   stroke(ctx,gouge,metal ? '#fcf5daeb' : plastic ? '#e6dfd4e6' : '#f2dbbde8',severity*.57+.7);
   if (severity>1) {
@@ -219,7 +225,7 @@ function brokenPart(ctx,severity,signal) {
   }
 }
 
-export function drawVisualDamage(ctx,source,bike,layers=damageLayers(bike)) {
+export function drawVisualDamage(ctx,source,bike,layers=damageLayers(bike),{compact=false}={}) {
   const layout = damageLayout(bike);
   if (!layout || source.base!==layout.base || !layers.length) return;
   const [seed,side,fold] = layout.character;
@@ -238,7 +244,8 @@ export function drawVisualDamage(ctx,source,bike,layers=damageLayers(bike)) {
     ctx.translate(x,y);
     ctx.rotate(angle*Math.PI/180);
     const render = visualDamageTypes[type].render;
-    ctx.scale(width/32*(render==='mirror' || render==='paint' || render==='dent' ? side : 1),height/20);
+    const boost = compact ? (severity >= 3 ? 1.55 : severity === 2 ? 1.35 : 1.15) : 1;
+    ctx.scale(width/32*boost*(render==='mirror' || render==='paint' || render==='dent' ? side : 1),height/20*boost);
     // Normal effect pixels preserve the source alpha, including its anti-aliased edge.
     ctx.globalCompositeOperation = 'source-atop';
     if (render==='paint' || render==='metal') {
