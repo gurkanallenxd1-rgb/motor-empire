@@ -24,8 +24,8 @@ test('pilot part layouts point to existing catalogue years and their displayed s
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
   }
-  assert.equal(Object.keys(damageLayouts).length,50);
-  assert.deepEqual([...classes].sort(),['adventure','naked','scooter','sport']);
+  assert.equal(Object.keys(damageLayouts).length,80);
+  assert.deepEqual([...classes].sort(),['adventure','naked','scooter','sport','touring']);
   let years = 0, colors = 0;
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
     years++;
@@ -104,8 +104,38 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
     'suzuki-gsxs750':[2017,2018,2019,2020,2021],
     'cfmoto-450nk':[2023,2024,2025],
     'cfmoto-650nk':[2021,2022,2023],
+    'yamaha-r6':[2017,2018,2019,2020],
+    'yamaha-r7':[2022,2023,2024,2025],
+    'kawasaki-ninja400':[2018,2019,2020,2021,2022,2023],
+    'kawasaki-zx6r':[2024,2025],
+    'bmw-m1000rr':[2023,2024],
+    'ducati-panigale-v2':[2020,2021,2022,2023,2024],
+    'ducati-panigale-v4':[2022,2023,2024],
+    'aprilia-rs660':[2021,2022,2023,2024],
+    'suzuki-gsxr600':[2011,2012,2013,2014,2015,2016,2017],
+    'suzuki-gsxr750':[2011,2012,2013,2014,2015,2016,2017],
+    'yamaha-mt125':[2020,2021,2022,2023,2024,2025],
+    'kawasaki-z125':[2019,2020,2021,2022,2023,2024],
+    'kawasaki-z400':[2019,2020,2021,2022,2023],
+    'bmw-f900r':[2020,2021,2022,2023,2024],
+    'ducati-monster':[2021,2022,2023,2024],
+    'ducati-streetfighter-v4':[2020,2021,2022],
+    'ktm-duke200':[2020,2021,2022,2023,2024],
+    'aprilia-tuono660':[2021,2022,2023,2024],
+    'triumph-trident660':[2021,2022,2023,2024],
+    'triumph-street-triple765':[2023,2024,2025],
+    'yamaha-tracer9':[2021,2022,2023,2024],
+    'honda-africa-twin':[2020,2021,2022,2023],
+    'honda-nc750x':[2021,2022,2023,2024],
+    'honda-adv350':[2022,2023,2024],
+    'yamaha-xmax250':[2018,2019,2020,2021,2022],
+    'rks-freccia150':[2022,2023,2024,2025],
+    'kuba-bluebird125':[2022,2023,2024,2025],
+    'ktm-rc390':[2022,2023,2024],
+    'aprilia-rs125':[2021,2022,2023,2024],
+    'benelli-tnt125':[2018,2019,2020,2021,2022,2023,2024],
   };
-  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,164);
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,295);
   for (const [id,years] of Object.entries(expected)) {
     const model = catalog.find(entry=>entry.id===id);
     for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {

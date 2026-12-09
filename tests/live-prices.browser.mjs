@@ -2639,8 +2639,8 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         return hash>>>0;
       }));
     }
-    assert.equal(await page.locator('#model option').count(),164);
-    const reviewed = width===390 ? [...pilots,'kawasaki-z1000:2020','honda-cbr600rr:2025','ktm-super-duke1390:2024'] : [pilots[0],pilots[9]];
+    assert.equal(await page.locator('#model option').count(),295);
+    const reviewed = width===390 ? [...pilots,'yamaha-r6:2020','ducati-monster:2024','kuba-bluebird125:2025','benelli-tnt125:2024','kawasaki-z1000:2020','honda-cbr600rr:2025','ktm-super-duke1390:2024'] : [pilots[0],'yamaha-r6:2020','benelli-tnt125:2024'];
     for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);
       const [clean,light,medium,heavy,repaired] = await pixels();
@@ -2744,9 +2744,9 @@ test('v0.22 damage effects stay on their components and change with severity on 
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
     const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {damageLayouts,groupFivePilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g5');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g5');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g5');
+    const {damageLayouts,groupFivePilotKeys,groupSixPilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g6');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g6');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g6');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2760,7 +2760,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
       const [id,year]=key.split(':');
       const model=catalog.find(item=>item.id===id);
       const palette=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b));
-      const paints=groupFivePilotKeys.includes(key) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
+      const paints=(groupFivePilotKeys.includes(key) || groupSixPilotKeys.includes(key)) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
       for (const paint of paints) {
         const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name,paintAccent:paint.accent};
         const sprite=await loadSprite(bike);
@@ -2797,7 +2797,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
     }
     return checks;
   });
-  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,434);
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,679);
   for (const {key,type,counts,leaks,removed,paint} of results) {
     const label=key+'/'+type+'/'+paint;
     assert.equal(leaks,0,label);

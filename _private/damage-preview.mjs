@@ -1,8 +1,8 @@
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { PARTS } from './damage.mjs?v=0.16.1';
-import { damageLayouts, damageYearAliases, groupOnePilotKeys, groupTwoPilotKeys, groupThreePilotKeys, groupFourPilotKeys, groupFivePilotKeys } from './damage-layouts.mjs?v=0.22-stage3-g5';
-import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage3-g5';
-import { renderSprite } from './sprite-display.mjs?v=0.22-stage3-g5';
+import { damageLayouts, damageYearAliases, groupOnePilotKeys, groupTwoPilotKeys, groupThreePilotKeys, groupFourPilotKeys, groupFivePilotKeys, groupSixPilotKeys } from './damage-layouts.mjs?v=0.22-stage3-g6';
+import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.22-stage3-g6';
+import { renderSprite } from './sprite-display.mjs?v=0.22-stage3-g6';
 
 const byId = id => document.getElementById(id);
 function element(tag,text='') {
@@ -35,10 +35,11 @@ const views = ['Sağlam','Hafif','Orta','Ağır','Tamir sonrası'].map(label=>{
 });
 const pilots = Object.keys(damageLayouts);
 const sharedYears = Object.keys(damageYearAliases);
-const grouped = new Set([...groupOnePilotKeys,...groupTwoPilotKeys,...groupThreePilotKeys,...groupFourPilotKeys,...groupFivePilotKeys]);
+const grouped = new Set([...groupOnePilotKeys,...groupTwoPilotKeys,...groupThreePilotKeys,...groupFourPilotKeys,...groupFivePilotKeys,...groupSixPilotKeys]);
 const previousPilots = pilots.filter(key=>!grouped.has(key));
 const modelOptions = new Map();
 for (const [label,keys] of [
+  ['Grup 6',groupSixPilotKeys],
   ['Grup 5',groupFivePilotKeys],
   ['Grup 4',groupFourPilotKeys],
   ['Grup 3',groupThreePilotKeys],

@@ -1,8 +1,12 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 3 Grup 6
+
+Grup 5 fiziksel iPhone’da görsel olarak onaylandı. Grup 6 ile üç 10’arlı bölümde 30 yeni motosiklet eklendi ve görsel hasar desteği **80 motosiklet ve 295 model yılına** çıktı. 224 model yılı açık, kapsam **%56,84**. 679 parça bölgesi, 1.068 fabrika rengi ve `_private/damage-preview.html` Grup 6 güncellemesi doğrulandı. Grup 6 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-6.md)
+
 ## v0.22 · Aşama 3 Grup 5
 
-Grup 4 fiziksel iPhone’da görsel olarak onaylandı. Grup 5 ile 50 motosiklet ve 164 model yılı desteklenir. 355 model yılı açık, kapsam %31,60. Grup 5 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-5.md)
+Grup 4 fiziksel iPhone’da görsel olarak onaylandı. Grup 5 ile 50 motosiklet ve 164 model yılı desteklenir. 355 model yılı açık, kapsam %31,60. Grup 5 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve doğrulama](docs/v022-hasar-grup-5.md)
 
 ## v0.22 · Aşama 3 Grup 4
 

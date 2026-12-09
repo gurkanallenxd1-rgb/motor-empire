@@ -1,7 +1,8 @@
-import { groupFiveLayouts } from './damage-group-five.mjs?v=0.22-stage3-g5';
-import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g5';
-import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g5';
-import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g5';
+import { groupSixLayouts } from './damage-group-six.mjs?v=0.22-stage3-g6';
+import { groupFiveLayouts } from './damage-group-five.mjs?v=0.22-stage3-g6';
+import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g6';
+import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g6';
+import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g6';
 
 // Each footprint is clipped to a traced panel or component in the 640 × 480 source.
 const ktmTank = 'M247 149L267 115 287 111 321 130 360 145 310 152 320 178 281 193 258 186 274 177Z';
@@ -148,12 +149,13 @@ const groupOneLayouts = {
   },
 };
 
-export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts};
+export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts,...groupSixLayouts};
 export const groupOnePilotKeys = Object.keys(groupOneLayouts);
 export const groupTwoPilotKeys = Object.keys(groupTwoLayouts);
 export const groupThreePilotKeys = Object.keys(groupThreeLayouts);
 export const groupFourPilotKeys = Object.keys(groupFourLayouts);
 export const groupFivePilotKeys = Object.keys(groupFiveLayouts);
+export const groupSixPilotKeys = Object.keys(groupSixLayouts);
 
 // Only documented same-generation years with the exact pilot sprite are enabled.
 export const damageYearAliases = Object.fromEntries([
@@ -201,5 +203,35 @@ export const damageYearAliases = Object.fromEntries([
   ['cfmoto-450nk',2023,2023,2024],
   ['cfmoto-450nk',2025,2025,2024],
   ['cfmoto-650nk',2022,2023,2021],
+  ['yamaha-r6',2017,2019,2020],
+  ['yamaha-r7',2022,2024,2025],
+  ['kawasaki-ninja400',2018,2022,2023],
+  ['kawasaki-zx6r',2024,2024,2025],
+  ['bmw-m1000rr',2023,2023,2024],
+  ['ducati-panigale-v2',2020,2023,2024],
+  ['ducati-panigale-v4',2022,2023,2024],
+  ['aprilia-rs660',2021,2023,2024],
+  ['suzuki-gsxr600',2011,2016,2017],
+  ['suzuki-gsxr750',2011,2016,2017],
+  ['yamaha-mt125',2020,2024,2025],
+  ['kawasaki-z125',2019,2023,2024],
+  ['kawasaki-z400',2019,2022,2023],
+  ['bmw-f900r',2020,2023,2024],
+  ['ducati-monster',2021,2023,2024],
+  ['ducati-streetfighter-v4',2020,2021,2022],
+  ['ktm-duke200',2020,2023,2024],
+  ['aprilia-tuono660',2021,2023,2024],
+  ['triumph-trident660',2021,2023,2024],
+  ['triumph-street-triple765',2023,2024,2025],
+  ['yamaha-tracer9',2021,2023,2024],
+  ['honda-africa-twin',2020,2022,2023],
+  ['honda-nc750x',2021,2023,2024],
+  ['honda-adv350',2022,2023,2024],
+  ['yamaha-xmax250',2018,2021,2022],
+  ['rks-freccia150',2022,2024,2025],
+  ['kuba-bluebird125',2022,2024,2025],
+  ['ktm-rc390',2022,2023,2024],
+  ['aprilia-rs125',2021,2023,2024],
+  ['benelli-tnt125',2018,2023,2024],
 ].flatMap(([model,first,last,pilot])=>Array.from({length:last-first+1},(_,offset)=>
   [`${model}:${first+offset}`,`${model}:${pilot}`])));
