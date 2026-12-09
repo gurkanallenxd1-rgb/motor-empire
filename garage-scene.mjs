@@ -240,8 +240,55 @@ function drawProp(ctx,atlas,cell,x,y,width,rise=1) {
     x-width/2,y-height*.93,width,height);
 }
 
+const PAD_THEMES = {
+  brick:{liftTop:'#2e3236',liftSide:'#b85624',liftEdge:'#e17634',liftTread:'#202326',padFill:'rgba(26,29,32,0.72)',padEdge:'rgba(210,175,95,0.62)',label:'#ebcc8c'},
+  epoxy:{liftTop:'#2c3642',liftSide:'#38739c',liftEdge:'#60aad7',liftTread:'#1e2630',padFill:'rgba(24,32,40,0.74)',padEdge:'rgba(130,178,205,0.66)',label:'#c3e0f0'},
+  corporate:{liftTop:'#2a2e34',liftSide:'#af482c',liftEdge:'#da663e',liftTread:'#1c1f24',padFill:'rgba(22,25,29,0.72)',padEdge:'rgba(205,186,148,0.62)',label:'#e1d4bc'},
+};
+
+function isoPadPoints(cx,cy,w,h,angle=-0.46) {
+  const ux = Math.cos(angle), uy = Math.sin(angle);
+  const vx = Math.cos(-angle), vy = Math.sin(-angle);
+  const hw = w/2, hh = h/2;
+  const pt = (du,dv)=>[cx+du*ux+dv*vx, cy+du*uy+dv*vy];
+  return [pt(-hw,-hh), pt(hw,-hh), pt(hw,hh), pt(-hw,hh)];
+}
+
+function paintCustomBay(ctx,plan,bay,zone) {
+  const theme = PAD_THEMES[plan.padTheme] ?? PAD_THEMES.brick;
+  const w = bay.padW ?? 136;
+  const h = bay.padH ?? 54;
+  const angle = bay.padAngle ?? -0.46;
+  const cx = bay.x;
+  const cy = bay.y + 4;
+  if (zone==='service') {
+    polygon(ctx,isoPadPoints(cx+2,cy+11,w*1.08,h*1.18,angle),'rgba(6,8,10,0.58)');
+    polygon(ctx,isoPadPoints(cx,cy+7,w*0.82,h*0.82,angle),'#181b1e','#0f1114',1.2);
+    const topPts = isoPadPoints(cx,cy-1,w,h,angle);
+    const botPts = isoPadPoints(cx,cy+5,w,h,angle);
+    polygon(ctx,[topPts[3],topPts[2],botPts[2],botPts[3]],theme.liftSide);
+    polygon(ctx,[topPts[2],topPts[1],botPts[1],botPts[2]],theme.liftEdge);
+    polygon(ctx,topPts,theme.liftTop,theme.liftEdge,1.5);
+    polygon(ctx,isoPadPoints(cx,cy-1,w*0.80,h*0.54,angle),theme.liftTread);
+    const ux = Math.cos(angle), uy = Math.sin(angle);
+    polygon(ctx,isoPadPoints(cx+ux*(w*0.36),cy-2+uy*(w*0.36),w*0.09,h*0.60,angle),theme.liftEdge);
+  } else {
+    polygon(ctx,isoPadPoints(cx+1,cy+5,w*1.04,h*1.06,angle),'rgba(6,8,10,0.38)');
+    polygon(ctx,isoPadPoints(cx,cy+2,w,h,angle),theme.padFill,theme.padEdge,1.4);
+    polygon(ctx,isoPadPoints(cx,cy+2,w*0.86,h*0.74,angle),null,'rgba(255,255,255,0.16)',1);
+  }
+  ctx.fillStyle = theme.label;
+  ctx.textAlign = 'center';
+  ctx.font = '700 12px system-ui';
+  ctx.fillText(String(bay.index+1).padStart(2,'0'),cx,cy+(zone==='service'?24:22));
+}
+
 export function paintBay(ctx,plan,bay,zone=bay.zone) {
-  if (plan.original || (plan.artwork && !plan.legacy)) return;
+  if (plan.original || (plan.artwork && !plan.legacy && plan.bakedPads)) return;
+  if (plan.artwork && !plan.legacy) {
+    paintCustomBay(ctx,plan,bay,zone);
+    return;
+  }
   const {u,v,x,y} = bay;
   const color = zone==='service' ? '#f3b476ba' : '#b9cfca8a';
   const corners = [[u-71,v-41],[u+71,v-41],[u+71,v+41],[u-71,v+41]];
@@ -265,6 +312,9 @@ export function paintWorkshop(ctx,plan,atlas) {
   ctx.fillRect(0,0,plan.width,plan.height);
   if ((plan.original || (plan.artwork && !plan.legacy)) && atlas) {
     ctx.drawImage(atlas,0,0,plan.width,plan.height);
+    if (!plan.original && !plan.bakedPads) {
+      for (const bay of plan.bays) paintBay(ctx,plan,bay);
+    }
     return;
   }
   if (plan.original || (plan.artwork && !plan.legacy)) return;

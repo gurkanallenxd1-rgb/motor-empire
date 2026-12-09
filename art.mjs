@@ -6,7 +6,7 @@ import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-sce
 const clamp = (value,min,max)=>Math.min(max,Math.max(min,value));
 const activeRepair = new Set(['repairing','claiming','internalRepair']);
 
-export function createGarageRenderer(scene,openBike) {
+export function createGarageRenderer(scene,openBike,drawOverlay) {
   const canvas = scene.querySelector('canvas');
   const context = canvas.getContext('2d',{alpha:false});
   const zoomIn = document.getElementById('zoom-in');
@@ -228,8 +228,11 @@ export function createGarageRenderer(scene,openBike) {
       const moving = motion?.entry.bike.id===bike.id;
       const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
       const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
-      drawBike(context,sprites.get(key),bay.x-dx,bay.y+dx*.36,layout.bikeWidth,bike.stage,opacity,layout.original);
+      const bikeW = bay.bikeWidth ?? layout.bikeWidth;
+      const liftY = (!layout.original && !layout.bakedPads && !layout.legacy && bay.zone==='service') ? -4 : 0;
+      drawBike(context,sprites.get(key),bay.x-dx,bay.y+liftY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle);
     }
+    if (drawOverlay) drawOverlay(context,layout);
     if (motion) invalidate();
   }
 
@@ -356,13 +359,13 @@ export function createGarageRenderer(scene,openBike) {
   };
 }
 
-function drawBike(ctx,image,x,y,width,stage,opacity,original) {
+function drawBike(ctx,image,x,y,width,stage,opacity,original,angle) {
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.translate(x,y);
-  ctx.rotate(original ? -.36 : -.13);
+  ctx.rotate(angle ?? (original ? -.36 : -.13));
   ctx.save();
-  if (!original) ctx.rotate(.01);
+  if (!original && angle===undefined) ctx.rotate(.01);
   function shadow(x,y,w,h,opacity) {
     ctx.save();
     ctx.translate(x,y);

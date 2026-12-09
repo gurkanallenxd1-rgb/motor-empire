@@ -1,14 +1,50 @@
 // Coordinates are in scene units. The artboard, camera and hit testing share this plan.
 const plans = {
   2:{name:'Küçük atölye',area:80},
-  4:{name:'Geniş atölye',area:150,rows:[2,2],serviceRows:1,material:'concrete',rooms:['inspection'],artwork:'workshop-4.webp',bikeWidth:180,
-    visualBays:[{x:490,y:530},{x:755,y:545},{x:445,y:710},{x:675,y:725}]},
-  5:{name:'Geniş atölye',area:180,rows:[2,3],serviceRows:1,material:'concrete',rooms:['inspection','stock'],artwork:'workshop-5.webp',bikeWidth:163,
-    visualBays:[{x:515,y:396},{x:700,y:503},{x:304,y:526},{x:489,y:633},{x:674,y:740}]},
-  6:{name:'Servis ve galeri',area:220,rows:[3,3],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-6.webp',bikeWidth:172,
-    visualBays:[{x:435,y:560},{x:635,y:605},{x:835,y:650},{x:380,y:735},{x:580,y:780},{x:780,y:825}]},
-  10:{name:'Servis ve galeri',area:350,rows:[3,3,4],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-10.webp',bikeWidth:163,
-    visualBays:[{x:470,y:520},{x:655,y:455},{x:840,y:395},{x:750,y:735},{x:940,y:670},{x:1130,y:610},{x:760,y:900},{x:945,y:835},{x:1130,y:775},{x:950,y:1000}]},
+  4:{name:'Geniş atölye',area:150,rows:[2,2],serviceRows:1,material:'concrete',rooms:['inspection'],artwork:'workshop-4.webp',padTheme:'brick',
+    floorPolygons:[[[195,565],[495,420],[620,485],[785,415],[1035,555],[615,775]]],
+    visualBays:[
+      {x:470,y:480,angle:-0.25,bikeWidth:160,padW:138,padH:54},
+      {x:755,y:495,angle:-0.25,bikeWidth:160,padW:138,padH:54},
+      {x:510,y:640,angle:-0.25,bikeWidth:160,padW:138,padH:54},
+      {x:725,y:655,angle:-0.25,bikeWidth:160,padW:138,padH:54},
+    ]},
+  5:{name:'Geniş atölye',area:180,rows:[2,3],serviceRows:1,material:'concrete',rooms:['inspection','stock'],artwork:'workshop-5.webp',bakedPads:true,
+    floorPolygons:[[[140,580],[695,310],[1280,560],[695,865]]],
+    visualBays:[
+      {x:515,y:396,angle:-0.20,bikeWidth:146},
+      {x:700,y:503,angle:-0.20,bikeWidth:146},
+      {x:322,y:536,angle:-0.20,bikeWidth:146},
+      {x:495,y:635,angle:-0.20,bikeWidth:146},
+      {x:674,y:740,angle:-0.20,bikeWidth:146},
+    ]},
+  6:{name:'Servis ve galeri',area:220,rows:[3,3],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-6.webp',padTheme:'epoxy',
+    floorPolygons:[[[150,645],[625,470],[900,585],[1160,665],[680,880]]],
+    visualBays:[
+      {x:465,y:565,angle:-0.24,bikeWidth:158,padW:138,padH:54},
+      {x:650,y:545,angle:-0.24,bikeWidth:158,padW:138,padH:54},
+      {x:835,y:605,angle:-0.24,bikeWidth:158,padW:138,padH:54},
+      {x:470,y:725,angle:-0.24,bikeWidth:158,padW:138,padH:54},
+      {x:655,y:765,angle:-0.24,bikeWidth:158,padW:138,padH:54},
+      {x:840,y:765,angle:-0.24,bikeWidth:158,padW:138,padH:54},
+    ]},
+  10:{name:'Servis ve galeri',area:350,rows:[3,3,4],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-10.webp',padTheme:'corporate',
+    floorPolygons:[
+      [[340,550],[740,310],[1000,415],[600,660]],
+      [[625,825],[1015,575],[1325,735],[1300,845],[935,1020]],
+    ],
+    visualBays:[
+      {x:510,y:515,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:690,y:450,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:870,y:405,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:1005,y:640,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:1160,y:695,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:785,y:765,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:965,y:790,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:1115,y:828,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:815,y:900,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+      {x:965,y:930,angle:-0.24,bikeWidth:134,padW:120,padH:48},
+    ]},
   20:{name:'Premium galeri',area:700,rows:[4,4,4,4,4],serviceRows:2,material:'stone',rooms:['stock','office','reception']},
   40:{name:'Büyük satış merkezi',area:1400,rows:[6,6,6,6,6,6,4],serviceRows:3,material:'center',
     rooms:['loading','stock','office','office','reception']},
@@ -59,7 +95,7 @@ export function garageLayout(capacity) {
   }));
   const legacyBays = bays;
   const activeBays = spec.visualBays
-    ? bays.map((bay,index)=>({...bay,x:spec.visualBays[index].x,y:spec.visualBays[index].y}))
+    ? bays.map((bay,index)=>({...bay,...spec.visualBays[index]}))
     : bays;
   const plan = {...spec,rooms,bays:activeBays,legacyBays,uSize,vSize,project,wallHeight,rear,
     boundary:rear+20+spec.serviceRows*cellY,
@@ -120,8 +156,9 @@ export function fitGarage(plan,width,height) {
 }
 
 export function bikeBounds(plan,bay) {
-  return {left:bay.x-plan.bikeWidth*.55,right:bay.x+plan.bikeWidth*.55,
-    top:bay.y-plan.bikeWidth*.86,bottom:bay.y+plan.bikeWidth*.12};
+  const bw = bay.bikeWidth ?? plan.bikeWidth;
+  return {left:bay.x-bw*.55,right:bay.x+bw*.55,
+    top:bay.y-bw*.86,bottom:bay.y+bw*.12};
 }
 
 export function garageBikeAt(plan,parking,x,y) {

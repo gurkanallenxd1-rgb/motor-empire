@@ -68,7 +68,70 @@ byId('inspector-close').addEventListener('click', () => {
   inspector.hidden = true;
 });
 
-const drawPrimaryGarage = createGarageRenderer(byId('garage-scene'), inspectBike);
+let calibrationEnabled = false;
+let calBayIndex = 0;
+let calRevision = 0;
+const calSnapshots = new Map();
+
+function snapshotPlan(plan) {
+  if (!calSnapshots.has(plan.bays.length)) {
+    calSnapshots.set(plan.bays.length, plan.bays.map(b => ({
+      x: b.x, y: b.y, angle: b.angle, bikeWidth: b.bikeWidth, padW: b.padW, padH: b.padH,
+    })));
+  }
+}
+
+function drawCalibrationOverlay(ctx, layout) {
+  if (!calibrationEnabled || !layout) return;
+  ctx.save();
+  if (layout.floorPolygons) {
+    ctx.strokeStyle = 'rgba(68, 229, 255, 0.85)';
+    ctx.fillStyle = 'rgba(68, 229, 255, 0.06)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 5]);
+    for (const poly of layout.floorPolygons) {
+      if (!poly.length) continue;
+      ctx.beginPath();
+      ctx.moveTo(poly[0][0], poly[0][1]);
+      for (const [px, py] of poly.slice(1)) ctx.lineTo(px, py);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+  for (const bay of layout.bays) {
+    const selected = bay.index === calBayIndex;
+    const box = bikeBounds(layout, bay);
+    ctx.strokeStyle = selected ? '#ffb569' : 'rgba(158, 228, 184, 0.65)';
+    ctx.lineWidth = selected ? 2 : 1.2;
+    ctx.strokeRect(box.left, box.top, box.right - box.left, box.bottom - box.top);
+    ctx.beginPath();
+    ctx.moveTo(bay.x - 10, bay.y);
+    ctx.lineTo(bay.x + 10, bay.y);
+    ctx.moveTo(bay.x, bay.y - 10);
+    ctx.lineTo(bay.x, bay.y + 10);
+    ctx.stroke();
+    ctx.fillStyle = selected ? '#ffb569' : '#9ee4b8';
+    ctx.font = '700 12px ui-monospace, monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`#${String(bay.index + 1).padStart(2, '0')} (${Math.round(bay.x)},${Math.round(bay.y)})`, bay.x + 8, bay.y - 8);
+  }
+  ctx.restore();
+}
+
+function onPrimarySelect(bike) {
+  if (calibrationEnabled && bike) {
+    const bay = currentPrimaryParking.find(p => p.bike.id === bike.id)?.bay;
+    if (bay) {
+      calBayIndex = bay.index;
+      syncCalibrationUI();
+    }
+  }
+  inspectBike(bike);
+}
+
+const drawPrimaryGarage = createGarageRenderer(byId('garage-scene'), onPrimarySelect, drawCalibrationOverlay);
 
 function createComparisonRenderer(scene, onSelect, onRendered) {
   const canvas = scene.querySelector('canvas');
@@ -546,7 +609,9 @@ function updateScenario() {
 
   const token = ++loadRunToken;
   const t0 = performance.now();
-  drawPrimaryGarage(currentPrimaryParking, undefined, undefined, primaryLayout, `preview-${capacity}`);
+  snapshotPlan(primaryLayout);
+  if (calibrationEnabled) syncCalibrationUI(primaryLayout);
+  drawPrimaryGarage(currentPrimaryParking, undefined, undefined, primaryLayout, `preview-${capacity}-${calRevision}`);
   const primaryCallMs = performance.now() - t0;
   drawCompareGarage(currentCompareParking, compareLayout);
   if (!lastDrawDurationMs) metricDraw.textContent = `${primaryCallMs.toFixed(1)} ms`;
@@ -577,3 +642,97 @@ rerollButton.addEventListener('click', () => {
 });
 
 updateScenario();
+
+const calPanel = byId('calibration-panel');
+const calToggle = byId('toggle-calibration');
+const calBaySelect = byId('cal-bay');
+const calX = byId('cal-x');
+const calY = byId('cal-y');
+const calAngle = byId('cal-angle');
+const calBikeWidth = byId('cal-bike-width');
+const calPadW = byId('cal-pad-w');
+const calPadH = byId('cal-pad-h');
+const calJson = byId('cal-json');
+const calCopyBtn = byId('cal-copy-json');
+const calResetBtn = byId('cal-reset-bay');
+
+function syncCalibrationUI(plan = garageLayout(Number(capacitySelect.value))) {
+  snapshotPlan(plan);
+  if (calBayIndex >= plan.bays.length) calBayIndex = 0;
+  if (calBaySelect.options.length !== plan.bays.length) {
+    calBaySelect.replaceChildren(...plan.bays.map(b => new Option(`#${String(b.index + 1).padStart(2, '0')} · ${b.zone}`, String(b.index))));
+  }
+  calBaySelect.value = String(calBayIndex);
+  const bay = plan.bays[calBayIndex];
+  calX.value = Math.round(bay.x);
+  calY.value = Math.round(bay.y);
+  calAngle.value = (bay.angle ?? (plan.original ? -0.36 : -0.13)).toFixed(2);
+  calBikeWidth.value = Math.round(bay.bikeWidth ?? plan.bikeWidth);
+  calPadW.value = Math.round(bay.padW ?? 136);
+  calPadH.value = Math.round(bay.padH ?? 54);
+  calJson.value = JSON.stringify({
+    capacity: plan.bays.length,
+    visualBays: plan.bays.map(b => ({
+      x: Math.round(b.x),
+      y: Math.round(b.y),
+      angle: Number((b.angle ?? (plan.original ? -0.36 : -0.13)).toFixed(2)),
+      bikeWidth: Math.round(b.bikeWidth ?? plan.bikeWidth),
+      ...(b.padW ? { padW: Math.round(b.padW), padH: Math.round(b.padH) } : {}),
+    })),
+  }, null, 2);
+}
+
+function applyCalibrationInput() {
+  const plan = garageLayout(Number(capacitySelect.value));
+  const bay = plan.bays[calBayIndex];
+  if (!bay) return;
+  bay.x = Number(calX.value) || bay.x;
+  bay.y = Number(calY.value) || bay.y;
+  bay.angle = Number(calAngle.value);
+  bay.bikeWidth = Number(calBikeWidth.value) || plan.bikeWidth;
+  if (!plan.bakedPads && !plan.original) {
+    bay.padW = Number(calPadW.value) || 136;
+    bay.padH = Number(calPadH.value) || 54;
+  }
+  calRevision++;
+  updateScenario();
+}
+
+calToggle.addEventListener('click', () => {
+  calibrationEnabled = !calibrationEnabled;
+  calToggle.setAttribute('aria-pressed', String(calibrationEnabled));
+  calPanel.hidden = !calibrationEnabled;
+  calRevision++;
+  updateScenario();
+});
+
+calBaySelect.addEventListener('change', () => {
+  calBayIndex = Number(calBaySelect.value);
+  calRevision++;
+  updateScenario();
+});
+
+for (const input of [calX, calY, calAngle, calBikeWidth, calPadW, calPadH]) {
+  input.addEventListener('input', applyCalibrationInput);
+}
+
+calResetBtn.addEventListener('click', () => {
+  const cap = Number(capacitySelect.value);
+  const plan = garageLayout(cap);
+  const snap = calSnapshots.get(cap)?.[calBayIndex];
+  if (snap && plan.bays[calBayIndex]) {
+    Object.assign(plan.bays[calBayIndex], snap);
+    calRevision++;
+    updateScenario();
+  }
+});
+
+calCopyBtn.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard?.writeText(calJson.value);
+    calCopyBtn.textContent = 'Kopyalandı ✓';
+    setTimeout(() => { calCopyBtn.textContent = 'JSON Kopyala'; }, 1500);
+  } catch {
+    calJson.select();
+  }
+});

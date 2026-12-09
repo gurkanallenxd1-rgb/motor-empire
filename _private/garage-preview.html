@@ -81,7 +81,10 @@
 
     <div class="garage-lab-status-bar">
       <p id="scenario-summary" class="spec" role="status"></p>
-      <button id="reroll-fleet" type="button">Filoyu yenile</button>
+      <div class="status-actions">
+        <button id="toggle-calibration" type="button" aria-pressed="false">Kalibrasyon modu</button>
+        <button id="reroll-fleet" type="button">Filoyu yenile</button>
+      </div>
     </div>
 
     <section class="garage-lab-compare" aria-label="Yan yana garaj karşılaştırması">
@@ -116,6 +119,26 @@
           <button type="button" id="compare-zoom-in" aria-label="Karşılaştırmayı yakınlaştır">+</button>
         </div>
       </article>
+    </section>
+
+    <section class="card garage-lab-calibration" id="calibration-panel" hidden>
+      <div class="inspector-head">
+        <strong>Hassas Kalibrasyon Aracı</strong>
+        <div class="status-actions">
+          <button type="button" id="cal-copy-json">JSON Kopyala</button>
+          <button type="button" id="cal-reset-bay">Bölmeyi sıfırla</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        <label class="field"><span>Bölme</span><select id="cal-bay"></select></label>
+        <label class="field"><span>X koordinatı</span><input id="cal-x" type="number" step="1"></label>
+        <label class="field"><span>Y koordinatı</span><input id="cal-y" type="number" step="1"></label>
+        <label class="field"><span>Motosiklet açısı (rad)</span><input id="cal-angle" type="number" step="0.01"></label>
+        <label class="field"><span>Motosiklet ölçeği (px)</span><input id="cal-bike-width" type="number" step="1" min="80" max="420"></label>
+        <label class="field"><span>Platform genişliği</span><input id="cal-pad-w" type="number" step="2" min="60" max="260"></label>
+        <label class="field"><span>Platform yüksekliği</span><input id="cal-pad-h" type="number" step="2" min="30" max="140"></label>
+      </div>
+      <textarea id="cal-json" class="cal-json" rows="4" readonly aria-label="Kalibrasyon JSON çıktısı"></textarea>
     </section>
 
     <section class="card garage-lab-inspector" id="bike-inspector" hidden aria-live="polite">

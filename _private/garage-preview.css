@@ -151,3 +151,8 @@
   .garage-lab-metrics { gap: 6px; }
   .garage-lab-metrics .metric { padding: 6px; font-size: .8rem; }
 }
+
+.status-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.garage-lab-calibration { display: grid; gap: 12px; padding: 14px; }
+.cal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+.cal-json { width: 100%; font: 12px/1.4 ui-monospace, monospace; background: #101315; color: #d8e2e8; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 8px; resize: vertical; }
