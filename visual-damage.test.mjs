@@ -197,3 +197,37 @@ test('visual layers reveal only disclosed or verified faults and incident severi
     [{type:'mirror',severity:1},{type:'lever',severity:3}]);
   assert.deepEqual(bike.disclosure.hidden,['ayna','saseIslem']);
 });
+
+test('heavy structural faults map deterministically across all 519 model years and respect inspection disclosure', () => {
+  const africaTwin = {
+    id:'at-2021',name:'Honda Africa Twin',year:2021,value:420000,condition:58,
+    faults:['agir'],damageHistory:['agir'],
+    disclosure:{trust:0.2,condition:86,hidden:['agir']},
+  };
+  assert.deepEqual(damageLayers(africaTwin),[]);
+  const inspectedAt = {...africaTwin,garageInspection:{package:'full',result:[{checked:true,codes:['agir']}]}};
+  assert.deepEqual(damageLayers(inspectedAt),[
+    {type:'tankScratch',severity:3},{type:'tankDent',severity:2},
+    {type:'fairingScratch',severity:3},{type:'fairingCrack',severity:3},
+    {type:'headlight',severity:3},{type:'exhaust',severity:2},
+  ]);
+  completeRepair(inspectedAt,5);
+  assert.deepEqual(damageLayers(inspectedAt),[]);
+  assert.equal(damageLayers({...inspectedAt,faults:inspectedAt.lastRepair.fixed}).length,6);
+
+  const sase = damageLayers({name:'Honda Africa Twin',year:2021,faults:['grenaj','saseIslem']});
+  assert.deepEqual(sase,[
+    {type:'tankScratch',severity:2},{type:'fairingScratch',severity:2},{type:'fairingCrack',severity:2},
+  ]);
+  const masa = damageLayers({name:'Honda Africa Twin',year:2021,faults:['masa']});
+  assert.deepEqual(masa,[{type:'headlight',severity:2}]);
+
+  for (const model of catalog) {
+    for (let year=model.firstYear;year<=model.lastYear;year++) {
+      const heavy = damageLayers({name:model.name,year,faults:['agir']});
+      assert.ok(heavy.some(layer=>layer.severity===3), `${model.id}:${year} heavy`);
+      assert.ok(!heavy.some(layer=>layer.type==='mirror' || layer.type==='signal' || layer.type==='lever'),
+        `${model.id}:${year} should not break trim without trim fault`);
+    }
+  }
+});

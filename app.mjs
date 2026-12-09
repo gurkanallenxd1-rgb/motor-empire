@@ -30,7 +30,7 @@ import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22-stage3-g7';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22.1';
 import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-stage3-g7';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
@@ -617,9 +617,9 @@ function marketCard(listing) {
   label.hidden = true;
   media.append(image,fallback,label);
   if (marketObserver) {
-    lazyMarketImages.set(media,[image,fallback,listing,label]);
+    lazyMarketImages.set(media,[image,fallback,listing,label,{damage:true}]);
     marketObserver.observe(media);
-  } else renderSprite(image,fallback,listing,label);
+  } else renderSprite(image,fallback,listing,label,{damage:true});
 
   const forecast = purchaseForecast(listing,listing.price,branchProvince(activeBranch()),state.economy);
   const details = element('span','','listing-details');
@@ -1376,7 +1376,7 @@ function updateMeeting() {
   byId('meeting-bike').textContent = bike.name;
   byId('meeting-spec').textContent = bikeSpecs(isSale ? bike : visibleListing(bike));
   byId('meeting-image').setAttribute('aria-label',bike.name);
-  renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'));
+  renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'),{damage:true});
   const forecast = isSale ? null : purchaseAnalysis(bike,meeting,branchProvince(state.branches.find(branch=>branch.id===view.branchId)),state.economy);
   const value = isSale ? roadValue(bike) : forecast.beforeValue;
   byId('meeting-price-label').textContent = isSale && meeting.promotion ? `Müşteri teklifi · %${meeting.promotion.discount} kampanya indirimi`

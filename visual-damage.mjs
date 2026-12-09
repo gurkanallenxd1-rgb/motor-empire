@@ -17,6 +17,16 @@ export const visualDamageTypes = {
 
 const severityByGrade = {light:1,moderate:2,heavy:3,totaled:3};
 
+// Deterministic structural-to-visual mapping for heavy, totaled, and front/chassis faults.
+const structuralVisuals = {
+  pert: {tankScratch:3,tankDent:3,mirror:3,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:3},
+  agir: {tankScratch:3,tankDent:2,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:2},
+  saseDegisim: {tankDent:2,fairingScratch:3,fairingCrack:3,headlight:2,exhaust:3},
+  masa: {headlight:2},
+  jant: {headlight:2},
+  radyator: {fairingScratch:2},
+};
+
 export function damageLayout(bike) {
   const key = `${modelOf(bike)?.id}:${bike.year}`;
   return damageLayouts[damageYearAliases[key] ?? key];
@@ -35,13 +45,27 @@ export function damageLayers(bike) {
   if (!layout) return [];
   const visible = visibleDamageBike(bike);
   const faults = activeIssues(visible);
+  const structuralFloor = faults.some(code=>code==='agir' || code==='pert' || code==='saseDegisim')
+    ? 3 : faults.some(code=>code==='saseIslem' || code==='masa' || code==='jant' || code==='radyator') ? 2 : 0;
   return Object.entries(visualDamageTypes).flatMap(([type,{fault}])=>{
-    if (!layout[type] || !faults.includes(fault)) return [];
-    // Existing incident codes can describe a harder impact than the individual part.
-    const incidents = (visible.damageRecords ?? []).filter(record=>record.codes.includes(fault) && !record.method);
-    const severity = Math.max(severityByGrade[PARTS[fault].grade],
-      ...incidents.flatMap(record=>record.codes.map(code=>severityByGrade[PARTS[code]?.grade] ?? 0)));
-    return type==='fairingCrack' && severity===1 ? [] : [{type,severity}];
+    if (!layout[type]) return [];
+    let severity = 0;
+    if (fault && faults.includes(fault)) {
+      // Existing incident codes can describe a harder impact than the individual part.
+      const incidents = (visible.damageRecords ?? []).filter(record=>record.codes.includes(fault) && !record.method);
+      const isBodywork = fault==='grenaj' || fault==='depo';
+      severity = Math.max(
+        severityByGrade[PARTS[fault].grade],
+        isBodywork ? structuralFloor : 0,
+        ...incidents.flatMap(record=>record.codes.map(code=>severityByGrade[PARTS[code]?.grade] ?? 0)),
+      );
+    }
+    for (const code of faults) {
+      const mapped = structuralVisuals[code]?.[type] ?? 0;
+      if (mapped > severity) severity = mapped;
+    }
+    if (!severity || (type==='fairingCrack' && severity===1)) return [];
+    return [{type,severity}];
   });
 }
 
