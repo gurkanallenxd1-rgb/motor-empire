@@ -601,11 +601,16 @@ const marketObserver = 'IntersectionObserver' in window ? new IntersectionObserv
 
 function listingStatusLabel(listing) {
   const grade = listingGrade(listing);
-  if (grade!=='heavy') return gradeLabel[grade];
+  if (grade==='clean' || grade==='neglected' || grade==='totaled') return gradeLabel[grade];
   const faults = activeIssues(visibleDamageBike(listing));
-  if (faults.some(code=>PARTS[code].kind==='accident')) return gradeLabel.heavy;
-  if (faults.some(code=>PARTS[code].kind==='mechanical')) return 'Ağır mekanik arıza';
-  return 'Onarılmış ağır hasar';
+  if (faults.some(code=>PARTS[code].kind==='accident')) return gradeLabel[grade];
+  if (faults.some(code=>PARTS[code].kind==='mechanical')) {
+    return {heavy:'Ağır mekanik arıza',moderate:'Orta mekanik arıza',light:'Hafif mekanik arıza'}[grade];
+  }
+  if ((visibleDamageBike(listing).damageHistory ?? []).length) {
+    return {heavy:'Onarılmış ağır hasar',moderate:'Onarılmış orta hasar',light:'Onarılmış hafif hasar'}[grade];
+  }
+  return gradeLabel[grade];
 }
 
 function listingClass(listing) {

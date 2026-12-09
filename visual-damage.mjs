@@ -9,22 +9,23 @@ export const visualDamageTypes = {
   mirror: {label:'Kırık ayna', fault:'ayna', render:'mirror'},
   signal: {label:'Kırık sinyal', fault:'sinyal', render:'signal'},
   lever: {label:'Kırık manet', fault:'manet', render:'lever'},
+  footpeg: {label:'Hasarlı ayaklık', fault:'ayaklik', render:'footpeg'},
   fairingScratch: {label:'Çizilmiş grenaj', fault:'grenaj', render:'paint'},
   fairingCrack: {label:'Çatlamış grenaj', fault:'grenaj', render:'crack'},
   headlight: {label:'Çatlamış far camı', render:'glass'},
   exhaust: {label:'Çizilmiş egzoz', render:'metal'},
+  wheel: {label:'Hasarlı jant', fault:'jant', render:'wheel'},
 };
 
 const severityByGrade = {light:1,moderate:2,heavy:3,totaled:3};
 
 // Deterministic structural-to-visual mapping for heavy, totaled, and front/chassis faults.
 const structuralVisuals = {
-  pert: {tankScratch:3,tankDent:3,mirror:3,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:3},
+  pert: {tankScratch:3,tankDent:3,mirror:3,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:3,wheel:3},
   agir: {tankScratch:3,tankDent:2,fairingScratch:3,fairingCrack:3,headlight:3,exhaust:2},
   saseDegisim: {tankDent:2,fairingScratch:3,fairingCrack:3,headlight:2,exhaust:3},
-  saseIslem: {tankScratch:2,fairingScratch:2,fairingCrack:2,headlight:2},
-  masa: {headlight:2},
-  jant: {headlight:2},
+  saseIslem: {tankScratch:2,fairingScratch:3,fairingCrack:3,headlight:2},
+  masa: {headlight:2,wheel:2},
   radyator: {fairingScratch:2},
 };
 
@@ -123,7 +124,8 @@ function wear(ctx,severity,material,random) {
       i%3 ? '#eee3cfac' : '#342c27aa');
   }
   const gouge = `M-28 6Q-20 0 -14 1L-8 ${bend+1} -3 ${bend+3} 5 -5Q13 -1 25 -6`;
-  stroke(ctx,gouge,severity>=3 ? '#1e1617dc' : '#291f20ba',severity===1 ? 1.9 : severity===2 ? 3.2 : 4.6);
+  stroke(ctx,gouge,'#f3ead8c4',severity===1 ? 3.1 : severity===2 ? 4.4 : 5.8);
+  stroke(ctx,gouge,severity>=3 ? '#1a1314e8' : '#261d1ed6',severity===1 ? 2.1 : severity===2 ? 3.4 : 4.8);
   ctx.translate(0,1.35);
   stroke(ctx,gouge,metal ? '#fcf5daeb' : plastic ? '#e6dfd4e6' : '#f2dbbde8',severity*.57+.7);
   if (severity>1) {
@@ -169,13 +171,18 @@ function fracture(ctx,severity,material,random,dark) {
   const span = [.65,.82,1][severity-1];
   const x = -6+12*random();
   const y = -4+7*random();
-  if (material==='mirror' && severity===3) {
-    // The bite reaches the rim of the housing but is clipped to the traced mirror.
-    ctx.globalCompositeOperation = 'destination-out';
-    fill(ctx,'M-58 -36H-9L-7 -15 -16 -10 -13 -4 -21 2 -22 12 -36 17 -58 18Z','#000');
-    ctx.globalCompositeOperation = 'source-atop';
-    stroke(ctx,'M-9 -16l-7 6 3 6 -8 6 -1 10','#b0ada3da',3);
-    stroke(ctx,'M-8 -14l-2 7 -5 6 -4 9','#252a30d9',2);
+  if (material==='mirror') {
+    if (severity===3) {
+      // The bite reaches the rim of the housing but is clipped to the traced mirror.
+      ctx.globalCompositeOperation = 'destination-out';
+      fill(ctx,'M-58 -36H-9L-7 -15 -16 -10 -13 -4 -21 2 -22 12 -36 17 -58 18Z','#000');
+      ctx.globalCompositeOperation = 'source-atop';
+      stroke(ctx,'M-9 -16l-7 6 3 6 -8 6 -1 10','#b0ada3da',3);
+      stroke(ctx,'M-8 -14l-2 7 -5 6 -4 9','#252a30d9',2);
+    } else {
+      fill(ctx,'M-12 -11L4 -14 14 -3 5 11 -11 8Z','#151a20e0');
+      stroke(ctx,'M-10 -9L8 9M-9 7L10 -8','#eef4f8f5',severity===2 ? 3.4 : 2.8);
+    }
   }
   if (material==='plastic' && severity===3) {
     const cavity = 'M10 -10l7 -3 6 3 5 -2 17 5 5 16 -18 6 -8 -5 -8 1 -3 -6 -6 -4 5 -4Z';
@@ -225,6 +232,14 @@ function brokenPart(ctx,severity,signal) {
   }
 }
 
+function wheelDamage(ctx,severity,dark) {
+  const rim = severity>=3 ? '#f3eee4eb' : '#dcd8ced9';
+  const bend = severity===3 ? 13 : severity===2 ? 10 : 7;
+  fill(ctx,`M-17 -14Q-2 -${bend} 17 -12L14 -4Q-1 -1 -14 -5Z`,'#14181de6');
+  stroke(ctx,`M-18 -12Q0 -${bend-2} 18 -10`,rim,severity===3 ? 4.4 : 3.4);
+  stroke(ctx,'M-13 7Q2 14 16 6',dark ? '#f0e7d8d6' : '#231c1ed6',severity===3 ? 3.8 : 2.8);
+}
+
 export function drawVisualDamage(ctx,source,bike,layers=damageLayers(bike),{compact=false}={}) {
   const layout = damageLayout(bike);
   if (!layout || source.base!==layout.base || !layers.length) return;
@@ -244,14 +259,15 @@ export function drawVisualDamage(ctx,source,bike,layers=damageLayers(bike),{comp
     ctx.translate(x,y);
     ctx.rotate(angle*Math.PI/180);
     const render = visualDamageTypes[type].render;
-    const boost = compact ? (severity >= 3 ? 1.55 : severity === 2 ? 1.35 : 1.15) : 1;
+    const boost = compact ? (severity >= 3 ? 1.7 : severity === 2 ? 1.55 : 1.4) : 1;
     ctx.scale(width/32*boost*(render==='mirror' || render==='paint' || render==='dent' ? side : 1),height/20*boost);
     // Normal effect pixels preserve the source alpha, including its anti-aliased edge.
     ctx.globalCompositeOperation = 'source-atop';
     if (render==='paint' || render==='metal') {
       wear(ctx,severity,type==='fairingScratch' ? 'plastic' : render,random);
     } else if (render==='dent') dent(ctx,severity,fold,dark);
-    else if (render==='signal' || render==='lever') brokenPart(ctx,severity,render==='signal');
+    else if (render==='wheel') wheelDamage(ctx,severity,dark);
+    else if (render==='signal' || render==='lever' || render==='footpeg') brokenPart(ctx,severity,render==='signal');
     else fracture(ctx,severity,render==='crack' ? 'plastic' : render,random,dark);
     ctx.restore();
   }
