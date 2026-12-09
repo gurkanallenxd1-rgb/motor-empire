@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
+
+- Kalan 21 motosiklet (33 gövde) ve önceki 80 motosikletin eksik 224 model yılı (28 yeni gövde + 2 SHA-256 doğrulamalı ortak gövde) eklenerek görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni ve 1.186 parça bölgesi doğrulandı, karşılaştırma ekranı Grup 7’ye güncellendi. [Grup 7](docs/v022-hasar-grup-7.md)
+
 ## v0.22 · Aşama 3 Grup 6
 
 - Üç 10’ar motosikletlik bölümde 30 yeni kasa ve 131 ortak model yılıyla görsel hasar desteği 80 motosiklet ve 295/519 model yılına (%56,84) çıktı. 679 toplam parça bölgesi doğrulandı, karşılaştırma ekranı başlığı ve listesi Grup 6’ya güncellendi. [Grup 6](docs/v022-hasar-grup-6.md)

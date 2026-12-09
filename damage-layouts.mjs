@@ -1,8 +1,9 @@
-import { groupSixLayouts } from './damage-group-six.mjs?v=0.22-stage3-g6';
-import { groupFiveLayouts } from './damage-group-five.mjs?v=0.22-stage3-g6';
-import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g6';
-import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g6';
-import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g6';
+import { groupSevenLayouts } from './damage-group-seven.mjs?v=0.22-stage3-g7';
+import { groupSixLayouts } from './damage-group-six.mjs?v=0.22-stage3-g7';
+import { groupFiveLayouts } from './damage-group-five.mjs?v=0.22-stage3-g7';
+import { groupFourLayouts } from './damage-group-four.mjs?v=0.22-stage3-g7';
+import { groupThreeLayouts } from './damage-group-three.mjs?v=0.22-stage3-g7';
+import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g7';
 
 // Each footprint is clipped to a traced panel or component in the 640 × 480 source.
 const ktmTank = 'M247 149L267 115 287 111 321 130 360 145 310 152 320 178 281 193 258 186 274 177Z';
@@ -149,13 +150,14 @@ const groupOneLayouts = {
   },
 };
 
-export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts,...groupSixLayouts};
+export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts,...groupSixLayouts,...groupSevenLayouts};
 export const groupOnePilotKeys = Object.keys(groupOneLayouts);
 export const groupTwoPilotKeys = Object.keys(groupTwoLayouts);
 export const groupThreePilotKeys = Object.keys(groupThreeLayouts);
 export const groupFourPilotKeys = Object.keys(groupFourLayouts);
 export const groupFivePilotKeys = Object.keys(groupFiveLayouts);
 export const groupSixPilotKeys = Object.keys(groupSixLayouts);
+export const groupSevenPilotKeys = Object.keys(groupSevenLayouts);
 
 // Only documented same-generation years with the exact pilot sprite are enabled.
 export const damageYearAliases = Object.fromEntries([
@@ -233,5 +235,58 @@ export const damageYearAliases = Object.fromEntries([
   ['ktm-rc390',2022,2023,2024],
   ['aprilia-rs125',2021,2023,2024],
   ['benelli-tnt125',2018,2023,2024],
+  ['honda-cb125f',2017,2020,2016],
+  ['honda-cb125f',2022,2024,2021],
+  ['yamaha-ybr125',2010,2011,2012],
+  ['yamaha-ybr125',2013,2017,2012],
+  ['suzuki-gn125',2006,2018,2005],
+  ['tvs-apache-rtr160',2017,2019,2016],
+  ['tvs-apache-rtr160',2021,2021,2020],
+  ['tvs-apache-rtr160',2023,2024,2022],
+  ['mondial-drift-l',2017,2019,2020],
+  ['mondial-drift-l',2021,2023,2020],
+  ['honda-cbr125r',2012,2017,2011],
+  ['yamaha-delight125',2019,2020,2018],
+  ['yamaha-delight125',2022,2025,2021],
+  ['ktm-duke390',2018,2022,2017],
+  ['bajaj-dominar400',2020,2021,2019],
+  ['bajaj-dominar400',2022,2022,2023],
+  ['bajaj-dominar400',2024,2025,2023],
+  ['rks-arome125',2022,2025,2021],
+  ['kawasaki-ninja250',2014,2017,2013],
+  ['ducati-diavel',2024,2025,2023],
+  ['ktm-rc125',2018,2021,2017],
+  ['suzuki-gsxr125',2018,2021,2017],
+  ['cfmoto-250sr',2024,2025,2023],
+  ['harley-iron883',2018,2022,2017],
+  ['harley-sportster-s',2022,2024,2021],
+  ['mondial-uag125',2016,2022,2015],
+  ['royal-enfield-classic350',2022,2023,2021],
+  ['vespa-primavera125',2022,2023,2021],
+  ['bajaj-pulsar-ns200',2016,2016,2015],
+  ['bajaj-pulsar-ns200',2017,2021,2022],
+  ['yamaha-mt25',2017,2019,2016],
+  ['yamaha-r25',2016,2018,2015],
+  ['yamaha-r25',2019,2023,2024],
+  ['yamaha-mt07',2015,2017,2014],
+  ['yamaha-mt07',2019,2020,2018],
+  ['yamaha-mt07',2022,2024,2021],
+  ['yamaha-mt09',2022,2023,2021],
+  ['honda-cb250r',2019,2021,2018],
+  ['honda-cbr250r',2012,2013,2011],
+  ['honda-pcx125',2022,2024,2021],
+  ['honda-forza250',2019,2020,2018],
+  ['honda-forza250',2022,2022,2021],
+  ['ktm-duke250',2018,2021,2017],
+  ['kawasaki-z900',2018,2019,2017],
+  ['kawasaki-z900',2021,2024,2020],
+  ['yamaha-mt03',2021,2024,2020],
+  ['yamaha-tmax560',2021,2021,2020],
+  ['yamaha-tenere700',2020,2023,2019],
+  ['honda-cb125r',2022,2023,2021],
+  ['honda-cb650r',2020,2020,2019],
+  ['honda-cbr650r',2020,2020,2019],
+  ['bmw-r1300gs',2025,2025,2024],
+  ['suzuki-gsxr1000',2018,2018,2017],
 ].flatMap(([model,first,last,pilot])=>Array.from({length:last-first+1},(_,offset)=>
   [`${model}:${first+offset}`,`${model}:${pilot}`])));
