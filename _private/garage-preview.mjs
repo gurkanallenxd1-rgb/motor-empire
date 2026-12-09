@@ -522,20 +522,24 @@ function updateScenario() {
   const conditionMix = conditionSelect.value;
   const fleetMode = fleetModeSelect.value;
   singleModelWrap.hidden = fleetMode !== 'single';
-  const compareCapacity = Number(compareSelect.value);
+  const compareRaw = compareSelect.value;
+  const compareLegacy = compareRaw === '5-legacy';
+  const compareCapacity = compareLegacy ? 5 : Number(compareRaw);
 
   const primaryLayout = garageLayout(capacity);
-  const compareLayout = garageLayout(compareCapacity);
+  const compareLayout = compareLegacy ? { ...garageLayout(5), legacy: true } : garageLayout(compareCapacity);
   const primaryFleet = buildFleet(capacity, occupancy, conditionMix, fleetMode, singleModelSelect.value, seedOffset);
-  const compareFleet = buildFleet(compareCapacity, occupancy, conditionMix, fleetMode, singleModelSelect.value, seedOffset);
+  const compareFleet = compareCapacity === capacity
+    ? primaryFleet
+    : buildFleet(compareCapacity, occupancy, conditionMix, fleetMode, singleModelSelect.value, seedOffset);
 
   currentPrimaryParking = garageParking(primaryLayout, primaryFleet);
   currentCompareParking = garageParking(compareLayout, compareFleet);
 
   primarySpec.textContent = `${primaryLayout.name} · ${primaryLayout.area.toLocaleString('tr-TR')} m² · ${currentPrimaryParking.length}/${capacity}`;
-  compareSpec.textContent = `${compareCapacity === 2 ? 'Referans · ' : ''}${compareLayout.name} · ${compareLayout.area.toLocaleString('tr-TR')} m² · ${currentCompareParking.length}/${compareCapacity}`;
+  compareSpec.textContent = `${compareLegacy ? 'Eski · ' : compareCapacity === 2 ? 'Referans · ' : ''}${compareLayout.name} · ${compareLayout.area.toLocaleString('tr-TR')} m² · ${currentCompareParking.length}/${compareCapacity}`;
   scenarioSummary.textContent =
-    `${capacity} bölmeli garajda ${primaryFleet.length} motosiklet gösteriliyor · Sağ panelde ${compareCapacity} bölmeli ${compareCapacity === 2 ? 'referans ' : ''}garaj açık.`;
+    `${capacity} bölmeli garajda ${primaryFleet.length} motosiklet gösteriliyor · Sağ panelde ${compareLegacy ? 'eski 5 bölmeli ' : compareCapacity === 2 ? '2 bölmeli referans ' : compareCapacity + ' bölmeli '}garaj açık.`;
 
   const token = ++loadRunToken;
   const t0 = performance.now();

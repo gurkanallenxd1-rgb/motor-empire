@@ -2,6 +2,7 @@ import { fitGarage } from './garage-layout.mjs?v=0.16.1';
 
 let original;
 let equipment;
+const customArt = new Map();
 
 function loadArt(file) {
   return new Promise(resolve=>{
@@ -14,6 +15,8 @@ function loadArt(file) {
 
 export const workshopArt = plan=>plan.original
   ? (original ??= loadArt('workshop.webp'))
+  : plan.artwork && !plan.legacy
+  ? (customArt.get(plan.artwork) ?? customArt.set(plan.artwork, loadArt(plan.artwork)).get(plan.artwork))
   : (equipment ??= Promise.all([loadArt('garage-equipment.webp'),loadArt('garage-surfaces.webp'),loadArt('garage-architecture.webp')])
     .then(([props,surfaces,architecture])=>({props,surfaces,architecture})));
 
@@ -238,7 +241,7 @@ function drawProp(ctx,atlas,cell,x,y,width,rise=1) {
 }
 
 export function paintBay(ctx,plan,bay,zone=bay.zone) {
-  if (plan.original) return;
+  if (plan.original || (plan.artwork && !plan.legacy)) return;
   const {u,v,x,y} = bay;
   const color = zone==='service' ? '#f3b476ba' : '#b9cfca8a';
   const corners = [[u-71,v-41],[u+71,v-41],[u+71,v+41],[u-71,v+41]];
@@ -260,11 +263,11 @@ export function paintWorkshop(ctx,plan,atlas) {
   backdrop.addColorStop(1,'#141819');
   ctx.fillStyle = backdrop;
   ctx.fillRect(0,0,plan.width,plan.height);
-  if (plan.original && atlas) {
+  if ((plan.original || (plan.artwork && !plan.legacy)) && atlas) {
     ctx.drawImage(atlas,0,0,plan.width,plan.height);
     return;
   }
-  if (plan.original) return;
+  if (plan.original || (plan.artwork && !plan.legacy)) return;
   ctx.save();
   ctx.shadowColor = '#000a';
   ctx.shadowBlur = 23;
@@ -290,7 +293,7 @@ export function paintWorkshop(ctx,plan,atlas) {
 }
 
 export function paintStation(ctx,plan,bay,zone,architecture) {
-  if (!architecture || plan.original) return;
+  if (!architecture || plan.original || (plan.artwork && !plan.legacy)) return;
   if (zone==='service') drawProp(ctx,architecture,0,bay.x,bay.y+23,195,.67);
   else if ((plan.material==='stone'||plan.material==='center') && bay.index%3===0)
     drawProp(ctx,architecture,5,bay.x,bay.y+12,178);
