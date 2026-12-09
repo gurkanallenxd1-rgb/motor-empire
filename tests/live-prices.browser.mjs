@@ -2797,7 +2797,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
     }
     return checks;
   });
-  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,1186);
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,1517);
   for (const {key,type,counts,leaks,removed,paint} of results) {
     const label=key+'/'+type+'/'+paint;
     assert.equal(leaks,0,label);

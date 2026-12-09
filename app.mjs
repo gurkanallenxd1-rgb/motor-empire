@@ -30,8 +30,8 @@ import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22-stage3-g7';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22-stage3-g7';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22.1';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22.1';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';
@@ -287,7 +287,8 @@ function issueDetails(bike,{active=true}={}) {
   const details = element('div','','damage-details');
   const faults = activeIssues(bike);
   if (active && !faults.length) details.append(element('p','Aktif arıza veya hasar kaydı yok.','spec'));
-  for (const [kind,label] of Object.entries(ISSUE_KIND_LABELS)) {
+  const kindLabels = {...ISSUE_KIND_LABELS,accident:'Aktif kaza hasarı',mechanical:'Mekanik arıza'};
+  for (const [kind,label] of Object.entries(kindLabels)) {
     const items = active ? faults.filter(code=>PARTS[code].kind === kind) : [];
     if (!items.length) continue;
     const list = element('ul','','parts');
@@ -598,9 +599,23 @@ const marketObserver = 'IntersectionObserver' in window ? new IntersectionObserv
   }
 },{rootMargin:'96px 0px'}) : null;
 
+function listingStatusLabel(listing) {
+  const grade = listingGrade(listing);
+  if (grade==='clean' || grade==='neglected' || grade==='totaled') return gradeLabel[grade];
+  const faults = activeIssues(visibleDamageBike(listing));
+  if (faults.some(code=>PARTS[code].kind==='accident')) return gradeLabel[grade];
+  if (faults.some(code=>PARTS[code].kind==='mechanical')) {
+    return {heavy:'Ağır mekanik arıza',moderate:'Orta mekanik arıza',light:'Hafif mekanik arıza'}[grade];
+  }
+  if ((visibleDamageBike(listing).damageHistory ?? []).length) {
+    return {heavy:'Onarılmış ağır hasar',moderate:'Onarılmış orta hasar',light:'Onarılmış hafif hasar'}[grade];
+  }
+  return gradeLabel[grade];
+}
+
 function listingClass(listing) {
   const model = modelOf(listing);
-  return [categoryLabel[model?.category],segmentLabel[model?.segment],gradeLabel[listingGrade(listing)]].filter(Boolean).join(' · ');
+  return [categoryLabel[model?.category],segmentLabel[model?.segment],listingStatusLabel(listing)].filter(Boolean).join(' · ');
 }
 
 function marketCard(listing) {
@@ -617,16 +632,16 @@ function marketCard(listing) {
   label.hidden = true;
   media.append(image,fallback,label);
   if (marketObserver) {
-    lazyMarketImages.set(media,[image,fallback,listing,label]);
+    lazyMarketImages.set(media,[image,fallback,listing,label,{damage:true,compact:true}]);
     marketObserver.observe(media);
-  } else renderSprite(image,fallback,listing,label);
+  } else renderSprite(image,fallback,listing,label,{damage:true,compact:true});
 
   const forecast = purchaseForecast(listing,listing.price,branchProvince(activeBranch()),state.economy);
   const details = element('span','','listing-details');
   details.append(element('strong',listing.name,'listing-name'),
     element('span',`${listing.year} · ${numeric.format(listing.km)} km · ${listing.colorName || 'Renk belirtilmedi'}`,'spec listing-meta'),
     element('span',provinceName(listing.province),'spec listing-meta'),
-    element('span',`Kondisyon %${listing.condition ?? 100} · ${gradeLabel[listingGrade(listing)]}`,'spec listing-meta'));
+    element('span',`Kondisyon %${listing.condition ?? 100} · ${listingStatusLabel(listing)}`,'spec listing-meta'));
   const values = element('span','','listing-values');
   values.append(element('strong',money(listing.price),'price'),
     element('span',`Nakliye ${money(forecast.delivery.fee)} · ${deliveryLabel(forecast.delivery)}`,'spec'),
@@ -791,7 +806,7 @@ function openListing(id) {
   byId('listing-spec').textContent = `${bikeSpecs(previous)} · ${provinceName(listing.province)}`;
   byId('listing-error').hidden = true;
   byId('listing-image').setAttribute('aria-label',[listing.name,visualDamageDescription(listing)].filter(Boolean).join(' · '));
-  renderSprite(byId('listing-image'),byId('listing-image-missing'),listing,byId('listing-representative'),{damage:true});
+  renderSprite(byId('listing-image'),byId('listing-image-missing'),listing,byId('listing-representative'),{damage:true,compact:true});
   const analysis = purchaseAnalysis(listing,isActive(listing.seller) ? listing.seller : undefined,branchProvince(activeBranch()),state.economy);
   const payable = listing.price + analysis.delivery.fee;
   byId('listing-prices').replaceChildren(
@@ -1376,7 +1391,7 @@ function updateMeeting() {
   byId('meeting-bike').textContent = bike.name;
   byId('meeting-spec').textContent = bikeSpecs(isSale ? bike : visibleListing(bike));
   byId('meeting-image').setAttribute('aria-label',bike.name);
-  renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'));
+  renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'),{damage:true,compact:true});
   const forecast = isSale ? null : purchaseAnalysis(bike,meeting,branchProvince(state.branches.find(branch=>branch.id===view.branchId)),state.economy);
   const value = isSale ? roadValue(bike) : forecast.beforeValue;
   byId('meeting-price-label').textContent = isSale && meeting.promotion ? `Müşteri teklifi · %${meeting.promotion.discount} kampanya indirimi`

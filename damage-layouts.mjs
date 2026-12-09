@@ -1,3 +1,4 @@
+import { extraDamageRegions } from './damage-part-regions.mjs?v=0.22.1';
 import { groupSevenLayouts } from './damage-group-seven.mjs?v=0.22-stage3-g7';
 import { groupSixLayouts } from './damage-group-six.mjs?v=0.22-stage3-g7';
 import { groupFiveLayouts } from './damage-group-five.mjs?v=0.22-stage3-g7';
@@ -150,7 +151,10 @@ const groupOneLayouts = {
   },
 };
 
-export const damageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts,...groupSixLayouts,...groupSevenLayouts};
+const rawDamageLayouts = {...previousDamageLayouts,...groupOneLayouts,...groupTwoLayouts,...groupThreeLayouts,...groupFourLayouts,...groupFiveLayouts,...groupSixLayouts,...groupSevenLayouts};
+export const damageLayouts = Object.fromEntries(
+  Object.entries(rawDamageLayouts).map(([key, layout]) => [key, {...extraDamageRegions[key], ...layout}]),
+);
 export const groupOnePilotKeys = Object.keys(groupOneLayouts);
 export const groupTwoPilotKeys = Object.keys(groupTwoLayouts);
 export const groupThreePilotKeys = Object.keys(groupThreeLayouts);

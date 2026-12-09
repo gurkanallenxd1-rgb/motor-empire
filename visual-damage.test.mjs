@@ -194,6 +194,107 @@ test('visual layers reveal only disclosed or verified faults and incident severi
   const inspected={...bike,inspections:[{result:[body,{...frame,checked:false}]}]};
   assert.deepEqual(damageLayers(inspected),[{type:'mirror',severity:1},{type:'lever',severity:1}]);
   assert.deepEqual(damageLayers({...bike,garageInspection:{package:'full',result:[body,frame]}}),
-    [{type:'mirror',severity:1},{type:'lever',severity:3}]);
+    [{type:'tankScratch',severity:2},{type:'mirror',severity:1},{type:'lever',severity:3},
+     {type:'fairingScratch',severity:3},{type:'fairingCrack',severity:3},{type:'headlight',severity:2}]);
   assert.deepEqual(bike.disclosure.hidden,['ayna','saseIslem']);
+});
+
+test('heavy structural faults map deterministically across all 519 model years and respect inspection disclosure', () => {
+  const africaTwin = {
+    id:'at-2021',name:'Honda Africa Twin',year:2021,value:420000,condition:58,
+    faults:['agir'],damageHistory:['agir'],
+    disclosure:{trust:0.2,condition:86,hidden:['agir']},
+  };
+  assert.deepEqual(damageLayers(africaTwin),[]);
+  const inspectedAt = {...africaTwin,garageInspection:{package:'full',result:[{checked:true,codes:['agir']}]}};
+  assert.deepEqual(damageLayers(inspectedAt),[
+    {type:'tankScratch',severity:3},{type:'tankDent',severity:2},
+    {type:'fairingScratch',severity:3},{type:'fairingCrack',severity:3},
+    {type:'headlight',severity:3},{type:'exhaust',severity:2},
+  ]);
+  completeRepair(inspectedAt,5);
+  assert.deepEqual(damageLayers(inspectedAt),[]);
+  assert.equal(damageLayers({...inspectedAt,faults:inspectedAt.lastRepair.fixed}).length,6);
+
+  const sase = damageLayers({name:'Honda Africa Twin',year:2021,faults:['grenaj','saseIslem']});
+  assert.deepEqual(sase,[
+    {type:'tankScratch',severity:2},{type:'fairingScratch',severity:3},{type:'fairingCrack',severity:3},{type:'headlight',severity:2},
+  ]);
+  const masa = damageLayers({name:'Honda Africa Twin',year:2021,faults:['masa']});
+  assert.deepEqual(masa,[{type:'headlight',severity:2},{type:'wheel',severity:2}]);
+
+  for (const model of catalog) {
+    for (let year=model.firstYear;year<=model.lastYear;year++) {
+      const heavy = damageLayers({name:model.name,year,faults:['agir']});
+      assert.ok(heavy.some(layer=>layer.severity===3), `${model.id}:${year} heavy`);
+      assert.ok(!heavy.some(layer=>layer.type==='mirror' || layer.type==='signal' || layer.type==='lever'),
+        `${model.id}:${year} should not break trim without trim fault`);
+    }
+  }
+});
+
+test('all 141 layouts have physical wheel, footpeg and signal regions; 7 target bikes and 30,600 listings verified', async () => {
+  const { generateMarket } = await import('./game.mjs');
+  const { PARTS } = await import('./damage.mjs');
+
+  // All 141 layouts must have wheel, footpeg, and signal.
+  assert.equal(Object.keys(damageLayouts).length, 141);
+  for (const [key, layout] of Object.entries(damageLayouts)) {
+    assert.ok(layout.wheel, `${key} missing wheel`);
+    assert.ok(layout.footpeg, `${key} missing footpeg`);
+    assert.ok(layout.signal, `${key} missing signal`);
+  }
+
+  // Mechanical faults never produce exterior visual damage.
+  assert.deepEqual(damageLayers({name:'KTM RC 390',year:2022,faults:['motor']}),[]);
+  assert.deepEqual(damageLayers({name:'KTM RC 390',year:2022,faults:['sanziman']}),[]);
+
+  // Physical isolation: jant -> wheel only (no headlight), ayaklik -> footpeg only (no exhaust), sinyal -> signal only (no headlight).
+  assert.deepEqual(damageLayers({name:'KTM RC 390',year:2022,faults:['jant']}),[{type:'wheel',severity:2}]);
+  assert.deepEqual(damageLayers({name:'KTM RC 390',year:2022,faults:['ayaklik']}),[{type:'footpeg',severity:1}]);
+  assert.deepEqual(damageLayers({name:'KTM RC 390',year:2022,faults:['sinyal']}),[{type:'signal',severity:1}]);
+
+  // Repaired historical saseIslem never draws again.
+  assert.deepEqual(damageLayers({
+    name:'KTM RC 390',year:2022,faults:[],damageHistory:['saseIslem'],
+    damageRecords:[{id:'old',codes:['saseIslem'],method:'replace'}],
+  }),[]);
+
+  // 7 specific iPhone verification models across light, moderate, heavy, pert.
+  const sevenBikes = [
+    ['Kuba Bluebird 125', 2024],
+    ['KTM 1290 Super Duke R', 2023],
+    ['Mondial Drift L', 2016],
+    ['Benelli TNT 125', 2024],
+    ['Kawasaki Ninja 400', 2018],
+    ['Suzuki GSX-R125', 2018],
+    ['KTM RC 390', 2022],
+  ];
+  for (const [name, year] of sevenBikes) {
+    assert.ok(damageLayers({name,year,faults:['ayna']}).length >= 1, `${name} ${year} light`);
+    assert.ok(damageLayers({name,year,faults:['jant']}).some(l=>l.type==='wheel'), `${name} ${year} jant`);
+    assert.ok(damageLayers({name,year,faults:['ayaklik']}).some(l=>l.type==='footpeg'), `${name} ${year} ayaklik`);
+    assert.ok(damageLayers({name,year,faults:['sinyal']}).some(l=>l.type==='signal'), `${name} ${year} sinyal`);
+    assert.ok(damageLayers({name,year,faults:['agir']}).some(l=>l.severity===3), `${name} ${year} agir`);
+    assert.ok(damageLayers({name,year,faults:['pert']}).length >= 6, `${name} ${year} pert`);
+  }
+
+  // 60-day real market scan (30,600 listings): every visible accident fault (except scooter depo without tank) has >= 1 layer.
+  for (let day=1;day<=60;day++) {
+    let s = (day*2654435761)>>>0;
+    const rng = () => { s = (Math.imul(s,1664525)+1013904223)>>>0; return s/4294967296; };
+    for (const listing of generateMarket(day,rng,true)) {
+      const visible = listing.disclosure
+        ? listing.faults.filter(c=>!listing.disclosure.hidden.includes(c))
+        : listing.faults;
+      const layout = damageLayout(listing);
+      const hasMappedAccident = visible.some(c=>PARTS[c]?.kind==='accident' && (c!=='depo' || layout?.tankDent));
+      if (hasMappedAccident) {
+        assert.ok(damageLayers(listing).length > 0, `${listing.name} ${listing.year} ${visible.join(',')}`);
+      }
+      if (!visible.some(c=>PARTS[c]?.kind==='accident') && visible.some(c=>PARTS[c]?.kind==='mechanical')) {
+        assert.deepEqual(damageLayers(listing),[],`${listing.name} ${listing.year} pure mechanical should have 0 layers`);
+      }
+    }
+  }
 });
