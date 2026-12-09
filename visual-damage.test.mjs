@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { catalog, paintOptions } from './bikes.mjs';
+import { completeRepair } from './damage.mjs';
+import { damageLayouts, damageYearAliases } from './damage-layouts.mjs';
+import { displaySpriteSources } from './sprite-display.mjs';
+import { damageLayout, damageLayers, drawVisualDamage, visualDamageTypes } from './visual-damage.mjs';
+
+test('pilot part layouts point to existing catalogue years and their displayed sources', () => {
+  const classes = new Set();
+  for (const [key,{base,character,...regions}] of Object.entries(damageLayouts)) {
+    const [id,yearText] = key.split(':');
+    const year = Number(yearText);
+    const model = catalog.find(entry=>entry.id===id);
+    classes.add(model.category);
+    assert.ok(year>=model.firstYear && year<=model.lastYear,key);
+    assert.ok(paintOptions(model,year).length,key);
+    assert.equal(displaySpriteSources({name:model.name,year})[0].base,base,key);
+    assert.equal(character.length,3);
+    for (const [type,[x,y,w,h,angle,boundary]] of Object.entries(regions)) {
+      assert.ok(visualDamageTypes[type],type);
+      assert.match(boundary,/^M.*Z$/);
+      assert.ok([x,y,w,h,angle].every(Number.isFinite),type);
+      assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
+    }
+  }
+  assert.equal(Object.keys(damageLayouts).length,141);
+  assert.deepEqual([...classes].sort(),['adventure','commuter','cruiser','naked','scooter','sport','touring']);
+  let years = 0, colors = 0;
+  for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
+    years++;
+    colors += paintOptions(model,year).length;
+  }
+  assert.equal(years,519);
+  assert.equal(colors,1068);
+});
+
+test('layers follow active faults and existing incident severity after individual and full repair', () => {
+  const bike = {name:'KTM 1390 Super Duke R',year:2024,value:1000000,condition:80,
+    faults:['depo','grenaj','ayna','sinyal','manet','zincir'],
+    damageRecords:[{codes:['grenaj','saseIslem']}]};
+  const before = damageLayers(bike);
+  assert.deepEqual(before,[
+    {type:'tankScratch',severity:3},{type:'tankDent',severity:2},{type:'mirror',severity:1},
+    {type:'signal',severity:1},{type:'lever',severity:1},{type:'fairingScratch',severity:3},
+    {type:'fairingCrack',severity:3},
+  ]);
+  assert.deepEqual(damageLayers({...bike,faults:bike.faults.filter(code=>code!=='ayna')}),
+    before.filter(layer=>layer.type!=='mirror'));
+  assert.deepEqual(damageLayers({...bike,year:2025}),[]);
+  assert.deepEqual(damageLayers({...bike,name:'KTM 1290 Super Duke R'}),[]);
+  assert.ok(!damageLayers({...bike,name:'Honda PCX 125',year:2025}).some(layer=>layer.type.startsWith('tank')));
+  completeRepair(bike,2);
+  assert.deepEqual(damageLayers(bike),[]);
+  assert.ok(bike.damageHistory.includes('depo'));
+  assert.deepEqual(damageLayers({...bike,faults:bike.lastRepair.fixed}),before);
+});
+
+
+test('only explicitly verified in-catalogue years inherit the correct pilot part layout', () => {
+  const expected = {
+    'honda-cb125f':[2016,2017,2018,2019,2020,2021,2022,2023,2024],
+    'bajaj-pulsar-ns200':[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+    'yamaha-ybr125':[2009,2010,2011,2012,2013,2014,2015,2016,2017],
+    'suzuki-gn125':[2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018],
+    'tvs-apache-rtr160':[2016,2017,2018,2019,2020,2021,2022,2023,2024],
+    'mondial-drift-l':[2016,2017,2018,2019,2020,2021,2022,2023],
+    'honda-cbr125r':[2011,2012,2013,2014,2015,2016,2017],
+    'yamaha-delight125':[2018,2019,2020,2021,2022,2023,2024,2025],
+    'yamaha-mt25':[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+    'yamaha-r25':[2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+    'yamaha-mt07':[2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025],
+    'yamaha-mt09':[2021,2022,2023,2024,2025],
+    'honda-cb250r':[2018,2019,2020,2021,2022,2023,2024],
+    'honda-cbr250r':[2011,2012,2013,2014,2015,2016],
+    'honda-pcx125':[2021,2022,2023,2024,2025],
+    'honda-forza250':[2018,2019,2020,2021,2022,2023,2024,2025],
+    'ktm-duke250':[2017,2018,2019,2020,2021,2022,2023],
+    'ktm-duke390':[2017,2018,2019,2020,2021,2022,2023],
+    'bajaj-dominar400':[2019,2020,2021,2022,2023,2024,2025],
+    'kawasaki-ninja400':[2018,2019,2020,2021,2022,2023],
+    'kawasaki-z900':[2017,2018,2019,2020,2021,2022,2023,2024,2025],
+    'rks-arome125':[2021,2022,2023,2024,2025],
+    'yamaha-mt125':[2020,2021,2022,2023,2024,2025],
+    'yamaha-mt03':[2020,2021,2022,2023,2024,2025],
+    'yamaha-mt10':[2022,2023,2024,2025],
+    'yamaha-r125':[2023,2024,2025],
+    'yamaha-r3':[2019,2020,2021,2022,2023,2024],
+    'yamaha-r6':[2017,2018,2019,2020],
+    'yamaha-r7':[2022,2023,2024,2025],
+    'yamaha-r1':[2020,2021,2022,2023,2024],
+    'yamaha-xmax250':[2018,2019,2020,2021,2022],
+    'yamaha-tmax560':[2020,2021,2022,2023,2024],
+    'yamaha-tracer9':[2021,2022,2023,2024],
+    'yamaha-tenere700':[2019,2020,2021,2022,2023,2024],
+    'honda-cb125r':[2021,2022,2023,2024,2025],
+    'honda-cb650r':[2019,2020,2021,2022,2023],
+    'honda-cbr650r':[2019,2020,2021,2022,2023],
+    'honda-cbr600rr':[2024,2025],
+    'honda-cbr1000rr-r':[2020,2021,2022,2023],
+    'honda-adv350':[2022,2023,2024],
+    'honda-africa-twin':[2020,2021,2022,2023],
+    'honda-nc750x':[2021,2022,2023,2024],
+    'kawasaki-z125':[2019,2020,2021,2022,2023,2024],
+    'kawasaki-z400':[2019,2020,2021,2022,2023],
+    'kawasaki-z650':[2020,2021,2022,2023,2024],
+    'kawasaki-z1000':[2014,2015,2016,2017,2018,2019,2020],
+    'kawasaki-ninja250':[2013,2014,2015,2016,2017],
+    'kawasaki-ninja650':[2020,2021,2022,2023,2024],
+    'kawasaki-zx6r':[2024,2025],
+    'kawasaki-zx10r':[2021,2022,2023,2024],
+    'kawasaki-ninja-h2':[2019,2020,2021,2022,2023,2024],
+    'bmw-g310r':[2021,2022,2023,2024],
+    'bmw-g310gs':[2021,2022,2023,2024],
+    'bmw-f900r':[2020,2021,2022,2023,2024],
+    'bmw-s1000r':[2021,2022,2023,2024],
+    'bmw-s1000rr':[2023,2024],
+    'bmw-m1000rr':[2023,2024],
+    'bmw-r1300gs':[2024,2025],
+    'ducati-monster':[2021,2022,2023,2024],
+    'ducati-panigale-v2':[2020,2021,2022,2023,2024],
+    'ducati-panigale-v4':[2022,2023,2024],
+    'ducati-streetfighter-v4':[2020,2021,2022],
+    'ducati-diavel':[2023,2024,2025],
+    'ducati-multistrada':[2021,2022,2023,2024],
+    'ktm-duke125':[2017,2018,2019,2020,2021,2022,2023],
+    'ktm-duke200':[2020,2021,2022,2023,2024],
+    'ktm-duke790':[2018,2019,2020],
+    'ktm-duke890':[2021,2022,2023],
+    'ktm-duke990':[2024,2025],
+    'ktm-super-duke1290':[2020,2021,2022,2023],
+    'ktm-super-duke1390':[2024],
+    'ktm-rc125':[2017,2018,2019,2020,2021],
+    'ktm-rc390':[2022,2023,2024],
+    'suzuki-gsxr125':[2017,2018,2019,2020,2021],
+    'suzuki-gsxr600':[2011,2012,2013,2014,2015,2016,2017],
+    'suzuki-gsxr750':[2011,2012,2013,2014,2015,2016,2017],
+    'suzuki-gsxr1000':[2017,2018,2019,2020,2021,2022],
+    'suzuki-gsxs750':[2017,2018,2019,2020,2021],
+    'suzuki-hayabusa':[2021,2022,2023,2024],
+    'suzuki-vstrom650':[2017,2018,2019,2020,2021,2022,2023,2024],
+    'cfmoto-250nk':[2022,2023,2024,2025],
+    'cfmoto-250sr':[2022,2023,2024,2025],
+    'cfmoto-450nk':[2023,2024,2025],
+    'cfmoto-450sr':[2023,2024,2025],
+    'cfmoto-650nk':[2021,2022,2023],
+    'cfmoto-675srr':[2025],
+    'cfmoto-800nk':[2023,2024,2025],
+    'aprilia-rs125':[2021,2022,2023,2024],
+    'aprilia-rs660':[2021,2022,2023,2024],
+    'aprilia-tuono660':[2021,2022,2023,2024],
+    'triumph-trident660':[2021,2022,2023,2024],
+    'triumph-street-triple765':[2023,2024,2025],
+    'harley-iron883':[2016,2017,2018,2019,2020,2021,2022],
+    'harley-sportster-s':[2021,2022,2023,2024],
+    'rks-freccia150':[2022,2023,2024,2025],
+    'mondial-uag125':[2015,2016,2017,2018,2019,2020,2021,2022],
+    'kuba-bluebird125':[2022,2023,2024,2025],
+    'benelli-tnt125':[2018,2019,2020,2021,2022,2023,2024],
+    'royal-enfield-classic350':[2021,2022,2023,2024],
+    'royal-enfield-himalayan450':[2024,2025],
+    'vespa-primavera125':[2021,2022,2023,2024],
+  };
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,519);
+  for (const [id,years] of Object.entries(expected)) {
+    const model = catalog.find(entry=>entry.id===id);
+    for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {
+      const bike={name:model.name,year,faults:['ayna']};
+      const layout=damageLayout(bike);
+      if (!years.includes(year)) {
+        assert.equal(layout,undefined,`${id} ${year}`);
+        assert.deepEqual(damageLayers(bike),[]);
+        continue;
+      }
+      assert.equal(layout.base,displaySpriteSources(bike)[0].base);
+      const sameBaseYear = years.findLast(y=>displaySpriteSources({name:model.name,year:y})[0].base===layout.base);
+      assert.equal(layout,damageLayout({...bike,year:sameBaseYear}));
+      assert.deepEqual(damageLayers(bike),[{type:'mirror',severity:1}]);
+    }
+  }
+  assert.equal(damageLayout({name:'Benelli TRK 502X',year:2024}),undefined);
+  const bike={name:'Yamaha MT-25',year:2024,faults:['ayna']};
+  assert.doesNotThrow(()=>drawVisualDamage(null,{base:'2d-pilot/yamaha-mt25-2025.webp'},bike));
+  assert.doesNotThrow(()=>drawVisualDamage(null,{base:damageLayout(bike).base},{...bike,year:2019}));
+});
+
+test('visual layers reveal only disclosed or verified faults and incident severity', () => {
+  const bike={name:'Yamaha MT-09',year:2025,condition:65,faults:['ayna','manet','saseIslem'],
+    disclosure:{condition:88,hidden:['ayna','saseIslem']},
+    damageRecords:[{codes:['manet','saseIslem']}]};
+  assert.deepEqual(damageLayers(bike),[{type:'lever',severity:1}]);
+  const body={checked:true,codes:['ayna']};
+  const frame={checked:true,codes:['saseIslem']};
+  const inspected={...bike,inspections:[{result:[body,{...frame,checked:false}]}]};
+  assert.deepEqual(damageLayers(inspected),[{type:'mirror',severity:1},{type:'lever',severity:1}]);
+  assert.deepEqual(damageLayers({...bike,garageInspection:{package:'full',result:[body,frame]}}),
+    [{type:'mirror',severity:1},{type:'lever',severity:3}]);
+  assert.deepEqual(bike.disclosure.hidden,['ayna','saseIslem']);
+});

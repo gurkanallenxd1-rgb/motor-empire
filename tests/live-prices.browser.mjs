@@ -2617,3 +2617,216 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
   assert.deepEqual(result.next,result.primary);
   assert.equal(attempts,2);
 });
+
+test('v0.22 damage comparison renders all pilots, zoom and individual repairs on mobile',async t=>{
+  const pilots = ['yamaha-tenere700:2024','bmw-g310gs:2021','bmw-g310r:2021','ducati-multistrada:2024',
+    'royal-enfield-himalayan450:2024','kawasaki-z1000:2014','kawasaki-zx10r:2021','suzuki-gsxs750:2017',
+    'cfmoto-450nk:2024','cfmoto-650nk:2021'];
+  for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+    const {page} = await open(t,width,height,initial());
+    await page.goto('https://motor.test/damage-preview.html');
+    const cards = page.locator('#views canvas');
+    const modelBox = await page.locator('#model').boundingBox();
+    const paintBox = await page.locator('#paint').boundingBox();
+    assert.ok(modelBox.x+modelBox.width<=paintBox.x || modelBox.y+modelBox.height<=paintBox.y);
+    assert.ok(paintBox.x+paintBox.width<=width);
+    async function pixels() {
+      await page.waitForFunction(()=>[...document.querySelectorAll('#views canvas')].every(canvas=>!canvas.hidden));
+      return cards.evaluateAll(nodes=>nodes.map(node=>{
+        const image=node.toDataURL();
+        let hash=2166136261;
+        for (let i=0;i<image.length;i++) hash=Math.imul(hash^image.charCodeAt(i),16777619);
+        return hash>>>0;
+      }));
+    }
+    assert.equal(await page.locator('#model option').count(),519);
+    const reviewed = width===390 ? [...pilots,'yamaha-r6:2020','ducati-monster:2024','kuba-bluebird125:2025','benelli-tnt125:2024','kawasaki-z1000:2020','honda-cbr600rr:2025','honda-cb125f:2021','mondial-drift-l:2016','vespa-primavera125:2024','harley-iron883:2017','cfmoto-675srr:2025','ktm-super-duke1390:2024'] : [pilots[0],'yamaha-r6:2020','benelli-tnt125:2024'];
+    for (const pilot of reviewed) {
+      await page.locator('#model').selectOption(pilot);
+      const [clean,light,medium,heavy,repaired] = await pixels();
+      assert.equal(repaired,clean,pilot);
+      assert.equal(new Set([clean,light,medium,heavy]).size,4,pilot);
+      if (width===390) {
+        const layer = page.getByLabel('Kırık ayna',{exact:true});
+        await layer.uncheck();
+        assert.notEqual((await pixels())[3],heavy,pilot);
+        await layer.check();
+        await page.locator('#reset').tap();
+        await page.locator('#repair-part').selectOption('ayna');
+        await page.locator('#repair').tap();
+        const partial=(await pixels())[4];
+        assert.notEqual(partial,heavy,pilot);
+        assert.notEqual(partial,clean,pilot);
+        await page.locator('#repair-part').selectOption('all');
+        await page.locator('#repair').tap();
+        await page.locator('#repair[disabled]').waitFor();
+        const [reference,,,,fullyRepaired]=await pixels();
+        assert.equal(fullyRepaired,reference,pilot);
+        if (await page.locator('#paint option').count()>1) {
+          await page.locator('#paint').selectOption({index:1});
+          assert.notEqual((await pixels())[0],clean,pilot);
+        }
+      }
+    }
+    await page.locator('#reset').tap();
+    await page.locator('#reset[disabled]').waitFor();
+    const [clean,,,heavy,unrepaired] = await pixels();
+    assert.notEqual(unrepaired,clean);
+    const activeLayers = (await cards.nth(3).getAttribute('aria-label')).split(' · ').slice(2);
+    const restoredLayers = (await cards.nth(4).getAttribute('aria-label')).split(' · ').slice(2);
+    assert.deepEqual(restoredLayers,activeLayers);
+    await page.locator('#repair-part').selectOption('ayna');
+    await page.locator('#repair').tap();
+    const partiallyRepaired = (await pixels())[4];
+    assert.notEqual(partiallyRepaired,heavy);
+    assert.notEqual(partiallyRepaired,clean);
+    await page.locator('#repair-part').selectOption('all');
+    await page.locator('#repair').tap();
+    await page.locator('#repair[disabled]').waitFor();
+    const [reference,,,,fullyRepaired]=await pixels();
+    assert.equal(fullyRepaired,reference,`all layers repaired at ${width} px`);
+    await page.locator('#zoom').focus();
+    await page.keyboard.press('End');
+    await page.waitForFunction(()=>document.querySelector('.damage-lab-frame').scrollWidth>
+      document.querySelector('.damage-lab-frame').clientWidth);
+    assert.equal(await page.locator('#zoom-value').textContent(),'%250');
+  }
+});
+
+test('v0.22 damage garage hides undisclosed faults until inspection and restores the clean image after repair',async t=>{
+  const seed = garageFixture(0,1);
+  const bike = seed.branches[0].garage[0];
+  Object.assign(bike,{name:'Kawasaki Z1000',year:2020,stage:'unchecked',condition:75,
+    faults:['depo','ayna','manet'],damageHistory:['depo','ayna','manet'],
+    disclosure:{condition:95,hidden:['depo','ayna','manet']}});
+  const ui = await open(t,390,844,seed);
+  await ui.tap('.bottom-nav [data-page=garage]');
+  const inspectionCanvas=ui.page.locator('.inspection-media canvas').first();
+  const detail=ui.page.locator('#detail-image');
+  const close=ui.page.getByRole('button',{name:'Yakın planı kapat'});
+  const openDetail=ui.page.getByRole('button',{name:'Motosiklet detayı',exact:true});
+  const image=async locator=>{
+    await locator.waitFor();
+    return locator.evaluate(canvas=>canvas.toDataURL());
+  };
+  const beforeInspection=await image(inspectionCanvas);
+  await openDetail.tap();
+  assert.equal(await image(detail),beforeInspection);
+  assert.equal(await detail.getAttribute('aria-label'),bike.name);
+  assert.equal(await ui.page.locator('#detail-reference').isVisible(),false);
+  await close.tap();
+  await ui.page.locator('[data-action=inspect]').first().tap();
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].stage==='inspected');
+  const afterInspection=await image(inspectionCanvas);
+  assert.notEqual(afterInspection,beforeInspection);
+  await openDetail.tap();
+  async function comparison() {
+    await ui.page.locator('#detail-image').waitFor();
+    await ui.page.locator('#detail-reference-image').waitFor();
+    return ui.page.locator('#detail-reference-image, #detail-image')
+      .evaluateAll(nodes=>nodes.map(node=>node.toDataURL()));
+  }
+  const [clean,damaged] = await comparison();
+  assert.equal(clean,beforeInspection);
+  assert.equal(damaged,afterInspection);
+  await ui.page.getByRole('button',{name:'Yakın planı kapat'}).tap();
+  await ui.page.locator('[data-action=repair]').first().tap();
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].stage==='repairing');
+  await ui.jump(3*DAY_MS);
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].stage==='ready');
+  await ui.page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();
+  const [previous,repaired] = await comparison();
+  assert.equal(repaired,clean);
+  assert.equal(previous,damaged);
+});
+
+test('v0.22 damage effects stay on their components and change with severity on dark and light factory paint',async t=>{
+  const {page} = await open(t,390,844,initial());
+  const results = await page.evaluate(async()=>{
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
+    const {damageLayouts,groupFivePilotKeys,groupSixPilotKeys,groupSevenPilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g7');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g7');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g7');
+    const canvas = document.createElement('canvas');
+    canvas.width=640;
+    canvas.height=480;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const checks=[];
+    function brightness({hex}) {
+      const rgb=Number.parseInt(hex.slice(1),16);
+      return (rgb>>16)*.21+((rgb>>8)&255)*.72+(rgb&255)*.07;
+    }
+    for (const [key,{base,character,...parts}] of Object.entries(damageLayouts)) {
+      const [id,year]=key.split(':');
+      const model=catalog.find(item=>item.id===id);
+      const palette=paintOptions(model,Number(year)).toSorted((a,b)=>brightness(a)-brightness(b));
+      const paints=(groupFivePilotKeys.includes(key) || groupSixPilotKeys.includes(key) || groupSevenPilotKeys.includes(key)) ? [...new Set([palette[0],palette.at(-1)])] : [palette[0]];
+      for (const paint of paints) {
+        const bike={name:model.name,year:Number(year),color:paint.hex,colorName:paint.name,paintAccent:paint.accent};
+        const sprite=await loadSprite(bike);
+        ctx.clearRect(0,0,640,480);
+        ctx.drawImage(sprite.image,0,0);
+        const original=ctx.getImageData(0,0,640,480);
+        for (const [type,region] of Object.entries(parts)) {
+          const boundary=new Path2D(region[5]);
+          const counts=[];
+          let leaks=0;
+          let removed=0;
+          for (const severity of [1,2,3]) {
+            ctx.putImageData(original,0,0);
+            drawVisualDamage(ctx,sprite.source,bike,[{type,severity}]);
+            const {data}=ctx.getImageData(0,0,640,480);
+            let changed=0;
+            for (let i=0;i<data.length;i+=4) {
+              if (data[i]===original.data[i] && data[i+1]===original.data[i+1] &&
+                  data[i+2]===original.data[i+2] && data[i+3]===original.data[i+3]) continue;
+              const x=(i/4)%640;
+              const y=Math.floor(i/4/640);
+              // Include the one-pixel antialiasing fringe of the clipped path.
+              const nearBoundary=[-.5,.5,1.5].some(dx=>[-.5,.5,1.5].some(dy=>ctx.isPointInPath(boundary,x+dx,y+dy)));
+              if (!nearBoundary || data[i+3]>original.data[i+3]) leaks++;
+              if (severity===3 && original.data[i+3]>240 && data[i+3]<20) removed++;
+              if (Math.abs(data[i]-original.data[i])+Math.abs(data[i+1]-original.data[i+1])+
+                  Math.abs(data[i+2]-original.data[i+2])>65) changed++;
+            }
+            counts.push(changed);
+          }
+          checks.push({key,type,counts,leaks,removed,paint:paint.name});
+        }
+      }
+    }
+    return checks;
+  });
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,1186);
+  for (const {key,type,counts,leaks,removed,paint} of results) {
+    const label=key+'/'+type+'/'+paint;
+    assert.equal(leaks,0,label);
+    assert.ok(counts.every(count=>count>=5),label+' '+counts);
+    assert.ok(counts[2]>counts[0],label+' '+counts);
+    if (type==='mirror') assert.ok(removed>30,label);
+  }
+});
+
+
+test('v0.22 damage listing reveals a hidden visual fault only after the checked report is ready',async t=>{
+  const seed=initial();
+  const listing={...fixture,name:'Yamaha R3',year:2024,faults:['ayna'],damageHistory:['ayna'],
+    disclosure:{condition:95,hidden:['ayna']}};
+  seed.listings=[listing];
+  const ui=await open(t,390,844,seed);
+  await ui.market();
+  await ui.row();
+  const image=ui.page.locator('#listing-image');
+  async function pixels() {
+    await image.waitFor();
+    return image.evaluate(canvas=>canvas.toDataURL());
+  }
+  const undisclosed=await pixels();
+  assert.equal(await image.getAttribute('aria-label'),listing.name);
+  await ui.tap('[data-action=pre-inspect][data-index=basic]');
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).listings[0].inspections?.length);
+  assert.equal(await pixels(),undisclosed);
+  await ui.jump(2*HOUR_MS);
+  await ui.page.waitForFunction(()=>document.querySelector('#listing-image').getAttribute('aria-label').includes('Kırık ayna'));
+  assert.notEqual(await pixels(),undisclosed);
+});

@@ -1,4 +1,5 @@
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.21.1-tr-25';
+import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g7';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
@@ -150,7 +151,7 @@ export function createGarageRenderer(scene,openBike) {
       };
       watchSprite(bike,sprite=>{
         failed = !sprite || sprite.retry;
-        if (sprite) sprites.set(key,sceneSprite(sprite.image));
+        if (sprite) sprites.set(key,sceneSprite(sprite,bike));
         invalidate();
         release();
       },()=>spriteLoads.get(key)===token).finally(()=>{
@@ -163,15 +164,21 @@ export function createGarageRenderer(scene,openBike) {
     }
   }
 
-  function sceneSprite(image) {
+  function sceneSprite({image,source},bike) {
     const w = image.naturalWidth ?? image.width;
     const h = image.naturalHeight ?? image.height;
     const limit = layout?.bays.length<=5 ? 640 : 480;
-    if (w<=limit) return image;
+    const damage = damageLayers(bike);
+    if (w<=limit && !damage.length) return image;
     const imageCanvas = document.createElement('canvas');
-    imageCanvas.width = limit;
-    imageCanvas.height = Math.round(h*limit/w);
-    imageCanvas.getContext('2d').drawImage(image,0,0,imageCanvas.width,imageCanvas.height);
+    imageCanvas.width = Math.min(w,limit);
+    imageCanvas.height = Math.round(h*imageCanvas.width/w);
+    const context = imageCanvas.getContext('2d');
+    context.drawImage(image,0,0,imageCanvas.width,imageCanvas.height);
+    if (damage.length && w===640 && h===480) {
+      context.scale(imageCanvas.width/w,imageCanvas.height/h);
+      drawVisualDamage(context,source,bike,damage);
+    }
     return imageCanvas;
   }
 
@@ -319,7 +326,11 @@ export function createGarageRenderer(scene,openBike) {
       motion = undefined;
       updateControls();
     }
-    parking = garage.map(entry=>({...entry,key:spriteKey(entry.bike)}));
+    parking = garage.map(entry=>{
+      const key = spriteKey(entry.bike);
+      const damage = damageLayers(entry.bike);
+      return {...entry,key:damage.length ? JSON.stringify([key,damage]) : key};
+    });
     zones = new Map(parking.filter(({bay,zone})=>bay.zone!==zone).map(({bay,zone})=>[bay.index,zone]));
     const nextZoneKey = JSON.stringify([...zones]);
     if (floorChanged || nextZoneKey!==zoneKey) {

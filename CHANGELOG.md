@@ -1,5 +1,46 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
+
+- Kalan 21 motosiklet (33 gövde) ve önceki 80 motosikletin eksik 224 model yılı (28 yeni gövde + 2 SHA-256 doğrulamalı ortak gövde) eklenerek görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni ve 1.186 parça bölgesi doğrulandı, karşılaştırma ekranı Grup 7’ye güncellendi. [Grup 7](docs/v022-hasar-grup-7.md)
+
+## v0.22 · Aşama 3 Grup 6
+
+- Üç 10’ar motosikletlik bölümde 30 yeni kasa ve 131 ortak model yılıyla görsel hasar desteği 80 motosiklet ve 295/519 model yılına (%56,84) çıktı. 679 toplam parça bölgesi doğrulandı, karşılaştırma ekranı başlığı ve listesi Grup 6’ya güncellendi. [Grup 6](docs/v022-hasar-grup-6.md)
+
+## v0.22 · Aşama 3 Grup 5
+
+- On yeni kasa ve doğrulanmış ortak yıllarla görsel hasar desteği 50 motosiklet ve 164 model yılına çıktı. On yeni gövde için parça sınırları ve 434 toplam parça bölgesi doğrulandı. [Grup 5](docs/v022-hasar-grup-5.md)
+
+## v0.22 · Aşama 3 Grup 4
+
+- On yeni kasa ve ortak yıllarla görsel hasar desteği 40 motosiklet ve 127 model yılına çıktı. Supersport yan ve alt grenajlarında hasar sınırları ayrı tanımlandı. [Grup 4](docs/v022-hasar-grup-4.md)
+
+## v0.22 · Aşama 3 Grup 3
+
+- On yeni kasa ve doğrulanmış ortak yıllarla görsel hasar 30 motosiklet ve 95 model yılını kapsar. Beş KTM çiziminde parça sınırları ayrı tanımlandı. [Grup 3](docs/v022-hasar-grup-3.md)
+
+## v0.22 · Aşama 3 Grup 2
+
+- On yeni kasa ve ortak model yıllarıyla 20 motosiklette 55 katalog yılına görsel hasar desteği sağlandı. Gizli hasar katmanları mevcut ekspertiz bulguları doğrulanınca görünür. [Grup 2](docs/v022-hasar-grup-2.md)
+
+## v0.22 · Aşama 3 Grup 1
+
+- Hasar sistemi beş farklı kasaya genişletildi. Doğrulanmış aynı kasa yıllarıyla kapsam 25 model yılına çıktı. Ayna çatlağı yansıması azaltıldı ve ağır hasarın görünümü belirginleştirildi. [Grup 1](docs/v022-hasar-grup-1.md)
+
+## v0.22 · Aşama 2.1
+
+- Beş pilotta hasar katmanları parça sınırlarına göre yeniden çizildi. Depo ışık yansıması, düzensiz boya kaybı, kırılmış grenaj ve ayna kenarları ile sinyal ve manet kırıkları güncellendi. Özel mobil karşılaştırmada seçim kutuları ayrıldı.
+
+## v0.22 · Aşama 2
+
+- Beş pilot için 2D parça konumları, boya aşınması, ezik, cam kırıkları ve hafif, orta, ağır katmanlar eklendi.
+- Özel iPhone paketindeki karşılaştırma, fabrika rengi seçimi, katman düğmeleri, kaydırılabilir yakınlaştırma ve parça tamiri denemesi sunar.
+
+## v0.22 · Görsel hasar prototipi
+
+- KTM 1390 Super Duke R 2024 için depo çizikleri, depo eziği ve kırık ayna aktif arızalardan çiziliyor. Garaj ayrıntısında sağlam referans ve tamir öncesi/sonrası görselleri karşılaştırılabiliyor.
+
 ## v0.21.1 · Final yayın adayı
 
 - 27 grafik grubu onaylandı. 519 model yılı 2D çizim kullanıyor ve 1.068 fabrika rengi var. 18 temsili model yılı karşılaştırmada işaretli.

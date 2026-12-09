@@ -1,5 +1,33 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.22 · Aşama 3 Grup 5
+
+Görsel hasar kapsamı 164 model yılına ulaştı. Grup 5 fiziksel iPhone görsel onayı bekleniyor. [Grup 5](docs/v022-hasar-grup-5.md)
+
+## v0.22 · Aşama 3 Grup 4
+
+Görsel hasar kapsamı 127 model yılına ulaştı. Grup 4 fiziksel iPhone’da görsel olarak onaylandı. [Grup 4](docs/v022-hasar-grup-4.md)
+
+## v0.22 · Aşama 3 Grup 3
+
+Görsel hasar kapsamı 95 model yılına ulaştı. Grup 3 fiziksel iPhone’da görsel olarak onaylandı. [Grup 3](docs/v022-hasar-grup-3.md)
+
+## v0.22 · Aşama 3 Grup 2
+
+Görsel hasar kapsamı 55 model yılına ulaştı. Grup 2 fiziksel iPhone’da görsel olarak onaylandı. [Grup 2](docs/v022-hasar-grup-2.md)
+
+## v0.22 · Aşama 3 Grup 1
+
+Hasar kapsamı 25 model yılına ulaştı. Grup 1 fiziksel iPhone’da görsel olarak onaylandı. [Grup 1](docs/v022-hasar-grup-1.md)
+
+## v0.22 · Aşama 2.1
+
+Beş pilotta hasar gerçekçiliği ve mobil karşılaştırma fiziksel iPhone’da görsel olarak onaylandı.
+
+## v0.22 · Görsel hasar prototipi
+
+KTM 1390 ilk prototipinin hasar ve tamir karşılaştırması fiziksel iPhone’da doğrulandı. Aşama 2, beş pilotun görsel onayını bekliyor.
+
 ## Tamamlanan sürümler
 
 | Sürümler | Kapsam |

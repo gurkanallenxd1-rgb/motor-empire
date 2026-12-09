@@ -1,5 +1,49 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
+
+Grup 6 fiziksel iPhone’da görsel olarak onaylandı. Grup 7 ile kalan **21 motosiklet** ve önceki 80 motosikletteki **224 eksik model yılı** (61 yeni kasa düzeni + 2 SHA-256 doğrulamalı birebir kasa) kapsama alındı. Görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni, 1.186 parça bölgesi, 1.068 fabrika rengi ve `_private/damage-preview.html` Grup 7 güncellemesi doğrulandı. Grup 7 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-7.md)
+
+## v0.22 · Aşama 3 Grup 6
+
+Grup 5 fiziksel iPhone’da görsel olarak onaylandı. Grup 6 ile üç 10’arlı bölümde 30 yeni motosiklet eklendi ve görsel hasar desteği **80 motosiklet ve 295 model yılına** çıktı. 224 model yılı açık, kapsam **%56,84**. 679 parça bölgesi, 1.068 fabrika rengi ve `_private/damage-preview.html` Grup 6 güncellemesi doğrulandı. Grup 6 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-6.md)
+
+## v0.22 · Aşama 3 Grup 5
+
+Grup 4 fiziksel iPhone’da görsel olarak onaylandı. Grup 5 ile 50 motosiklet ve 164 model yılı desteklenir. 355 model yılı açık, kapsam %31,60. Grup 5 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve doğrulama](docs/v022-hasar-grup-5.md)
+
+## v0.22 · Aşama 3 Grup 4
+
+Grup 3 fiziksel iPhone’da görsel olarak onaylandı. Grup 4 ile 40 motosiklet ve 127 model yılı desteklenir. 392 model yılı açık, kapsam %24,47. Grup 4 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve doğrulama](docs/v022-hasar-grup-4.md)
+
+## v0.22 · Aşama 3 Grup 3
+
+Grup 2 fiziksel iPhone’da görsel olarak onaylandı. Grup 3 ile 30 motosiklet ve 95 model yılı desteklenir. 424 model yılı açık, kapsam %18,30. Grup 3 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve doğrulama](docs/v022-hasar-grup-3.md)
+
+## v0.22 · Aşama 3 Grup 2
+
+Grup 1 fiziksel iPhone’da görsel olarak onaylandı. Grup 2 ile 20 motosiklet ve 55 model yılı desteklenir. 464 model yılı açık, kapsam %10,60. Grup 2 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar, kasa eşleştirmeleri ve doğrulama](docs/v022-hasar-grup-2.md)
+
+## v0.22 · Aşama 3 Grup 1
+
+Aşama 2.1 görsel kalite onayı fiziksel iPhone’da verildi. Grup 1 ile görsel hasar 10 motosiklette 25 model yılına ulaştı. CBR650R için katalogdaki 2023, TRK 502X için adventure sınıfındaki Suzuki V-Strom 650 2024 kullanıldı. Grup 1 fiziksel iPhone’da görsel olarak onaylandı. [Pilotlar ve kasa kaynakları](docs/v022-hasar-grup-1.md)
+
+## v0.22 · Aşama 2.1
+
+Aşama 2 altyapısı beş pilotta fiziksel iPhone’da doğrulandı. Aşama 2.1 aynı beş çizimi kullanır. Efektler kaynak çizimdeki parça sınırlarına kırpılır. Kasa bazında sürtünme yönü ve kıvrım değişir. Ağır ayna katmanı kırık gövdeyi, ağır grenaj katmanı kırık kenarı ve açığa çıkan yüzeyi gösterir. Dar mobil ekranda motosiklet seçimi ayrı satıra yerleşir. 33 odaklı Node testi, üç Chromium ve üç WebKit denetimi geçti. 43 parça bölgesinde koyu fabrika renkleri, hasar şiddeti ve sınır kırpması ölçüldü. Aşama 2.1 görsel kaliteyi kullanıcı fiziksel iPhone’da onayladı.
+
+## v0.22 · Aşama 2
+
+Pilotlar KTM 1390 Super Duke R 2024, Yamaha R25 2024, Yamaha MT-07 2025, Honda PCX 125 2025 ve BMW R 1300 GS 2024. R 1250 GS katalogda bulunmadığı için adventure denetiminde mevcut R 1300 GS kullanıldı. PCX’in deposu gövdenin altında kaldığı için depo katmanları bu kasada görünmez.
+
+Aktif `grenaj`, `depo`, `ayna`, `sinyal` ve `manet` arızaları 2D garaj katmanlarını belirler. Görsel şiddet mevcut parça sınıfını ve aynı arızaya ait olay kodlarını okur. Far ve egzoz efektleri bağımsız arıza kodları bulunmadığı için özel karşılaştırmada denenir. Parça tamiri denemesi geçici önizleme durumunu kullanır. Tam oyunun servis akışı ve kayıt biçimi korunur.
+
+519 model yılı ve 1.068 fabrika rengi korundu. 33 odaklı Node testi ve Chromium ile WebKit’te ikişer tarayıcı testi geçti. Karşılaştırma 320×568, 390×844 ve 844×390 boyutlarında doğrulandı. Aşama 2 fiziksel iPhone görsel onayı bekleniyor. [Özel iPhone karşılaştırması](https://motor-empire-v0211-iphone.affablerosemary16.chatgpt.site/damage-preview.html)
+
+## v0.22 · Görsel hasar prototipi
+
+KTM 1390 Super Duke R 2024 çiziminde `grenaj` depo çiziklerini, `depo` eziği ve `ayna` kırık aynayı gösterir. Katmanlar aktif arızalardan gelir. Tamir karşılaştırması son onarım raporunu kullanır. 519 model yılı eşleştirmesi korunur. Özel pakette `damage-preview.html` tek dokunuşla tamir ve sıfırlama sağlar. 23 odaklı Node testi ve 320×568, 390×844, 844×390 Chromium dokunma denetimi geçti. WebKit çalıştırmak için ortamda sistem kitaplıkları eksik. Kullanıcı fiziksel iPhone’da hasar ve tamir karşılaştırmasını doğruladı.
+
 ## v0.21.1 · Final yayın adayı
 
 Kullanıcı 27 grafik grubunu onayladı. Final adayının taslak PR’ı incelemeye açık. Özel iPhone sitesi 33. sürümde. [Final denetimi](docs/v0211-final-yayin-denetimi.md) · [PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)

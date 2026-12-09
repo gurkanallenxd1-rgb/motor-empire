@@ -15,9 +15,9 @@ test('public package ships autosave and excludes private code and URLs',async t=
 
   const index = await readFile(join(live,'index.html'),'utf8');
   const app = await readFile(join(live,'app.mjs'),'utf8');
-  assert.doesNotMatch(index+app,/save-(?:export|import|settings)|visual-audit|URLSearchParams/);
+  assert.doesNotMatch(index+app,/save-(?:export|import|settings)|visual-audit|damage-preview|URLSearchParams/);
   assert.match(app,/saveLock\(navigator,window\.indexedDB\)/);
-  for (const route of ['visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css',
+  for (const route of ['damage-preview.html','damage-preview.mjs','damage-preview.css','visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css',
     'graphics-inventory.csv','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','group22.mjs','group23.mjs','group24.mjs','group25.mjs','group26.mjs','group27.mjs','_private','assets/2d-preview']) {
     await assert.rejects(stat(join(live,route)),{code:'ENOENT'});
     assert.ok(await stat(join(internal,route)));
@@ -25,6 +25,7 @@ test('public package ships autosave and excludes private code and URLs',async t=
   const privateIndex = await readFile(join(internal,'index.html'),'utf8');
   assert.match(privateIndex,/_private\/save-tools\.mjs/);
   assert.match(privateIndex,/id="save-import-confirm"/);
+  assert.match(privateIndex,/href="\.\/damage-preview\.html"/);
   for (const name of ['ktm-duke125-2017','ktm-duke250-2017','ktm-duke250-2022',
     'ktm-duke790-2018','ktm-duke890-2021','ktm-duke990-2024']) {
     for (const file of [name+'.webp',name+'-mask.webp']) {
