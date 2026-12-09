@@ -229,7 +229,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
       const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
       const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
       const bikeW = bay.bikeWidth ?? layout.bikeWidth;
-      const liftY = (!layout.original && !layout.bakedPads && !layout.legacy && bay.zone==='service') ? -4 : 0;
+      const liftY = (!layout.original && !layout.bakedPads && !layout.legacy && bay.zone==='service') ? -3 : 0;
       drawBike(context,sprites.get(key),bay.x-dx,bay.y+liftY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle);
     }
     if (drawOverlay) drawOverlay(context,layout);
@@ -378,9 +378,9 @@ function drawBike(ctx,image,x,y,width,stage,opacity,original,angle) {
     ctx.fillRect(-1,-1,2,2);
     ctx.restore();
   }
-  shadow(width*.065,width*.037,width*.51,width*.137,.58);
-  shadow(-width*.27,width*.02,width*.16,width*.070,.84);
-  shadow(width*.28,width*.035,width*.16,width*.066,.87);
+  shadow(width*.05,width*.032,width*.48,width*.125,.64);
+  shadow(-width*.26,width*.02,width*.15,width*.065,.88);
+  shadow(width*.27,width*.03,width*.15,width*.062,.90);
   ctx.restore();
   if (image) {
     const h = Math.min(width*.85,width*(image.naturalHeight ?? image.height)/(image.naturalWidth ?? image.width));

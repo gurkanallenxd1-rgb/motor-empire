@@ -242,11 +242,12 @@ function drawProp(ctx,atlas,cell,x,y,width,rise=1) {
 
 const PAD_THEMES = {
   brick:{liftTop:'#2e3236',liftSide:'#b85624',liftEdge:'#e17634',liftTread:'#202326',padFill:'rgba(26,29,32,0.72)',padEdge:'rgba(210,175,95,0.62)',label:'#ebcc8c'},
+  concrete:{liftTop:'#2e3236',liftSide:'#b85624',liftEdge:'#e17634',liftTread:'#202326',padFill:'rgba(28,31,34,0.76)',padEdge:'rgba(205,195,175,0.58)',label:'#e3d9c6'},
   epoxy:{liftTop:'#2c3642',liftSide:'#38739c',liftEdge:'#60aad7',liftTread:'#1e2630',padFill:'rgba(24,32,40,0.74)',padEdge:'rgba(130,178,205,0.66)',label:'#c3e0f0'},
   corporate:{liftTop:'#2a2e34',liftSide:'#af482c',liftEdge:'#da663e',liftTread:'#1c1f24',padFill:'rgba(22,25,29,0.72)',padEdge:'rgba(205,186,148,0.62)',label:'#e1d4bc'},
 };
 
-function isoPadPoints(cx,cy,w,h,angle=-0.46) {
+function isoPadPoints(cx,cy,w,h,angle=-0.36) {
   const ux = Math.cos(angle), uy = Math.sin(angle);
   const vx = Math.cos(-angle), vy = Math.sin(-angle);
   const hw = w/2, hh = h/2;
@@ -258,9 +259,9 @@ function paintCustomBay(ctx,plan,bay,zone) {
   const theme = PAD_THEMES[plan.padTheme] ?? PAD_THEMES.brick;
   const w = bay.padW ?? 136;
   const h = bay.padH ?? 54;
-  const angle = bay.padAngle ?? -0.46;
+  const angle = bay.padAngle ?? -0.36;
   const cx = bay.x;
-  const cy = bay.y + 4;
+  const cy = bay.y + 2;
   if (zone==='service') {
     polygon(ctx,isoPadPoints(cx+2,cy+11,w*1.08,h*1.18,angle),'rgba(6,8,10,0.58)');
     polygon(ctx,isoPadPoints(cx,cy+7,w*0.82,h*0.82,angle),'#181b1e','#0f1114',1.2);
@@ -284,7 +285,7 @@ function paintCustomBay(ctx,plan,bay,zone) {
 }
 
 export function paintBay(ctx,plan,bay,zone=bay.zone) {
-  if (plan.original || (plan.artwork && !plan.legacy && plan.bakedPads)) return;
+  if (plan.original || (plan.artwork && !plan.legacy && plan.bakedPads && !bay.drawPad)) return;
   if (plan.artwork && !plan.legacy) {
     paintCustomBay(ctx,plan,bay,zone);
     return;
@@ -312,7 +313,7 @@ export function paintWorkshop(ctx,plan,atlas) {
   ctx.fillRect(0,0,plan.width,plan.height);
   if ((plan.original || (plan.artwork && !plan.legacy)) && atlas) {
     ctx.drawImage(atlas,0,0,plan.width,plan.height);
-    if (!plan.original && !plan.bakedPads) {
+    if (!plan.original) {
       for (const bay of plan.bays) paintBay(ctx,plan,bay);
     }
     return;

@@ -634,7 +634,13 @@ function tickFps(now) {
 requestAnimationFrame(tickFps);
 
 for (const el of [capacitySelect, occupancySelect, conditionSelect, fleetModeSelect, singleModelSelect, compareSelect]) {
-  el.addEventListener('change', updateScenario);
+  el.addEventListener('change', () => {
+    if (el === capacitySelect && compareSelect.value.endsWith('-legacy')) {
+      const candidate = `${capacitySelect.value}-legacy`;
+      if ([...compareSelect.options].some(o => o.value === candidate)) compareSelect.value = candidate;
+    }
+    updateScenario();
+  });
 }
 rerollButton.addEventListener('click', () => {
   seedOffset++;
