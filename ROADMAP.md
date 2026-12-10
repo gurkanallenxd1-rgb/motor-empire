@@ -139,3 +139,9 @@ Lisanslı 3D motosikletler ve 3D garaj genişletmeleri süresiz ertelendi. Mevcu
 2. Sunucu oyun saatini, pazar üretimini, teklif turlarını ve alım satım işlemlerini doğrular. Kasa, stok, şube ve defter değişiklikleri tek işlemde kaydedilir. Tekrarlanan veya eşzamanlı istekler aynı işlemi ikinci kez uygulamaz.
 3. Oturum doğrulaması ve kayıt sahipliği sunucuda denetlenir. Sürümlü kayıtlar, yedek, geri yükleme ve denetim izi ile korunur. Mevcut v9 kayıtları için kontrollü taşıma ve kullanıcıya kurtarma yolu sağlanır.
 4. Açık oyun paketi oyuncu arayüzünü içerir. Teşhis ve kayıt araçları kimlik doğrulamalı özel test ortamında kalır. Yayın öncesi testler gizli ekonomi alanlarının ağ yanıtlarında ve tarayıcı depolamasında bulunmadığını doğrular.
+
+## v0.23 Açık Teknik Borçlar
+
+1. **Uzun vadeli kayıt büyümesi (5.000+ gün / çok şubeli tam otomasyon):** `sales`, `ledger` ve `trade` geçmişleri sınırsız büyüdüğünden 1.000. günde ham kayıt 33,5 MB (gzip 5,72 MB) boyutuna ulaşmakta ve `synchronize()` tam klonlama maliyeti nedeniyle 5.000 günlük simülasyon zaman aşımına uğramaktadır. Eski kayıtların özetlenerek arşivlenmesi veya yapısal paylaşım (copy-on-write) kayıt mimarisi gereklidir.
+2. **WebKit ilk yükleme ve sprite çözümleme gecikmesi:** 40 farklı motosikletin ilk açılışındaki toplu WebP çözme ve `getImageData` boyama işlemi WebKit’te geçici ilk kare takılmasına (~944 ms / ~1,1 FPS anlık düşüş) yol açmaktadır; önbellekler yerleştikten sonra kamera hareketi 60 FPS’e oturmaktadır.
+3. **Mobil görsel önbellek bellek maliyeti:** Aşama 5’te büyütülen sınırlı LRU önbellekleri (`bgCache: 4`, `sprite-display: 48`, `sprite.mjs: 36/48`) şube geçişlerini hızlandırmış ancak teorik ~160–220 MB canvas/GPU backing tavanı oluşturmuştur. Düşük RAM’li mobil cihazlarda bellek baskısını azaltacak dinamik önbellek daraltma stratejisi izlenmelidir.
