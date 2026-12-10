@@ -398,10 +398,10 @@ const PLATFORM_SPECS = {
   'platforms/pad-6.webp':{ax:0.50,ay:0.47,widthMul:1.22,shadowMul:1.06,shadowY:6},
   'platforms/lift-10.webp':{ax:0.50,ay:0.40,widthMul:1.48,shadowMul:1.18,shadowY:18},
   'platforms/pad-10.webp':{ax:0.50,ay:0.46,widthMul:1.22,shadowMul:1.06,shadowY:7},
-  'platforms/lift-20.webp':{ax:0.50,ay:0.38,widthMul:1.48,shadowMul:1.18,shadowY:20},
-  'platforms/pad-20.webp':{ax:0.50,ay:0.48,widthMul:1.24,shadowMul:1.06,shadowY:7},
-  'platforms/lift-40.webp':{ax:0.50,ay:0.39,widthMul:1.48,shadowMul:1.18,shadowY:18},
-  'platforms/pad-40.webp':{ax:0.50,ay:0.49,widthMul:1.24,shadowMul:1.06,shadowY:6},
+  'platforms/lift-20.webp':{ax:0.50,ay:0.39,widthMul:1.48,shadowMul:1.18,shadowY:20},
+  'platforms/pad-20.webp':{ax:0.50,ay:0.50,widthMul:1.24,shadowMul:1.06,shadowY:7},
+  'platforms/lift-40.webp':{ax:0.50,ay:0.40,widthMul:1.48,shadowMul:1.18,shadowY:18},
+  'platforms/pad-40.webp':{ax:0.50,ay:0.50,widthMul:1.24,shadowMul:1.06,shadowY:6},
 };
 
 function paintPlatformShadow(ctx,bay,zone,spec,theme) {
