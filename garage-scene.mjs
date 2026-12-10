@@ -268,6 +268,16 @@ const PAD_THEMES = {
     ramp:'#383c44',rampEdge:'#767c86',frame:'#1f2228',piston:'#bcc4ce',bayLine:'rgba(215,180,120,0.28)',
     padFill:'#1f2227',padTop:'#2c3037',padSide:'#15171b',padEdge:'rgba(212,188,140,0.72)',padTrim:'rgba(235,214,172,0.20)',label:'#e6d8be',
   },
+  stone:{
+    liftTop:'#363a40',liftTopHi:'#4a4f56',liftSide:'#8e6a3c',liftRail:'#c49a5b',liftTread:'#222529',
+    ramp:'#3b4046',rampEdge:'#7f858d',frame:'#23262b',piston:'#c0c7d0',bayLine:'rgba(212,184,132,0.30)',
+    padFill:'#d8d0c4',padTop:'#ebe5dc',padSide:'#6e523a',padEdge:'rgba(182,146,98,0.75)',padTrim:'rgba(255,250,242,0.40)',label:'#ead6b3',
+  },
+  center:{
+    liftTop:'#2f3842',liftTopHi:'#414e5c',liftSide:'#245a85',liftRail:'#3d86bf',liftTread:'#1d232a',
+    ramp:'#3c444d',rampEdge:'#8ea0b2',frame:'#1c2228',piston:'#c6d2de',bayLine:'rgba(96,170,224,0.30)',
+    padFill:'#21252b',padTop:'#313740',padSide:'#14171b',padEdge:'rgba(176,192,208,0.72)',padTrim:'rgba(220,234,248,0.24)',label:'#cfe2f4',
+  },
 };
 
 function isoPt(cx,cy,du,dv,angle=-0.26) {
@@ -388,6 +398,10 @@ const PLATFORM_SPECS = {
   'platforms/pad-6.webp':{ax:0.50,ay:0.47,widthMul:1.22,shadowMul:1.06,shadowY:6},
   'platforms/lift-10.webp':{ax:0.50,ay:0.40,widthMul:1.48,shadowMul:1.18,shadowY:18},
   'platforms/pad-10.webp':{ax:0.50,ay:0.46,widthMul:1.22,shadowMul:1.06,shadowY:7},
+  'platforms/lift-20.webp':{ax:0.50,ay:0.38,widthMul:1.48,shadowMul:1.18,shadowY:20},
+  'platforms/pad-20.webp':{ax:0.50,ay:0.48,widthMul:1.24,shadowMul:1.06,shadowY:7},
+  'platforms/lift-40.webp':{ax:0.50,ay:0.39,widthMul:1.48,shadowMul:1.18,shadowY:18},
+  'platforms/pad-40.webp':{ax:0.50,ay:0.49,widthMul:1.24,shadowMul:1.06,shadowY:6},
 };
 
 function paintPlatformShadow(ctx,bay,zone,spec,theme) {

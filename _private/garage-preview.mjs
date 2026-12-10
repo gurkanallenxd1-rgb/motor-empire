@@ -598,7 +598,7 @@ function updateScenario() {
   const primaryLayout = garageLayout(capacity);
   const baseCompare = garageLayout(compareCapacity);
   const compareLayout = compareLegacy
-    ? { ...baseCompare, legacy: true, bays: baseCompare.legacyBays ?? baseCompare.bays, bikeWidth: baseCompare.legacyBikeWidth ?? baseCompare.bikeWidth }
+    ? { ...baseCompare, legacy: true, width: baseCompare.legacyWidth ?? baseCompare.width, height: baseCompare.legacyHeight ?? baseCompare.height, bays: baseCompare.legacyBays ?? baseCompare.bays, bikeWidth: baseCompare.legacyBikeWidth ?? baseCompare.bikeWidth }
     : compareV25
     ? { ...baseCompare, proceduralOnly: true, bays: baseCompare.bays.map(b => ({ ...b, deckY: b.zone === 'service' ? -4 : -1, bikeDx: 0, bikeDy: 0, angle: -0.17 })) }
     : baseCompare;
