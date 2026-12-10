@@ -2,48 +2,52 @@
 const plans = {
   2:{name:'Küçük atölye',area:80},
   4:{name:'Geniş atölye',area:150,rows:[2,2],serviceRows:1,material:'concrete',rooms:['inspection'],artwork:'workshop-4.webp',padTheme:'brick',
+    platformAssets:{service:'platforms/lift-4.webp',gallery:'platforms/pad-4.webp'},
     floorPolygons:[[[195,565],[495,420],[620,485],[785,415],[1035,555],[615,775]]],
     visualBays:[
-      {x:465,y:480,angle:-0.17,bikeWidth:176,padW:156,padH:58,padAngle:-0.26},
-      {x:760,y:495,angle:-0.17,bikeWidth:176,padW:156,padH:58,padAngle:-0.26},
-      {x:495,y:655,angle:-0.17,bikeWidth:176,padW:156,padH:58,padAngle:-0.26},
-      {x:740,y:670,angle:-0.17,bikeWidth:176,padW:156,padH:58,padAngle:-0.26},
+      {x:465,y:480,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:176,padW:156,padH:58,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:760,y:495,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:176,padW:156,padH:58,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:495,y:655,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:176,padW:156,padH:58,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:740,y:670,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:176,padW:156,padH:58,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
     ]},
   5:{name:'Geniş atölye',area:180,rows:[2,3],serviceRows:1,material:'concrete',rooms:['inspection','stock'],artwork:'workshop-5.webp',padTheme:'concrete',
+    platformAssets:{service:'platforms/lift-5.webp',gallery:'platforms/pad-5.webp'},
     floorPolygons:[[[140,580],[695,310],[1280,560],[695,865]]],
     visualBays:[
-      {x:515,y:425,angle:-0.17,bikeWidth:168,padW:150,padH:56,padAngle:-0.26},
-      {x:720,y:500,angle:-0.17,bikeWidth:168,padW:150,padH:56,padAngle:-0.26},
-      {x:885,y:665,angle:-0.17,bikeWidth:168,padW:150,padH:56,padAngle:-0.26},
-      {x:495,y:635,angle:-0.17,bikeWidth:168,padW:150,padH:56,padAngle:-0.26},
-      {x:685,y:745,angle:-0.17,bikeWidth:168,padW:150,padH:56,padAngle:-0.26},
+      {x:515,y:425,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:168,padW:150,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:720,y:500,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:168,padW:150,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:885,y:665,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:168,padW:150,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:495,y:635,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:168,padW:150,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:685,y:745,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:168,padW:150,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
     ]},
   6:{name:'Servis ve galeri',area:220,rows:[3,3],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-6.webp',padTheme:'epoxy',
+    platformAssets:{service:'platforms/lift-6.webp',gallery:'platforms/pad-6.webp'},
     floorPolygons:[[[150,645],[625,470],[900,585],[1160,665],[680,880]]],
     visualBays:[
-      {x:440,y:545,angle:-0.17,bikeWidth:164,padW:146,padH:56,padAngle:-0.26},
-      {x:645,y:535,angle:-0.17,bikeWidth:164,padW:146,padH:56,padAngle:-0.26},
-      {x:850,y:585,angle:-0.17,bikeWidth:164,padW:146,padH:56,padAngle:-0.26},
-      {x:430,y:725,angle:-0.17,bikeWidth:164,padW:146,padH:56,padAngle:-0.26},
-      {x:645,y:755,angle:-0.17,bikeWidth:164,padW:146,padH:56,padAngle:-0.26},
-      {x:860,y:765,angle:-0.17,bikeWidth:164,padW:146,padH:56,padAngle:-0.26},
+      {x:440,y:545,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:164,padW:146,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:645,y:535,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:164,padW:146,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:825,y:595,deckY:-22,groundY:24,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:164,padW:146,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:430,y:725,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:164,padW:146,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:645,y:755,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:164,padW:146,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:860,y:765,deckY:-5,groundY:12,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:164,padW:146,padH:56,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
     ]},
   10:{name:'Servis ve galeri',area:350,rows:[3,3,4],serviceRows:1,material:'hybrid',rooms:['stock','reception'],artwork:'workshop-10.webp',padTheme:'corporate',
+    platformAssets:{service:'platforms/lift-10.webp',gallery:'platforms/pad-10.webp'},
     floorPolygons:[
       [[340,550],[740,310],[1000,415],[600,660]],
       [[625,825],[1015,575],[1325,735],[1300,845],[935,1020]],
     ],
     visualBays:[
-      {x:505,y:515,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:685,y:450,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:865,y:405,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:1000,y:640,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:1160,y:695,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:785,y:760,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:965,y:785,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:1135,y:840,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:800,y:910,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
-      {x:970,y:935,angle:-0.17,bikeWidth:142,padW:130,padH:50,padAngle:-0.26},
+      {x:505,y:515,deckY:-19,groundY:21,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:685,y:450,deckY:-19,groundY:21,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:865,y:405,deckY:-19,groundY:21,bikeDx:2,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:1000,y:640,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:1160,y:695,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:785,y:760,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:965,y:785,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:1135,y:840,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:800,y:910,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
+      {x:970,y:935,deckY:-7,groundY:13,bikeDx:0,bikeDy:-2,angle:-0.23,bikeWidth:142,padW:130,padH:50,padAngle:-0.26,wheelRear:[-0.25,0.014],wheelFront:[0.26,0.020]},
     ]},
   20:{name:'Premium galeri',area:700,rows:[4,4,4,4,4],serviceRows:2,material:'stone',rooms:['stock','office','reception']},
   40:{name:'Büyük satış merkezi',area:1400,rows:[6,6,6,6,6,6,4],serviceRows:3,material:'center',
@@ -157,8 +161,10 @@ export function fitGarage(plan,width,height) {
 
 export function bikeBounds(plan,bay) {
   const bw = bay.bikeWidth ?? plan.bikeWidth;
-  return {left:bay.x-bw*.55,right:bay.x+bw*.55,
-    top:bay.y-bw*.86,bottom:bay.y+bw*.12};
+  const bx = bay.x + (bay.bikeDx ?? 0);
+  const by = bay.y + ((!plan.original && !plan.legacy) ? (bay.deckY ?? 0) + (bay.bikeDy ?? 0) : 0);
+  return {left:bx-bw*.55,right:bx+bw*.55,
+    top:by-bw*.86,bottom:by+bw*.12};
 }
 
 export function garageBikeAt(plan,parking,x,y) {

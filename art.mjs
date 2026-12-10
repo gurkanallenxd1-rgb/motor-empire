@@ -128,7 +128,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     paintWorkshop(ctx,layout,art);
     if (!layout.original) for (const bay of layout.bays) {
       const zone = zones.get(bay.index) ?? bay.zone;
-      if (zone!==bay.zone) paintBay(ctx,layout,bay,zone);
+      if (zone!==bay.zone) paintBay(ctx,layout,bay,zone,art);
       paintStation(ctx,layout,bay,zone,art?.architecture);
     }
   }
@@ -229,8 +229,10 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
       const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
       const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
       const bikeW = bay.bikeWidth ?? layout.bikeWidth;
-      const liftY = (!layout.original && !layout.legacy) ? (bay.zone==='service' ? -4 : -1) : 0;
-      drawBike(context,sprites.get(key),bay.x-dx,bay.y+liftY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle);
+      const isCustom = !layout.original && !layout.legacy;
+      const deckY = isCustom ? (bay.deckY ?? (bay.zone==='service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
+      const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
+      drawBike(context,sprites.get(key),bay.x+bikeDx-dx,bay.y+deckY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle,bay);
     }
     if (drawOverlay) drawOverlay(context,layout);
     if (motion) invalidate();
@@ -359,7 +361,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
   };
 }
 
-function drawBike(ctx,image,x,y,width,stage,opacity,original,angle) {
+function drawBike(ctx,image,x,y,width,stage,opacity,original,angle,bay) {
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.translate(x,y);
@@ -378,9 +380,11 @@ function drawBike(ctx,image,x,y,width,stage,opacity,original,angle) {
     ctx.fillRect(-1,-1,2,2);
     ctx.restore();
   }
-  shadow(width*.04,width*.024,width*.46,width*.112,.68);
-  shadow(-width*.25,width*.015,width*.145,width*.058,.92);
-  shadow(width*.26,width*.022,width*.145,width*.055,.94);
+  const wr = bay?.wheelRear ?? [-0.25, 0.015];
+  const wf = bay?.wheelFront ?? [0.26, 0.022];
+  shadow(width*.02,width*.020,width*.44,width*.105,.65);
+  shadow(width*wr[0],width*wr[1],width*.14,width*.054,.92);
+  shadow(width*wf[0],width*wf[1],width*.14,width*.052,.94);
   ctx.restore();
   if (image) {
     const h = Math.min(width*.85,width*(image.naturalHeight ?? image.height)/(image.naturalWidth ?? image.width));

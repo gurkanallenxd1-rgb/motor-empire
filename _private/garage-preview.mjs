@@ -76,7 +76,7 @@ const calSnapshots = new Map();
 function snapshotPlan(plan) {
   if (!calSnapshots.has(plan.bays.length)) {
     calSnapshots.set(plan.bays.length, plan.bays.map(b => ({
-      x: b.x, y: b.y, angle: b.angle, bikeWidth: b.bikeWidth, padW: b.padW, padH: b.padH,
+      x: b.x, y: b.y, deckY: b.deckY, angle: b.angle, bikeWidth: b.bikeWidth, padW: b.padW, padH: b.padH,
     })));
   }
 }
@@ -254,7 +254,7 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
     if (!layout.original) {
       for (const bay of layout.bays) {
         const zone = zones.get(bay.index) ?? bay.zone;
-        if (zone !== bay.zone) paintBay(ctx, layout, bay, zone);
+        if (zone !== bay.zone) paintBay(ctx, layout, bay, zone, art);
         paintStation(ctx, layout, bay, zone, art?.architecture);
       }
     }
@@ -324,12 +324,12 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
     loadQueued();
   }
 
-  function drawBike(ctx, image, x, y, bikeWidth, stage, original) {
+  function drawBike(ctx, image, x, y, bikeWidth, stage, original, angle, bay) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(original ? -.36 : -.13);
+    ctx.rotate(angle ?? (original ? -.36 : -.13));
     ctx.save();
-    if (!original) ctx.rotate(.01);
+    if (!original && angle === undefined) ctx.rotate(.01);
     const shadow = (sx, sy, w, h, opacity) => {
       ctx.save();
       ctx.translate(sx, sy);
@@ -342,9 +342,11 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
       ctx.fillRect(-1, -1, 2, 2);
       ctx.restore();
     };
-    shadow(bikeWidth * .04, bikeWidth * .024, bikeWidth * .46, bikeWidth * .112, .68);
-    shadow(-bikeWidth * .25, bikeWidth * .015, bikeWidth * .145, bikeWidth * .058, .92);
-    shadow(bikeWidth * .26, bikeWidth * .022, bikeWidth * .145, bikeWidth * .055, .94);
+    const wr = bay?.wheelRear ?? [-0.25, 0.015];
+    const wf = bay?.wheelFront ?? [0.26, 0.022];
+    shadow(bikeWidth * .02, bikeWidth * .020, bikeWidth * .44, bikeWidth * .105, .65);
+    shadow(bikeWidth * wr[0], bikeWidth * wr[1], bikeWidth * .14, bikeWidth * .054, .92);
+    shadow(bikeWidth * wf[0], bikeWidth * wf[1], bikeWidth * .14, bikeWidth * .052, .94);
     ctx.restore();
     if (image) {
       const h = Math.min(bikeWidth * .85, bikeWidth * (image.naturalHeight ?? image.height) / (image.naturalWidth ?? image.width));
@@ -387,7 +389,10 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
       const { bay, bike, key } = entry;
       const bounds = bikeBounds(layout, bay);
       if (!layout.original && (bounds.right < left || bounds.left > right || bounds.bottom < top || bounds.top > bottom)) continue;
-      drawBike(context, sprites.get(key), bay.x, bay.y, layout.bikeWidth, bike.stage, layout.original);
+      const isCustom = !layout.original && !layout.legacy;
+      const deckY = isCustom ? (bay.deckY ?? (bay.zone === 'service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
+      const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
+      drawBike(context, sprites.get(key), bay.x + bikeDx, bay.y + deckY, bay.bikeWidth ?? layout.bikeWidth, bike.stage, layout.original, bay.angle, bay);
     }
     onRendered?.(performance.now() - t0);
   }
@@ -587,12 +592,15 @@ function updateScenario() {
   singleModelWrap.hidden = fleetMode !== 'single';
   const compareRaw = compareSelect.value;
   const compareLegacy = compareRaw.endsWith('-legacy');
-  const compareCapacity = compareLegacy ? Number(compareRaw.split('-')[0]) : Number(compareRaw);
+  const compareV25 = compareRaw.endsWith('-v25');
+  const compareCapacity = (compareLegacy || compareV25) ? Number(compareRaw.split('-')[0]) : Number(compareRaw);
 
   const primaryLayout = garageLayout(capacity);
   const baseCompare = garageLayout(compareCapacity);
   const compareLayout = compareLegacy
     ? { ...baseCompare, legacy: true, bays: baseCompare.legacyBays ?? baseCompare.bays, bikeWidth: baseCompare.legacyBikeWidth ?? baseCompare.bikeWidth }
+    : compareV25
+    ? { ...baseCompare, proceduralOnly: true, bays: baseCompare.bays.map(b => ({ ...b, deckY: b.zone === 'service' ? -4 : -1, bikeDx: 0, bikeDy: 0, angle: -0.17 })) }
     : baseCompare;
   const primaryFleet = buildFleet(capacity, occupancy, conditionMix, fleetMode, singleModelSelect.value, seedOffset);
   const compareFleet = compareCapacity === capacity
@@ -603,7 +611,7 @@ function updateScenario() {
   currentCompareParking = garageParking(compareLayout, compareFleet);
 
   primarySpec.textContent = `${primaryLayout.name} · ${primaryLayout.area.toLocaleString('tr-TR')} m² · ${currentPrimaryParking.length}/${capacity}`;
-  compareSpec.textContent = `${compareLegacy ? 'Eski · ' : compareCapacity === 2 ? 'Referans · ' : ''}${compareLayout.name} · ${compareLayout.area.toLocaleString('tr-TR')} m² · ${currentCompareParking.length}/${compareCapacity}`;
+  compareSpec.textContent = `${compareLegacy ? 'Eski · ' : compareV25 ? 'Aşama 2.5 · ' : compareCapacity === 2 ? 'Referans · ' : ''}${compareLayout.name} · ${compareLayout.area.toLocaleString('tr-TR')} m² · ${currentCompareParking.length}/${compareCapacity}`;
   scenarioSummary.textContent =
     `${capacity} bölmeli garajda ${primaryFleet.length} motosiklet gösteriliyor · Sağ panelde ${compareLegacy ? `eski ${compareCapacity} bölmeli ` : compareCapacity === 2 ? '2 bölmeli referans ' : compareCapacity + ' bölmeli '}garaj açık.`;
 
@@ -654,6 +662,7 @@ const calToggle = byId('toggle-calibration');
 const calBaySelect = byId('cal-bay');
 const calX = byId('cal-x');
 const calY = byId('cal-y');
+const calDeckY = byId('cal-deck-y');
 const calAngle = byId('cal-angle');
 const calBikeWidth = byId('cal-bike-width');
 const calPadW = byId('cal-pad-w');
@@ -672,6 +681,7 @@ function syncCalibrationUI(plan = garageLayout(Number(capacitySelect.value))) {
   const bay = plan.bays[calBayIndex];
   calX.value = Math.round(bay.x);
   calY.value = Math.round(bay.y);
+  calDeckY.value = Math.round(bay.deckY ?? 0);
   calAngle.value = (bay.angle ?? (plan.original ? -0.36 : -0.13)).toFixed(2);
   calBikeWidth.value = Math.round(bay.bikeWidth ?? plan.bikeWidth);
   calPadW.value = Math.round(bay.padW ?? 136);
@@ -681,6 +691,7 @@ function syncCalibrationUI(plan = garageLayout(Number(capacitySelect.value))) {
     visualBays: plan.bays.map(b => ({
       x: Math.round(b.x),
       y: Math.round(b.y),
+      ...(b.deckY !== undefined ? { deckY: Math.round(b.deckY) } : {}),
       angle: Number((b.angle ?? (plan.original ? -0.36 : -0.13)).toFixed(2)),
       bikeWidth: Math.round(b.bikeWidth ?? plan.bikeWidth),
       ...(b.padW ? { padW: Math.round(b.padW), padH: Math.round(b.padH) } : {}),
@@ -694,6 +705,7 @@ function applyCalibrationInput() {
   if (!bay) return;
   bay.x = Number(calX.value) || bay.x;
   bay.y = Number(calY.value) || bay.y;
+  bay.deckY = Number(calDeckY.value);
   bay.angle = Number(calAngle.value);
   bay.bikeWidth = Number(calBikeWidth.value) || plan.bikeWidth;
   if (!plan.bakedPads && !plan.original) {
@@ -718,7 +730,7 @@ calBaySelect.addEventListener('change', () => {
   updateScenario();
 });
 
-for (const input of [calX, calY, calAngle, calBikeWidth, calPadW, calPadH]) {
+for (const input of [calX, calY, calDeckY, calAngle, calBikeWidth, calPadW, calPadH]) {
   input.addEventListener('input', applyCalibrationInput);
 }
 

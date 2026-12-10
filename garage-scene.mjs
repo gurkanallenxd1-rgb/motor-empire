@@ -13,10 +13,17 @@ function loadArt(file) {
   });
 }
 
+const platformArt = new Map();
+const loadCached = (cache, file) => cache.get(file) ?? cache.set(file, loadArt(file)).get(file);
+
 export const workshopArt = plan=>plan.original
   ? (original ??= loadArt('workshop.webp'))
   : plan.artwork && !plan.legacy
-  ? (customArt.get(plan.artwork) ?? customArt.set(plan.artwork, loadArt(plan.artwork)).get(plan.artwork))
+  ? Promise.all([
+      loadCached(customArt, plan.artwork),
+      !plan.proceduralOnly && plan.platformAssets?.service ? loadCached(platformArt, plan.platformAssets.service) : null,
+      !plan.proceduralOnly && plan.platformAssets?.gallery ? loadCached(platformArt, plan.platformAssets.gallery) : null,
+    ]).then(([bg, servicePad, galleryPad])=>({bg, servicePad, galleryPad}))
   : (equipment ??= Promise.all([loadArt('garage-equipment.webp'),loadArt('garage-surfaces.webp'),loadArt('garage-architecture.webp')])
     .then(([props,surfaces,architecture])=>({props,surfaces,architecture})));
 
@@ -372,10 +379,64 @@ function paintCustomBay(ctx,plan,bay,zone) {
   ctx.fillText(String(bay.index+1).padStart(2,'0'),cx,cy+(zone==='service'?24:20));
 }
 
-export function paintBay(ctx,plan,bay,zone=bay.zone) {
+const PLATFORM_SPECS = {
+  'platforms/lift-4.webp':{ax:0.50,ay:0.39,widthMul:1.48,shadowMul:1.18,shadowY:20},
+  'platforms/pad-4.webp':{ax:0.50,ay:0.47,widthMul:1.22,shadowMul:1.06,shadowY:6},
+  'platforms/lift-5.webp':{ax:0.50,ay:0.39,widthMul:1.48,shadowMul:1.18,shadowY:20},
+  'platforms/pad-5.webp':{ax:0.50,ay:0.47,widthMul:1.22,shadowMul:1.06,shadowY:6},
+  'platforms/lift-6.webp':{ax:0.49,ay:0.41,widthMul:1.48,shadowMul:1.18,shadowY:20},
+  'platforms/pad-6.webp':{ax:0.50,ay:0.47,widthMul:1.22,shadowMul:1.06,shadowY:6},
+  'platforms/lift-10.webp':{ax:0.50,ay:0.40,widthMul:1.48,shadowMul:1.18,shadowY:18},
+  'platforms/pad-10.webp':{ax:0.50,ay:0.46,widthMul:1.22,shadowMul:1.06,shadowY:7},
+};
+
+function paintPlatformShadow(ctx,bay,zone,spec,theme) {
+  const w = (bay.padW ?? 144) * (spec?.shadowMul ?? 1.12);
+  const h = (bay.padH ?? 56) * (zone==='service' ? 1.16 : 1.06);
+  const angle = bay.padAngle ?? -0.26;
+  const cy = bay.y + (bay.groundY ?? spec?.shadowY ?? (zone==='service' ? 20 : 8));
+  ctx.save();
+  polygon(ctx,isoQuad(bay.x+2,cy,-w*0.52,w*0.52,-h*0.52,h*0.52,angle),
+    zone==='service' ? 'rgba(4,6,8,0.52)' : 'rgba(4,6,8,0.40)');
+
+  ctx.restore();
+}
+
+function paintPlatformAsset(ctx,plan,bay,zone,padImg,assetFile) {
+  const theme = PAD_THEMES[plan.padTheme] ?? PAD_THEMES.brick;
+  const spec = PLATFORM_SPECS[assetFile];
+  if (!padImg || !spec) {
+    paintCustomBay(ctx,plan,bay,zone);
+    return;
+  }
+  paintPlatformShadow(ctx,bay,zone,spec,theme);
+  const drawW = (bay.padW ?? 144) * spec.widthMul;
+  const iw = padImg.naturalWidth || padImg.width || 640;
+  const ih = padImg.naturalHeight || padImg.height || 400;
+  const drawH = drawW * (ih / iw);
+  const deckY = bay.deckY ?? (zone==='service' ? -20 : -6);
+  const dx = bay.x - spec.ax * drawW;
+  const dy = bay.y + deckY - spec.ay * drawH;
+  ctx.drawImage(padImg,dx,dy,drawW,drawH);
+
+  ctx.fillStyle = theme.label;
+  ctx.textAlign = 'center';
+  ctx.font = '700 11px system-ui';
+  const labelY = bay.y + (bay.groundY ?? (zone==='service' ? 24 : 12)) + (zone==='service' ? 10 : 12);
+  ctx.fillText(String(bay.index+1).padStart(2,'0'),bay.x,labelY);
+}
+
+export function paintBay(ctx,plan,bay,zone=bay.zone,atlas=null) {
   if (plan.original) return;
   if (plan.artwork && !plan.legacy) {
-    paintCustomBay(ctx,plan,bay,bay.zone);
+    const bayZone = bay.zone;
+    if (!plan.proceduralOnly && atlas && !atlas.tagName) {
+      const assetFile = bayZone==='service' ? plan.platformAssets?.service : plan.platformAssets?.gallery;
+      const padImg = bayZone==='service' ? atlas.servicePad : atlas.galleryPad;
+      paintPlatformAsset(ctx,plan,bay,bayZone,padImg,assetFile);
+      return;
+    }
+    paintCustomBay(ctx,plan,bay,bayZone);
     return;
   }
   const {u,v,x,y} = bay;
@@ -399,10 +460,11 @@ export function paintWorkshop(ctx,plan,atlas) {
   backdrop.addColorStop(1,'#141819');
   ctx.fillStyle = backdrop;
   ctx.fillRect(0,0,plan.width,plan.height);
-  if ((plan.original || (plan.artwork && !plan.legacy)) && atlas) {
-    ctx.drawImage(atlas,0,0,plan.width,plan.height);
+  const bg = atlas && !atlas.tagName ? atlas.bg : atlas;
+  if ((plan.original || (plan.artwork && !plan.legacy)) && bg) {
+    ctx.drawImage(bg,0,0,plan.width,plan.height);
     if (!plan.original) {
-      for (const bay of plan.bays) paintBay(ctx,plan,bay);
+      for (const bay of plan.bays) paintBay(ctx,plan,bay,bay.zone,atlas);
     }
     return;
   }
