@@ -22,12 +22,12 @@ export function notificationAction(state,action,id,value) {
   const box = state.inbox ??= inbox(state);
   switch (action) {
     case 'notice-read': {
-      const item = box.items.find(row=>row.id===id);
-      if (item) item.read = true;
+      const idx = box.items.findIndex(row=>row.id===id);
+      if (idx !== -1) box.items[idx] = {...box.items[idx], read: true};
       break;
     }
     case 'notices-read-all':
-      for (const item of box.items) if (!id || item.type===id) item.read = true;
+      box.items = box.items.map(item=>(!id || item.type===id) ? {...item, read: true} : item);
       break;
     case 'notices-clear':
       box.items = id ? box.items.filter(item=>item.type!==id) : [];

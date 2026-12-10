@@ -86,7 +86,7 @@ function drawChart(canvas,series,keys,selected,bars) {
   });
 }
 
-export function createFinanceView({byId,element,metric,money,signed,repairForecast,inspectionFee,loanLimit,tradeSummary,issueDetails,reportCard}) {
+export function createFinanceView({byId,element,metric,money,signed,repairForecast,inspectionFee,loanLimit,tradeSummary,issueDetails,reportCard,loadArchive}) {
   const periodSelect = byId('finance-period');
   const filters = byId('finance-filters');
   const branchFilter = byId('finance-branch');
@@ -94,7 +94,7 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
   const percentage = new Intl.NumberFormat('tr-TR',{style:'percent',maximumFractionDigits:1});
   const charts = byId('finance-charts');
   let state, worth, report;
-  let limit = 30, archiveLimit = 30;
+  let limit = 30, archiveLimit = 30, archivedState = null, archiveChunkCount = 0;
   let redraw = [];
 
   function row(title,description,amount,style) {
@@ -200,18 +200,20 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
         ? 'financing' : entry.change < 0 ? 'negative' : 'positive';
       return row(entry.model ?? entry.label,`Gün ${entry.day} · ${FINANCE_CATEGORIES[entry.category]} · ${branch}`,signed(entry.change),tone);
     }) : [element('p','Filtreye uyan işlem yok.','muted')]));
-    byId('more-history').hidden = entries.length<=limit;
+    byId('more-history').hidden = entries.length<=limit && !hasUnloadedArchive();
   }
 
   function displayArchives() {
-    const summary = tradeSummary(state.trade);
+    const summary = tradeSummary(state.trade, state.archiveSummary);
     byId('finance-reputation').replaceChildren(metric('İtibar',`${state.trade.reputation} / 100`),
       metric('Satış başarı oranı',summary.success === null ? '—' : `%${summary.success}`),
       metric('Müşteri memnuniyeti',summary.average === null ? '—' : `%${summary.average}`));
     const outcomes = {sold:'Satıldı',bought:'Satın alındı',rejected:'Reddedildi',left:'Görüşme kesildi',expired:'Süresi doldu'};
-    const trades = state.trade.history.slice(0,archiveLimit).map(item=>row(item.name,
+    const allTrades = archivedState?.tradeHistory?.length ? [...state.trade.history, ...archivedState.tradeHistory] : state.trade.history;
+    const allSales = archivedState?.sales?.length ? [...state.sales, ...archivedState.sales] : state.sales;
+    const trades = allTrades.slice(0,archiveLimit).map(item=>row(item.name,
       `Gün ${item.day} · ${item.person} · ${outcomes[item.outcome]} · ${item.rounds} tur`,money(item.price)));
-    const sales = state.sales.slice(0,archiveLimit).map(sale=>{
+    const sales = allSales.slice(0,archiveLimit).map(sale=>{
       const profit = saleNet(sale);
       const summary = row(sale.name,`Gün ${sale.day} · Satış ${money(sale.price)} · Maliyet ${money(sale.spent)}${sale.returnedDay
         ? ` · İade: Gün ${sale.returnedDay}` : sale.compensation ? ` · Tazminat: ${money(sale.compensation)}` : ''}`,
@@ -228,7 +230,7 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     });
     byId('trade-history').replaceChildren(...(trades.length ? trades : [element('p','Henüz görüşme tamamlanmadı.','muted')]));
     byId('sales').replaceChildren(...(sales.length ? sales : [element('p','Henüz satış yok.','muted')]));
-    byId('more-finance-archives').hidden = Math.max(state.trade.history.length,state.sales.length)<=archiveLimit;
+    byId('more-finance-archives').hidden = Math.max(allTrades.length,allSales.length)<=archiveLimit && !hasUnloadedArchive();
   }
 
   function display() {
@@ -264,7 +266,7 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
       card('Ücretli kiralama günü',number.format(periodTotals.rentalDays)),card('Kiralama geliri',money(periodTotals.rentalRevenue)),
       card('Faiz gideri',money(periodTotals.interest))];
     byId('finance-activity').replaceChildren(...values);
-    const afterCare = tradeSummary(state.trade);
+    const afterCare = tradeSummary(state.trade, state.archiveSummary);
     byId('finance-after-sales').replaceChildren(
       card('Dürüst satış kârı',signed(afterSales.honestProfit)),card('Riskli satış kârı',signed(afterSales.riskyProfit)),
       card('Şikâyetlerin kâra etkisi',signed(-afterSales.complaintLoss)),card('İade giderleri',money(afterSales.refund)),
@@ -296,8 +298,8 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
   filters.addEventListener('input',()=>{limit=30;displayTransactions();});
   filters.addEventListener('reset',()=>setTimeout(()=>{limit=30;displayTransactions();},0));
   filters.addEventListener('submit',event=>event.preventDefault());
-  byId('more-history').addEventListener('click',()=>{limit+=30;displayTransactions();});
-  byId('more-finance-archives').addEventListener('click',()=>{archiveLimit+=30;displayArchives();});
+  byId('more-history').addEventListener('click',async ()=>{limit+=30;await ensureArchiveLoaded();displayTransactions();});
+  byId('more-finance-archives').addEventListener('click',async ()=>{archiveLimit+=30;await ensureArchiveLoaded();displayArchives();});
   if ('ResizeObserver' in window) new ResizeObserver(()=>redraw.forEach(draw=>draw())).observe(charts);
   else window.addEventListener('resize',()=>redraw.forEach(draw=>draw()));
   return (next,nextWorth)=>{

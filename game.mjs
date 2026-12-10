@@ -3,6 +3,7 @@ import { generateMarket } from './market-generation.mjs?v=0.18.4';
 import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.20';
 export {generateMarket,purchaseForecast};
 import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
+import { totalSalesRecords } from './save-archive.mjs';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
@@ -157,8 +158,140 @@ const decimal = value => Math.round(value * 100) / 100;
 export const validMoney = value => Number.isFinite(value) && value >= 0 && Number.isSafeInteger(Math.round(value * 100));
 const validAmount = value => validMoney(value) && value > 0 && decimal(value) === value;
 
+function cloneBike(bike) {
+  if (!bike || typeof bike !== 'object') return bike;
+  const copy = { ...bike };
+  if (bike.faults) copy.faults = bike.faults.slice();
+  if (bike.damageHistory) copy.damageHistory = bike.damageHistory.slice();
+  if (bike.damageRecords) copy.damageRecords = bike.damageRecords.map(r => ({ ...r, codes: r.codes ? r.codes.slice() : r.codes }));
+  if (bike.inspections) copy.inspections = bike.inspections.map(r => ({
+    ...r,
+    ...(r.result ? { result: r.result.map(a => ({ ...a, codes: a.codes ? a.codes.slice() : a.codes })) } : {})
+  }));
+  if (bike.garageInspection) copy.garageInspection = {
+    ...bike.garageInspection,
+    ...(bike.garageInspection.result ? { result: bike.garageInspection.result.map(a => ({ ...a, codes: a.codes ? a.codes.slice() : a.codes })) } : {})
+  };
+  if (bike.policies) copy.policies = bike.policies.map(p => ({ ...p }));
+  if (bike.meetings) copy.meetings = bike.meetings.map(m => ({
+    ...m,
+    profile: m.profile ? { ...m.profile } : m.profile,
+    ...(m.dialogue ? { dialogue: { ...m.dialogue, answers: m.dialogue.answers ? m.dialogue.answers.map(a => ({ ...a })) : [] } } : {})
+  }));
+  if (bike.seller) copy.seller = {
+    ...bike.seller,
+    profile: bike.seller.profile ? { ...bike.seller.profile } : bike.seller.profile,
+    ...(bike.seller.dialogue ? { dialogue: { ...bike.seller.dialogue, answers: bike.seller.dialogue.answers ? bike.seller.dialogue.answers.map(a => ({ ...a })) : [] } } : {})
+  };
+  if (bike.shipping) copy.shipping = { ...bike.shipping };
+  if (bike.claim) copy.claim = { ...bike.claim };
+  if (bike.ride) copy.ride = { ...bike.ride };
+  if (bike.rental) copy.rental = { ...bike.rental };
+  if (bike.internalJob) copy.internalJob = { ...bike.internalJob };
+  if (bike.noticeCosts) copy.noticeCosts = { ...bike.noticeCosts };
+  if (bike.lastRepair) copy.lastRepair = { ...bike.lastRepair };
+  if (bike.marketTerms) copy.marketTerms = { ...bike.marketTerms };
+  if (bike.disclosure) copy.disclosure = { ...bike.disclosure, hidden: bike.disclosure.hidden ? bike.disclosure.hidden.slice() : bike.disclosure.hidden };
+  return copy;
+}
+
+function cloneBranch(branch) {
+  const copy = { ...branch, garage: branch.garage.map(cloneBike) };
+  if (branch.workers) copy.workers = branch.workers.map(w => ({ ...w }));
+  if (branch.automation) copy.automation = { ...branch.automation };
+  if (branch.autoBuyBudget) copy.autoBuyBudget = { ...branch.autoBuyBudget };
+  if (branch.autoReport) {
+    copy.autoReport = {
+      ...branch.autoReport,
+      history: (branch.autoReport.history ?? []).slice(),
+      rejections: (branch.autoReport.rejections ?? []).slice(),
+      rejectionCounts: { ...(branch.autoReport.rejectionCounts ?? {}) }
+    };
+  }
+  return copy;
+}
+
+function cloneCompetition(comp) {
+  if (!comp) return comp;
+  return {
+    ...comp,
+    companies: comp.companies.map(c => ({
+      ...c,
+      branches: c.branches.map(b => ({ ...b, ...(b.roles ? { roles: b.roles.slice() } : {}) })),
+      stock: c.stock.map(s => ({ ...s, ...(s.vehicle ? { vehicle: cloneBike(s.vehicle) } : {}) })),
+      history: c.history.slice(),
+      regional: c.regional ? c.regional.slice() : c.regional,
+      events: c.events ? c.events.slice() : c.events,
+      ...(c.daily ? { daily: { ...c.daily, ...(c.daily.soldIds ? { soldIds: c.daily.soldIds.slice() } : {}) } } : {}),
+      ...(c.localDay ? { localDay: Object.fromEntries(Object.entries(c.localDay).map(([k, v]) => [k, v.slice()])) } : {}),
+      ...(c.adCampaign ? { adCampaign: { ...c.adCampaign, daily: (c.adCampaign.daily ?? []).map(r => r.slice()) } } : {}),
+      ...(c.adTotals ? { adTotals: { ...c.adTotals } } : {}),
+      ...(c.categoryPerformance ? { categoryPerformance: { ...c.categoryPerformance } } : {}),
+      ...(c.customers ? { customers: Object.fromEntries(Object.entries(c.customers).map(([k, v]) => [k, { ...v }])) } : {}),
+    })),
+    news: comp.news ? comp.news.slice() : [],
+    retired: comp.retired ? comp.retired.slice() : [],
+    priceIndex: comp.priceIndex ? comp.priceIndex.slice() : [],
+    customerNotes: comp.customerNotes ? comp.customerNotes.slice() : [],
+    ...(comp.playerHistory ? { playerHistory: comp.playerHistory.slice() } : {}),
+    ...(comp.takeovers ? { takeovers: comp.takeovers.slice() } : {}),
+    ...(comp.rivalTakeovers ? { rivalTakeovers: comp.rivalTakeovers.slice() } : {}),
+  };
+}
+
+function cloneStateForMutation(state, { includeCompetition = false, includeEconomy = false } = {}) {
+  const next = {
+    ...state,
+    ...(state.clock ? { clock: { ...state.clock } } : {}),
+    listings: state.listings.map(cloneBike),
+    branches: state.branches.map(cloneBranch),
+    sales: state.sales.slice(),
+    ledger: state.ledger.slice(),
+    financeSnapshots: state.financeSnapshots ? state.financeSnapshots.slice() : [],
+    trade: {
+      ...state.trade,
+      history: state.trade.history.slice(),
+      ...(state.trade.reviews ? { reviews: state.trade.reviews.slice() } : {}),
+      ...(state.trade.reputationHistory ? { reputationHistory: state.trade.reputationHistory.slice() } : {}),
+      ...(state.trade.customers ? { customers: { ...state.trade.customers } } : {}),
+    },
+  };
+  if (state.inbox) {
+    next.inbox = { ...state.inbox, muted: { ...state.inbox.muted }, items: state.inbox.items.slice() };
+  }
+  if (state.marketing) {
+    next.marketing = {
+      ...state.marketing,
+      campaigns: state.marketing.campaigns.map(c => ({ ...c, daily: (c.daily ?? []).map(r => r.slice()) })),
+    };
+  }
+  if (state.inspectionArchive) {
+    next.inspectionArchive = state.inspectionArchive.map(e => ({
+      ...e,
+      reports: e.reports ? e.reports.map(r => ({ ...r })) : e.reports,
+      ...(e.listing ? { listing: cloneBike(e.listing) } : {}),
+    }));
+  }
+  if (state.waitingReturns) {
+    next.waitingReturns = state.waitingReturns.map(r => ({ ...r, bike: cloneBike(r.bike) }));
+  }
+  if (includeEconomy && state.economy) {
+    next.economy = {
+      ...state.economy,
+      ...(state.economy.macro ? { macro: { ...state.economy.macro } } : {}),
+      ...(state.economy.supply ? { supply: state.economy.supply.slice() } : {}),
+      ...(state.economy.history ? { history: state.economy.history.slice() } : {}),
+    };
+  }
+  if (includeCompetition && state.competition) {
+    next.competition = cloneCompetition(state.competition);
+  }
+  return next;
+}
+
 export function perform(state, action, id, amount, branchId = 1) {
-  const result=applyAction(JSON.parse(JSON.stringify(state)),action,id,amount,branchId);
+  const includeCompetition = action === 'acquire-rival';
+  const result=applyAction(cloneStateForMutation(state,{includeCompetition}),action,id,amount,branchId);
   if(action==='sell' && !result.state.clock?.paused)automate(result.state,{daily:false,refillBranch:branchId});
   return result;
 }
@@ -211,8 +344,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
     const { seller, easterEgg, ...vehicle } = listing;
     markToMarket(vehicle,next.economy,branchProvince(branch));
     const reportIds = new Set(listing.inspections?.map(report=>report.id));
-    if(reportIds.size) for (const entry of next.ledger) {
-      if (reportIds.has(entry.inspectionId)) entry.allocation = 'stock';
+    if(reportIds.size) for (let i = 0; i < next.ledger.length; i++) {
+      if (reportIds.has(next.ledger[i].inspectionId)) next.ledger[i] = { ...next.ledger[i], allocation: 'stock' };
     }
     const inspected = listing.inspections?.some(report=>report.package==='full');
     const acquiredStage = inspected ? (listing.faults.length ? 'inspected' : 'ready') : 'unchecked';
@@ -268,9 +401,11 @@ function applyAction(next, action, id, amount, branchId, worker) {
 
   function settleComplaints(at) {
     let count = 0;
-    for (const sale of next.sales) {
+    for (let i = 0; i < next.sales.length; i++) {
+      let sale = next.sales[i];
       const pending = sale.complaint;
       if (!pending || complaintTime(pending)>at) continue;
+      sale = next.sales[i] = { ...sale };
       delete sale.complaint;
       if (sale.complaintResult || sale.returnedDay !== undefined || sale.compensation !== undefined) continue;
       const complaintBranch = next.branches.find(office=>office.id===sale.branchId);
@@ -289,8 +424,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
       sale.complaintDay = next.day;
       const result = {day:next.day,outcome:refund ? 'refund' : 'compensation',
         reputationLoss:reputation-next.trade.reputation,seen:false};
-      const outcome = next.trade.history.find(row=>row.saleId===sale.id);
-      if (outcome) outcome.satisfaction = Math.min(outcome.satisfaction,refund ? 30 : 50);
+      const hIdx = next.trade.history.findIndex(row=>row.saleId===sale.id);
+      if (hIdx !== -1) next.trade.history[hIdx] = { ...next.trade.history[hIdx], satisfaction: Math.min(next.trade.history[hIdx].satisfaction,refund ? 30 : 50) };
       if (refund) {
         vehiclePay(item,'refund',sale.price,'Satış iadesi',office,true,{saleId:sale.id});
         sale.returnedDay = next.day;
@@ -333,8 +468,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
     setReputation(next,effect[choice],'Müşteri şikâyeti');
     result.reputationLoss = reputation-next.trade.reputation;
     sale.complaintResult = result;
-    const outcome = next.trade.history.find(row=>row.saleId===sale.id);
-    if (outcome) outcome.satisfaction = Math.min(outcome.satisfaction,{repair:78,compensation:60,refund:60,dismiss:20}[choice]);
+    const hIdx = next.trade.history.findIndex(row=>row.saleId===sale.id);
+    if (hIdx !== -1) next.trade.history[hIdx] = { ...next.trade.history[hIdx], satisfaction: Math.min(next.trade.history[hIdx].satisfaction,{repair:78,compensation:60,refund:60,dismiss:20}[choice]) };
     reviewComplaint(next,sale,choice);
   }
 
@@ -398,9 +533,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
       }
       for (const report of listing.inspections) {
         if (!report.closed) report.closed = true;
-        for (const entry of next.ledger) if (entry.inspectionId===report.id && entry.allocation==='pending') {
-          entry.allocation = 'operating';
-          entry.recognizedDay = next.day;
+        for (let i = 0; i < next.ledger.length; i++) if (next.ledger[i].inspectionId===report.id && next.ledger[i].allocation==='pending') {
+          next.ledger[i] = { ...next.ledger[i], allocation: 'operating', recognizedDay: next.day };
         }
       }
       message = 'Ekspertiz gider kaydedildi. Sonuçlar ilan açık kaldığı sürece görülebilir.';
@@ -425,19 +559,22 @@ function applyAction(next, action, id, amount, branchId, worker) {
       message = 'Test sürüşü başladı · 1 oyun saati.';
       break;
     case 'resolve-complaint': {
-      const sale = next.sales.find(item=>item.id===id);
+      const sIdx = next.sales.findIndex(item=>item.id===id);
+      const sale = sIdx !== -1 ? next.sales[sIdx] : null;
       if (!sale?.openComplaint || !Object.prototype.hasOwnProperty.call(RESOLUTIONS,amount)) {
         throw new Error('Çözülebilecek açık bir şikâyet bulunamadı.');
       }
       if (sale.branchId!==branch.id) throw new Error('Şikâyetin ait olduğu şubeyi seçin.');
-      resolveComplaint(sale,amount);
+      next.sales[sIdx] = { ...sale };
+      resolveComplaint(next.sales[sIdx],amount);
       message = 'Şikâyet kararı işlendi.';
       break;
     }
     case 'acknowledge-complaint': {
-      const result = next.sales.find(sale=>sale.id===id)?.complaintResult;
+      const sIdx = next.sales.findIndex(sale=>sale.id===id);
+      const result = sIdx !== -1 ? next.sales[sIdx].complaintResult : null;
       if (!result) throw new Error('Şikâyet kaydı bulunamadı.');
-      result.seen = true;
+      next.sales[sIdx] = { ...next.sales[sIdx], complaintResult: { ...result, seen: true } };
       message = 'Şikâyet bildirimi okundu.';
       break;
     }
@@ -445,8 +582,10 @@ function applyAction(next, action, id, amount, branchId, worker) {
       const returned = next.waitingReturns?.find(item=>item.bike.id===id && item.branchId===branch.id);
       if (!returned || !placeReturn(returned.bike,branch)) throw new Error('İade için boş garaj bölmesi gerekiyor.');
       next.waitingReturns = next.waitingReturns.filter(item=>item!==returned);
-      const result = next.sales.find(sale=>sale.id===returned.saleId)?.complaintResult;
-      if (result) result.destination = 'garage';
+      const sIdx = next.sales.findIndex(sale=>sale.id===returned.saleId);
+      if (sIdx !== -1 && next.sales[sIdx].complaintResult) {
+        next.sales[sIdx] = { ...next.sales[sIdx], complaintResult: { ...next.sales[sIdx].complaintResult, destination: 'garage' } };
+      }
       message = 'İade edilen motosiklet garaja alındı.';
       break;
     }
@@ -937,9 +1076,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
           (next.inspectionArchive ??= []).unshift({name:item.name,id:item.id,day:tomorrow-1,
             reports,...(resumable ? {listing:{...item,inspections:undefined}} : {})});
           const ids = new Set(reports.map(report=>report.id));
-          for (const entry of next.ledger) if (ids.has(entry.inspectionId) && entry.allocation==='pending') {
-            entry.allocation = 'operating';
-            entry.recognizedDay = tomorrow-1;
+          for (let i = 0; i < next.ledger.length; i++) if (ids.has(next.ledger[i].inspectionId) && next.ledger[i].allocation==='pending') {
+            next.ledger[i] = { ...next.ledger[i], allocation: 'operating', recognizedDay: tomorrow-1 };
           }
         }
         return false;
@@ -977,7 +1115,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
         ? next.branches.reduce((sum,office)=>sum+operatingCost(office),0)+next.debt*.001 : 0;
       function acceptCustomer(office,item,meeting,city=branchProvince(office)) {
         return !competitiveChoice(rivalMarket,meeting,item,city,next.trade.reputation,
-          {protected:next.sales.length<6 && next.branches.length===1,stock:office.garage.length,
+          {protected:totalSalesRecords(next)<6 && next.branches.length===1,stock:office.garage.length,
             service:office.staff+workers(office).length,
             satisfaction:next.trade.history.filter(row=>row.satisfaction!==null).slice(-10)
               .reduce((total,row,_,all)=>total+row.satisfaction/all.length,0)||65});
@@ -1290,7 +1428,7 @@ export function synchronize(state, now) {
   const millis = elapsedWall(state.clock,now);
   const capped = !state.clock.paused && now-state.clock.wall > OFFLINE_LIMIT;
   if (!millis) return {state,summary:null};
-  const next = JSON.parse(JSON.stringify(state));
+  const next = cloneStateForMutation(state,{includeCompetition:true,includeEconomy:true});
   const clock = next.clock;
   clock.wall = Math.max(now,clock.wall);
   const summary = {days:0,completed:0,returned:0,delivered:0,visits:0,inspected:0,approved:0,accidents:0,complaints:0,rides:0,staffEvents:0,income:0,expenses:0,capped};
@@ -1417,7 +1555,11 @@ function validGarageBike(bike, day, offset) {
 }
 
 function validSave(saved) {
-  if (saved?.version !== 9 || !validMoney(saved.cash) || !validMoney(saved.debt)
+  if ((saved?.version !== 9 && saved?.version !== 10) || !validMoney(saved.cash) || !validMoney(saved.debt)
+      || (saved.archiveSummary !== undefined && (!saved.archiveSummary || typeof saved.archiveSummary !== 'object'
+        || !Number.isSafeInteger(saved.archiveSummary.cutoffDay) || saved.archiveSummary.cutoffDay < 0
+        || !Number.isSafeInteger(saved.archiveSummary.salesRecords) || saved.archiveSummary.salesRecords < 0
+        || !Array.isArray(saved.archiveSummary.chunkIds) || !Array.isArray(saved.archiveSummary.dailyRollups)))
       || !Number.isSafeInteger(saved.day) || saved.day < 1
       || (saved.clock !== undefined && (!saved.clock || !Number.isSafeInteger(saved.clock.wall) || saved.clock.wall < 0
         || !Number.isSafeInteger(saved.clock.offset) || saved.clock.offset < 0 || saved.clock.offset >= DAY_MS
