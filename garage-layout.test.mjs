@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bikeBounds, fitGarage, garageLayout, garageParking } from './garage-layout.mjs';
+import { bikeBounds, fitGarage, garageLayout, garageParking, platformPolygon } from './garage-layout.mjs';
 import { newGame,nextBranchTier,perform } from './game.mjs';
 
 test('all five levels grow physically with one unique unobstructed bay per motorcycle',()=>{
@@ -76,5 +76,60 @@ test('expanded branches use compact footprints and room programs separate from p
     assert.ok(plan.rooms.every(room=>plan.bays.every(bay=>bay.v>room.y+room.depth)));
     assert.ok(plan.bays.every(bay=>bay.zone==='service' ? bay.v<plan.boundary : bay.v>plan.boundary));
     assert.ok(plan.bikeWidth>=160);
+  }
+});
+
+function pointInPoly(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi)) inside = !inside;
+  }
+  return inside;
+}
+
+function polysIntersect(p1, p2) {
+  for (const poly of [p1, p2]) {
+    for (let i = 0; i < poly.length; i++) {
+      const [x1, y1] = poly[i];
+      const [x2, y2] = poly[(i + 1) % poly.length];
+      const nx = -(y2 - y1);
+      const ny = x2 - x1;
+      let min1 = Infinity, max1 = -Infinity, min2 = Infinity, max2 = -Infinity;
+      for (const [x, y] of p1) { const d = x * nx + y * ny; if (d < min1) min1 = d; if (d > max1) max1 = d; }
+      for (const [x, y] of p2) { const d = x * nx + y * ny; if (d < min2) min2 = d; if (d > max2) max2 = d; }
+      if (max1 <= min2 || max2 <= min1) return false;
+    }
+  }
+  return true;
+}
+
+test('premium 20 and 40 garages enforce full platform, ramp, bikeBounds and forbidden-zone separation', () => {
+  for (const capacity of [20, 40]) {
+    const plan = garageLayout(capacity);
+    assert.ok(Array.isArray(plan.floorPolygons) && plan.floorPolygons.length === 2);
+    assert.ok(Array.isArray(plan.forbiddenPolygons) && plan.forbiddenPolygons.length >= 3);
+    const platPolys = plan.bays.map(bay => platformPolygon(bay));
+    const bikePolys = plan.bays.map(bay => {
+      const b = bikeBounds(plan, bay);
+      return [[b.left, b.top], [b.right, b.top], [b.right, b.bottom], [b.left, b.bottom]];
+    });
+    for (let i = 0; i < plan.bays.length; i++) {
+      const bay = plan.bays[i];
+      const floor = plan.floorPolygons[bay.zone === 'service' ? 0 : 1];
+      for (const [px, py] of platPolys[i]) {
+        assert.ok(pointInPoly(px, py, floor), `cap ${capacity} bay ${i + 1} corner outside floor`);
+      }
+      for (let f = 0; f < plan.forbiddenPolygons.length; f++) {
+        const forb = plan.forbiddenPolygons[f];
+        assert.ok(!polysIntersect(platPolys[i], forb), `cap ${capacity} bay ${i + 1} platform hits forbidden[${f}]`);
+        assert.ok(!polysIntersect(bikePolys[i], forb), `cap ${capacity} bay ${i + 1} bikeBounds hits forbidden[${f}]`);
+      }
+      for (let j = i + 1; j < plan.bays.length; j++) {
+        assert.ok(!polysIntersect(platPolys[i], platPolys[j]), `cap ${capacity} platform ${i + 1} hits ${j + 1}`);
+        assert.ok(!polysIntersect(bikePolys[i], bikePolys[j]), `cap ${capacity} bikeBounds ${i + 1} hits ${j + 1}`);
+      }
+    }
   }
 });
