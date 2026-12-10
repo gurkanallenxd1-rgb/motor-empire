@@ -1,7 +1,7 @@
 import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
 import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
 import { bikeBounds, fitGarage, garageBikeAt, garageLayout, garageParking } from './garage-layout.mjs?v=0.18.4';
-import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
+import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
 import { spriteKey, watchSprite } from './sprite-display.mjs?v=0.22-stage3-g7';
 import { damageLayers, drawVisualDamage, visualDamageDescription } from './visual-damage.mjs?v=0.22-stage3-g7';
 
@@ -385,14 +385,23 @@ function createComparisonRenderer(scene, onSelect, onRendered) {
     const bottom = Math.min(layout.height, (height - oy) / s);
     context.imageSmoothingQuality = 'high';
     context.drawImage(background, left * raster, top * raster, (right - left) * raster, (bottom - top) * raster, left, top, right - left, bottom - top);
-    for (const entry of parking) {
-      const { bay, bike, key } = entry;
-      const bounds = bikeBounds(layout, bay);
-      if (!layout.original && (bounds.right < left || bounds.left > right || bounds.bottom < top || bounds.top > bottom)) continue;
-      const isCustom = !layout.original && !layout.legacy;
-      const deckY = isCustom ? (bay.deckY ?? (bay.zone === 'service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
-      const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
-      drawBike(context, sprites.get(key), bay.x + bikeDx, bay.y + deckY, bay.bikeWidth ?? layout.bikeWidth, bike.stage, layout.original, bay.angle, bay);
+    const drawEntries = list => {
+      for (const entry of list) {
+        const { bay, bike, key } = entry;
+        const bounds = bikeBounds(layout, bay);
+        if (!layout.original && (bounds.right < left || bounds.left > right || bounds.bottom < top || bounds.top > bottom)) continue;
+        const isCustom = !layout.original && !layout.legacy;
+        const deckY = isCustom ? (bay.deckY ?? (bay.zone === 'service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
+        const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
+        drawBike(context, sprites.get(key), bay.x + bikeDx, bay.y + deckY, bay.bikeWidth ?? layout.bikeWidth, bike.stage, layout.original, bay.angle, bay);
+      }
+    };
+    if (layout.bays.length === 40 && !layout.legacy && !layout.original) {
+      drawEntries(parking.filter(e => e.bay.zone === 'service'));
+      paintWorkshopForeground(context, layout);
+      drawEntries(parking.filter(e => e.bay.zone !== 'service'));
+    } else {
+      drawEntries(parking);
     }
     onRendered?.(performance.now() - t0);
   }

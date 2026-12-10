@@ -1,7 +1,7 @@
 import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
 import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g7';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
-import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
+import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
 const clamp = (value,min,max)=>Math.min(max,Math.max(min,value));
 const activeRepair = new Set(['repairing','claiming','internalRepair']);
@@ -221,18 +221,27 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     }
     const objects = motion?.action==='sell'
       ? [...parking,motion.entry].sort((a,b)=>a.bay.y-b.bay.y) : parking;
-    for (const entry of objects) {
-      const {bay,bike,key} = entry;
-      const bounds = bikeBounds(layout,bay);
-      if (!layout.original && (bounds.right<left || bounds.left>right || bounds.bottom<top || bounds.top>bottom)) continue;
-      const moving = motion?.entry.bike.id===bike.id;
-      const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
-      const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
-      const bikeW = bay.bikeWidth ?? layout.bikeWidth;
-      const isCustom = !layout.original && !layout.legacy;
-      const deckY = isCustom ? (bay.deckY ?? (bay.zone==='service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
-      const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
-      drawBike(context,sprites.get(key),bay.x+bikeDx-dx,bay.y+deckY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle,bay);
+    const drawEntries = list => {
+      for (const entry of list) {
+        const {bay,bike,key} = entry;
+        const bounds = bikeBounds(layout,bay);
+        if (!layout.original && (bounds.right<left || bounds.left>right || bounds.bottom<top || bounds.top>bottom)) continue;
+        const moving = motion?.entry.bike.id===bike.id;
+        const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
+        const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
+        const bikeW = bay.bikeWidth ?? layout.bikeWidth;
+        const isCustom = !layout.original && !layout.legacy;
+        const deckY = isCustom ? (bay.deckY ?? (bay.zone==='service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
+        const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
+        drawBike(context,sprites.get(key),bay.x+bikeDx-dx,bay.y+deckY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle,bay);
+      }
+    };
+    if (layout.bays.length === 40 && !layout.legacy && !layout.original) {
+      drawEntries(objects.filter(e => e.bay.zone === 'service'));
+      paintWorkshopForeground(context, layout);
+      drawEntries(objects.filter(e => e.bay.zone !== 'service'));
+    } else {
+      drawEntries(objects);
     }
     if (drawOverlay) drawOverlay(context,layout);
     if (motion) invalidate();

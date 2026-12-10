@@ -534,3 +534,24 @@ export async function drawGaragePreview(canvas,plan) {
   const art = await pending;
   if (pendingPreviews.get(canvas)===request && art) draw(art);
 }
+
+export function paintWorkshopForeground(ctx, plan) {
+  if (!plan || plan.original || plan.legacy || plan.bays.length !== 40) return;
+  const x0 = 975, y0 = 1520;
+  const x1 = 1855, y1 = 1045;
+  const h = 258;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  ctx.lineTo(x1, y1 - h);
+  ctx.lineTo(x0, y0 - h);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(x0, y0 - h, x0, y0);
+  grad.addColorStop(0, 'rgba(145, 190, 212, 0.22)');
+  grad.addColorStop(0.55, 'rgba(135, 182, 205, 0.26)');
+  grad.addColorStop(1, 'rgba(120, 165, 190, 0.18)');
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+}
