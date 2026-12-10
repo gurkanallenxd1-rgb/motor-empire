@@ -548,9 +548,9 @@ export function paintWorkshopForeground(ctx, plan) {
   ctx.lineTo(x0, y0 - h);
   ctx.closePath();
   const grad = ctx.createLinearGradient(x0, y0 - h, x0, y0);
-  grad.addColorStop(0, 'rgba(145, 190, 212, 0.22)');
-  grad.addColorStop(0.55, 'rgba(135, 182, 205, 0.26)');
-  grad.addColorStop(1, 'rgba(120, 165, 190, 0.18)');
+  grad.addColorStop(0, 'rgba(175, 215, 232, 0.06)');
+  grad.addColorStop(0.55, 'rgba(165, 208, 226, 0.09)');
+  grad.addColorStop(1, 'rgba(150, 195, 215, 0.05)');
   ctx.fillStyle = grad;
   ctx.fill();
   ctx.restore();
