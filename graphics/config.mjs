@@ -39,7 +39,20 @@ export function qualityProfile(settings,automatic='medium') {
 }
 
 export const prototypeAllowed = (settings,capacity)=>settings.mode==='3d' && capacity===10;
+
 export const worldBays = Object.freeze([
   [-5.7,-4.3],[-5.7,-1.6],[-5.7,1.1],
   [0,-3.8],[2.5,-3.8],[5,-3.8],[0,-.6],[2.5,-.6],[5,-.6],[2.5,2.7],
 ]);
+
+// 700 m² (28m x 25m) Premium Gallery: 8 service lifts (2x4) + 12 showroom platforms (3x4)
+export const worldBays20 = Object.freeze([
+  [-10.2,-9.2],[-5.6,-9.2],[-1.0,-9.2],[3.6,-9.2],
+  [-10.2,-5.2],[-5.6,-5.2],[-1.0,-5.2],[3.6,-5.2],
+  [-10.2,0.8],[-5.6,0.8],[-1.0,0.8],[3.6,0.8],
+  [-10.2,4.8],[-5.6,4.8],[-1.0,4.8],[3.6,4.8],
+  [-10.2,8.8],[-5.6,8.8],[-1.0,8.8],[3.6,8.8],
+]);
+
+export const garageBays = capacity => capacity===20 ? worldBays20 : worldBays;
+export const serviceBayCount = capacity => capacity===20 ? 8 : 3;

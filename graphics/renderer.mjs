@@ -1,10 +1,11 @@
 import { contactMap } from './surfaces.mjs?v=0.17.0.1';
-import { GARAGE_CAMERA,tapGesture } from './camera.mjs?v=0.17.0.1';
+import { garageCamera,tapGesture } from './camera.mjs?v=0.17.0.1';
 import * as T from './vendor/three.module.min.js';
 import { OrbitControls,RoomEnvironment } from './vendor/addons.mjs';
-import { createAssets,DISPLAY_PLINTH,spriteTexture } from './assets.mjs?v=0.17.0.1';
-import { initialQuality,qualityProfile,worldBays } from './config.mjs?v=0.17.0.1';
+import { createAssets,DISPLAY_PLINTH,LIFT_10,LIFT_20,PAD_10,PAD_20,spriteTexture } from './assets.mjs?v=0.17.0.1';
+import { garageBays,initialQuality,qualityProfile,serviceBayCount } from './config.mjs?v=0.17.0.1';
 import { buildWorkshop } from './garage.mjs?v=0.17.0.1';
+import { buildWorkshop as buildWorkshopLegacy } from './garage-v41.mjs';
 import { motorcycleAsset } from './registry.mjs?v=0.17.0.1';
 import { modelOf } from '../bikes.mjs?v=0.16.1';
 import { watchSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-25';
@@ -12,33 +13,36 @@ import { watchSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-25';
 const offset = new T.Vector3(15,17,21);
 const inspectOffset = new T.Vector3(2.6,1.5,3.4);
 
-export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) {
+export function createRenderer(canvas,settings,callbacks,{inspection=false,capacity=10,legacy3d=false}={}) {
+  const cam=garageCamera(capacity);
+  const bays=garageBays(capacity);
+  const serviceCount=serviceBayCount(capacity);
   const context = canvas.getContext('webgl2',{alpha:false,antialias:settings.aa,powerPreference:'low-power'});
   if (!context || context.isContextLost()) throw new Error('WebGL 2 kullanılamıyor.');
   const renderer = new T.WebGLRenderer({canvas,context});
   renderer.toneMapping=T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.18;
+  renderer.toneMappingExposure=legacy3d?1.18:1.05;
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.shadowMap.autoUpdate=false;
   renderer.shadowMap.type=T.PCFShadowMap;
   const scene = new T.Scene();
   scene.background=new T.Color(0x171d25);
-  const ambient = new T.HemisphereLight(0xfff4e3,0x5d6772,1.18);
+  const ambient = new T.HemisphereLight(0xf6eee0,0x454d56,legacy3d?1.18:.92);
   scene.add(ambient);
-  const sun=new T.DirectionalLight(0xffe5c6,2.85);
+  const sun=new T.DirectionalLight(0xffe5c6,legacy3d?2.85:2.35);
   sun.position.set(-6,11,7);sun.castShadow=true;
-  Object.assign(sun.shadow.camera,{left:-12,right:12,top:10,bottom:-11,near:1,far:40});
+  Object.assign(sun.shadow.camera,capacity===20?{left:-17,right:17,top:15,bottom:-15,near:1,far:55}:{left:-12,right:12,top:10,bottom:-11,near:1,far:40});
   sun.shadow.normalBias=.034;
   scene.add(sun);
-  const cool=new T.DirectionalLight(0xafdcff,1.12);
+  const cool=new T.DirectionalLight(0x9bc4eb,legacy3d?1.12:.85);
   cool.position.set(7,6,-6);scene.add(cool);
   const camera = new T.PerspectiveCamera(39,1,.07,110);
   const controls = new OrbitControls(camera,canvas);
   controls.enableDamping=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  controls.minPolarAngle=inspection?.21:GARAGE_CAMERA.minPolar;
-  controls.maxPolarAngle=inspection?1.5:GARAGE_CAMERA.maxPolar;
-  controls.minDistance=inspection?1.35:GARAGE_CAMERA.near;
-  controls.maxDistance=inspection?8:GARAGE_CAMERA.far;
+  controls.minPolarAngle=inspection?.21:cam.minPolar;
+  controls.maxPolarAngle=inspection?1.5:cam.maxPolar;
+  controls.minDistance=inspection?1.35:cam.near;
+  controls.maxDistance=inspection?8:cam.far;
   controls.dampingFactor=.14;
   controls.zoomToCursor=false;
   controls.rotateSpeed=.65;
@@ -46,7 +50,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   controls.zoomSpeed=.9;
   controls.enablePan=!inspection;
   const assets=createAssets(renderer);
-  const workshop=inspection?null:buildWorkshop(scene);
+  const workshop=inspection?null:(legacy3d?buildWorkshopLegacy(scene,capacity):buildWorkshop(scene,capacity));
   const stock=new T.Group();
   const rows=new Map();
   scene.add(stock);
@@ -54,8 +58,8 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   let envSize=0;
   let measureUntil=0;
   const garageBatches=[];
-  const targetMin=new T.Vector3(inspection?-.4:-GARAGE_CAMERA.targetX,inspection?0:.2,inspection?-.4:-GARAGE_CAMERA.targetZ);
-  const targetMax=new T.Vector3(inspection?.4:GARAGE_CAMERA.targetX,inspection?1.4:1.2,inspection?.4:GARAGE_CAMERA.targetZ);
+  const targetMin=new T.Vector3(inspection?-.4:-cam.targetX,inspection?0:.2,inspection?-.4:-cam.targetZ);
+  const targetMax=new T.Vector3(inspection?.4:cam.targetX,inspection?1.4:1.2,inspection?.4:cam.targetZ);
   const clamped=new T.Vector3();
   const correction=new T.Vector3();
   let frame=0,lastFrame=-Infinity,alive=true,lost=false,active=true,intersecting=true;
@@ -66,7 +70,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   let frameMillis=0;
   let frameCount=0;
   let targetAnimation;
-  let lastMeasure=0;
+  let lastMeasure=0,lastDrawMs=0;
   const gesture=tapGesture();
   const shadowGeometry=new T.PlaneGeometry(2.22,.92);
   const contact=contactMap();
@@ -135,7 +139,12 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   }
 
   function reset(animated=false) {
-    moveTo(new T.Vector3(0,inspection?.7:.2,0),inspection?inspectOffset:offset,animated);
+    if (inspection) moveTo(new T.Vector3(0,.7,0),inspectOffset,animated);
+    else {
+      const target=new T.Vector3(...cam.defaultTarget);
+      const delta=new T.Vector3(...cam.defaultEye).sub(target);
+      moveTo(target,delta,animated);
+    }
   }
 
   function moveTo(point,delta,animated) {
@@ -167,9 +176,15 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     clamped.copy(controls.target).clamp(targetMin,targetMax);
     camera.position.add(correction.subVectors(clamped,controls.target));
     controls.target.copy(clamped);
-    if (!inspection) camera.position.y=Math.max(GARAGE_CAMERA.eyeY,camera.position.y);
+    if (!inspection) camera.position.y=Math.max(cam.eyeY,camera.position.y);
     if (workshop?.cutaway(camera.position,controls.target)) renderer.shadowMap.needsUpdate=true;
+    const drawStart=performance.now();
+    for (const root of rows.values()) {
+      const dist=camera.position.distanceTo(root.position);
+      if (root.children[0]) root.children[0].visible=dist<profile.lod*3.2;
+    }
     renderer.render(scene,camera);
+    lastDrawMs=performance.now()-drawStart;
     const elapsed=now-lastFrame;
     if (elapsed>0 && Number.isFinite(elapsed) && (measuring || targetAnimation || now<measureUntil) && lastFrame>=lastMeasure) {
       frameMillis+=elapsed;frameCount++;
@@ -265,7 +280,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     const incoming = new Set(entries.map(({bike})=>bike.id));
     for (const [id,root] of rows) if (!incoming.has(id)) {remove(root);rows.delete(id);}
     for (const {bike,bay,zone} of entries) {
-      const [x,z]=inspection?[0,0]:worldBays[bay.index];
+      const [x,z]=inspection?[0,0]:bays[bay.index];
       const key=spriteKey(bike);
       let root=rows.get(bike.id);
       if (root && root.userData.sprite!==key) {remove(root);rows.delete(bike.id);root=null;}
@@ -280,7 +295,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
       }
       root.userData.bike=bike;
       root.userData.zone=zone;
-      root.position.set(x,inspection?0:bay.index<3?.466:.109,z);
+      root.position.set(x,inspection?0:bay.index<serviceCount?(legacy3d?.466:.456):(legacy3d?.109:.116),z);
     }
     canvas.dataset.visibleBikes=String(rows.size);
     countFallbacks();
@@ -288,24 +303,34 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   }
 
   if (!inspection) {
-    const plinth=assets.acquire(DISPLAY_PLINTH);
-    plinth.model.then(template=>{
-      if (!alive) return;
-      const positions=worldBays.slice(3);
-      const transform=new T.Matrix4();
-      template.updateMatrixWorld(true);
-      template.traverse(node=>{
-        if (!node.isMesh) return;
-        const batch=new T.InstancedMesh(node.geometry,node.material,positions.length);
-        for (const [index,[x,z]] of positions.entries()) {
-          transform.makeTranslation(x,.009,z).multiply(node.matrixWorld);
-          batch.setMatrixAt(index,transform);
-        }
-        batch.castShadow=batch.receiveShadow=true;
-        batch.computeBoundingSphere();
-        scene.add(batch);
-        garageBatches.push(batch);
+    const instanceGlb=(url,positions,yOffset)=>{
+      const handle=assets.acquire(url);
+      return handle.model.then(template=>{
+        if (!alive || !positions.length) return;
+        const transform=new T.Matrix4();
+        template.updateMatrixWorld(true);
+        template.traverse(node=>{
+          if (!node.isMesh) return;
+          const batch=new T.InstancedMesh(node.geometry,node.material,positions.length);
+          for (const [index,[x,z]] of positions.entries()) {
+            transform.makeTranslation(x,yOffset,z).multiply(node.matrixWorld);
+            batch.setMatrixAt(index,transform);
+          }
+          batch.castShadow=batch.receiveShadow=true;
+          batch.computeBoundingSphere();
+          scene.add(batch);
+          garageBatches.push(batch);
+        });
       });
+    };
+    const padUrl=legacy3d ? DISPLAY_PLINTH : (capacity===20 ? PAD_20 : PAD_10);
+    const jobs=[instanceGlb(padUrl,bays.slice(serviceCount),legacy3d?.009:.03)];
+    if (!legacy3d) {
+      const liftUrl=capacity===20 ? LIFT_20 : LIFT_10;
+      jobs.push(instanceGlb(liftUrl,bays.slice(0,serviceCount),.03));
+    }
+    Promise.all(jobs).then(()=>{
+      if (!alive) return;
       canvas.dataset.glb='ready';
       renderer.shadowMap.needsUpdate=true;invalidate();
     },()=>{if(alive)canvas.dataset.glb='fallback';});
@@ -365,7 +390,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     cameraState:()=>({eye:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target),
       hidden:workshop?.hiddenWalls()??[]}),
     reset:()=>reset(true),
-    metrics:()=>({width:canvas.width,height:canvas.height,surface:workshop?.textureSize(),
+    metrics:()=>({capacity,drawMs:lastDrawMs,width:canvas.width,height:canvas.height,surface:workshop?.textureSize(),
       shadow:renderer.shadowMap.enabled?sun.shadow.mapSize.x:0,reflection:scene.environmentIntensity,
       environment:Boolean(scene.environment),environmentSize:envSize,
       detailedSurfaces:profile.name==='high'||profile.name==='ultra',aa:context.getContextAttributes()?.antialias,

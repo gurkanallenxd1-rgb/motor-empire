@@ -79,11 +79,16 @@ export async function paintPilot(base,mask,bike) {
 
 const cache = new Map();
 
-export function loadSprite(bike) {
+export function loadSprite(bike, options) {
   const pilot = pilotFor(bike);
-  if (!pilot || spriteFor(bike)) return loadOriginal(bike);
+  if (!pilot || spriteFor(bike)) return loadOriginal(bike, options);
   const key = spriteKey(bike);
-  if (cache.has(key)) return cache.get(key);
+  if (cache.has(key)) {
+    const hit = cache.get(key);
+    cache.delete(key);
+    cache.set(key, hit);
+    return hit;
+  }
   const pending = paintPilot(pilot.base,pilot.mask,bike).catch(async()=>{
     if (cache.get(key)===pending) cache.delete(key);
     if (!hasSafeOriginal(bike)) {
@@ -93,14 +98,14 @@ export function loadSprite(bike) {
     const original = await loadOriginal(bike);
     return original ? {...original,retry:true} : null;
   });
-  if (cache.size>=6) cache.delete(cache.keys().next().value);
+  if (cache.size>=48) cache.delete(cache.keys().next().value);
   cache.set(key,pending);
   return pending;
 }
 
 const retryDelays = [350,1000,2500];
 
-export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{}) {
+export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{},options) {
   if (!modelOf(bike)) {
     onAsset(null);
     return;
@@ -108,7 +113,7 @@ export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{})
   let displayed = false;
   for (let attempt=0;attempt<=retryDelays.length && active();attempt++) {
     onAttempt(attempt+1);
-    const sprite = await loadSprite(bike);
+    const sprite = await loadSprite(bike, options);
     if (!active()) return;
     if (sprite || !displayed) onAsset(sprite);
     if (sprite) displayed = true;

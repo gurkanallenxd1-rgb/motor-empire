@@ -1,12 +1,29 @@
 import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
 import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g7';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
-import { paintBay, paintStation, paintWorkshop, workshopArt } from './garage-scene.mjs?v=0.16.1';
+import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
 const clamp = (value,min,max)=>Math.min(max,Math.max(min,value));
 const activeRepair = new Set(['repairing','claiming','internalRepair']);
 
-export function createGarageRenderer(scene,openBike) {
+let shadowSprite;
+function getShadowSprite() {
+  if (shadowSprite) return shadowSprite;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const gctx = c.getContext('2d');
+  const gradient = gctx.createRadialGradient(64,64,64*.12,64,64,64);
+  gradient.addColorStop(0,'rgba(5,8,10,1)');
+  gradient.addColorStop(.52,'rgba(5,8,10,.46)');
+  gradient.addColorStop(1,'#05080a00');
+  gctx.fillStyle = gradient;
+  gctx.fillRect(0,0,128,128);
+  shadowSprite = c;
+  return c;
+}
+
+export function createGarageRenderer(scene,openBike,drawOverlay) {
   const canvas = scene.querySelector('canvas');
   const context = canvas.getContext('2d',{alpha:false});
   const zoomIn = document.getElementById('zoom-in');
@@ -22,8 +39,10 @@ export function createGarageRenderer(scene,openBike) {
   let layout;
   let branch;
   let background;
+  const bgCache = new Map();
   let art;
   let raster = 1;
+  let loadTimer = 0;
   let zones = new Map();
   let zoneKey = "";
   let parking = [];
@@ -108,14 +127,44 @@ export function createGarageRenderer(scene,openBike) {
   }
 
   function cacheBackground(next) {
-    if (!background) background = document.createElement('canvas');
-    art = undefined;
     raster = next.original ? 1 : Math.min(2,Math.sqrt(5_000_000/(next.width*next.height)));
-    background.width = Math.ceil(next.width*raster);
-    background.height = Math.ceil(next.height*raster);
+    const bw = Math.ceil(next.width*raster);
+    const bh = Math.ceil(next.height*raster);
+    const bgKey = `${next.original ? 'orig' : next.bays.length}:${next.artwork ?? ''}:${zoneKey}:${bw}:${bh}`;
+    const cached = bgCache.get(bgKey);
+    if (cached && cached.ready) {
+      bgCache.delete(bgKey);
+      bgCache.set(bgKey, cached);
+      background = cached.canvas;
+      art = cached.art;
+      invalidate();
+      return true;
+    }
+    const canvasEl = cached?.canvas ?? document.createElement('canvas');
+    canvasEl.width = bw;
+    canvasEl.height = bh;
+    if (!cached) {
+      if (bgCache.size >= 4) {
+        const oldestKey = bgCache.keys().next().value;
+        const oldest = bgCache.get(oldestKey);
+        bgCache.delete(oldestKey);
+        if (oldest?.canvas && oldest.canvas !== background) {
+          oldest.canvas.width = 0;
+          oldest.canvas.height = 0;
+        }
+      }
+      bgCache.set(bgKey, {canvas:canvasEl, art:undefined, ready:false});
+    }
+    background = canvasEl;
+    art = undefined;
     workshopArt(next).then(asset=>{
       if (layout!==next || !asset) return;
       art = asset;
+      const entry = bgCache.get(bgKey);
+      if (entry) {
+        entry.art = asset;
+        entry.ready = true;
+      }
       paintBackground();
       invalidate();
     });
@@ -128,13 +177,23 @@ export function createGarageRenderer(scene,openBike) {
     paintWorkshop(ctx,layout,art);
     if (!layout.original) for (const bay of layout.bays) {
       const zone = zones.get(bay.index) ?? bay.zone;
-      if (zone!==bay.zone) paintBay(ctx,layout,bay,zone);
+      if (zone!==bay.zone) paintBay(ctx,layout,bay,zone,art);
       paintStation(ctx,layout,bay,zone,art?.architecture);
     }
   }
 
+  function scheduleLoadQueued() {
+    if (loadTimer || !queued.size) return;
+    loadTimer = setTimeout(() => { loadTimer = 0; loadQueued(); }, 0);
+  }
+
   function loadQueued() {
-    while (loads<4 && queued.size) {
+    const batchStart = performance.now();
+    while (loads<3 && queued.size) {
+      if (performance.now() - batchStart > 6) {
+        scheduleLoadQueued();
+        return;
+      }
       const [key,bike] = queued.entries().next().value;
       queued.delete(key);
       if (!sprites.has(key)) continue;
@@ -147,14 +206,14 @@ export function createGarageRenderer(scene,openBike) {
         if (started) return;
         started = true;
         loads--;
-        queueMicrotask(loadQueued);
+        scheduleLoadQueued();
       };
       watchSprite(bike,sprite=>{
         failed = !sprite || sprite.retry;
         if (sprite) sprites.set(key,sceneSprite(sprite,bike));
         invalidate();
         release();
-      },()=>spriteLoads.get(key)===token).finally(()=>{
+      },()=>spriteLoads.get(key)===token,undefined,{maxWidth:640}).finally(()=>{
         if (spriteLoads.get(key)===token) {
           spriteLoads.delete(key);
           if (failed) retryableSprites.add(key);
@@ -221,15 +280,30 @@ export function createGarageRenderer(scene,openBike) {
     }
     const objects = motion?.action==='sell'
       ? [...parking,motion.entry].sort((a,b)=>a.bay.y-b.bay.y) : parking;
-    for (const entry of objects) {
-      const {bay,bike,key} = entry;
-      const bounds = bikeBounds(layout,bay);
-      if (!layout.original && (bounds.right<left || bounds.left>right || bounds.bottom<top || bounds.top>bottom)) continue;
-      const moving = motion?.entry.bike.id===bike.id;
-      const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
-      const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
-      drawBike(context,sprites.get(key),bay.x-dx,bay.y+dx*.36,layout.bikeWidth,bike.stage,opacity,layout.original);
+    const drawEntries = (list, zoneFilter) => {
+      for (const entry of list) {
+        const {bay,bike,key} = entry;
+        if (zoneFilter !== undefined && (bay.zone === 'service') !== zoneFilter) continue;
+        const bounds = bikeBounds(layout,bay);
+        if (!layout.original && (bounds.right<left || bounds.left>right || bounds.bottom<top || bounds.top>bottom)) continue;
+        const moving = motion?.entry.bike.id===bike.id;
+        const opacity = moving ? (motion.action==='sell' ? 1-progress : progress) : 1;
+        const dx = moving ? (1-opacity)*layout.bikeWidth*.12 : 0;
+        const bikeW = bay.bikeWidth ?? layout.bikeWidth;
+        const isCustom = !layout.original && !layout.legacy;
+        const deckY = isCustom ? (bay.deckY ?? (bay.zone==='service' ? -20 : -6)) + (bay.bikeDy ?? 0) : 0;
+        const bikeDx = isCustom ? (bay.bikeDx ?? 0) : 0;
+        drawBike(context,sprites.get(key),bay.x+bikeDx-dx,bay.y+deckY+dx*.36,bikeW,bike.stage,opacity,layout.original,bay.angle,bay);
+      }
+    };
+    if (layout.bays.length === 40 && !layout.legacy && !layout.original) {
+      drawEntries(objects, true);
+      paintWorkshopForeground(context, layout);
+      drawEntries(objects, false);
+    } else {
+      drawEntries(objects);
     }
+    if (drawOverlay) drawOverlay(context,layout);
     if (motion) invalidate();
   }
 
@@ -312,10 +386,20 @@ export function createGarageRenderer(scene,openBike) {
     const floorChanged = layout!==next;
     const changed = floorChanged || branch!==officeId;
     const last = animationBike && parking.find(entry=>entry.bike.id===animationBike.id);
+    parking = garage.map(entry=>{
+      const key = spriteKey(entry.bike);
+      const damage = damageLayers(entry.bike);
+      return {...entry,key:damage.length ? JSON.stringify([key,damage]) : key};
+    });
+    zones = new Map(parking.filter(({bay,zone})=>bay.zone!==zone).map(({bay,zone})=>[bay.index,zone]));
+    const nextZoneKey = JSON.stringify([...zones]);
+    const zoneChanged = nextZoneKey!==zoneKey;
+    zoneKey = nextZoneKey;
+    let bgHit = false;
     if (changed) {
-      if (floorChanged) cacheBackground(next);
       layout = next;
       branch = officeId;
+      if (floorChanged || zoneChanged) bgHit = cacheBackground(next) === true;
       zoom = 1;
       centerX = next.width/2;
       centerY = next.height/2;
@@ -325,18 +409,10 @@ export function createGarageRenderer(scene,openBike) {
       }
       motion = undefined;
       updateControls();
+    } else if (zoneChanged) {
+      bgHit = cacheBackground(next) === true;
     }
-    parking = garage.map(entry=>{
-      const key = spriteKey(entry.bike);
-      const damage = damageLayers(entry.bike);
-      return {...entry,key:damage.length ? JSON.stringify([key,damage]) : key};
-    });
-    zones = new Map(parking.filter(({bay,zone})=>bay.zone!==zone).map(({bay,zone})=>[bay.index,zone]));
-    const nextZoneKey = JSON.stringify([...zones]);
-    if (floorChanged || nextZoneKey!==zoneKey) {
-      zoneKey = nextZoneKey;
-      paintBackground();
-    }
+    if ((floorChanged || zoneChanged) && !bgHit) paintBackground();
     const fingerprint = JSON.stringify(parking.map(({bike,bay,key})=>[bike.id,bike.stage,bay.index,key]));
     if (animationBike && !reducedMotion.matches) {
       const animated = action==='sell' && !changed ? last : action==='buy' ? parking.find(entry=>entry.bike.id===animationBike.id) : null;
@@ -356,28 +432,25 @@ export function createGarageRenderer(scene,openBike) {
   };
 }
 
-function drawBike(ctx,image,x,y,width,stage,opacity,original) {
+function drawBike(ctx,image,x,y,width,stage,opacity,original,angle,bay) {
   ctx.save();
   ctx.globalAlpha = opacity;
   ctx.translate(x,y);
-  ctx.rotate(original ? -.36 : -.13);
+  ctx.rotate(angle ?? (original ? -.36 : -.13));
   ctx.save();
-  if (!original) ctx.rotate(.10);
-  function shadow(x,y,w,h,opacity) {
+  if (!original && angle===undefined) ctx.rotate(.01);
+  const unitShadow = getShadowSprite();
+  function shadow(sx,sy,w,h,shadowOpacity) {
     ctx.save();
-    ctx.translate(x,y);
-    ctx.scale(w,h);
-    const gradient = ctx.createRadialGradient(0,0,.12,0,0,1);
-    gradient.addColorStop(0,`rgba(5,8,10,${opacity})`);
-    gradient.addColorStop(.52,`rgba(5,8,10,${opacity*.46})`);
-    gradient.addColorStop(1,'#05080a00');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(-1,-1,2,2);
+    ctx.globalAlpha = opacity * shadowOpacity;
+    ctx.drawImage(unitShadow,sx-w,sy-h,w*2,h*2);
     ctx.restore();
   }
-  shadow(width*.065,width*.037,width*.51,width*.137,.58);
-  shadow(-width*.27,width*.02,width*.16,width*.070,.84);
-  shadow(width*.28,width*.035,width*.16,width*.066,.87);
+  const wr = bay?.wheelRear ?? [-0.25, 0.015];
+  const wf = bay?.wheelFront ?? [0.26, 0.022];
+  shadow(width*.02,width*.020,width*.44,width*.105,.65);
+  shadow(width*wr[0],width*wr[1],width*.14,width*.054,.92);
+  shadow(width*wf[0],width*wf[1],width*.14,width*.052,.94);
   ctx.restore();
   if (image) {
     const h = Math.min(width*.85,width*(image.naturalHeight ?? image.height)/(image.naturalWidth ?? image.width));

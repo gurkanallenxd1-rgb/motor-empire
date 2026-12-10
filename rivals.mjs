@@ -659,7 +659,7 @@ export function advanceCompetition(world,day,market,playerSales=[],playerBranche
     return sum+(row.salesByDay ? row.salesByDay.filter(entry=>entry[0]>=day-29).reduce((n,entry)=>n+entry[1],0)
       : row.recentSales??0);
   },0);
-  const player=playerSales.filter(row=>row.day>=day-29 && !row.returnedDay).length;
+  let player=0;for(let i=0;i<playerSales.length;i++){const row=playerSales[i];if(row.day>=day-29 && !row.returnedDay)player++;}
   const total=world.companies.reduce((sum,c)=>sum+count(c),player+retired);
   for(const c of world.companies){
     c.marketShare=total ? count(c)/total:0;

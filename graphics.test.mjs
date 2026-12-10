@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir,readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { DEFAULT_GRAPHICS,GRAPHICS_KEY,QUALITY,graphicsOptions,initialQuality,prototypeAllowed,
-  qualityProfile,readGraphics,worldBays,writeGraphics } from './graphics/config.mjs';
+import { DEFAULT_GRAPHICS,GRAPHICS_KEY,QUALITY,garageBays,graphicsOptions,initialQuality,prototypeAllowed,
+  qualityProfile,readGraphics,serviceBayCount,worldBays,worldBays20,writeGraphics } from './graphics/config.mjs';
 import { MOTORCYCLE_3D,motorcycleAsset } from './graphics/registry.mjs';
 import { loadGame,newGame,STORAGE_KEY } from './game.mjs';
 import { catalog } from './bikes.mjs';
@@ -212,7 +212,7 @@ test('original 2D catalogue and every previously tracked graphic asset match the
     .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group20/'+stem+suffix));
   const group27Archive = ['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group27/kuba-bluebird125-2022'+suffix);
   assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,
-    'assets/2d-preview/ktm-duke200-led-export.webp',...group18Archive.keys(),...group19Archive,...group20Archive,...group27Archive].sort());
+    'assets/2d-preview/ktm-duke200-led-export.webp','assets/workshop-4.webp','assets/workshop-5.webp','assets/workshop-6.webp','assets/workshop-10.webp','assets/platforms/lift-4.webp','assets/platforms/pad-4.webp','assets/platforms/lift-5.webp','assets/platforms/pad-5.webp','assets/platforms/lift-6.webp','assets/platforms/pad-6.webp','assets/platforms/lift-10.webp','assets/platforms/pad-10.webp','assets/workshop-20.webp','assets/workshop-40.webp','assets/platforms/lift-20.webp','assets/platforms/pad-20.webp','assets/platforms/lift-40.webp','assets/platforms/pad-40.webp',...group18Archive.keys(),...group19Archive,...group20Archive,...group27Archive].sort());
   for (const [name,digest] of group18Archive) {
     const file = await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
@@ -225,6 +225,19 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   }
 });
 
+test('authored 10 and 20 lift/pad GLBs are self-contained PBR glTF 2.0 binaries with embedded textures',async()=>{
+  for (const name of ['lift-10.glb','lift-20.glb','pad-10.glb','pad-20.glb']) {
+    const bytes=await readFile(new URL('./assets/3d/models/'+name,import.meta.url));
+    assert.equal(bytes.toString('ascii',0,4),'glTF',name);
+    assert.equal(bytes.readUInt32LE(4),2,name);
+    assert.equal(bytes.readUInt32LE(8),bytes.length,name);
+    const manifest=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+    assert.equal(manifest.meshes.length,4,name);
+    assert.ok(manifest.images.length>=2,name+' embedded PBR textures');
+    assert.equal(manifest.buffers[0].uri,undefined,name);
+  }
+});
+
 test('authored plinth is a self-contained metallic glTF 2.0 binary',async()=>{
   const bytes=await readFile(new URL('./assets/3d/models/showroom-plinth.glb',import.meta.url));
   assert.equal(bytes.toString('ascii',0,4),'glTF');
@@ -234,6 +247,31 @@ test('authored plinth is a self-contained metallic glTF 2.0 binary',async()=>{
   assert.equal(manifest.meshes.length,3);
   assert.ok(manifest.materials.some(x=>x.pbrMetallicRoughness.metallicFactor>.5));
   assert.equal(manifest.buffers[0].uri,undefined);
+});
+
+test('20-capacity 3D gallery defines 20 collision-free bays (8 service + 12 showroom) and 4-wall cutaway',async()=>{
+  assert.equal(worldBays20.length,20);
+  assert.equal(garageBays(20).length,20);
+  assert.equal(serviceBayCount(20),8);
+  assert.equal(serviceBayCount(10),3);
+  assert.equal(new Set(worldBays20.map(v=>v.join(','))).size,20);
+  for (let i=0;i<worldBays20.length;i++) {
+    const [x1,z1]=worldBays20[i];
+    assert.ok(x1>-12 && x1<7.5, `bay ${i} inside floor/aisle`);
+    assert.ok(z1>-11.5 && z1<11.5, `bay ${i} inside depth`);
+    for (let j=i+1;j<worldBays20.length;j++) {
+      const [x2,z2]=worldBays20[j];
+      assert.ok(Math.hypot(x2-x1,z2-z1)>=3.5, `bay ${i} and ${j} separation`);
+    }
+  }
+  const {cutaway,GARAGE_WALLS_20}=await import('./graphics/camera.mjs');
+  const target={x:0,y:.4,z:0};
+  for (const [name,wall] of Object.entries(GARAGE_WALLS_20)) {
+    const eye={...target,[wall.axis]:wall.edge+wall.inside*2,y:6};
+    assert.equal(cutaway(name,eye,target,false,20),true,name);
+    assert.equal(cutaway(name,eye,target,true,20),true,name);
+    assert.equal(cutaway(name,{...eye,y:14},target,true,20),false,name);
+  }
 });
 
 test('garage cutaway hides camera-side walls across four sides but keeps far walls and high-view glazing',async()=>{

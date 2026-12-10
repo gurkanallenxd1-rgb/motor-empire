@@ -1,303 +1,288 @@
 import { mergeSpareProps } from './static-props.mjs?v=0.17.0.1';
-import { brushedMetalMap,tiledSurface } from './surfaces.mjs?v=0.17.0.1';
+import { brushedMetalMap, concreteSurface, slateTileSurface, woodSlatsSurface } from './surfaces.mjs?v=0.17.0.1';
 import { cutaway } from './camera.mjs?v=0.17.0.1';
 import * as T from './vendor/three.module.min.js';
-import { worldBays } from './config.mjs?v=0.17.0.1';
+import { buildPremiumGallery20 } from './gallery20.mjs';
 
-export function buildWorkshop(scene) {
-  const root = new T.Group();
+function makeSign(title, subtitle, bg='#181d24', accent='#d8a868') {
+  const canvas=document.createElement('canvas');
+  canvas.width=512;canvas.height=128;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);
+  ctx.fillStyle=accent;ctx.fillRect(0,0,512,6);ctx.fillRect(0,122,512,6);
+  ctx.fillStyle='#eef2f7';ctx.font='700 38px system-ui,sans-serif';ctx.textAlign='center';
+  ctx.fillText(title,256,64);
+  if (subtitle) {
+    ctx.fillStyle=accent;ctx.font='600 21px system-ui,sans-serif';
+    ctx.fillText(subtitle,256,98);
+  }
+  const map=new T.CanvasTexture(canvas);
+  map.colorSpace=T.SRGBColorSpace;
+  return map;
+}
+
+export function buildWorkshop(scene, capacity=10) {
+  if (capacity===20) return buildPremiumGallery20(scene);
+
+  const root=new T.Group();
   scene.add(root);
-  const boxGeometry = new T.BoxGeometry();
-  const cylinder = new T.CylinderGeometry(1,1,1,20);
-  const dome=new T.SphereGeometry(1,16,8);
-  const shape=new T.Shape().moveTo(-.43,-.43).lineTo(.43,-.43).lineTo(.43,.43).lineTo(-.43,.43).closePath();
-  const bevel=new T.ExtrudeGeometry(shape,{depth:.86,bevelSize:.07,bevelThickness:.07,bevelSegments:2,steps:1});
-  bevel.translate(0,0,-.43);
-  const equipment=(x,y,z,w,h,d,m)=>mesh(bevel,x,y,z,w,h,d,m);
-  const material = (color,metalness=0,roughness=.63)=>new T.MeshStandardMaterial({color,metalness,roughness});
-  const concrete = material(0x747f82,.03,.86);
-  const epoxy = material(0x52666c,.12,.48);
-  const tile = material(0xb0a18c,.08,.82);
-  const graphite = material(0x26343e,.57,.29);
-  const steel = material(0xb5bec5,.85,.28);
-  const painted = material(0xbc4928,.28,.47);
-  const yellow = material(0xf2b259,.18,.50);
-  const oak = material(0x9a7051,.03,.62);
-  const black = material(0x181e22,.04,.88);
-  const rubber = material(0x282626,0,.91);
-  const leather = material(0x46403a,0,.87);
-  const glass = new T.MeshPhysicalMaterial({color:0x98b6bd,metalness:.12,roughness:.15,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide});
-  const lamp = new T.MeshStandardMaterial({color:0xfaf0d2,emissive:0xffda99,emissiveIntensity:2.5});
-  const blue = new T.MeshStandardMaterial({color:0x8ae2ed,emissive:0x46a4bc,emissiveIntensity:1.25});
-  const signs = [];
-  const walls = [];
-  function section(name,build,glass=false) {
-    const start=root.children.length;
-    build();
-    const group=new T.Group();
-    group.add(...root.children.slice(start));
-    root.add(group);
-    walls.push({name,group,glass});
-  }
-  let surface;
-  let mapsEnabled=false;
-  let metalMap;
-  const box = (x,y,z,w,h,d,m=graphite)=>mesh(boxGeometry,x,y,z,w,h,d,m);
-  function mesh(geometry,x,y,z,w,h,d,m) {
-    const item = new T.Mesh(geometry,m);
-    item.position.set(x,y,z);
-    item.scale.set(w,h,d);
-    item.castShadow = !m.transparent;
-    item.receiveShadow = !m.transparent;
-    root.add(item);
-    return item;
-  }
-  function bar(a,b,width,m) {
-    const start = new T.Vector3(...a), end = new T.Vector3(...b);
-    const mid = start.clone().lerp(end,.5);
-    const item = box(...mid,width,start.distanceTo(end),width,m);
-    item.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),end.sub(start).normalize());
-  }
-  function sign(text,x,y,z,width,rotate=0) {
-    const c = document.createElement('canvas');
-    c.width=512;c.height=128;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle='#1b242b';ctx.fillRect(0,0,512,128);
-    ctx.fillStyle='#ffac75';ctx.font='700 45px system-ui';ctx.textAlign='center';
-    ctx.fillText(text,256,80,460);
-    const map = new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
-    const item = new T.Mesh(new T.PlaneGeometry(width,width/4),new T.MeshBasicMaterial({map,side:T.DoubleSide}));
-    item.position.set(x,y,z);item.rotation.y=rotate;root.add(item);signs.push(item);return item;
-  }
-  function facade(x,z,w,rotation=0) {
-    const group = new T.Group();
-    group.position.set(x,0,z);group.rotation.y=rotation;root.add(group);
-    const add = (xx,yy,sx,sy,m)=>{
-      const item = new T.Mesh(boxGeometry,m);item.scale.set(sx,sy,.085);
-      item.position.set(xx,yy,0);group.add(item);
-    };
-    add(0,.22,w,.44,steel);
-    const sections=Math.round(w);
-    const frame=new T.InstancedMesh(boxGeometry,graphite,sections+2);
-    const matrix=new T.Matrix4();
-    frame.setMatrixAt(0,matrix.makeScale(w,.13,.085).setPosition(0,2.9,0));
-    for (let i=0;i<=sections;i++) {
-      frame.setMatrixAt(i+1,matrix.makeScale(.07,2.58,.085).setPosition(-w/2+i*w/sections,1.59,0));
+
+  const geometries=[], materials=[], instances=[], signs=[];
+  const geo=g=>{geometries.push(g);return g;};
+  const mat=m=>{materials.push(m);return m;};
+  const box=(w,h,d)=>geo(new T.BoxGeometry(w,h,d));
+  const cyl=(rt,rb,h,seg=14)=>geo(new T.CylinderGeometry(rt,rb,h,seg));
+
+  let surfaceSize=256, detail=false;
+  let conc=concreteSurface(surfaceSize,detail);
+  let slate=slateTileSurface(surfaceSize,detail);
+  let wood=woodSlatsSurface(surfaceSize,detail);
+  const metalMap=brushedMetalMap();
+
+  const slabMat=mat(new T.MeshStandardMaterial({color:0x3f444a,roughness:.88,metalness:.05}));
+  const concreteMat=mat(new T.MeshStandardMaterial({
+    color:0xd8d2c8,roughness:.82,metalness:.04,
+    map:conc.color,normalMap:conc.normal??null,roughnessMap:conc.roughness??null,
+  }));
+  const slateMat=mat(new T.MeshStandardMaterial({
+    color:0xd4d8de,roughness:.30,metalness:.08,
+    map:slate.color,normalMap:slate.normal??null,roughnessMap:slate.roughness??null,
+  }));
+  const woodMat=mat(new T.MeshStandardMaterial({
+    color:0xc89a6a,roughness:.58,metalness:.04,
+    map:wood.color,normalMap:wood.normal??null,roughnessMap:wood.roughness??null,
+  }));
+  const darkWallMat=mat(new T.MeshStandardMaterial({color:0x2b3036,roughness:.76,metalness:.14}));
+  const drywallMat=mat(new T.MeshStandardMaterial({color:0xd8d5ce,roughness:.78,metalness:.02}));
+  const steelMat=mat(new T.MeshStandardMaterial({
+    color:0x22272d,roughness:.42,metalness:.76,roughnessMap:metalMap,metalnessMap:metalMap,
+  }));
+  const aluMat=mat(new T.MeshStandardMaterial({
+    color:0x98a2ad,roughness:.34,metalness:.84,roughnessMap:metalMap,metalnessMap:metalMap,
+  }));
+  const shutterMat=mat(new T.MeshStandardMaterial({color:0x6d737a,roughness:.52,metalness:.42}));
+  const redMat=mat(new T.MeshStandardMaterial({color:0x9c2c2a,roughness:.44,metalness:.34}));
+  const cardboardMat=mat(new T.MeshStandardMaterial({color:0xa68259,roughness:.85,metalness:.02}));
+  const leatherMat=mat(new T.MeshStandardMaterial({color:0x8e6443,roughness:.66,metalness:.04}));
+  const darkDeskMat=mat(new T.MeshStandardMaterial({color:0x2a2d31,roughness:.48,metalness:.18}));
+  const ledMat=mat(new T.MeshBasicMaterial({color:0xf8f3e8}));
+  const warmCoveMat=mat(new T.MeshBasicMaterial({color:0xffca7a}));
+  const exitMat=mat(new T.MeshBasicMaterial({color:0xe83b35}));
+  const glassMat=mat(new T.MeshPhysicalMaterial({
+    color:0xd8ecf6,roughness:.08,metalness:0,transmission:.76,transparent:true,opacity:.24,depthWrite:false,
+  }));
+
+  const put=(mesh,x,y,z)=>{mesh.position.set(x,y,z);return mesh;};
+  const matrix=new T.Matrix4();
+  const inst=(g,m,items,shadow=true)=>{
+    if (!items.length) return;
+    const mesh=new T.InstancedMesh(g,m,items.length);
+    for (const [i,[x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1]] of items.entries()) {
+      matrix.makeRotationFromEuler(new T.Euler(rx,ry,rz));
+      matrix.scale(new T.Vector3(sx,sy,sz));
+      matrix.setPosition(x,y,z);
+      mesh.setMatrixAt(i,matrix);
     }
-    frame.computeBoundingSphere();
-    group.add(frame);
-    add(0,1.56,w,2.23,glass);
+    mesh.castShadow=shadow;mesh.receiveShadow=true;
+    mesh.computeBoundingSphere();
+    root.add(mesh);
+    instances.push(mesh);
+  };
+
+  // 1. Concrete Foundation Slab & Floors (16.4m x 13.0m)
+  const slab=put(new T.Mesh(box(16.4,.42,13.0),slabMat),-.1,-.22,-.3);
+  slab.receiveShadow=true;
+  root.add(slab);
+
+  const serviceFloor=put(new T.Mesh(box(6.1,.04,12.2),concreteMat),-4.95,.01,-.3);
+  serviceFloor.receiveShadow=true;
+  const showroomFloor=put(new T.Mesh(box(9.8,.04,12.2),slateMat),3.0,.01,-.3);
+  showroomFloor.receiveShadow=true;
+  root.add(serviceFloor,showroomFloor);
+
+  // 2. Central Industrial Glass Curtain Wall (x = -1.95) separating Service & Showroom
+  const midGlass=new T.Group();
+  for (const [gz,w] of [[-4.4,3.8],[3.8,4.0]]) {
+    midGlass.add(put(new T.Mesh(box(.12,.14,w),steelMat),-1.95,.07,gz));
+    midGlass.add(put(new T.Mesh(box(.10,.10,w),steelMat),-1.95,3.25,gz));
+    midGlass.add(put(new T.Mesh(box(.03,3.05,w-.1),glassMat),-1.95,1.65,gz));
   }
-  function desk(x,z,finish=oak) {
-    equipment(x,.74,z,1.55,.11,.72,finish);
-    box(x-.67,.37,z,.075,.70,.59,graphite);box(x+.67,.37,z,.075,.70,.59,graphite);
-    mesh(cylinder,x,.76,z-.10,.11,.025,.08,steel);
-    box(x,.87,z-.12,.045,.20,.036,steel);
-    equipment(x,1.04,z-.12,.55,.34,.057,black);
-    box(x,1.04,z-.085,.502,.278,.012,blue);
-    const chairZ=z+.52;
-    equipment(x,.49,chairZ,.42,.08,.40,leather);
-    equipment(x,.70,chairZ+.18,.42,.42,.07,leather);
-    mesh(cylinder,x,.26,chairZ,.027,.38,.027,steel);
-    for(const angle of [0,Math.PI/3,Math.PI*2/3]) {
-      box(x,.08,chairZ,.52,.035,.035,black).rotation.y=angle;
+  // Double glass doors in center (z: -2.4..+1.8)
+  midGlass.add(put(new T.Mesh(box(.10,.10,4.4),steelMat),-1.95,3.25,-.3));
+  midGlass.add(put(new T.Mesh(box(.03,2.55,2.0),glassMat),-1.95,1.3,-.3));
+  for (const mz of [-6.3,-4.4,-2.5,-0.3,1.8,3.8,5.75]) {
+    const post=put(new T.Mesh(box(.12,3.35,.12),steelMat),-1.95,1.67,mz);
+    post.castShadow=true;
+    midGlass.add(post);
+  }
+  for (const h of [1.1,2.2]) {
+    midGlass.add(put(new T.Mesh(box(.06,.05,12.1),steelMat),-1.95,h,-.3));
+  }
+  root.add(midGlass);
+
+  // 3. Service Workshop Props (matching workshop-10.webp)
+  const props=new T.Group();
+  // Workbenches + tool pegboards along north wall (z = -6.0)
+  for (const bx of [-6.8,-5.4]) {
+    props.add(put(new T.Mesh(box(1.2,.86,.58),steelMat),bx,.43,-5.95));
+    props.add(put(new T.Mesh(box(1.24,.05,.62),aluMat),bx,.88,-5.95));
+    props.add(put(new T.Mesh(box(1.15,.65,.04),darkWallMat),bx,1.45,-6.22));
+    props.add(put(new T.Mesh(box(.45,.42,.50),redMat),bx+.35,.22,-5.90));
+  }
+  // Service diagnostic desk at front-left (x: -7.1, z: +3.8)
+  props.add(put(new T.Mesh(box(1.35,.92,.62),darkDeskMat),-6.8,.46,3.9));
+  props.add(put(new T.Mesh(box(.50,.34,.04),steelMat),-6.8,1.10,3.88));
+  // Parts shelving racks with cardboard boxes (west wall & east service side)
+  for (const [rx,rz,ry] of [[-7.45,-4.6,0],[-7.45,1.8,0],[-3.2,4.6,Math.PI/2]]) {
+    const rack=new T.Group();
+    rack.position.set(rx,0,rz);rack.rotation.y=ry;
+    for (const sy of [.45,1.05,1.65,2.2]) rack.add(put(new T.Mesh(box(.56,.04,1.65),aluMat),0,sy,0));
+    for (const pz of [-.78,.78]) for (const px of [-.24,.24]) {
+      rack.add(put(new T.Mesh(box(.05,2.3,.05),steelMat),px,1.15,pz));
     }
-    box(x,.825,z+.2,.33,.026,.115,black);
+    rack.add(put(new T.Mesh(box(.42,.36,.52),cardboardMat),0,1.85,-.35));
+    rack.add(put(new T.Mesh(box(.42,.32,.46),cardboardMat),0,1.25,.35));
+    rack.add(put(new T.Mesh(box(.42,.34,.48),redMat),0,.65,0));
+    props.add(rack);
   }
-  function shelf(x,z) {
-    for (const dx of [-.63,.63]) for (const dz of [-.22,.22]) box(x+dx,1.05,z+dz,.07,2.1,.07,graphite);
-    for (const y of [.20,.72,1.24,1.76]) {
-      box(x,y,z,1.32,.055,.53,steel);
-      for (let i=0;i<4;i++) box(x-.47+i*.30,y+.145,z,.21,.24+(i%2)*.11,.34,i%3===0?painted:oak);
+
+  // 4. Back-Right Rooms, HVAC Ducts, Wood-Slat Wall, Reception & VIP Lounge
+  // Enclosed utility/restroom box (x: 1.8..5.0, z: -6.2..-2.7)
+  props.add(put(new T.Mesh(box(3.4,2.85,.14),drywallMat),3.4,1.42,-2.7));
+  props.add(put(new T.Mesh(box(.14,2.85,3.5),drywallMat),1.75,1.42,-4.45));
+  props.add(put(new T.Mesh(box(.14,2.85,3.5),drywallMat),3.4,1.42,-4.45));
+  props.add(put(new T.Mesh(box(.14,2.85,3.5),drywallMat),5.05,1.42,-4.45));
+  // Exposed galvanized HVAC ducts inside utility room top
+  props.add(put(new T.Mesh(box(2.9,.28,.32),aluMat),3.4,2.65,-4.45));
+  props.add(put(new T.Mesh(box(.32,.28,3.1),aluMat),3.4,2.65,-4.45));
+
+  // Warm vertical walnut wood-slat accent wall + cove LED + framed art (x: 5.15..7.55, z: -2.7)
+  const woodWall=put(new T.Mesh(box(4.6,3.2,.12),woodMat),5.3,1.6,-2.68);
+  woodWall.castShadow=woodWall.receiveShadow=true;
+  props.add(woodWall);
+  props.add(put(new T.Mesh(box(.05,3.0,.05),warmCoveMat),6.8,1.5,-2.60));
+  props.add(put(new T.Mesh(box(.05,3.0,.05),warmCoveMat),4.1,1.5,-2.60));
+  // Espresso counter & framed art
+  props.add(put(new T.Mesh(box(1.5,.88,.55),darkDeskMat),2.9,.44,-2.25));
+  props.add(put(new T.Mesh(box(1.1,.72,.04),steelMat),2.9,1.72,-2.58));
+
+  // Curved/beveled Reception Desk (x: 5.6, z: -0.9)
+  props.add(put(new T.Mesh(box(2.1,.98,.64),darkDeskMat),5.7,.49,-.9));
+  props.add(put(new T.Mesh(box(2.16,.06,.70),woodMat),5.7,1.0,-.9));
+  props.add(put(new T.Mesh(box(.56,.52,.56),darkDeskMat),5.7,.45,-1.65));
+
+  // VIP Customer Lounge (4 caramel leather armchairs + 2 round tables at x: 4.5..6.8, z: +2.0..+4.4)
+  for (const [cx,cz,ry] of [[4.6,3.4,.4],[5.3,4.2,0],[6.4,2.2,-.6],[7.0,3.1,-1.57]]) {
+    const chair=new T.Group();
+    chair.position.set(cx,0,cz);chair.rotation.y=ry;
+    chair.add(put(new T.Mesh(box(.72,.38,.70),leatherMat),0,.22,0));
+    chair.add(put(new T.Mesh(box(.72,.46,.16),leatherMat),0,.52,-.28));
+    chair.add(put(new T.Mesh(box(.14,.32,.66),leatherMat),-.30,.38,0));
+    chair.add(put(new T.Mesh(box(.14,.32,.66),leatherMat),.30,.38,0));
+    props.add(chair);
+  }
+  for (const [tx,tz] of [[5.5,3.2],[6.2,2.9]]) {
+    props.add(put(new T.Mesh(cyl(.36,.36,.04,16),woodMat),tx,.44,tz));
+    props.add(put(new T.Mesh(cyl(.06,.16,.42,12),steelMat),tx,.21,tz));
+  }
+
+  for (const item of props.children) {
+    if (item.isMesh) item.castShadow=item.receiveShadow=true;
+    else item.traverse?.(n=>{if(n.isMesh)n.castShadow=n.receiveShadow=true;});
+  }
+  mergeSpareProps(props);
+  root.add(props);
+
+  // 5. Suspended Shop Lights & Showroom Track Spotlights
+  const lightsGroup=new T.Group();
+  for (const [lx,lz] of [[-6.0,-4.3],[-6.0,-1.2],[-6.0,2.0],[-3.8,-3.5],[-3.8,0.5]]) {
+    lightsGroup.add(put(new T.Mesh(box(.16,.05,1.55),ledMat),lx,3.45,lz));
+    lightsGroup.add(put(new T.Mesh(box(.20,.04,1.60),aluMat),lx,3.49,lz));
+  }
+  for (const tx of [0.2,2.9]) {
+    lightsGroup.add(put(new T.Mesh(box(.06,.05,8.2),steelMat),tx,3.45,-.3));
+    for (let sz=-3.8;sz<=3.2;sz+=1.7) {
+      lightsGroup.add(put(new T.Mesh(cyl(.06,.06,.14,10),steelMat),tx,3.34,sz));
     }
   }
-  function cabinet(x,z) {
-    equipment(x,.57,z,1.56,1.14,.55,painted);
-    box(x,1.16,z,1.64,.09,.62,steel);
-    for (let i=0;i<5;i++) {
-      box(x,.19+i*.19,z+.286,1.35,.15,.035,graphite);
-      equipment(x,.22+i*.19,z+.314,.78,.026,.053,steel);
-    }
-  }
-  function shutter(x,z) {
-    box(x,1.63,z,2.66,3.18,.11,steel);
-    for (let i=0;i<13;i++) box(x,.22+i*.226,z+.065,2.50,.032,.035,graphite);
-    for (const a of [-1.43,1.43]) box(x+a,1.63,z,.12,3.22,.19,graphite);
-  }
-  function lift(x,z) {
-    box(x,.055,z,2.18,.11,.72,graphite);
-    for (const s of [-.26,.26]) {
-      bar([x-.75,.11,z+s],[x+.72,.38,z+s],.10,painted);
-      bar([x+.72,.11,z+s],[x-.75,.38,z+s],.10,painted);
-    }
-    equipment(x,.415,z,2.26,.09,.76,steel);
-    const ram=mesh(cylinder,x,.245,z,.075,.63,.075,steel);
-    ram.rotation.z=1.04;
-    for(const dx of [-.64,.64]) for(const dz of [-.32,.32]) {
-      mesh(cylinder,x+dx,.27,z+dz,.064,.06,.064,graphite).rotation.x=Math.PI/2;
-    }
-    for(const dz of [-.24,0,.24]) box(x+.6,.466,z+dz,.41,.012,.027,graphite);
-    box(x-.99,.49,z,.12,.12,.68,yellow);
-    box(x+.9,.50,z,.16,.13,.26,graphite);
-  }
-  box(0,-.16,0,16,.32,13.6,concrete);
-  box(-5.18,-.013,0,5.64,.034,12.95,epoxy);
-  box(3,-.013,0,9.5,.034,12.95,tile);
-  box(-2.25,.015,0,.065,.026,12.7,yellow);
-  // Cutaway service walls, gate and showroom glass.
-  section('west',()=>{
-    box(-7.95,1.55,0,.16,3.1,13.1,concrete);
-    sign('TESLİMAT',-7.83,1.87,3.95,1.47,Math.PI/2);
-  });
-  section('north',()=>{
-    box(-5.85,1.55,-6.62,4.1,3.1,.16,concrete);
-    box(2.15,1.55,-6.62,11.8,3.1,.16,concrete);
-    shutter(-5.7,-6.46);
-    sign('SERVİS',-5.55,2.49,-6.27,1.86);
-    sign('DEPO',-.07,2.13,-6.49,1.51);
-    sign('MOTOR EMPIRE',5.56,2.15,-6.49,3.35);
-  });
-  section('east',()=>facade(7.72,.3,12.35,Math.PI/2),true);
-  section('south',()=>facade(3.35,5.94,8.25),true);
-  facade(-1.76,-4.9,2.98,Math.PI/2);
-  facade(1.5,-5.40,2.55);
-  box(1.5,.014,-5.99,2.54,.028,1.1,oak);
-  desk(1.48,-6);
-  desk(5.66,4.85);
-  for(const x of [.59,1.2,1.81]) {
-    equipment(x,.39,4.88,.58,.19,.64,leather);
-    equipment(x,.67,5.15,.57,.56,.16,leather).rotation.x=-.14;
-  }
-  for(const x of [.25,2.15]) box(x,.49,4.9,.072,.072,.64,steel);
-  box(1.2,.35,4.1,1.1,.12,.48,oak);
-  shelf(-.15,-6.04); shelf(3.45,-6.04);
-  cabinet(-7.02,-2.9);cabinet(-7.02,.3);
-  box(-6.55,.93,4.88,2.1,.13,.72,steel);
-  box(-7.32,.46,4.88,.19,.94,.62,graphite);
-  box(-5.78,.46,4.88,.19,.94,.62,graphite);
-  const compressor = mesh(cylinder,-4.95,.37,4.65,.26,1.12,.26,painted);
-  compressor.rotation.z=Math.PI/2;
-  for(const x of [-5.51,-4.39]) mesh(dome,x,.37,4.65,.17,.26,.26,painted);
-  for(const z of [4.37,4.92]) {
-    mesh(cylinder,-5.29,.17,z,.16,.07,.16,rubber).rotation.x=Math.PI/2;
-    mesh(cylinder,-5.29,.17,z-.04,.08,.035,.08,steel).rotation.x=Math.PI/2;
-  }
-  equipment(-4.95,.69,4.65,.46,.24,.38,black);
-  for(const x of [-5.1,-4.99,-4.88,-4.77]) box(x,.78,4.65,.03,.11,.36,steel);
-  mesh(cylinder,-4.55,.76,4.77,.068,.045,.068,lamp).rotation.x=Math.PI/2;
-  const airLine=new T.CatmullRomCurve3([[0,0,0],[.2,.12,.07],[.32,-.04,.36],[.08,-.28,.58],[-.2,-.27,.38]]
-    .map(point=>new T.Vector3(...point)));
-  mesh(new T.TubeGeometry(airLine,20,.026,7),-4.55,.67,4.66,1,1,1,black);
-  for (const x of [-7.37,-7.10,-6.81]) {
-    equipment(x,1.12,4.98,.15,.28,.13,painted);
-    mesh(cylinder,x,1.28,4.98,.04,.055,.04,black);
-  }
-  box(-6.54,1.45,5.20,2,.75,.04,graphite);
-  for (const x of [-7.22,-6.93,-6.63,-6.33,-6.03]) {
-    box(x,1.52,5.15,.055,.24,.035,steel).rotation.z=.32;
-    mesh(cylinder,x-.036,1.64,5.15,.043,.025,.043,steel).rotation.x=Math.PI/2;
-  }
-  box(-3.9,.54,4.72,.68,1.08,.72,painted);
-  mesh(cylinder,-3.9,1.12,4.72,.35,.085,.35,steel);
-  for(const [dx,dz] of [[-.21,0],[.21,0],[0,-.21],[0,.21]]) {
-    box(-3.9+dx,1.18,4.72+dz,.105,.055,.105,graphite);
-  }
-  bar([-4.12,1.13,4.48],[-4.12,1.79,4.48],.10,steel);
-  bar([-4.12,1.76,4.48],[-3.60,1.76,4.48],.08,steel);
-  const tire = new T.TorusGeometry(.34,.095,12,36);
-  for (let i=0;i<4;i++) {
-    const ring=mesh(tire,-6.8,.125+i*.17,3.13,1,1,1,rubber);ring.rotation.x=-Math.PI/2;
-  }
-  for (const [i,[x,z]] of worldBays.entries()) {
-    if (i<3) lift(x,z);
-    else {
-      box(x,.038,z,2.20,.075,1.18,graphite);
-      box(x,.044,z+.56,2.12,.029,.043,blue);
-    }
-    const marker=mesh(cylinder,x,.043,z+.90,.12,.04,.12,yellow);
-    marker.castShadow=false;
-  }
-  for (let i=0;i<9;i++) box(-7.25+i*.32,.018,2.9,.18,.022,1.0,yellow).rotation.y=-.45;
-  for (const x of [-6,-2,2,6]) {
-    box(x,2.95,-6.49,2.8,.055,.13,lamp);
-    box(x,2.86,5.91,2.65,.065,.12,lamp);
-  }
-  for(const x of [-7.1,-6.1,-5.1]) {
-    box(x,2.94,-5.86,.7,.27,.12,steel);
-    for (const y of [2.87,2.93,2.99]) box(x,y,-5.78,.54,.02,.028,black);
-  }
-  box(-6.15,2.17,5.19,2.42,.068,.073,steel);
-  for(const x of [-7.13,-5.61]) box(x,1.91,5.17,.16,.22,.074,graphite);
-  sign('TESLİM',-6.1,.07,3.6,1.38).rotation.x=-Math.PI/2;
-  equipment(5.66,1.61,5.12,1.66,.48,.065,graphite);
-  sign('SHOWROOM',5.66,1.61,5.16,1.56);
-  for (const x of [-.08,2.42,4.92]) {
-    box(x+.8,.36,-4.32,.035,.68,.05,steel);
-    equipment(x+.8,.70,-4.32,.34,.23,.04,graphite);
-    box(x+.8,.70,-4.295,.282,.174,.014,blue);
-  }
-  sign('MÜDÜR',1.47,2.55,-5.34,1.41);
-  sign('RESEPSİYON',5.66,1.05,5.20,1.15);
-  const batches=new Map();
-  for (const item of root.children) {
-    if (!item.geometry || item.material.transparent || signs.includes(item)) continue;
-    const key=[item.geometry.id,item.material.id,item.castShadow,item.receiveShadow].join(':');
-    if (!batches.has(key)) batches.set(key,[]);
-    batches.get(key).push(item);
-  }
-  for (const items of batches.values()) {
-    if (items.length<3) continue;
-    const {geometry,material,castShadow,receiveShadow}=items[0];
-    const batch=new T.InstancedMesh(geometry,material,items.length);
-    batch.castShadow=castShadow;batch.receiveShadow=receiveShadow;
-    items.forEach((item,index)=>{
-      item.updateMatrix();
-      batch.setMatrixAt(index,item.matrix);
-      item.removeFromParent();
-    });
-    batch.computeBoundingSphere();
-    root.add(batch);
-  }
-  const propGeometries=new Set();
-  root.traverse(node=>{if(node.geometry)propGeometries.add(node.geometry);});
-  mergeSpareProps(root);
-  function texture(size,detail) {
-    if (surface?.color.image.width===size && mapsEnabled===detail) return;
-    if(surface) for(const map of Object.values(surface)) map.dispose();
-    surface=tiledSurface(size,detail);
-    if(detail && !metalMap) metalMap=brushedMetalMap();
-    if(!detail && metalMap) {metalMap.dispose();metalMap=undefined;}
-    if(mapsEnabled!==detail) {
-      steel.roughnessMap=steel.metalnessMap=metalMap??null;
-      steel.roughness=detail?.57:.28;
-      steel.needsUpdate=true;
-    }
-    mapsEnabled=detail;
-    tile.map=surface.color;
-    tile.normalMap=detail?surface.normal:null;
-    tile.roughnessMap=detail?surface.roughness:null;
-    tile.roughness=detail?1:.64;
-    tile.normalScale.setScalar(.42);
-    tile.needsUpdate=true;
-  }
-  return {root,texture,
-    cutaway(eye,target){
-      let changed=false;
-      for (const wall of walls) {
-        const visible=!cutaway(wall.name,eye,target,wall.glass);
-        if (wall.group.visible!==visible) {wall.group.visible=visible;changed=true;}
-      }
-      return changed;
+  root.add(lightsGroup);
+
+  // 6. Four Perimeter Walls (North & West: Industrial Panels + Roll-up Door; South & East: Low Glass Balustrade)
+  const makeWall=(name,fn)=>{
+    const g=new T.Group();fn(g);
+    for (const c of g.children) if (!c.material?.transparent) c.receiveShadow=true;
+    root.add(g);return [name,g];
+  };
+  const walls=Object.fromEntries([
+    makeWall('north',g=>{
+      g.add(put(new T.Mesh(box(16.2,3.5,.18),darkWallMat),-.1,1.75,-6.42));
+      // Structural steel columns + conduit pipe
+      for (let cx=-7.8;cx<=7.6;cx+=2.55) g.add(put(new T.Mesh(box(.14,3.5,.22),steelMat),cx,1.75,-6.36));
+      const pipe=put(new T.Mesh(cyl(.025,.025,15.6,8),aluMat),-.1,2.95,-6.30);pipe.rotation.z=Math.PI/2;g.add(pipe);
+      // Sectional overhead roll-up garage door in service bay
+      g.add(put(new T.Mesh(box(2.8,2.55,.08),shutterMat),-3.7,1.28,-6.32));
+      g.add(put(new T.Mesh(box(2.9,.18,.18),steelMat),-3.7,2.62,-6.30));
+      for (const wx of [-4.5,-3.7,-2.9]) g.add(put(new T.Mesh(box(.56,.28,.10),glassMat),wx,1.85,-6.31));
+      // Exit sign & showroom wall sign
+      g.add(put(new T.Mesh(box(.32,.14,.04),exitMat),-6.6,2.85,-6.30));
+      const brandMap=makeSign('MOTOR EMPIRE','SERVİS & SHOWROOM','#171b22','#d8a868');
+      signs.push(brandMap);
+      g.add(put(new T.Mesh(box(2.4,.55,.05),mat(new T.MeshBasicMaterial({map:brandMap}))),6.2,2.2,-2.60));
+    }),
+    makeWall('west',g=>{
+      g.add(put(new T.Mesh(box(.18,3.5,12.8),darkWallMat),-8.1,1.75,-.3));
+      for (let cz=-6.0;cz<=5.5;cz+=2.85) g.add(put(new T.Mesh(box(.22,3.5,.14),steelMat),-8.04,1.75,cz));
+    }),
+    makeWall('east',g=>{
+      // Low glass balustrade on front-east + solid rear section
+      g.add(put(new T.Mesh(box(.18,3.5,3.8),darkWallMat),7.9,1.75,-4.5));
+      g.add(put(new T.Mesh(box(.18,.24,8.6),slabMat),7.9,.12,1.6));
+      g.add(put(new T.Mesh(box(.04,.72,8.4),glassMat),7.9,.60,1.6));
+      g.add(put(new T.Mesh(box(.08,.06,8.6),aluMat),7.9,.98,1.6));
+      for (let bz=-2.4;bz<=5.8;bz+=2.05) g.add(put(new T.Mesh(box(.08,.88,.08),steelMat),7.9,.54,bz));
+    }),
+    makeWall('south',g=>{
+      // Low glass balustrade matching workshop-10.webp
+      g.add(put(new T.Mesh(box(16.0,.24,.18),slabMat),-.1,.12,5.9));
+      g.add(put(new T.Mesh(box(15.6,.72,.04),glassMat),-.1,.60,5.9));
+      g.add(put(new T.Mesh(box(16.0,.06,.08),aluMat),-.1,.98,5.9));
+      for (let bx=-7.9;bx<=7.9;bx+=2.6) g.add(put(new T.Mesh(box(.08,.88,.08),steelMat),bx,.54,5.9));
+    }),
+  ]);
+
+  return {
+    texture(size,nextDetail) {
+      if (conc?.color.image.width===size && detail===nextDetail) return;
+      detail=nextDetail;surfaceSize=size;
+      const old=[conc,slate,wood];
+      conc=concreteSurface(size,detail);
+      slate=slateTileSurface(size,detail);
+      wood=woodSlatsSurface(size,detail);
+      concreteMat.map=conc.color;concreteMat.normalMap=conc.normal??null;concreteMat.roughnessMap=conc.roughness??null;
+      concreteMat.needsUpdate=true;
+      slateMat.map=slate.color;slateMat.normalMap=slate.normal??null;slateMat.roughnessMap=slate.roughness??null;
+      slateMat.needsUpdate=true;
+      woodMat.map=wood.color;woodMat.normalMap=wood.normal??null;woodMat.roughnessMap=wood.roughness??null;
+      woodMat.needsUpdate=true;
+      for (const s of old) for (const m of Object.values(s)) m?.dispose();
     },
-    hiddenWalls:()=>walls.filter(wall=>!wall.group.visible).map(wall=>wall.name),
-    textureSize:()=>surface?.color.image.width,dispose(){
-    if(surface) for(const map of Object.values(surface)) map.dispose();
-    metalMap?.dispose();
-    const mats=new Set(),geos=propGeometries;
-    root.traverse(node=>{if(node.isInstancedMesh)node.dispose();if(node.material)mats.add(node.material);if(node.geometry)geos.add(node.geometry);});
-    for(const item of signs) item.material.map.dispose();
-    for(const m of mats)m.dispose();
-    for(const g of geos)g.dispose();
-    root.removeFromParent();
-  }};
+    textureSize:()=>surfaceSize,
+    cutaway(eye,target) {
+      for (const [name,group] of Object.entries(walls)) {
+        const isFront=name==='south'||name==='east';
+        group.visible=isFront ? eye.y>1.8 || !cutaway(name,eye,target,true,10) : !cutaway(name,eye,target,false,10);
+      }
+      lightsGroup.visible=eye.y<16;
+    },
+    hiddenWalls:()=>Object.entries(walls).filter(([,group])=>!group.visible).map(([name])=>name),
+    dispose() {
+      root.removeFromParent();
+      for (const s of [conc,slate,wood]) for (const m of Object.values(s)) m?.dispose();
+      metalMap?.dispose();
+      for (const s of signs) s.dispose();
+      for (const i of instances) i.dispose();
+      for (const g of geometries) g.dispose();
+      for (const m of materials) m.dispose();
+    },
+  };
 }
