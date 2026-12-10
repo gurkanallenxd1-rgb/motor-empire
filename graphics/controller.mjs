@@ -90,13 +90,15 @@ export function createGraphicsController({byId,select,refresh}) {
   function show(parking,capacity,branch) {
     visible=true;
     const items=JSON.stringify(parking.map(({bike,bay,zone})=>[bike.id,bike.stage,bike.color,bike.paintAccent,bay.index,zone]));
+    const capacityChanged=last?.capacity!==capacity;
     const changed=last?.branch!==branch || last?.items!==items;
     last={parking,capacity,branch,items};
     if (!prototypeAllowed(settings,capacity)) {
       if (garage || loading) stop();
-      message.textContent=settings.mode==='3d'?'Deneysel 3D, 10 bölmeli şubelerde kullanılabilir. 2D garaj açık.':'2D garaj açık.';
+      message.textContent=settings.mode==='3d'?'Deneysel 3D yalnızca 10 ve 20 bölmeli şubelerde kullanılabilir. 2D garaj açık.':'2D garaj açık.';
       return false;
     }
+    if (garage && capacityChanged) stop();
     if (garage) {
       if (changed && !contextLost) garage.update(parking);
       return !contextLost;
@@ -119,7 +121,7 @@ export function createGraphicsController({byId,select,refresh}) {
       },status:value=>{if (token===requested && visible) status(value);},measure,profile:showProfile,fallbacks:count=>{
         stockNote.hidden=!count;
         stockNote.textContent=count ? `${count} motosiklet özgün 2D görseliyle gösteriliyor.` : '';
-      }});
+      }},{capacity:last.capacity});
       loading=false;
       garage.update(last.parking);
       measure(null);

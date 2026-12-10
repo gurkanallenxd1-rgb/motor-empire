@@ -1,9 +1,9 @@
 import { contactMap } from './surfaces.mjs?v=0.17.0.1';
-import { GARAGE_CAMERA,tapGesture } from './camera.mjs?v=0.17.0.1';
+import { garageCamera,tapGesture } from './camera.mjs?v=0.17.0.1';
 import * as T from './vendor/three.module.min.js';
 import { OrbitControls,RoomEnvironment } from './vendor/addons.mjs';
 import { createAssets,DISPLAY_PLINTH,spriteTexture } from './assets.mjs?v=0.17.0.1';
-import { initialQuality,qualityProfile,worldBays } from './config.mjs?v=0.17.0.1';
+import { garageBays,initialQuality,qualityProfile,serviceBayCount } from './config.mjs?v=0.17.0.1';
 import { buildWorkshop } from './garage.mjs?v=0.17.0.1';
 import { motorcycleAsset } from './registry.mjs?v=0.17.0.1';
 import { modelOf } from '../bikes.mjs?v=0.16.1';
@@ -12,7 +12,10 @@ import { watchSprite,spriteKey } from '../sprite-display.mjs?v=0.21.1-tr-25';
 const offset = new T.Vector3(15,17,21);
 const inspectOffset = new T.Vector3(2.6,1.5,3.4);
 
-export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) {
+export function createRenderer(canvas,settings,callbacks,{inspection=false,capacity=10}={}) {
+  const cam=garageCamera(capacity);
+  const bays=garageBays(capacity);
+  const serviceCount=serviceBayCount(capacity);
   const context = canvas.getContext('webgl2',{alpha:false,antialias:settings.aa,powerPreference:'low-power'});
   if (!context || context.isContextLost()) throw new Error('WebGL 2 kullanılamıyor.');
   const renderer = new T.WebGLRenderer({canvas,context});
@@ -27,7 +30,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   scene.add(ambient);
   const sun=new T.DirectionalLight(0xffe5c6,2.85);
   sun.position.set(-6,11,7);sun.castShadow=true;
-  Object.assign(sun.shadow.camera,{left:-12,right:12,top:10,bottom:-11,near:1,far:40});
+  Object.assign(sun.shadow.camera,capacity===20?{left:-17,right:17,top:15,bottom:-15,near:1,far:55}:{left:-12,right:12,top:10,bottom:-11,near:1,far:40});
   sun.shadow.normalBias=.034;
   scene.add(sun);
   const cool=new T.DirectionalLight(0xafdcff,1.12);
@@ -35,10 +38,10 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   const camera = new T.PerspectiveCamera(39,1,.07,110);
   const controls = new OrbitControls(camera,canvas);
   controls.enableDamping=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-  controls.minPolarAngle=inspection?.21:GARAGE_CAMERA.minPolar;
-  controls.maxPolarAngle=inspection?1.5:GARAGE_CAMERA.maxPolar;
-  controls.minDistance=inspection?1.35:GARAGE_CAMERA.near;
-  controls.maxDistance=inspection?8:GARAGE_CAMERA.far;
+  controls.minPolarAngle=inspection?.21:cam.minPolar;
+  controls.maxPolarAngle=inspection?1.5:cam.maxPolar;
+  controls.minDistance=inspection?1.35:cam.near;
+  controls.maxDistance=inspection?8:cam.far;
   controls.dampingFactor=.14;
   controls.zoomToCursor=false;
   controls.rotateSpeed=.65;
@@ -46,7 +49,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   controls.zoomSpeed=.9;
   controls.enablePan=!inspection;
   const assets=createAssets(renderer);
-  const workshop=inspection?null:buildWorkshop(scene);
+  const workshop=inspection?null:buildWorkshop(scene,capacity);
   const stock=new T.Group();
   const rows=new Map();
   scene.add(stock);
@@ -54,8 +57,8 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   let envSize=0;
   let measureUntil=0;
   const garageBatches=[];
-  const targetMin=new T.Vector3(inspection?-.4:-GARAGE_CAMERA.targetX,inspection?0:.2,inspection?-.4:-GARAGE_CAMERA.targetZ);
-  const targetMax=new T.Vector3(inspection?.4:GARAGE_CAMERA.targetX,inspection?1.4:1.2,inspection?.4:GARAGE_CAMERA.targetZ);
+  const targetMin=new T.Vector3(inspection?-.4:-cam.targetX,inspection?0:.2,inspection?-.4:-cam.targetZ);
+  const targetMax=new T.Vector3(inspection?.4:cam.targetX,inspection?1.4:1.2,inspection?.4:cam.targetZ);
   const clamped=new T.Vector3();
   const correction=new T.Vector3();
   let frame=0,lastFrame=-Infinity,alive=true,lost=false,active=true,intersecting=true;
@@ -66,7 +69,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   let frameMillis=0;
   let frameCount=0;
   let targetAnimation;
-  let lastMeasure=0;
+  let lastMeasure=0,lastDrawMs=0;
   const gesture=tapGesture();
   const shadowGeometry=new T.PlaneGeometry(2.22,.92);
   const contact=contactMap();
@@ -135,7 +138,12 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
   }
 
   function reset(animated=false) {
-    moveTo(new T.Vector3(0,inspection?.7:.2,0),inspection?inspectOffset:offset,animated);
+    if (inspection) moveTo(new T.Vector3(0,.7,0),inspectOffset,animated);
+    else {
+      const target=new T.Vector3(...cam.defaultTarget);
+      const delta=new T.Vector3(...cam.defaultEye).sub(target);
+      moveTo(target,delta,animated);
+    }
   }
 
   function moveTo(point,delta,animated) {
@@ -167,9 +175,15 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     clamped.copy(controls.target).clamp(targetMin,targetMax);
     camera.position.add(correction.subVectors(clamped,controls.target));
     controls.target.copy(clamped);
-    if (!inspection) camera.position.y=Math.max(GARAGE_CAMERA.eyeY,camera.position.y);
+    if (!inspection) camera.position.y=Math.max(cam.eyeY,camera.position.y);
     if (workshop?.cutaway(camera.position,controls.target)) renderer.shadowMap.needsUpdate=true;
+    const drawStart=performance.now();
+    for (const root of rows.values()) {
+      const dist=camera.position.distanceTo(root.position);
+      if (root.children[0]) root.children[0].visible=dist<profile.lod*3.2;
+    }
     renderer.render(scene,camera);
+    lastDrawMs=performance.now()-drawStart;
     const elapsed=now-lastFrame;
     if (elapsed>0 && Number.isFinite(elapsed) && (measuring || targetAnimation || now<measureUntil) && lastFrame>=lastMeasure) {
       frameMillis+=elapsed;frameCount++;
@@ -265,7 +279,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     const incoming = new Set(entries.map(({bike})=>bike.id));
     for (const [id,root] of rows) if (!incoming.has(id)) {remove(root);rows.delete(id);}
     for (const {bike,bay,zone} of entries) {
-      const [x,z]=inspection?[0,0]:worldBays[bay.index];
+      const [x,z]=inspection?[0,0]:bays[bay.index];
       const key=spriteKey(bike);
       let root=rows.get(bike.id);
       if (root && root.userData.sprite!==key) {remove(root);rows.delete(bike.id);root=null;}
@@ -280,7 +294,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
       }
       root.userData.bike=bike;
       root.userData.zone=zone;
-      root.position.set(x,inspection?0:bay.index<3?.466:.109,z);
+      root.position.set(x,inspection?0:bay.index<serviceCount?.466:.109,z);
     }
     canvas.dataset.visibleBikes=String(rows.size);
     countFallbacks();
@@ -291,7 +305,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     const plinth=assets.acquire(DISPLAY_PLINTH);
     plinth.model.then(template=>{
       if (!alive) return;
-      const positions=worldBays.slice(3);
+      const positions=bays.slice(serviceCount);
       const transform=new T.Matrix4();
       template.updateMatrixWorld(true);
       template.traverse(node=>{
@@ -365,7 +379,7 @@ export function createRenderer(canvas,settings,callbacks,{inspection=false}={}) 
     cameraState:()=>({eye:camera.position.toArray(),target:controls.target.toArray(),distance:camera.position.distanceTo(controls.target),
       hidden:workshop?.hiddenWalls()??[]}),
     reset:()=>reset(true),
-    metrics:()=>({width:canvas.width,height:canvas.height,surface:workshop?.textureSize(),
+    metrics:()=>({capacity,drawMs:lastDrawMs,width:canvas.width,height:canvas.height,surface:workshop?.textureSize(),
       shadow:renderer.shadowMap.enabled?sun.shadow.mapSize.x:0,reflection:scene.environmentIntensity,
       environment:Boolean(scene.environment),environmentSize:envSize,
       detailedSurfaces:profile.name==='high'||profile.name==='ultra',aa:context.getContextAttributes()?.antialias,

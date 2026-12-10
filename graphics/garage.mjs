@@ -3,8 +3,10 @@ import { brushedMetalMap,tiledSurface } from './surfaces.mjs?v=0.17.0.1';
 import { cutaway } from './camera.mjs?v=0.17.0.1';
 import * as T from './vendor/three.module.min.js';
 import { worldBays } from './config.mjs?v=0.17.0.1';
+import { buildPremiumGallery20 } from './gallery20.mjs';
 
-export function buildWorkshop(scene) {
+export function buildWorkshop(scene, capacity=10) {
+  if (capacity===20) return buildPremiumGallery20(scene);
   const root = new T.Group();
   scene.add(root);
   const boxGeometry = new T.BoxGeometry();

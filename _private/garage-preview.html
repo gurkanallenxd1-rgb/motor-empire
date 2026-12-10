@@ -14,12 +14,13 @@
       <div>
         <a class="jump" href="./">Tam oyun</a>
         <h1>Garaj test merkezi</h1>
-        <p class="spec">MOTOR EMPIRE v0.23 · Aşama 3 · Premium Galeri (20) & Büyük Satış Merkezi (40)</p>
+        <p class="spec">MOTOR EMPIRE v0.23 · Aşama 4.1 · 20 Kapasiteli 3D Premium Galeri & 2D Karşılaştırma</p>
       </div>
       <div class="garage-lab-metrics" aria-live="polite">
         <div class="metric"><span class="spec">FPS</span><strong id="metric-fps">—</strong></div>
         <div class="metric"><span class="spec">Çizim süresi</span><strong id="metric-draw">—</strong></div>
         <div class="metric"><span class="spec">Yükleme süresi</span><strong id="metric-load">—</strong></div>
+        <div class="metric"><span class="spec">3D Bellek</span><strong id="metric-memory">—</strong></div>
       </div>
     </header>
 
@@ -33,6 +34,21 @@
           <option value="10">10 · Servis ve galeri (v0.23 Yeni)</option>
           <option value="20">20 · Premium galeri (v0.23 Yeni)</option>
           <option value="40">40 · Büyük satış merkezi (v0.23 Yeni)</option>
+        </select>
+      </label>
+      <label>Görünüm modu
+        <select id="render-mode">
+          <option value="2d" selected>2D Garaj</option>
+          <option value="3d">3D WebGL (10 &amp; 20)</option>
+        </select>
+      </label>
+      <label id="quality-3d-wrap" hidden>3D Kalite
+        <select id="quality-3d">
+          <option value="auto" selected>Otomatik</option>
+          <option value="low">Düşük</option>
+          <option value="medium">Orta</option>
+          <option value="high">Yüksek</option>
+          <option value="ultra">Ultra</option>
         </select>
       </label>
       <label>Doluluk oranı
@@ -102,11 +118,16 @@
         <div class="scene" id="garage-scene">
           <canvas tabindex="0" aria-label="Mevcut garaj sahnesi"></canvas>
         </div>
-        <div class="camera-bar" role="group" aria-label="Mevcut garaj kamerası">
+        <div class="scene graphics-canvas" id="garage-3d-host" hidden></div>
+        <div class="camera-bar" id="camera-bar-2d" role="group" aria-label="Mevcut garaj kamerası">
           <span class="zoom-value" aria-hidden="true">%100</span>
           <button type="button" id="zoom-out" aria-label="Uzaklaştır">−</button>
           <button type="button" id="zoom-reset">Tüm garajı göster</button>
           <button type="button" id="zoom-in" aria-label="Yakınlaştır">+</button>
+        </div>
+        <div class="camera-bar" id="camera-bar-3d" role="group" aria-label="3D garaj kamerası" hidden>
+          <button type="button" id="reset-3d-camera">Tüm garajı göster · Kamerayı sıfırla</button>
+          <span id="status-3d" class="spec"></span>
         </div>
       </article>
 

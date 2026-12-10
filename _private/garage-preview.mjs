@@ -4,6 +4,8 @@ import { bikeBounds, fitGarage, garageBikeAt, garageLayout, garageParking } from
 import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
 import { spriteKey, watchSprite } from './sprite-display.mjs?v=0.22-stage3-g7';
 import { damageLayers, drawVisualDamage, visualDamageDescription } from './visual-damage.mjs?v=0.22-stage3-g7';
+import { graphicsOptions, prototypeAllowed } from './graphics/config.mjs';
+import { createRenderer } from './graphics/renderer.mjs';
 
 const byId = id => document.getElementById(id);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -26,6 +28,9 @@ const FAULT_SETS = [
 ];
 
 const capacitySelect = byId('capacity');
+const renderModeSelect = byId('render-mode');
+const quality3dWrap = byId('quality-3d-wrap');
+const quality3dSelect = byId('quality-3d');
 const occupancySelect = byId('occupancy');
 const conditionSelect = byId('condition-mix');
 const fleetModeSelect = byId('fleet-mode');
@@ -36,6 +41,13 @@ const rerollButton = byId('reroll-fleet');
 const metricFps = byId('metric-fps');
 const metricDraw = byId('metric-draw');
 const metricLoad = byId('metric-load');
+const metricMemory = byId('metric-memory');
+const scene2dEl = byId('garage-scene');
+const bar2dEl = byId('camera-bar-2d');
+const host3dEl = byId('garage-3d-host');
+const bar3dEl = byId('camera-bar-3d');
+const status3dEl = byId('status-3d');
+const reset3dBtn = byId('reset-3d-camera');
 const scenarioSummary = byId('scenario-summary');
 const primarySpec = byId('primary-spec');
 const compareSpec = byId('compare-spec');
@@ -53,6 +65,30 @@ let currentPrimaryParking = [];
 let currentCompareParking = [];
 let loadRunToken = 0;
 let lastDrawDurationMs = 0;
+let renderer3d = null;
+let renderer3dCapacity = 0;
+let renderer3dFailed = false;
+
+function dispose3d() {
+  if (renderer3d) {
+    renderer3d.dispose();
+    renderer3d = null;
+    renderer3dCapacity = 0;
+  }
+  host3dEl.replaceChildren();
+  host3dEl.hidden = true;
+  bar3dEl.hidden = true;
+  scene2dEl.hidden = false;
+  bar2dEl.hidden = false;
+  metricMemory.textContent = '—';
+}
+
+function update3dMetrics() {
+  if (!renderer3d) return;
+  const m = renderer3d.metrics();
+  if (m.drawMs > 0) metricDraw.textContent = `${m.drawMs.toFixed(1)} ms`;
+  metricMemory.textContent = `${m.resources.geometries}G · ${m.resources.textures}T`;
+}
 
 function inspectBike(bike) {
   if (!bike) return;
@@ -628,11 +664,71 @@ function updateScenario() {
   const t0 = performance.now();
   snapshotPlan(primaryLayout);
   if (calibrationEnabled) syncCalibrationUI(primaryLayout);
-  drawPrimaryGarage(currentPrimaryParking, undefined, undefined, primaryLayout, `preview-${capacity}-${calRevision}`);
-  const primaryCallMs = performance.now() - t0;
+  const want3d = renderModeSelect.value === '3d';
+  quality3dWrap.hidden = !want3d;
+  const settings3d = graphicsOptions({ mode: want3d ? '3d' : '2d', quality: quality3dSelect.value, meter: true });
+  const can3d = prototypeAllowed(settings3d, capacity) && !renderer3dFailed;
+
+  if (can3d) {
+    scene2dEl.hidden = true;
+    bar2dEl.hidden = true;
+    host3dEl.hidden = false;
+    bar3dEl.hidden = false;
+    if (!renderer3d || renderer3dCapacity !== capacity) {
+      if (renderer3d) renderer3d.dispose();
+      const canvas = document.createElement('canvas');
+      canvas.id = 'preview-3d-canvas';
+      canvas.setAttribute('aria-label', `${capacity} bölmeli 3D garaj sahnesi`);
+      host3dEl.replaceChildren(canvas);
+      try {
+        renderer3d = createRenderer(canvas, settings3d, {
+          select: bike => inspectBike(bike),
+          status: value => {
+            if (value === 'lost' || value === 'failed') {
+              renderer3dFailed = true;
+              status3dEl.textContent = 'WebGL bağlamı kayboldu, 2D garaja geçildi.';
+              dispose3d();
+              drawPrimaryGarage(currentPrimaryParking, undefined, undefined, primaryLayout, `preview-${capacity}-${calRevision}`);
+            } else if (value === 'restart') {
+              renderer3dFailed = false;
+              updateScenario();
+            }
+          },
+          fallbacks: count => {
+            status3dEl.textContent = count
+              ? `${count} motosiklet 2D sprite fallback ile gösteriliyor`
+              : '3D sahne hazır';
+          },
+          measure: m => {
+            if (m?.fps) metricFps.textContent = `${m.fps} FPS`;
+            update3dMetrics();
+          },
+        }, { capacity });
+        renderer3dCapacity = capacity;
+      } catch {
+        renderer3dFailed = true;
+        status3dEl.textContent = 'WebGL 2 başlatılamadı, 2D garaj açık.';
+        dispose3d();
+      }
+    }
+    if (renderer3d) {
+      renderer3d.updateOptions(settings3d);
+      renderer3d.update(currentPrimaryParking);
+      update3dMetrics();
+      const elapsed3d = performance.now() - t0;
+      metricLoad.textContent = `${Math.round(elapsed3d)} ms`;
+    }
+  } else {
+    dispose3d();
+    if (want3d && !prototypeAllowed(settings3d, capacity)) {
+      scenarioSummary.textContent += ' (3D görünüm yalnızca 10 ve 20 kapasiteli garajlarda aktiftir; 2D gösteriliyor.)';
+    }
+    drawPrimaryGarage(currentPrimaryParking, undefined, undefined, primaryLayout, `preview-${capacity}-${calRevision}`);
+    const primaryCallMs = performance.now() - t0;
+    if (!lastDrawDurationMs) metricDraw.textContent = `${primaryCallMs.toFixed(1)} ms`;
+    void measureLoadTime(primaryLayout, compareLayout, primaryFleet, compareFleet, token);
+  }
   drawCompareGarage(currentCompareParking, compareLayout);
-  if (!lastDrawDurationMs) metricDraw.textContent = `${primaryCallMs.toFixed(1)} ms`;
-  void measureLoadTime(primaryLayout, compareLayout, primaryFleet, compareFleet, token);
 }
 
 let fpsFrames = 0;
@@ -650,7 +746,9 @@ function tickFps(now) {
 }
 requestAnimationFrame(tickFps);
 
-for (const el of [capacitySelect, occupancySelect, conditionSelect, fleetModeSelect, singleModelSelect, compareSelect]) {
+reset3dBtn.addEventListener('click', () => renderer3d?.reset());
+renderModeSelect.addEventListener('change', () => { renderer3dFailed = false; });
+for (const el of [capacitySelect, renderModeSelect, quality3dSelect, occupancySelect, conditionSelect, fleetModeSelect, singleModelSelect, compareSelect]) {
   el.addEventListener('change', () => {
     if (el === capacitySelect && compareSelect.value.endsWith('-legacy')) {
       const candidate = `${capacitySelect.value}-legacy`;

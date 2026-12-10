@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir,readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { DEFAULT_GRAPHICS,GRAPHICS_KEY,QUALITY,graphicsOptions,initialQuality,prototypeAllowed,
-  qualityProfile,readGraphics,worldBays,writeGraphics } from './graphics/config.mjs';
+import { DEFAULT_GRAPHICS,GRAPHICS_KEY,QUALITY,garageBays,graphicsOptions,initialQuality,prototypeAllowed,
+  qualityProfile,readGraphics,serviceBayCount,worldBays,worldBays20,writeGraphics } from './graphics/config.mjs';
 import { MOTORCYCLE_3D,motorcycleAsset } from './graphics/registry.mjs';
 import { loadGame,newGame,STORAGE_KEY } from './game.mjs';
 import { catalog } from './bikes.mjs';
@@ -22,7 +22,7 @@ test('3D is opt-in, respects only ten bays and saves its settings separately',()
   assert.ok(storage.has(GRAPHICS_KEY));
   assert.equal(storage.get(STORAGE_KEY),game);
   assert.deepEqual(loadGame(port),seed);
-  assert.deepEqual([2,5,10,20,40].map(capacity=>prototypeAllowed(settings,capacity)),[false,false,true,false,false]);
+  assert.deepEqual([2,5,10,20,40].map(capacity=>prototypeAllowed(settings,capacity)),[false,false,true,true,false]);
   assert.equal(worldBays.length,10);
   assert.equal(new Set(worldBays.map(value=>value.join(','))).size,10);
   assert.deepEqual(readGraphics({getItem(){throw Error('Quota');}}),DEFAULT_GRAPHICS);
@@ -234,6 +234,31 @@ test('authored plinth is a self-contained metallic glTF 2.0 binary',async()=>{
   assert.equal(manifest.meshes.length,3);
   assert.ok(manifest.materials.some(x=>x.pbrMetallicRoughness.metallicFactor>.5));
   assert.equal(manifest.buffers[0].uri,undefined);
+});
+
+test('20-capacity 3D gallery defines 20 collision-free bays (8 service + 12 showroom) and 4-wall cutaway',async()=>{
+  assert.equal(worldBays20.length,20);
+  assert.equal(garageBays(20).length,20);
+  assert.equal(serviceBayCount(20),8);
+  assert.equal(serviceBayCount(10),3);
+  assert.equal(new Set(worldBays20.map(v=>v.join(','))).size,20);
+  for (let i=0;i<worldBays20.length;i++) {
+    const [x1,z1]=worldBays20[i];
+    assert.ok(x1>-12 && x1<7.5, `bay ${i} inside floor/aisle`);
+    assert.ok(z1>-11.5 && z1<11.5, `bay ${i} inside depth`);
+    for (let j=i+1;j<worldBays20.length;j++) {
+      const [x2,z2]=worldBays20[j];
+      assert.ok(Math.hypot(x2-x1,z2-z1)>=3.5, `bay ${i} and ${j} separation`);
+    }
+  }
+  const {cutaway,GARAGE_WALLS_20}=await import('./graphics/camera.mjs');
+  const target={x:0,y:.4,z:0};
+  for (const [name,wall] of Object.entries(GARAGE_WALLS_20)) {
+    const eye={...target,[wall.axis]:wall.edge+wall.inside*2,y:6};
+    assert.equal(cutaway(name,eye,target,false,20),true,name);
+    assert.equal(cutaway(name,eye,target,true,20),true,name);
+    assert.equal(cutaway(name,{...eye,y:14},target,true,20),false,name);
+  }
 });
 
 test('garage cutaway hides camera-side walls across four sides but keeps far walls and high-view glazing',async()=>{
