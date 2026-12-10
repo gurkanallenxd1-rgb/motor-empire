@@ -225,6 +225,19 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   }
 });
 
+test('authored 10 and 20 lift/pad GLBs are self-contained PBR glTF 2.0 binaries with embedded textures',async()=>{
+  for (const name of ['lift-10.glb','lift-20.glb','pad-10.glb','pad-20.glb']) {
+    const bytes=await readFile(new URL('./assets/3d/models/'+name,import.meta.url));
+    assert.equal(bytes.toString('ascii',0,4),'glTF',name);
+    assert.equal(bytes.readUInt32LE(4),2,name);
+    assert.equal(bytes.readUInt32LE(8),bytes.length,name);
+    const manifest=JSON.parse(bytes.toString('utf8',20,20+bytes.readUInt32LE(12)));
+    assert.equal(manifest.meshes.length,4,name);
+    assert.ok(manifest.images.length>=2,name+' embedded PBR textures');
+    assert.equal(manifest.buffers[0].uri,undefined,name);
+  }
+});
+
 test('authored plinth is a self-contained metallic glTF 2.0 binary',async()=>{
   const bytes=await readFile(new URL('./assets/3d/models/showroom-plinth.glb',import.meta.url));
   assert.equal(bytes.toString('ascii',0,4),'glTF');

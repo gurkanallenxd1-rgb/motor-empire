@@ -67,6 +67,7 @@ let loadRunToken = 0;
 let lastDrawDurationMs = 0;
 let renderer3d = null;
 let renderer3dCapacity = 0;
+let renderer3dLegacy = false;
 let renderer3dFailed = false;
 
 function dispose3d() {
@@ -74,6 +75,7 @@ function dispose3d() {
     renderer3d.dispose();
     renderer3d = null;
     renderer3dCapacity = 0;
+    renderer3dLegacy = false;
   }
   host3dEl.replaceChildren();
   host3dEl.hidden = true;
@@ -664,7 +666,8 @@ function updateScenario() {
   const t0 = performance.now();
   snapshotPlan(primaryLayout);
   if (calibrationEnabled) syncCalibrationUI(primaryLayout);
-  const want3d = renderModeSelect.value === '3d';
+  const want3d = renderModeSelect.value === '3d' || renderModeSelect.value === '3d-v41';
+  const isLegacy3d = renderModeSelect.value === '3d-v41';
   quality3dWrap.hidden = !want3d;
   const settings3d = graphicsOptions({ mode: want3d ? '3d' : '2d', quality: quality3dSelect.value, meter: true });
   const can3d = prototypeAllowed(settings3d, capacity) && !renderer3dFailed;
@@ -674,7 +677,7 @@ function updateScenario() {
     bar2dEl.hidden = true;
     host3dEl.hidden = false;
     bar3dEl.hidden = false;
-    if (!renderer3d || renderer3dCapacity !== capacity) {
+    if (!renderer3d || renderer3dCapacity !== capacity || renderer3dLegacy !== isLegacy3d) {
       if (renderer3d) renderer3d.dispose();
       const canvas = document.createElement('canvas');
       canvas.id = 'preview-3d-canvas';
@@ -703,8 +706,9 @@ function updateScenario() {
             if (m?.fps) metricFps.textContent = `${m.fps} FPS`;
             update3dMetrics();
           },
-        }, { capacity });
+        }, { capacity, legacy3d: isLegacy3d });
         renderer3dCapacity = capacity;
+        renderer3dLegacy = isLegacy3d;
       } catch {
         renderer3dFailed = true;
         status3dEl.textContent = 'WebGL 2 başlatılamadı, 2D garaj açık.';

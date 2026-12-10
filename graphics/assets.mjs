@@ -2,6 +2,10 @@ import * as T from './vendor/three.module.min.js';
 import { GLTFLoader,KTX2Loader } from './vendor/addons.mjs';
 
 export const DISPLAY_PLINTH = new URL('../assets/3d/models/showroom-plinth.glb',import.meta.url).href;
+export const LIFT_10 = new URL('../assets/3d/models/lift-10.glb',import.meta.url).href;
+export const LIFT_20 = new URL('../assets/3d/models/lift-20.glb',import.meta.url).href;
+export const PAD_10 = new URL('../assets/3d/models/pad-10.glb',import.meta.url).href;
+export const PAD_20 = new URL('../assets/3d/models/pad-20.glb',import.meta.url).href;
 
 function release(root) {
   const textures=new Set(),geometries=new Set(),materials=new Set();

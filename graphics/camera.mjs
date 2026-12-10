@@ -1,8 +1,8 @@
 // Scene dimensions are in metres. Orbit limits keep the eye above the floor.
 export const GARAGE_CAMERA=Object.freeze({near:10.5,far:40,minPolar:.25,maxPolar:1.12,
-  targetX:6,targetZ:4.7,eyeY:4.5,defaultEye:[8.2,7.2,11.6],defaultTarget:[-1.3,.35,-.8]});
+  targetX:6,targetZ:4.7,eyeY:4.5,defaultEye:[10.8,9.2,12.2],defaultTarget:[-.2,.4,-.4]});
 export const GARAGE_CAMERA_20=Object.freeze({near:11.5,far:64,minPolar:.22,maxPolar:1.14,
-  targetX:11.5,targetZ:10.5,eyeY:5.5,defaultEye:[16.5,12.8,20.5],defaultTarget:[.2,.4,-.2]});
+  targetX:11.5,targetZ:10.5,eyeY:5.5,defaultEye:[16.5,13.8,20.5],defaultTarget:[.4,.4,-.2]});
 export const garageCamera = capacity => capacity===20 ? GARAGE_CAMERA_20 : GARAGE_CAMERA;
 
 export const GARAGE_WALLS=Object.freeze({
