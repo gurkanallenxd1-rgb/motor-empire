@@ -38,7 +38,7 @@ export function qualityProfile(settings,automatic='medium') {
   };
 }
 
-export const prototypeAllowed = (settings,capacity)=>settings.mode==='3d' && (capacity===10 || capacity===20);
+export const prototypeAllowed = (settings,capacity)=>settings.mode==='3d' && capacity===10;
 
 export const worldBays = Object.freeze([
   [-5.7,-4.3],[-5.7,-1.6],[-5.7,1.1],

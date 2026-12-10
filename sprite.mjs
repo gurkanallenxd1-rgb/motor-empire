@@ -62,11 +62,21 @@ const sources = new Map();
 const failedSources = new Map();
 
 export function loadWebP(path, version='0.16.1') {
-  if (sources.has(path)) return sources.get(path);
+  if (sources.has(path)) {
+    const hit = sources.get(path);
+    sources.delete(path);
+    sources.set(path, hit);
+    return hit;
+  }
   const failures = failedSources.get(path) ?? 0;
   const pending = new Promise((resolve,reject) => {
     const image = new Image();
-    image.onload = () => { failedSources.delete(path); resolve(image); };
+    image.decoding = 'async';
+    image.onload = () => {
+      failedSources.delete(path);
+      if (typeof image.decode === 'function') image.decode().catch(() => {}).then(() => resolve(image));
+      else resolve(image);
+    };
     image.onerror = () => {
       if (sources.get(path) === pending) sources.delete(path);
       if (failedSources.size >= 32) failedSources.delete(failedSources.keys().next().value);
@@ -77,25 +87,29 @@ export function loadWebP(path, version='0.16.1') {
     if (failures) url.searchParams.set('retry',String(failures));
     image.src = url.href;
   });
-  if (sources.size >= 12) sources.delete(sources.keys().next().value);
+  if (sources.size >= 36) sources.delete(sources.keys().next().value);
   sources.set(path,pending);
   return pending;
 }
 
-async function compose(basePath, maskPath, color, minWidth, rect, accent) {
+async function compose(basePath, maskPath, color, minWidth, rect, accent, maxWidth) {
   const [base,mask] = await Promise.all([loadWebP(basePath),loadWebP(maskPath)]);
   if (base.naturalWidth < minWidth || !base.naturalHeight) throw new Error('Model görseli çözünürlüğü yetersiz.');
   if (base.naturalWidth !== mask.naturalWidth || base.naturalHeight !== mask.naturalHeight) {
     throw new Error('Boya maskesi ile model görselinin ölçüleri farklı.');
   }
   if (!color && !rect) return base;
+  const srcW = rect?.[2] ?? base.naturalWidth;
+  const srcH = rect?.[3] ?? base.naturalHeight;
+  const outW = maxWidth && srcW > maxWidth ? maxWidth : srcW;
+  const outH = outW === srcW ? srcH : Math.round(srcH * outW / srcW);
   const canvas = document.createElement('canvas');
-  canvas.width = rect?.[2] ?? base.naturalWidth;
-  canvas.height = rect?.[3] ?? base.naturalHeight;
+  canvas.width = outW;
+  canvas.height = outH;
   const context = canvas.getContext('2d',{willReadFrequently:true});
   const draw = image => {
-    if (rect) context.drawImage(image,...rect,0,0,canvas.width,canvas.height);
-    else context.drawImage(image,0,0);
+    if (rect) context.drawImage(image,...rect,0,0,outW,outH);
+    else context.drawImage(image,0,0,outW,outH);
   };
   draw(mask);
   const coverage = context.getImageData(0,0,canvas.width,canvas.height);
@@ -123,12 +137,17 @@ export function originalSpriteSources(bike) {
   ].filter(Boolean);
 }
 
-export function loadSprite(bike) {
+export function loadSprite(bike, {maxWidth} = {}) {
   const model = modelOf(bike);
   if (!model) return Promise.resolve(null);
-  const key = spriteKey(bike);
+  const baseKey = spriteKey(bike);
+  const key = maxWidth ? `${baseKey}:${maxWidth}` : baseKey;
   const cached = cache.get(key);
-  if (cached) return cached;
+  if (cached) {
+    cache.delete(key);
+    cache.set(key, cached);
+    return cached;
+  }
   const {color,accent} = paintFor(bike);
   const pending = (async () => {
     let retry = false;
@@ -136,7 +155,7 @@ export function loadSprite(bike) {
       const {kind,base,mask,minWidth,rect} = source;
       try {
         const image = await compose(base,mask,color,minWidth,rect,
-          kind==='generation' || kind==='original' ? accent : undefined);
+          kind==='generation' || kind==='original' ? accent : undefined, maxWidth);
         return {image,source,representative:kind!=='verified',retry};
       } catch {
         retry = true;
@@ -151,7 +170,7 @@ export function loadSprite(bike) {
     if ((!result || result.retry) && cache.get(key)===pending) cache.delete(key);
     return result;
   });
-  if (cache.size >= 18) cache.delete(cache.keys().next().value);
+  if (cache.size >= 48) cache.delete(cache.keys().next().value);
   cache.set(key,pending);
   return pending;
 }

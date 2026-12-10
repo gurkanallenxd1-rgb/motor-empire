@@ -67,12 +67,19 @@ export function verifiedFindings(bike) {
 
 export function visibleListing(bike,{beforeInspection=false} = {}) {
   if (!bike.disclosure) return bike;
+  const hiddenSet = new Set(bike.disclosure.hidden);
   const detected = beforeInspection ? [] : verifiedFindings(bike);
-  const known = code=>!bike.disclosure.hidden.includes(code) || detected.includes(code);
+  const detectedSet = new Set(detected);
+  const known = code=>!hiddenSet.has(code) || detectedSet.has(code);
   const evidence = !beforeInspection && bike.inspections?.some(report=>report.package==='full' && report.result);
-  const condition = evidence ? bike.condition : Math.max(25,bike.disclosure.condition
-    - detected.filter(code=>bike.disclosure.hidden.includes(code) && bike.faults.includes(code))
-      .reduce((sum,code)=>sum+PARTS[code].gain,0));
+  let hiddenGain = 0;
+  if (!evidence && detected.length) {
+    for (let i = 0; i < detected.length; i++) {
+      const code = detected[i];
+      if (hiddenSet.has(code) && bike.faults.includes(code)) hiddenGain += PARTS[code].gain;
+    }
+  }
+  const condition = evidence ? bike.condition : Math.max(25,bike.disclosure.condition - hiddenGain);
   return {...bike,disclosure:undefined,condition,faults:bike.faults.filter(known),damageHistory:history(bike).filter(known),
     damageRecords:bike.damageRecords?.map(row=>({...row,codes:row.codes.filter(known)})).filter(row=>row.codes.length)};
 }

@@ -95,7 +95,7 @@ export function createGraphicsController({byId,select,refresh}) {
     last={parking,capacity,branch,items};
     if (!prototypeAllowed(settings,capacity)) {
       if (garage || loading) stop();
-      message.textContent=settings.mode==='3d'?'Deneysel 3D yalnızca 10 ve 20 bölmeli şubelerde kullanılabilir. 2D garaj açık.':'2D garaj açık.';
+      message.textContent=settings.mode==='3d'?'Deneysel 3D yalnızca 10 bölmeli şubede kullanılabilir. 2D garaj açık.':'2D garaj açık.';
       return false;
     }
     if (garage && capacityChanged) stop();

@@ -670,7 +670,7 @@ function updateScenario() {
   const isLegacy3d = renderModeSelect.value === '3d-v41';
   quality3dWrap.hidden = !want3d;
   const settings3d = graphicsOptions({ mode: want3d ? '3d' : '2d', quality: quality3dSelect.value, meter: true });
-  const can3d = prototypeAllowed(settings3d, capacity) && !renderer3dFailed;
+  const can3d = want3d && (capacity === 10 || capacity === 20) && !renderer3dFailed;
 
   if (can3d) {
     scene2dEl.hidden = true;
@@ -724,7 +724,7 @@ function updateScenario() {
     }
   } else {
     dispose3d();
-    if (want3d && !prototypeAllowed(settings3d, capacity)) {
+    if (want3d && !(capacity === 10 || capacity === 20)) {
       scenarioSummary.textContent += ' (3D görünüm yalnızca 10 ve 20 kapasiteli garajlarda aktiftir; 2D gösteriliyor.)';
     }
     drawPrimaryGarage(currentPrimaryParking, undefined, undefined, primaryLayout, `preview-${capacity}-${calRevision}`);

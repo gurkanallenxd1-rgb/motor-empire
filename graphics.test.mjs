@@ -22,7 +22,7 @@ test('3D is opt-in, respects only ten bays and saves its settings separately',()
   assert.ok(storage.has(GRAPHICS_KEY));
   assert.equal(storage.get(STORAGE_KEY),game);
   assert.deepEqual(loadGame(port),seed);
-  assert.deepEqual([2,5,10,20,40].map(capacity=>prototypeAllowed(settings,capacity)),[false,false,true,true,false]);
+  assert.deepEqual([2,5,10,20,40].map(capacity=>prototypeAllowed(settings,capacity)),[false,false,true,false,false]);
   assert.equal(worldBays.length,10);
   assert.equal(new Set(worldBays.map(value=>value.join(','))).size,10);
   assert.deepEqual(readGraphics({getItem(){throw Error('Quota');}}),DEFAULT_GRAPHICS);
