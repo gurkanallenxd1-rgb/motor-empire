@@ -38,6 +38,7 @@ async function loadArchiveHistory() {
   return { sales, ledger, tradeHistory, reviews };
 }
 import { createFinanceView } from './finance-view.mjs?v=0.20';
+import { createModStoreView } from './mod-store-view.mjs';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {

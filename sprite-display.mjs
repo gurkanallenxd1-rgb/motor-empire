@@ -1,4 +1,5 @@
 import { drawVisualDamage } from './visual-damage.mjs?v=0.22.1';
+import { drawBikeExhaustMod } from './exhaust-visuals.mjs';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
@@ -140,6 +141,7 @@ export function renderSprite(canvas,fallback,bike,label,{damage=false,compact=fa
     canvas.height = image.naturalHeight ?? image.height;
     const context = canvas.getContext('2d');
     context.drawImage(image,0,0);
+    if (canvas.width===640 && canvas.height===480) drawBikeExhaustMod(context,sprite.source,bike);
     if ((damage || layers) && canvas.width===640 && canvas.height===480) {
       drawVisualDamage(context,sprite.source,bike,layers,{compact});
     }

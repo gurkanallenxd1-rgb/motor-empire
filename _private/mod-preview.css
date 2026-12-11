@@ -1,0 +1,116 @@
+.mod-lab {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 16px 40px;
+}
+
+.mod-lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mod-lab-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  background: var(--surface, #171a21);
+  border: 1px solid var(--border, #2a303c);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.mod-lab-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted, #a7b0bf);
+}
+
+.mod-lab-controls select,
+.mod-lab-controls input[type="range"],
+.mod-lab-controls button {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.mod-lab-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  padding-top: 18px;
+}
+
+.mod-lab-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.mod-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.mod-card {
+  background: var(--surface, #171a21);
+  border: 1px solid var(--border, #2a303c);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mod-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mod-canvas-wrap {
+  position: relative;
+  background: radial-gradient(circle at 50% 60%, #242934 0%, #14171d 75%);
+  border-radius: 10px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+.mod-canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mod-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  background: var(--surface, #171a21);
+  border: 1px solid var(--border, #2a303c);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.mod-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #242b38;
+  color: #d6deeb;
+}
+
+.mod-badge.ok { background: #1d3b2b; color: #7ae2a8; }
+.mod-badge.warn { background: #413219; color: #f4c66a; }
+.mod-badge.race { background: #461e24; color: #ff8e9e; }

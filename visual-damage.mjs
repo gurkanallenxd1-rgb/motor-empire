@@ -250,6 +250,7 @@ export function drawVisualDamage(ctx,source,bike,layers=damageLayers(bike),{comp
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const {type,severity} of layers) {
+    if (type==='exhaust' && bike?.mods?.exhaust && bike.mods.exhaust.systemType!=='original') continue;
     const region = layout[type];
     if (!region) continue;
     const [x,y,width,height,angle,boundary] = region;

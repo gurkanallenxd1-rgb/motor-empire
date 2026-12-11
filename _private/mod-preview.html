@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MOTOR EMPIRE · v0.24 Aşama 4 Egzoz Görsel Karşılaştırması</title>
+  <link rel="stylesheet" href="../style.css?v=0.24-stage4">
+  <link rel="stylesheet" href="./mod-preview.css?v=0.24-stage4">
+  <script type="module" src="./mod-preview.mjs?v=0.24-stage4"></script>
+</head>
+<body>
+  <main class="shell mod-lab">
+    <div class="mod-lab-header">
+      <div>
+        <a class="jump" href="../index.html">Tam oyuna dön</a>
+        <h1>Dinamik 2D Egzoz Karşılaştırması (5 Pilot Motosiklet)</h1>
+        <p class="spec">MOTOR EMPIRE v0.24 · Aşama 4 · Orijinal 640×480 vs. Modifiyeli 640×480</p>
+      </div>
+      <div id="status-badge" class="mod-badge">Hazır</div>
+    </div>
+
+    <div class="mod-lab-controls">
+      <label>
+        Pilot Motosiklet
+        <select id="pilot-bike"></select>
+      </label>
+      <label>
+        Uyumlu Egzoz
+        <select id="exhaust-part"></select>
+      </label>
+      <label>
+        Motosiklet Boya Rengi (İzolasyon Testi)
+        <select id="paint-color"></select>
+      </label>
+      <label for="exhaust-damage">
+        Egzoz Hasarı: <output id="exhaust-damage-val" for="exhaust-damage">0</output>%
+        <input id="exhaust-damage" type="range" min="0" max="100" step="5" value="0">
+      </label>
+      <label class="mod-lab-check">
+        <input id="body-damage" type="checkbox">
+        <span>Gövde hasarı (grenaj/depo) ekle</span>
+      </label>
+      <div class="mod-lab-actions">
+        <button id="remove-exhaust" type="button">Egzozu Sök / Orijinale Dön</button>
+      </div>
+    </div>
+
+    <section class="mod-lab-grid" aria-label="Orijinal ve modifiyeli karşılaştırma">
+      <article class="mod-card">
+        <div class="mod-card-head">
+          <span>Orijinal (Fabrika Egzoz)</span>
+          <span id="orig-label" class="mod-badge">Stok</span>
+        </div>
+        <div class="mod-canvas-wrap">
+          <canvas id="canvas-original" width="640" height="480"></canvas>
+          <p id="fallback-original" class="spec" hidden>Görsel yüklenemedi</p>
+        </div>
+      </article>
+
+      <article class="mod-card">
+        <div class="mod-card-head">
+          <span>Modifiyeli (Dinamik 2D Katman)</span>
+          <span id="mod-label" class="mod-badge ok">Aktif</span>
+        </div>
+        <div class="mod-canvas-wrap">
+          <canvas id="canvas-modified" width="640" height="480"></canvas>
+          <p id="fallback-modified" class="spec" hidden>Görsel yüklenemedi</p>
+        </div>
+      </article>
+    </section>
+
+    <section class="mod-meta" id="mod-meta" aria-live="polite"></section>
+  </main>
+</body>
+</html>

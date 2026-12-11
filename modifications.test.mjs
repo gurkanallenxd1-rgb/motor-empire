@@ -345,3 +345,20 @@ test('Stage 3 end-to-end buyPart -> deliver -> install -> remove -> transfer -> 
   const integrity = validatePartsIntegrity(state);
   assert.equal(integrity.valid, true);
 });
+
+import { resolveExhaustLayoutKey, supportsDynamicExhaustVisual } from './exhaust-visuals.mjs';
+
+test('Stage 4 pilot 2D exhaust visuals cover all 5 pilots and preserve year aliases', () => {
+  const pilots = [
+    { name: 'Yamaha MT-25', year: 2024, expectedKey: 'yamaha-mt25:2024' },
+    { name: 'Yamaha R25', year: 2024, expectedKey: 'yamaha-r25:2024' },
+    { name: 'KTM 1390 Super Duke R', year: 2024, expectedKey: 'ktm-super-duke1390:2024' },
+    { name: 'Kawasaki Z900', year: 2024, expectedKey: 'kawasaki-z900:2020' },
+    { name: 'Honda CBR250R', year: 2014, expectedKey: 'honda-cbr250r:2014' },
+  ];
+  for (const p of pilots) {
+    assert.equal(resolveExhaustLayoutKey(p), p.expectedKey);
+    assert.equal(supportsDynamicExhaustVisual(p), true);
+  }
+  assert.equal(supportsDynamicExhaustVisual({ name: 'Honda PCX 125', year: 2024 }), false);
+});
