@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.4
+
+Beş kasa için 4.4.4 üretici referanslı görselleri fiziksel iPhone incelemesine hazırlandı. [Ürünler ve testler](docs/v024-stage444-pilot-egzozlar.md)
+
 ## v0.24 · Aşama 4.4.3
 
 İlk ürün pilotu MT-25 GPR. Fiziksel iPhone görsel onayı, sonraki ürün uygulamalarının ön koşulu. [Pilot ve ürün kaynakları](docs/v024-stage443-gpr-mt25.md)

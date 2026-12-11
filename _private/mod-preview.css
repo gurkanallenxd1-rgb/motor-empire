@@ -233,3 +233,24 @@
     width: 100%;
   }
 }
+
+/* Manufacturer names can wrap when Safari increases text size. */
+.mod-history .jump {
+  display: inline;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mod-lab button,
+.mod-lab select,
+.mod-lab input[type="range"],
+.mod-lab figure,
+.mod-lab img,
+.mod-lab canvas {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.mod-history .jump[hidden] {
+  display: none;
+}

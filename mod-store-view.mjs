@@ -9,8 +9,8 @@ import {
   partShippingQuote,
   usedPartValue,
 } from './modifications.mjs';
-import { renderSprite } from './sprite-display.mjs?v=0.24-stage4.4.3';
-import { drawExhaustThumbnail, supportsDynamicExhaustVisual } from './exhaust-visuals.mjs?v=0.24-stage4.4.3';
+import { renderSprite } from './sprite-display.mjs?v=0.24-stage4.4.4';
+import { drawExhaustThumbnail, supportsDynamicExhaustVisual } from './exhaust-visuals.mjs?v=0.24-stage4.4.4';
 
 const SYSTEM_LABELS = {
   slip_on: 'Slip-On',

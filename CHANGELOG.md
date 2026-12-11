@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.4
+
+Beş kasada dört ürüne özgü egzoz çizimi, R25 manifold gölgeleri ve dar ekranda üretici bağlantısının satır kaydırması eklendi. [Ürünler ve testler](docs/v024-stage444-pilot-egzozlar.md)
+
 ## v0.24 · Aşama 4.4.3
 
 MT-25 2024 için GPR E5.Y.211.1.GPAN.TO ürününe özel titanyum Slip-On çizimi ve önce/sonra karşılaştırması eklendi. [Pilot ve ürün kaynakları](docs/v024-stage443-gpr-mt25.md)

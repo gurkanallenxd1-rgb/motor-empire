@@ -2915,8 +2915,8 @@ for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
       for (const region of ['muffler','outlet','header']) {
         await page.selectOption('#exhaust-area',region);
         const result = await page.evaluate(async()=>{
-          const {exhaustFitments,exhaustInspectionRect} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.2');
-          const {resolveExhaustLayoutKey} = await import('/exhaust-visuals.mjs?v=0.24-stage4.4.2');
+          const {exhaustFitments,exhaustInspectionRect} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.4');
+          const {resolveExhaustLayoutKey} = await import('/exhaust-visuals.mjs?v=0.24-stage4.4.4');
           const picker = document.querySelector('#pilot-bike');
           const [modelId,year] = picker.value.split(':');
           const {catalog} = await import('/bikes.mjs?v=0.16.1');
@@ -2968,9 +2968,9 @@ for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
 test('Stage 4.4.2 changes only the exposed header for a full system and distinguishes finishes',async t=>{
   const {page} = await open(t,390,844,garageFixture(0,0));
   const rows = await page.evaluate(async()=>{
-    const {exhaustFitments} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.2');
+    const {exhaustFitments} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.4');
     const {catalog} = await import('/bikes.mjs?v=0.16.1');
-    const {loadSprite,drawBikeSprite} = await import('/sprite-display.mjs?v=0.24-stage4.4.3');
+    const {loadSprite,drawBikeSprite} = await import('/sprite-display.mjs?v=0.24-stage4.4.4');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -3059,3 +3059,29 @@ test('Stage 4.4.3 product geometry retains MT-25 paint, independent wear and fac
   await page.locator('#remove-exhaust').tap();
   assert.equal((await read()).modified,0);
 });
+
+for (const [width,height] of [[320,568],[375,812],[390,844],[844,390]]) {
+  test(`Stage 4.4.4 pilot product references and exhaust controls fit ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,garageFixture(0,0));
+    await page.goto('https://motor.test/_private/mod-preview.html');
+    await page.addStyleTag({content:'.mod-history .jump {font-size:190%}'});
+    const pilots = [
+      ['honda-cbr250r:2011','H.194.DE','www.gprexhaustsystems.com'],
+      ['honda-cbr250r:2014','H.194.DE','www.gprexhaustsystems.com'],
+      ['yamaha-r25:2024','S-Y3R3-APC','www.akrapovic.com'],
+      ['ktm-super-duke1390:2024','KTM21A-41T','shop.sc-project.com'],
+      ['kawasaki-z900:2024','S-K9SO7-ASZT','www.akrapovic.com'],
+      ['yamaha-mt25:2024','E5.Y.211.1.GPAN.TO','www.gpr.it'],
+    ];
+    for (const [bike,code,host] of pilots) {
+      await page.selectOption('#pilot-bike',bike);
+      await page.locator('#closeup-grid').waitFor();
+      assert.ok((await page.locator('#product-reference-label').textContent()).includes(code),bike);
+      assert.equal(new URL(await page.locator('#product-reference-link').getAttribute('href')).hostname,host);
+      const overflowing = await page.evaluate(()=>[...document.querySelectorAll('.mod-lab :is(select,button,input,canvas,img,a)')]
+        .filter(node=>node.getBoundingClientRect().width>0 && node.getBoundingClientRect().right>innerWidth+1)
+        .map(node=>node.id||node.tagName));
+      assert.deepEqual(overflowing,[],bike);
+    }
+  });
+}
