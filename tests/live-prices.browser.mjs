@@ -2832,12 +2832,14 @@ test('v0.22 damage listing reveals a hidden visual fault only after the checked 
   assert.notEqual(await pixels(),undisclosed);
 });
 
-for (const [width,height] of [[320,568],[390,844],[844,390]]) {
-  test(`Stage 4.4 exhaust sprites fit ${width}×${height} and match across the garage, detail and workshop`,async t=>{
+for (const [width,height,name='Honda CBR250R',year=2011,part='gpr-h194-de-cbr250r'] of [
+  [320,568],[390,844],[844,390],[390,844,'Yamaha MT-25',2024,'gpr-e5-y-211-1-gpan-to'],
+]) {
+  test(`Stage 4.4 exhaust sprites fit ${width}×${height} for ${name} and match across the garage, detail and workshop`,async t=>{
     const seed = garageFixture(0,1);
     const bike = seed.branches[0].garage[0];
-    const exhaust = createPartInstance('gpr-h194-de-cbr250r',{uid:'test-deeptone',damage:20});
-    Object.assign(bike,{name:'Honda CBR250R',year:2011,mods:{exhaust}});
+    const exhaust = createPartInstance(part,{uid:'test-exhaust',damage:20});
+    Object.assign(bike,{name,year,mods:{exhaust}});
     exhaust.installedOnBikeId = bike.id;
     const ui = await open(t,width,height,seed);
     const {page} = ui;
@@ -2932,7 +2934,7 @@ for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
             if(a[i]===b[i] && a[i+1]===b[i+1] && a[i+2]===b[i+2] && a[i+3]===b[i+3]) continue;
             changed++;
             const px = i/4%640, py = Math.floor(i/4/640);
-            if ((px<45 || px>=277 || py<229 || py>=410) &&
+            if ((px<45 || px>=285 || py<229 || py>=410) &&
                 !sourceContext.isPointInPath(pipeMask,px+.5,py+.5)) {
               // A mask edge can cover a corner of a pixel without covering its center.
               if (![0,1].some(dx=>[0,1].some(dy=>sourceContext.isPointInPath(pipeMask,px+dx,py+dy)))) outside++;
@@ -2968,7 +2970,7 @@ test('Stage 4.4.2 changes only the exposed header for a full system and distingu
   const rows = await page.evaluate(async()=>{
     const {exhaustFitments} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.2');
     const {catalog} = await import('/bikes.mjs?v=0.16.1');
-    const {loadSprite,drawBikeSprite} = await import('/sprite-display.mjs?v=0.24-stage4.4.2');
+    const {loadSprite,drawBikeSprite} = await import('/sprite-display.mjs?v=0.24-stage4.4.3');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -3007,4 +3009,53 @@ test('Stage 4.4.2 changes only the exposed header for a full system and distingu
     assert.equal(row.outside,0,row.key);
     assert.equal(row.differentFinishes,true,row.key);
   }
+});
+
+test('Stage 4.4.3 product geometry retains MT-25 paint, independent wear and factory pixels',async t=>{
+  const {page} = await open(t,390,844,garageFixture(0,0));
+  await page.goto('https://motor.test/_private/mod-preview.html');
+  assert.equal(await page.locator('#pilot-bike').inputValue(),'yamaha-mt25:2024');
+  assert.equal(await page.locator('#exhaust-part').inputValue(),'gpr-e5-y-211-1-gpan-to');
+  const read = async()=>{
+    await page.locator('#closeup-grid').waitFor();
+    return page.evaluate(()=>{
+      const readCanvas = (id,...rect)=>document.getElementById(id).getContext('2d').getImageData(...rect).data;
+      const a = readCanvas('canvas-original',0,0,640,480);
+      const b = readCanvas('canvas-modified',0,0,640,480);
+      let outside = 0, modified = 0;
+      for (let i=0;i<a.length;i+=4) {
+        if(a[i]===b[i] && a[i+1]===b[i+1] && a[i+2]===b[i+2] && a[i+3]===b[i+3]) continue;
+        modified++;
+        const x=i/4%640,y=Math.floor(i/4/640);
+        if(x<136 || x>=285 || y<287 || y>=377) outside++;
+      }
+      return {outside,modified,
+        sleeve:[...readCanvas('canvas-modified',175,328,15,8)],
+        stock:document.getElementById('canvas-original').toDataURL(),
+        tank:[...readCanvas('canvas-original',250,112,120,75)]};
+    });
+  };
+  const clean = await read();
+  assert.ok(clean.modified>0);
+  assert.equal(clean.outside,0);
+  const initialPaint = await page.locator('#paint-color').inputValue();
+  await page.selectOption('#paint-color',initialPaint==='#f2f2f2' ? '#e86a17' : '#f2f2f2');
+  const painted = await read();
+  assert.notDeepEqual(painted.tank,clean.tank);
+  assert.deepEqual(painted.sleeve,clean.sleeve);
+  assert.equal(painted.outside,0);
+  await page.locator('#body-damage').check();
+  const withBodyDamage = await read();
+  assert.notEqual(withBodyDamage.stock,painted.stock);
+  assert.deepEqual(withBodyDamage.sleeve,clean.sleeve);
+  await page.locator('#exhaust-damage').evaluate(node=>{
+    node.value='75';
+    node.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+  const damaged = await read();
+  assert.equal(damaged.stock,withBodyDamage.stock);
+  assert.notDeepEqual(damaged.sleeve,withBodyDamage.sleeve);
+  assert.equal(damaged.outside,0);
+  await page.locator('#remove-exhaust').tap();
+  assert.equal((await read()).modified,0);
 });

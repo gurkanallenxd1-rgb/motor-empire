@@ -1,5 +1,5 @@
 import { drawVisualDamage } from './visual-damage.mjs?v=0.22.1';
-import { drawBikeExhaustMod } from './exhaust-visuals.mjs?v=0.24-stage4.4.2';
+import { drawBikeExhaustMod } from './exhaust-visuals.mjs?v=0.24-stage4.4.3';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,

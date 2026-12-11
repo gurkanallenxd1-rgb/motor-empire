@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.3
+
+İlk ürün pilotu MT-25 GPR. Fiziksel iPhone görsel onayı, sonraki ürün uygulamalarının ön koşulu. [Pilot ve ürün kaynakları](docs/v024-stage443-gpr-mt25.md)
+
 ## v0.24 · Aşama 4.4.2
 
 Altı kasa için egzoz yerleşimi ve Full System manifold maskesi güncellendi. Fiziksel iPhone görsel onayı açık. [Aşama 4.4.2](docs/v024-stage442-egzoz.md)
