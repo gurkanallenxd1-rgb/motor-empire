@@ -1,0 +1,11 @@
+.pilot-controls {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  justify-content: start;
+}
+.pilot-controls select { width: 100%; min-width: 0; }
+.pilot-controls label[hidden] { display: none; }
+#reference-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+@media(max-width: 660px) {
+  .pilot-controls, #reference-grid { grid-template-columns: minmax(0,1fr); }
+}

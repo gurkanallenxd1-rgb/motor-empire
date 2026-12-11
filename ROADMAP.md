@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.5
+
+Yedi kasa için PBR karşılaştırması incelemede. Oyun içi kullanım ve katalog genişletme öncesinde fiziksel cihaz onayı bekleniyor. [4.5 pilot raporu](docs/v024-stage45-pbr.md)
+
 ## v0.24 · Aşama 4.4.7
 
 4.4.7 R25 görsel onayı açık. [R25 render çalışması](docs/v024-stage447-r25-render.md)
