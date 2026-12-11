@@ -183,35 +183,53 @@ const PRODUCT_AUDIO_PROFILES = {
     inertiaScale: 0.93,
   },
   'mivv-z-001-lxb': {
-    bodyFreqScale: 1.04,
-    warmthDbOffset: 1.6,
-    canisterFreqHz: 1020,
-    canisterGainDb: 6.2,
+    bodyFreqScale: 0.70,
+    warmthDbOffset: 1.2,
+    midBodyFreqHz: 315,
+    midBodyGainDb: 8.8,
+    midBodyQ: 1.60,
+    canisterFreqHz: 1380,
+    canisterGainDb: 6.8,
     canisterQ: 2.35,
+    cutoffIdleOverrideHz: 1120,
+    cutoffMaxOverrideHz: 3200,
+    dampedQOverride: 0.86,
     pulseScale: 0.70,
-    barkBoost: 0.18,
+    barkBoost: 0.24,
     inertiaScale: 0.84,
     blowdownShape: true,
   },
   'gpr-e4-z-4-cat-m3-inox': {
-    bodyFreqScale: 1.10,
-    warmthDbOffset: 1.1,
-    canisterFreqHz: 1140,
-    canisterGainDb: 5.8,
-    canisterQ: 2.50,
-    pulseScale: 0.68,
-    barkBoost: 0.19,
-    inertiaScale: 0.83,
+    bodyFreqScale: 0.64,
+    warmthDbOffset: 0.6,
+    midBodyFreqHz: 292,
+    midBodyGainDb: 6.2,
+    midBodyQ: 1.50,
+    canisterFreqHz: 1150,
+    canisterGainDb: 9.2,
+    canisterQ: 1.85,
+    cutoffIdleOverrideHz: 1480,
+    cutoffMaxOverrideHz: 4500,
+    dampedQOverride: 0.95,
+    pulseScale: 0.66,
+    barkBoost: 0.28,
+    inertiaScale: 0.82,
     blowdownShape: true,
   },
   'gpr-gpe4-z-4-cat-albe4': {
     bodyFreqScale: 0.88,
-    warmthDbOffset: 2.8,
+    warmthDbOffset: 3.4,
+    midBodyFreqHz: 325,
+    midBodyGainDb: 5.4,
+    midBodyQ: 1.40,
     canisterFreqHz: 690,
-    canisterGainDb: 4.8,
-    canisterQ: 1.75,
+    canisterGainDb: 4.2,
+    canisterQ: 1.65,
+    cutoffIdleOverrideHz: 820,
+    cutoffMaxOverrideHz: 2250,
+    dampedQOverride: 0.76,
     pulseScale: 0.78,
-    barkBoost: 0.13,
+    barkBoost: 0.14,
     inertiaScale: 0.88,
     blowdownShape: true,
   },
@@ -250,7 +268,7 @@ const MODEL_AUDIO_OVERRIDES = {
     microJitter: 0.008,
     vvaRpm: 7400,
   },
-  'rks-rz125': {
+  'rks-rz125-s55': {
     pulseWidthDeg: 13,
     blowdownShape: true,
     crankSubWeight: 0.28,
@@ -270,6 +288,33 @@ const MODEL_AUDIO_OVERRIDES = {
     revBarkGain: 0.25,
     microJitter: 0.009,
     vvaRpm: 0,
+  },
+  'rks-rz125': {
+    customSynth: 'rks-rz125-v2',
+    pulseWidthDeg: 18,
+    blowdownShape: true,
+    crankSubWeight: 0.18,
+    flywheelInertia: 0.64,
+    baseResonanceHz: 165,
+    warmthDbBoost: 1.0,
+    midBodyFreqHz: 375,
+    midBodyGainDb: 7.8,
+    midBodyQ: 1.35,
+    highpassHz: 22,
+    cutoffIdleOverrideHz: 620,
+    cutoffMaxOverrideHz: 1480,
+    idleMasterFloor: 0.62,
+    idlePresenceFloor: 0.36,
+    driveBoost: 0.10,
+    intakeNoiseScale: 0.85,
+    highOscType: 'triangle',
+    highHarmonicMul: 3,
+    highHarmonicScale: 0.16,
+    dampedLowpassQ: 0.72,
+    revBarkGain: 0.18,
+    microJitter: 0.011,
+    vvaRpm: 0,
+    coldIdleRpmOverride: 2350,
   },
   'yamaha-mt25': {
     dampedLowpassQ: 0.78,
@@ -314,7 +359,10 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
   const catSound = ex?.soundProfile || catalogPart?.soundProfile || null;
   const firingAngles = parseFiringAngles(resolvedSpec.firingInterval);
 
-  const modelOverride = MODEL_AUDIO_OVERRIDES[resolvedSpec.modelId] || null;
+  const overrideKey = (resolvedSpec.modelId === 'rks-rz125' && options?.legacyStage55)
+    ? 'rks-rz125-s55'
+    : resolvedSpec.modelId;
+  const modelOverride = MODEL_AUDIO_OVERRIDES[overrideKey] || null;
   const isTitaniumSlipOn = systemType === 'slip_on' && material === 'titanium';
   const ccNorm = Math.max(0.125, Math.min(1.5, (resolvedSpec.cc || 250) / 1000));
   const rawBaseRes = (isTitaniumSlipOn && modelOverride?.titaniumSlipOnResonanceHz)
@@ -324,18 +372,25 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
   const baseResonanceHz = Math.round(rawBaseRes * (prodAudio?.bodyFreqScale ?? matMod.bodyFreqScale ?? 1) * bassShift);
 
   const dmgRatio = damage / 100;
-  const coldIdleRpm = Math.min(Math.round(resolvedSpec.idleRpm * 1.68), Math.round(resolvedSpec.maxRpm * 0.35));
+  const coldIdleRpm = modelOverride?.coldIdleRpmOverride
+    ?? Math.min(Math.round(resolvedSpec.idleRpm * 1.68), Math.round(resolvedSpec.maxRpm * 0.35));
 
   const highScreamScale = catSound?.highScream != null ? (0.88 + catSound.highScream * 0.24) : 1;
   const rawCutoffIdle = Math.round(sysPreset.cutoffIdleHz * matMod.cutoffScale * (1 + dmgRatio * 0.25));
   const rawCutoffMax = Math.round(sysPreset.cutoffMaxHz * matMod.cutoffScale * highScreamScale * (1 + dmgRatio * 0.18));
   const sysCutoffScale = sysPreset.cutoffIdleHz / SYSTEM_AUDIO_PRESETS.original.cutoffIdleHz;
-  const cutoffIdleHz = modelOverride?.idleCutoffFloorHz
-    ? Math.max(rawCutoffIdle, Math.round(modelOverride.idleCutoffFloorHz * Math.pow(sysCutoffScale, 0.55) * matMod.cutoffScale))
-    : rawCutoffIdle;
-  const cutoffMaxHz = modelOverride?.maxCutoffFloorHz
-    ? Math.max(rawCutoffMax, Math.round(modelOverride.maxCutoffFloorHz * Math.pow(sysCutoffScale, 0.65) * matMod.cutoffScale * highScreamScale))
-    : rawCutoffMax;
+  const cutoffIdleHz = prodAudio?.cutoffIdleOverrideHz
+    ?? (modelOverride?.cutoffIdleOverrideHz && systemType === 'original'
+      ? Math.round(modelOverride.cutoffIdleOverrideHz * (1 + dmgRatio * 0.22))
+      : (modelOverride?.idleCutoffFloorHz
+        ? Math.max(rawCutoffIdle, Math.round(modelOverride.idleCutoffFloorHz * Math.pow(sysCutoffScale, 0.55) * matMod.cutoffScale))
+        : rawCutoffIdle));
+  const cutoffMaxHz = prodAudio?.cutoffMaxOverrideHz
+    ?? (modelOverride?.cutoffMaxOverrideHz && systemType === 'original'
+      ? Math.round(modelOverride.cutoffMaxOverrideHz * (1 + dmgRatio * 0.18))
+      : (modelOverride?.maxCutoffFloorHz
+        ? Math.max(rawCutoffMax, Math.round(modelOverride.maxCutoffFloorHz * Math.pow(sysCutoffScale, 0.65) * matMod.cutoffScale * highScreamScale))
+        : rawCutoffMax));
 
   const basePulse = modelOverride?.pulseWidthDeg ?? layoutChar.pulseWidthDeg;
   const pulseScale = (prodAudio?.pulseScale ?? sysPreset.pulseScale) * (matMod.pulseScale ?? 1);
@@ -399,14 +454,20 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
     crankSubWeight: modelOverride?.crankSubWeight ?? layoutChar.crankSubWeight,
     cylinderJitter: layoutChar.jitter,
     flywheelInertia,
+    customSynth: modelOverride?.customSynth ?? null,
+    legacyStage55: Boolean(options?.legacyStage55),
+    highpassHz: modelOverride?.highpassHz ?? 0,
     baseResonanceHz,
+    midBodyFreqHz: prodAudio?.midBodyFreqHz ?? modelOverride?.midBodyFreqHz ?? 0,
+    midBodyGainDb: prodAudio?.midBodyGainDb ?? modelOverride?.midBodyGainDb ?? 0,
+    midBodyQ: prodAudio?.midBodyQ ?? modelOverride?.midBodyQ ?? 1.4,
     canisterFreqHz,
     canisterGainDb,
     canisterQ,
     cutoffIdleHz,
     cutoffMaxHz,
-    qFactor: modelOverride?.dampedLowpassQ ?? (sysPreset.qFactor * matMod.crispScale),
-    dampedLowpassQ: modelOverride?.dampedLowpassQ ?? null,
+    qFactor: prodAudio?.dampedQOverride ?? modelOverride?.dampedLowpassQ ?? (sysPreset.qFactor * matMod.crispScale),
+    dampedLowpassQ: prodAudio?.dampedQOverride ?? modelOverride?.dampedLowpassQ ?? null,
     warmthDb,
     drive,
     masterGain,
@@ -425,7 +486,35 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
   };
 }
 
+export function buildRz125WaveCoeffs(harmonics = 28) {
+  const baseReal = new Float32Array(harmonics + 1);
+  const baseImag = new Float32Array(harmonics + 1);
+  const evenReal = new Float32Array(harmonics + 1);
+  const evenImag = new Float32Array(harmonics + 1);
+
+  // Measured from 3jGfxicE8fI.wav (Stock RKS RZ 125 idle & high-RPM harmonics)
+  const baseWeights = [0, 0.14, 0.92, 0.72, 0.88, 0.86, 0.84, 0.56, 0.48, 0.34, 0.30];
+  // Measured from 3jGfxicE8fI.wav t=45.2s (~3850 RPM even-harmonic dominance)
+  const evenWeights = [0, 0.08, 0.38, 0.14, 0.78, 0.16, 1.0, 0.20, 0.78, 0.18, 0.86, 0.16, 0.84];
+
+  for (let n = 1; n <= harmonics; n++) {
+    const bw = n < baseWeights.length ? baseWeights[n] : 0.22 / (1 + (n - 8) * 0.48);
+    const ew = n < evenWeights.length
+      ? evenWeights[n]
+      : (n % 2 === 0 ? 0.36 / (1 + (n - 12) * 0.38) : 0.08 / (1 + (n - 12) * 0.45));
+    const phi = n * 0.27;
+    baseReal[n] = bw * Math.cos(phi);
+    baseImag[n] = -bw * Math.sin(phi);
+    evenReal[n] = ew * Math.cos(phi * 0.85);
+    evenImag[n] = -ew * Math.sin(phi * 0.85);
+  }
+  return { real: baseReal, imag: baseImag, evenReal, evenImag };
+}
+
 export function buildCombustionWaveCoeffs(profile, harmonics = 44) {
+  if (profile?.customSynth === 'rks-rz125-v2') {
+    return buildRz125WaveCoeffs(Math.min(harmonics, 28));
+  }
   const real = new Float32Array(harmonics + 1);
   const imag = new Float32Array(harmonics + 1);
   const angles = profile.firingAngles || [0];
@@ -499,7 +588,8 @@ export function renderOfflineWaveSamples(profile, {
 } = {}) {
   const total = Math.floor(durationSec * sampleRate);
   const out = new Float32Array(total);
-  const { real, imag } = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 28);
+  const waveCoeffs = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 28);
+  const { real, imag, evenReal, evenImag } = waveCoeffs;
   const baseCutoff = profile.cutoffIdleHz;
   const maxCutoff = profile.cutoffMaxHz;
   const idle = profile.idleRpm || 1300;
@@ -523,8 +613,35 @@ export function renderOfflineWaveSamples(profile, {
     f.x2 = f.x1; f.x1 = x; f.y2 = f.y1; f.y1 = y;
     return y;
   };
+  const makeHighpass = (freq, q) => {
+    const w0 = (2 * Math.PI * Math.max(10, freq || 22)) / sampleRate;
+    const alpha = Math.sin(w0) / (2 * Math.max(0.4, q || 0.707));
+    const cosW0 = Math.cos(w0);
+    const b0 = (1 + cosW0) / 2;
+    const b1 = -(1 + cosW0);
+    const b2 = (1 + cosW0) / 2;
+    const a0 = 1 + alpha;
+    const a1 = -2 * cosW0;
+    const a2 = 1 - alpha;
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  };
+  const makeLowpass2 = (freq, q) => {
+    const w0 = (2 * Math.PI * Math.min(sampleRate * 0.44, Math.max(60, freq || 800))) / sampleRate;
+    const alpha = Math.sin(w0) / (2 * Math.max(0.4, q || 0.72));
+    const cosW0 = Math.cos(w0);
+    const b0 = (1 - cosW0) / 2;
+    const b1 = 1 - cosW0;
+    const b2 = (1 - cosW0) / 2;
+    const a0 = 1 + alpha;
+    const a1 = -2 * cosW0;
+    const a2 = 1 - alpha;
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  };
+  const hpBq = profile.highpassHz > 0 ? makeHighpass(profile.highpassHz, 0.707) : null;
   const bodyBq = makePeaking(profile.baseResonanceHz || 210, 1.4, profile.warmthDb || 0);
+  const midBodyBq = profile.midBodyFreqHz > 0 ? makePeaking(profile.midBodyFreqHz, profile.midBodyQ || 1.4, profile.midBodyGainDb || 0) : null;
   const canisterBq = makePeaking(profile.canisterFreqHz || 680, profile.canisterQ || 1.6, profile.canisterGainDb || 0);
+  const lp2Bq = profile.customSynth === 'rks-rz125-v2' ? makeLowpass2(baseCutoff, profile.qFactor || 0.72) : null;
 
   let phase = 0;
   let lp = 0;
@@ -537,10 +654,14 @@ export function renderOfflineWaveSamples(profile, {
     const fCycle = Math.max(2, rpm / 120);
     phase = (phase + (2 * Math.PI * fCycle) / sampleRate) % (2 * Math.PI);
 
+    const isRzV2 = profile.customSynth === 'rks-rz125-v2' && evenReal;
+    const evenBlend = isRzV2 ? Math.exp(-Math.pow((rpmNorm - 0.28) / 0.20, 2)) : 0;
     let sample = 0;
     for (let n = 1; n < real.length; n++) {
       if (fCycle * n > sampleRate * 0.45) break;
-      sample += real[n] * Math.cos(n * phase) + imag[n] * Math.sin(n * phase);
+      const rn = isRzV2 ? (real[n] * (1 - 0.65 * evenBlend) + evenReal[n] * (0.85 * evenBlend)) : real[n];
+      const in_ = isRzV2 ? (imag[n] * (1 - 0.65 * evenBlend) + evenImag[n] * (0.85 * evenBlend)) : imag[n];
+      sample += rn * Math.cos(n * phase) + in_ * Math.sin(n * phase);
     }
 
     // High-RPM harmonic presence boost (+ VVA cam-switch lift when configured)
@@ -559,12 +680,23 @@ export function renderOfflineWaveSamples(profile, {
       sample += Math.sin(2 * Math.PI * 245 * t) * profile.rattleGain * (0.5 + 0.5 * noise);
     }
 
+    if (hpBq) sample = stepBiquad(hpBq, sample);
     sample = stepBiquad(bodyBq, sample);
+    if (midBodyBq) sample = stepBiquad(midBodyBq, sample);
     sample = stepBiquad(canisterBq, sample);
 
     const cutoff = baseCutoff + (maxCutoff - baseCutoff) * Math.pow(rpmNorm, 0.85);
-    const alpha = Math.min(0.95, (2 * Math.PI * cutoff) / (2 * Math.PI * cutoff + sampleRate));
-    lp = lp + alpha * (sample - lp);
+    if (lp2Bq) {
+      if (i % 64 === 0) {
+        const upd = makeLowpass2(cutoff, profile.qFactor || 0.72);
+        lp2Bq.b0 = upd.b0; lp2Bq.b1 = upd.b1; lp2Bq.b2 = upd.b2;
+        lp2Bq.a1 = upd.a1; lp2Bq.a2 = upd.a2;
+      }
+      lp = stepBiquad(lp2Bq, sample);
+    } else {
+      const alpha = Math.min(0.95, (2 * Math.PI * cutoff) / (2 * Math.PI * cutoff + sampleRate));
+      lp = lp + alpha * (sample - lp);
+    }
 
     const limiterGate = rpm >= maxRpm * 0.975 && ((Math.floor(t * 13) % 2) === 1) ? 0.28 : 1.0;
     const driven = lp * limiterGate * (1 + profile.drive * 2.4);
@@ -670,12 +802,13 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
   function teardownNodes() {
     clearTimers();
     if (!nodes) return;
-    for (const src of [nodes.combOsc, nodes.subOsc, nodes.highOsc, nodes.noiseSrc, nodes.rattleOsc]) {
+    for (const src of [nodes.combOsc, nodes.evenBarkOsc, nodes.subOsc, nodes.highOsc, nodes.noiseSrc, nodes.rattleOsc]) {
       try { src?.stop(); } catch {}
       try { src?.disconnect(); } catch {}
     }
     for (const node of [
-      nodes.subGain, nodes.highGain, nodes.shaper, nodes.bodyPeak, nodes.canisterPeak, nodes.lowpass,
+      nodes.combGain, nodes.evenBarkGain, nodes.subGain, nodes.highGain, nodes.shaper,
+      nodes.combHighpass, nodes.bodyPeak, nodes.midBodyPeak, nodes.canisterPeak, nodes.lowpass,
       nodes.noiseFilter, nodes.noiseGain, nodes.leakFilter, nodes.leakGain,
       nodes.rattleGain, nodes.combBusGain, nodes.master,
     ]) {
@@ -710,10 +843,18 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       ? 1 + (Math.random() - 0.5) * p.microJitter * (0.35 + rpmNorm)
       : 1;
     nodes.combOsc.frequency.setTargetAtTime(fCycle * jitterScale, t, timeConstant);
+    if (nodes.evenBarkOsc && nodes.evenBarkGain && nodes.combGain) {
+      nodes.evenBarkOsc.frequency.setTargetAtTime(fCycle * jitterScale, t, timeConstant);
+      const evenBlend = Math.exp(-Math.pow((rpmNorm - 0.28) / 0.20, 2));
+      nodes.combGain.gain.setTargetAtTime(1 - 0.65 * evenBlend, t, timeConstant);
+      nodes.evenBarkGain.gain.setTargetAtTime(0.85 * evenBlend, t, timeConstant);
+    }
     // Sub-bass tapers slightly at high RPM so high-RPM stays crisp rather than muddy
     nodes.subOsc.frequency.setTargetAtTime(fCycle * 2 * jitterScale, t, timeConstant);
-    const subLevel = p.crankSubWeight * (0.48 - 0.18 * rpmNorm);
-    nodes.subGain.gain.setTargetAtTime(Math.max(0.05, subLevel), t, timeConstant);
+    const subLevel = p.customSynth === 'rks-rz125-v2'
+      ? p.crankSubWeight * (0.35 - 0.18 * rpmNorm)
+      : p.crankSubWeight * (0.48 - 0.18 * rpmNorm);
+    nodes.subGain.gain.setTargetAtTime(Math.max(0.03, subLevel), t, timeConstant);
 
     // VVA smoothstep factor (e.g. 7,000 -> 7,800 RPM cam switch on MT-125)
     const vvaFactor = p.vvaRpm
@@ -782,13 +923,14 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
   function triggerStarterAndCatch(profile) {
     if (!nodes || !ctx) return;
     const t0 = ctx.currentTime;
+    const isRz125 = profile?.customSynth === 'rks-rz125-v2';
 
     // Layer 1A: Starter relay click + electric starter motor whine (0.00s -> 0.42s)
     const motorOsc = ctx.createOscillator();
     motorOsc.type = 'sawtooth';
-    motorOsc.frequency.setValueAtTime(640, t0);
-    motorOsc.frequency.linearRampToValueAtTime(790, t0 + 0.14);
-    motorOsc.frequency.linearRampToValueAtTime(720, t0 + 0.36);
+    motorOsc.frequency.setValueAtTime(isRz125 ? 740 : 640, t0);
+    motorOsc.frequency.linearRampToValueAtTime(isRz125 ? 890 : 790, t0 + 0.14);
+    motorOsc.frequency.linearRampToValueAtTime(isRz125 ? 810 : 720, t0 + 0.36);
     const motorFilter = ctx.createBiquadFilter();
     motorFilter.type = 'bandpass';
     motorFilter.frequency.setValueAtTime(820, t0);
@@ -809,8 +951,8 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       const st = t0 + 0.02 + i * 0.092;
       const compOsc = ctx.createOscillator();
       compOsc.type = 'triangle';
-      compOsc.frequency.setValueAtTime(115, st);
-      compOsc.frequency.exponentialRampToValueAtTime(68, st + 0.068);
+      compOsc.frequency.setValueAtTime(isRz125 ? 132 : 115, st);
+      compOsc.frequency.exponentialRampToValueAtTime(isRz125 ? 76 : 68, st + 0.068);
       const compGain = ctx.createGain();
       compGain.gain.setValueAtTime(0.0001, st);
       compGain.gain.exponentialRampToValueAtTime(muted ? 0.0001 : 0.16, st + 0.015);
@@ -900,11 +1042,24 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     currentRpm = 310;
     startedAtMs = Date.now();
 
-    const { real, imag } = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 36);
+    const waveCoeffs = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 36);
+    const { real, imag, evenReal, evenImag } = waveCoeffs;
     const wave = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
 
     const combOsc = ctx.createOscillator();
     combOsc.setPeriodicWave(wave);
+    const combGain = ctx.createGain();
+    combGain.gain.value = 1.0;
+
+    let evenBarkOsc = null;
+    let evenBarkGain = null;
+    if (profile.customSynth === 'rks-rz125-v2' && evenReal) {
+      const evenWave = ctx.createPeriodicWave(evenReal, evenImag, { disableNormalization: false });
+      evenBarkOsc = ctx.createOscillator();
+      evenBarkOsc.setPeriodicWave(evenWave);
+      evenBarkGain = ctx.createGain();
+      evenBarkGain.gain.value = 0.0001;
+    }
 
     const subOsc = ctx.createOscillator();
     subOsc.type = 'triangle';
@@ -923,11 +1078,28 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     shaper.curve = makeDistortionCurve(profile.drive);
     shaper.oversample = '2x';
 
+    let combHighpass = null;
+    if (profile.highpassHz > 0) {
+      combHighpass = ctx.createBiquadFilter();
+      combHighpass.type = 'highpass';
+      combHighpass.frequency.value = profile.highpassHz;
+      combHighpass.Q.value = 0.707;
+    }
+
     const bodyPeak = ctx.createBiquadFilter();
     bodyPeak.type = 'peaking';
     bodyPeak.frequency.value = profile.baseResonanceHz;
     bodyPeak.Q.value = 1.4;
     bodyPeak.gain.value = profile.warmthDb;
+
+    let midBodyPeak = null;
+    if (profile.midBodyFreqHz > 0) {
+      midBodyPeak = ctx.createBiquadFilter();
+      midBodyPeak.type = 'peaking';
+      midBodyPeak.frequency.value = profile.midBodyFreqHz;
+      midBodyPeak.Q.value = profile.midBodyQ || 1.4;
+      midBodyPeak.gain.value = profile.midBodyGainDb || 0;
+    }
 
     const canisterPeak = ctx.createBiquadFilter();
     canisterPeak.type = 'peaking';
@@ -974,15 +1146,30 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     const master = ctx.createGain();
     master.gain.value = muted ? 0 : profile.masterGain;
 
-    combOsc.connect(combBusGain);
+    combOsc.connect(combGain);
+    combGain.connect(combBusGain);
+    if (evenBarkOsc && evenBarkGain) {
+      evenBarkOsc.connect(evenBarkGain);
+      evenBarkGain.connect(combBusGain);
+    }
     subOsc.connect(subGain);
     subGain.connect(combBusGain);
     highOsc.connect(highGain);
     highGain.connect(combBusGain);
 
     combBusGain.connect(shaper);
-    shaper.connect(bodyPeak);
-    bodyPeak.connect(canisterPeak);
+    let busNode = shaper;
+    if (combHighpass) {
+      busNode.connect(combHighpass);
+      busNode = combHighpass;
+    }
+    busNode.connect(bodyPeak);
+    busNode = bodyPeak;
+    if (midBodyPeak) {
+      busNode.connect(midBodyPeak);
+      busNode = midBodyPeak;
+    }
+    busNode.connect(canisterPeak);
     canisterPeak.connect(lowpass);
     lowpass.connect(master);
 
@@ -998,13 +1185,14 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
     master.connect(ctx.destination);
     combOsc.start();
+    if (evenBarkOsc) evenBarkOsc.start();
     subOsc.start();
     highOsc.start();
     noiseSrc.start();
 
     nodes = {
-      combOsc, subOsc, subGain, highOsc, highGain, combBusGain,
-      shaper, bodyPeak, canisterPeak, lowpass, noiseSrc, noiseFilter, noiseGain,
+      combOsc, combGain, evenBarkOsc, evenBarkGain, subOsc, subGain, highOsc, highGain, combBusGain,
+      shaper, combHighpass, bodyPeak, midBodyPeak, canisterPeak, lowpass, noiseSrc, noiseFilter, noiseGain,
       leakFilter, leakGain, rattleOsc, rattleGain, master,
     };
 
