@@ -362,3 +362,44 @@ test('Stage 4 pilot 2D exhaust visuals cover all 5 pilots and preserve year alia
   }
   assert.equal(supportsDynamicExhaustVisual({ name: 'Honda PCX 125', year: 2024 }), false);
 });
+
+test('Stage 4.2 Honda CBR250R 2011 removed stock exhaust remains compatible, 2011 visual supported, and completion notifies', () => {
+  let state = newGame();
+  state.cash = 250000;
+  state.clock = { wall: 1000, offset: 0, paused: false };
+  const branch = state.branches[0];
+  branch.workers = [makeEmployee('m1', 'master')];
+  const cbr2011 = {
+    id: 'cbr_2011_test',
+    name: 'Honda CBR250R',
+    year: 2011,
+    km: 18000,
+    price: 75000,
+    value: 92000,
+    condition: 88,
+    faults: [],
+    stage: 'ready',
+    spent: 75000,
+  };
+  branch.garage.push(cbr2011);
+
+  assert.equal(resolveExhaustLayoutKey(cbr2011), 'honda-cbr250r:2011');
+  assert.equal(supportsDynamicExhaustVisual(cbr2011), true);
+
+  // Install aftermarket exhaust -> retains stock OEM exhaust in inventory
+  const part = exhaustById('gpr-h194-de-cbr250r');
+  state = perform(state, 'buyPart', part.id, { isUsed: false }, branch.id).state;
+  state = synchronize(state, 1000 + 60000 * 3).state;
+  const boughtUid = state.branches[0].partsInventory[0].uid;
+
+  state = perform(state, 'startInstallExhaust', cbr2011.id, { partUid: boughtUid, retainStock: true }, branch.id).state;
+  state = synchronize(state, state.clock.wall + 5000).state;
+
+  const updatedBike = state.branches[0].garage.find(b => b.id === cbr2011.id);
+  const retainedOem = state.branches[0].partsInventory.find(p => p.systemType === 'original');
+  assert.ok(retainedOem);
+  assert.equal(checkExhaustCompatibility(updatedBike, retainedOem).compatible, true);
+
+  // Completion notification was recorded
+  assert.ok((state.inbox?.items ?? []).some(n => /egzoz montajı tamamlandı/i.test(n.title || '')));
+});

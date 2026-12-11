@@ -58,7 +58,8 @@ export function checkExhaustCompatibility(bike, partOrId, options = {}) {
 
   if (part.systemType === 'original') {
     const expectedOemId = `oem:${spec.modelId}:${spec.exhaustMount.code}`;
-    if (part.id !== expectedOemId) {
+    const actualId = part.id ?? part.partId;
+    if (actualId !== expectedOemId) {
       return { compatible: false, reason: 'Bu orijinal egzoz başka bir modele veya nesle ait.' };
     }
     return {
@@ -432,7 +433,7 @@ export function transferBranchPart({ state, fromBranch, toBranch, partUid }) {
   return item;
 }
 
-export function advanceModJobs(state, elapsedMinutes) {
+export function advanceModJobs(state, elapsedMinutes, onComplete = null) {
   if (!elapsedMinutes || elapsedMinutes <= 0) return 0;
   let completed = 0;
   for (const branch of state?.branches ?? []) {
@@ -457,6 +458,7 @@ export function advanceModJobs(state, elapsedMinutes) {
         bike.stage = job.returnStage ?? 'ready';
         delete bike.modJob;
         completed += 1;
+        if (typeof onComplete === 'function') onComplete(branch, bike, job);
       }
     }
   }

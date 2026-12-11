@@ -699,3 +699,176 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 .mod-card { display: grid; gap: 6px; padding: 14px; }
 .mod-inv-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 .mod-price { font-weight: 700; }
+
+/* Stage 4.2 Modification Workshop (Mobile Safari & Desktop) */
+.mod-workshop-hero {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mod-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.mod-bike-picker {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+
+.mod-bike-picker select,
+.mod-filters select,
+.mod-filters input,
+.mod-card-actions select {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.mod-hero-stage {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 60%, #242934 0%, #14171d 75%);
+}
+
+.mod-hero-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mod-preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(29, 111, 214, 0.16);
+  border: 1px solid rgba(94, 165, 255, 0.35);
+}
+
+.mod-scope-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: rgba(244, 198, 106, 0.12);
+  border: 1px solid rgba(244, 198, 106, 0.32);
+}
+
+.mod-progress-box {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(122, 226, 168, 0.1);
+  border: 1px solid rgba(122, 226, 168, 0.3);
+}
+
+.mod-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.mod-progress-fill {
+  height: 100%;
+  background: #4cd98c;
+  transition: width 0.25s ease;
+}
+
+.mod-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.mod-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.mod-tab-btn,
+.mod-action-btn {
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.mod-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+  align-items: center;
+}
+
+.mod-toggle-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.mod-list {
+  display: grid;
+  gap: 12px;
+}
+
+.mod-card {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.mod-part-thumb {
+  width: 140px;
+  height: 84px;
+  border-radius: 10px;
+  display: block;
+}
+
+.mod-card-body {
+  display: grid;
+  gap: 6px;
+}
+
+.mod-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mod-incompatible-reason {
+  margin: 0;
+  font-size: 13px;
+  color: #ff8e9e;
+}
+
+@media (max-width: 560px) {
+  .mod-card {
+    grid-template-columns: 1fr;
+  }
+  .mod-part-thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 3;
+  }
+}

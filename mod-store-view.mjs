@@ -1,5 +1,5 @@
 import { catalog } from './bikes.mjs?v=0.16.1';
-import { EXHAUST_BRANDS } from './exhaust-catalog.mjs';
+import { EXHAUST_BRANDS, exhaustById } from './exhaust-catalog.mjs';
 import {
   checkExhaustCompatibility,
   ensurePartsState,
@@ -9,6 +9,41 @@ import {
   partShippingQuote,
   usedPartValue,
 } from './modifications.mjs';
+import { renderSprite } from './sprite-display.mjs';
+import { drawExhaustThumbnail, supportsDynamicExhaustVisual } from './exhaust-visuals.mjs';
+
+const SYSTEM_LABELS = {
+  slip_on: 'Slip-On',
+  full_system: 'Full Sistem',
+  universal: 'Üniversal',
+  original: 'Orijinal Fabrika',
+};
+
+const MATERIAL_LABELS = {
+  titanium: 'Titanyum',
+  carbon: 'Karbon Fiber',
+  stainless: 'Paslanmaz Çelik',
+  stock: 'Fabrika Çeliği',
+};
+
+const SOURCE_LABELS = {
+  new: 'Sıfır Parça',
+  used_market: 'İkinci El Pazar',
+  stock_removed: 'Motosikletten Sökülen Orijinal',
+};
+
+const LEGALITY_LABELS = {
+  legal: 'TR Yol Onaylı',
+  conditional: 'TR Yol: Koşullu (E-onay / dB-killer / Katalizör)',
+  race_only: 'Yalnızca Pist Kullanımı',
+  unknown: 'TR Yol Durumu Belirsiz',
+};
+
+const VERIFICATION_LABELS = {
+  verified: 'Üretici Doğrulanmış',
+  unverified: 'Katalog Kayıtlı',
+  game_balance: 'Oyun Dengesi',
+};
 
 function el(tag, props = {}) {
   const node = document.createElement(tag);
@@ -19,130 +54,317 @@ function el(tag, props = {}) {
   return node;
 }
 
+function formatPartTitle(part) {
+  if (!part) return 'Egzoz';
+  const brand = String(part.brand || '').trim();
+  const name = String(part.productName || '').trim();
+  const code = String(part.productCode || '').trim();
+  const hasBrand = brand && name.toLowerCase().includes(brand.toLowerCase());
+  const base = hasBrand ? name : [brand, name].filter(Boolean).join(' ');
+  return code && !base.includes(code) ? `${base} (${code})` : base;
+}
+
+function trLegalityLabel(part) {
+  const status = evaluateStreetLegality(part, { country: 'TR' }).status;
+  return LEGALITY_LABELS[status] ?? LEGALITY_LABELS.unknown;
+}
+
 export function createModStoreView({ byId, money, runAction }) {
-  const filters = {
+  const viewState = {
     brand: '',
     modelId: '',
     year: '',
     maxPrice: '',
-    systemType: '',
     bikeId: '',
-    tab: 'catalog', // 'catalog' | 'used' | 'inventory'
+    showAllParts: false,
+    previewPart: null, // { partId, systemType, material, damage, title }
+    tab: 'catalog', // 'catalog' | 'used' | 'inventory' | 'orders'
   };
+
+  function openForBike(bikeId) {
+    viewState.bikeId = bikeId || '';
+    viewState.previewPart = null;
+    viewState.showAllParts = false;
+    viewState.tab = 'catalog';
+  }
 
   function render(state, activeBranch) {
     const container = byId('mod-store-content');
     if (!container || !state || !activeBranch) return;
     ensurePartsState(state);
 
-    const readyBikes = (activeBranch.garage ?? []).filter(b => ['ready', 'inspected'].includes(b.stage));
-    const selectedBike = readyBikes.find(b => b.id === filters.bikeId) ?? null;
+    const garageBikes = activeBranch.garage ?? [];
+    if (!viewState.bikeId || !garageBikes.some(b => b.id === viewState.bikeId)) {
+      const preferred = garageBikes.find(b => ['ready', 'inspected', 'modifying'].includes(b.stage)) ?? garageBikes[0];
+      viewState.bikeId = preferred?.id ?? '';
+    }
+    const selectedBike = garageBikes.find(b => b.id === viewState.bikeId) ?? null;
 
-    // 1. Sub-tabs
+    // 1. Workshop Hero (Selected Bike + Big 640x480 Visual + Live Preview + Progress + Return to Stock)
+    const hero = el('section', { className: 'card mod-workshop-hero' });
+    const heroControls = el('div', { className: 'mod-hero-top' });
+    const bikeLabel = el('label', { className: 'mod-bike-picker' });
+    bikeLabel.append(el('span', { textContent: 'Modifiye Edilecek Motosiklet' }));
+    const bikePicker = el('select', { 'aria-label': 'Modifiye edilecek motosiklet' });
+    if (!garageBikes.length) {
+      bikePicker.append(new Option('Garajda motosiklet yok', ''));
+    } else {
+      for (const b of garageBikes) {
+        const modTag = b.mods?.exhaust && b.mods.exhaust.systemType !== 'original' ? ' · Modifiyeli' : '';
+        const jobTag = b.stage === 'modifying' ? ' · İşlemde' : '';
+        bikePicker.append(new Option(`${b.name} (${b.year})${modTag}${jobTag}`, b.id));
+      }
+      bikePicker.value = viewState.bikeId;
+    }
+    bikePicker.addEventListener('change', () => {
+      viewState.bikeId = bikePicker.value;
+      viewState.previewPart = null;
+      render(state, activeBranch);
+    });
+    bikeLabel.append(bikePicker);
+    heroControls.append(bikeLabel);
+    hero.append(heroControls);
+
+    if (selectedBike) {
+      const displayBike = viewState.previewPart
+        ? {
+          ...selectedBike,
+          mods: {
+            ...(selectedBike.mods ?? {}),
+            exhaust: {
+              partId: viewState.previewPart.partId,
+              systemType: viewState.previewPart.systemType,
+              material: viewState.previewPart.material,
+              damage: viewState.previewPart.damage ?? 0,
+            },
+          },
+        }
+        : selectedBike;
+
+      const stageWrap = el('div', { className: 'mod-hero-stage' });
+      const canvas = el('canvas', { className: 'mod-hero-canvas' });
+      canvas.setAttribute('role', 'img');
+      canvas.setAttribute('aria-label', `${selectedBike.name} modifiye önizleme görseli`);
+      const missing = el('p', { className: 'muted', textContent: 'Görsel yüklenemedi.' });
+      stageWrap.append(canvas, missing);
+      renderSprite(canvas, missing, displayBike, undefined, { damage: true });
+      hero.append(stageWrap);
+
+      if (viewState.previewPart) {
+        const previewBar = el('div', { className: 'mod-preview-banner' });
+        previewBar.append(
+          el('span', { textContent: `Önizleme: ${viewState.previewPart.title}` }),
+          (() => {
+            const closeBtn = el('button', { type: 'button', className: 'secondary', textContent: 'Önizlemeyi Kapat' });
+            closeBtn.addEventListener('click', () => {
+              viewState.previewPart = null;
+              render(state, activeBranch);
+            });
+            return closeBtn;
+          })()
+        );
+        hero.append(previewBar);
+      }
+
+      if (!supportsDynamicExhaustVisual(selectedBike)) {
+        hero.append(el('p', {
+          className: 'mod-scope-note',
+          textContent: `${selectedBike.name} (${selectedBike.year}) model yılı için dinamik 2D egzoz görseli henüz pilot kapsamı dışındadır; parça montajı, performans ve satış değeri etkileri tam olarak uygulanır.`,
+        }));
+      }
+
+      if (selectedBike.stage === 'modifying' && selectedBike.modJob) {
+        const job = selectedBike.modJob;
+        const total = Math.max(1, job.totalMin || job.remainingMin);
+        const done = Math.max(0, total - job.remainingMin);
+        const pct = Math.min(100, Math.round((done / total) * 100));
+        const progBox = el('div', { className: 'mod-progress-box' });
+        progBox.append(
+          el('p', {
+            textContent: `${job.action === 'remove' ? 'Orijinale dönüş' : 'Egzoz montajı'} sürüyor · Kalan: ${Math.ceil(job.remainingMin)} dk · Usta: ${job.workerName}`,
+          }),
+          (() => {
+            const track = el('div', { className: 'mod-progress-track' });
+            const fill = el('div', { className: 'mod-progress-fill' });
+            fill.style.width = `${pct}%`;
+            track.append(fill);
+            return track;
+          })()
+        );
+        hero.append(progBox);
+      }
+
+      const currentEx = selectedBike.mods?.exhaust;
+      const heroMeta = el('div', { className: 'mod-hero-meta' });
+      if (currentEx && currentEx.systemType !== 'original') {
+        heroMeta.append(el('p', {
+          textContent: `Takılı Egzoz: ${formatPartTitle(currentEx)} · Kondisyon: %${currentEx.condition} · Hasar: %${currentEx.damage}`,
+        }));
+        if (['ready', 'inspected'].includes(selectedBike.stage)) {
+          const revertBtn = el('button', {
+            type: 'button',
+            className: 'secondary mod-action-btn',
+            textContent: 'Orijinale Dön (Egzozu Sök)',
+          });
+          revertBtn.addEventListener('click', () => {
+            viewState.previewPart = null;
+            runAction('startRemoveExhaust', selectedBike.id, null, activeBranch.id);
+          });
+          heroMeta.append(revertBtn);
+        }
+      } else {
+        heroMeta.append(el('p', { className: 'muted', textContent: 'Takılı Egzoz: Orijinal Fabrika Egzozu' }));
+      }
+      hero.append(heroMeta);
+    }
+
+    // 2. 4 Separate Tabs
     const tabBar = el('div', { className: 'mod-tabs' });
     const tabs = [
       ['catalog', 'Parça Mağazası'],
       ['used', 'İkinci El Pazarı'],
-      ['inventory', `Şube Stoğu (${activeBranch.partsInventory.length}) & Siparişler (${state.partOrders.length})`],
+      ['inventory', `Parça Stoğu (${activeBranch.partsInventory.length})`],
+      ['orders', `Siparişler (${state.partOrders.length})`],
     ];
     for (const [key, label] of tabs) {
       const btn = el('button', {
         type: 'button',
-        className: filters.tab === key ? 'primary mod-tab-btn' : 'secondary mod-tab-btn',
+        className: viewState.tab === key ? 'primary mod-tab-btn' : 'secondary mod-tab-btn',
         textContent: label,
       });
       btn.addEventListener('click', () => {
-        filters.tab = key;
+        viewState.tab = key;
         render(state, activeBranch);
       });
       tabBar.append(btn);
     }
 
-    // 2. Filter Bar (for catalog / used)
+    // 3. Filter Bar (for catalog & used)
     const filterBar = el('div', { className: 'mod-filters' });
-    if (filters.tab !== 'inventory') {
+    if (viewState.tab === 'catalog' || viewState.tab === 'used') {
       const brandSel = el('select', { 'aria-label': 'Marka filtresi' });
       brandSel.append(new Option('Tüm Markalar', ''));
       for (const b of EXHAUST_BRANDS) brandSel.append(new Option(b, b));
-      brandSel.value = filters.brand;
-      brandSel.addEventListener('change', () => { filters.brand = brandSel.value; render(state, activeBranch); });
-
-      const modelSel = el('select', { 'aria-label': 'Model filtresi' });
-      modelSel.append(new Option('Tüm Modeller', ''));
-      for (const m of catalog) modelSel.append(new Option(m.name, m.id));
-      modelSel.value = filters.modelId;
-      modelSel.addEventListener('change', () => { filters.modelId = modelSel.value; render(state, activeBranch); });
-
-      const yearInput = el('input', {
-        type: 'number',
-        placeholder: 'Yıl (ör. 2024)',
-        value: filters.year,
-        min: 2005,
-        max: 2026,
-        'aria-label': 'Model yılı filtresi',
-      });
-      yearInput.addEventListener('change', () => { filters.year = yearInput.value; render(state, activeBranch); });
+      brandSel.value = viewState.brand;
+      brandSel.addEventListener('change', () => { viewState.brand = brandSel.value; render(state, activeBranch); });
 
       const priceInput = el('input', {
         type: 'number',
         placeholder: 'Maks. Fiyat (TL)',
-        value: filters.maxPrice,
+        value: viewState.maxPrice,
         min: 0,
         step: 500,
         'aria-label': 'Maksimum fiyat filtresi',
       });
-      priceInput.addEventListener('change', () => { filters.maxPrice = priceInput.value; render(state, activeBranch); });
+      priceInput.addEventListener('change', () => { viewState.maxPrice = priceInput.value; render(state, activeBranch); });
 
-      const bikeSel = el('select', { 'aria-label': 'Garaj motosikleti uyumluluğu' });
-      bikeSel.append(new Option('Garajdan Motosiklet Seç (Uyumluluk)', ''));
-      for (const b of readyBikes) bikeSel.append(new Option(`${b.name} (${b.year})`, b.id));
-      bikeSel.value = filters.bikeId;
-      bikeSel.addEventListener('change', () => { filters.bikeId = bikeSel.value; render(state, activeBranch); });
+      const showAllLabel = el('label', { className: 'mod-toggle-all' });
+      const showAllCheck = el('input', { type: 'checkbox', checked: viewState.showAllParts });
+      showAllCheck.addEventListener('change', () => { viewState.showAllParts = showAllCheck.checked; render(state, activeBranch); });
+      showAllLabel.append(showAllCheck, el('span', { textContent: 'Tüm kataloğu göster (uyumsuzlar dahil)' }));
 
-      filterBar.append(brandSel, modelSel, yearInput, priceInput, bikeSel);
+      filterBar.append(brandSel, priceInput, showAllLabel);
+
+      if (viewState.showAllParts) {
+        const modelSel = el('select', { 'aria-label': 'Model filtresi' });
+        modelSel.append(new Option('Tüm Modeller', ''));
+        for (const m of catalog) modelSel.append(new Option(m.name, m.id));
+        modelSel.value = viewState.modelId;
+        modelSel.addEventListener('change', () => { viewState.modelId = modelSel.value; render(state, activeBranch); });
+
+        const yearInput = el('input', {
+          type: 'number',
+          placeholder: 'Yıl (ör. 2024)',
+          value: viewState.year,
+          min: 2005,
+          max: 2026,
+          'aria-label': 'Model yılı filtresi',
+        });
+        yearInput.addEventListener('change', () => { viewState.year = yearInput.value; render(state, activeBranch); });
+        filterBar.append(modelSel, yearInput);
+      }
     }
 
-    // 3. Content list
+    // 4. Tab Content
     const list = el('div', { className: 'mod-list' });
 
-    if (filters.tab === 'catalog' || filters.tab === 'used') {
+    if (viewState.tab === 'catalog' || viewState.tab === 'used') {
       const items = filterStoreParts({
-        brand: filters.brand,
-        modelId: filters.modelId,
-        year: filters.year ? Number(filters.year) : null,
-        maxPrice: filters.maxPrice ? Number(filters.maxPrice) : null,
-        onlyCompatibleBike: selectedBike,
-        includeUsed: filters.tab === 'used',
+        brand: viewState.brand,
+        modelId: viewState.showAllParts ? viewState.modelId : '',
+        year: viewState.showAllParts && viewState.year ? Number(viewState.year) : null,
+        maxPrice: viewState.maxPrice ? Number(viewState.maxPrice) : null,
+        onlyCompatibleBike: !viewState.showAllParts ? selectedBike : null,
+        includeUsed: viewState.tab === 'used',
         day: state.day,
-      }).filter(item => (filters.tab === 'used' ? item.isUsed : !item.isUsed));
+      }).filter(item => (viewState.tab === 'used' ? item.isUsed : !item.isUsed));
 
       if (!items.length) {
-        list.append(el('p', { className: 'muted', textContent: 'Seçilen filtrelere uygun egzoz bulunamadı.' }));
+        list.append(el('p', {
+          className: 'muted',
+          textContent: selectedBike && !viewState.showAllParts
+            ? `${selectedBike.name} (${selectedBike.year}) ile uyumlu egzoz bulunamadı.`
+            : 'Seçilen filtrelere uygun egzoz bulunamadı.',
+        }));
       }
 
       for (const item of items) {
         const p = item.part;
         const ship = partShippingQuote(p, activeBranch, { isUsed: item.isUsed });
+        const fit = selectedBike ? checkExhaustCompatibility(selectedBike, p, { ignoreStage: true }) : { compatible: false, reason: 'Motosiklet seçilmedi.' };
         const card = el('article', { className: 'card mod-card' });
-        const title = el('h3', { textContent: `${p.brand} ${p.productName} (${p.productCode})` });
-        const trLegality = evaluateStreetLegality(p, { country: 'TR' }).status;
-        const trLabel = { legal: 'TR Yol Onaylı', conditional: 'TR Yol: Koşullu (E-onay/dB/Katalizör)', race_only: 'Yalnızca Pist', unknown: 'TR Yol: Bilinmiyor' }[trLegality] ?? trLegality;
+
+        const thumb = el('canvas', { className: 'mod-part-thumb', width: 140, height: 84 });
+        drawExhaustThumbnail(thumb, { ...p, damage: item.damage ?? 0 });
+
+        const body = el('div', { className: 'mod-card-body' });
+        const title = el('h3', { textContent: formatPartTitle(p) });
+        const sysLabel = SYSTEM_LABELS[p.systemType] ?? p.systemType;
+        const matLabel = MATERIAL_LABELS[p.material] ?? p.material;
+        const verifLabel = VERIFICATION_LABELS[p.verificationStatus] ?? 'Katalog Kayıtlı';
         const meta = el('p', {
           className: 'muted',
-          textContent: `${p.systemType.toUpperCase()} · ${p.material} · ${p.verificationStatus === 'verified' ? 'Üretici Doğrulanmış' : p.verificationStatus === 'unverified' ? 'Mağaza Kayıtlı (Doğrulanmadı)' : 'Oyun Dengesi'} · ${trLabel}`,
+          textContent: `${sysLabel} · ${matLabel} · ${verifLabel} · ${trLegalityLabel(p)}`,
         });
         const condLine = item.isUsed
           ? el('p', { textContent: `Kondisyon: %${item.condition} · Hasar: %${item.damage} · ${item.sellerNote}` })
           : el('p', { textContent: `Sıfır · Montaj: ~${p.installMinutes} dk · Performans: +${p.performanceEffect.hpDelta} PS` });
+        const totalCost = item.price + ship.shippingFee;
         const priceLine = el('p', {
           className: 'mod-price',
-          textContent: `Fiyat: ${money(item.price)} + Kargo: ${money(ship.shippingFee)} (${ship.deliveryDays} gün)`,
+          textContent: `Fiyat: ${money(item.price)} + Kargo: ${money(ship.shippingFee)} (${ship.deliveryDays} gün) · Toplam: ${money(totalCost)}`,
         });
+
+        const actions = el('div', { className: 'mod-card-actions' });
+        if (selectedBike && fit.compatible) {
+          const previewBtn = el('button', {
+            type: 'button',
+            className: 'secondary mod-action-btn',
+            textContent: 'Üzerinde Önizle',
+          });
+          previewBtn.addEventListener('click', () => {
+            viewState.previewPart = {
+              partId: p.id,
+              systemType: p.systemType,
+              material: p.material,
+              damage: item.damage ?? 0,
+              title: formatPartTitle(p),
+            };
+            render(state, activeBranch);
+            hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+          actions.append(previewBtn);
+        } else if (selectedBike && !fit.compatible) {
+          body.append(el('p', { className: 'mod-incompatible-reason', textContent: `Uyumsuz: ${fit.reason}` }));
+        }
+
         const buyBtn = el('button', {
           type: 'button',
           className: 'primary mod-action-btn',
-          textContent: `Sipariş Ver (${money(item.price + ship.shippingFee)})`,
+          textContent: `Satın Al (${money(totalCost)})`,
+          disabled: state.cash < totalCost,
         });
+        if (state.cash < totalCost) buyBtn.title = 'Yeterli nakit yok.';
         buyBtn.addEventListener('click', () => {
           runAction('buyPart', p.id, {
             isUsed: item.isUsed,
@@ -151,61 +373,97 @@ export function createModStoreView({ byId, money, runAction }) {
             price: item.price,
           }, activeBranch.id);
         });
-        card.append(title, meta, condLine, priceLine, buyBtn);
+        actions.append(buyBtn);
+
+        body.append(title, meta, condLine, priceLine, actions);
+        card.append(thumb, body);
+        list.append(card);
+      }
+    } else if (viewState.tab === 'orders') {
+      if (!state.partOrders.length) {
+        list.append(el('p', { className: 'muted', textContent: 'Bekleyen parça siparişi bulunmuyor.' }));
+      }
+      for (const ord of state.partOrders) {
+        const p = ord.partInstance;
+        const bName = state.branches.find(b => b.id === ord.branchId)?.name ?? `Şube ${ord.branchId}`;
+        const card = el('article', { className: 'card mod-card' });
+        const thumb = el('canvas', { className: 'mod-part-thumb', width: 140, height: 84 });
+        drawExhaustThumbnail(thumb, p);
+        const body = el('div', { className: 'mod-card-body' });
+        body.append(
+          el('h4', { textContent: formatPartTitle(p) }),
+          el('p', { className: 'muted', textContent: `${SOURCE_LABELS[p.source] ?? 'Sipariş'} · Hedef: ${bName}` }),
+          el('p', { textContent: `Tahmini Teslimat: Gün ${ord.etaDay}` })
+        );
+        card.append(thumb, body);
         list.append(card);
       }
     } else {
-      // Inventory & Orders
-      if (state.partOrders.length) {
-        list.append(el('h3', { textContent: 'Bekleyen Parça Siparişleri' }));
-        for (const ord of state.partOrders) {
-          const p = ord.partInstance;
-          const bName = state.branches.find(b => b.id === ord.branchId)?.name ?? `Şube ${ord.branchId}`;
-          list.append(el('div', {
-            className: 'card mod-card',
-            textContent: `${p.brand} ${p.productCode} (${p.source === 'used_market' ? '2. El' : 'Sıfır'}) -> ${bName} · Teslimat: Gün ${ord.etaDay}`,
-          }));
-        }
-      }
-
-      list.append(el('h3', { textContent: `${activeBranch.name} Parça Stoğu` }));
+      // Parça Stoğu
       if (!activeBranch.partsInventory.length) {
-        list.append(el('p', { className: 'muted', textContent: 'Bu şubenin parça stoğu boş.' }));
+        list.append(el('p', { className: 'muted', textContent: `${activeBranch.name} parça stoğu boş.` }));
       }
       for (const inv of activeBranch.partsInventory) {
         const card = el('article', { className: 'card mod-card' });
+        const thumb = el('canvas', { className: 'mod-part-thumb', width: 140, height: 84 });
+        drawExhaustThumbnail(thumb, inv);
+
+        const body = el('div', { className: 'mod-card-body' });
         const sellVal = usedPartValue(inv.partId, inv.condition, inv.damage);
-        card.append(
-          el('h4', { textContent: `${inv.brand} ${inv.productName} (${inv.productCode})` }),
-          el('p', { className: 'muted', textContent: `UID: ${inv.uid.slice(0, 12)} · Kondisyon: %${inv.condition} · Hasar: %${inv.damage} · Kaynak: ${inv.source}` })
+        const sysLabel = SYSTEM_LABELS[inv.systemType] ?? inv.systemType;
+        const srcLabel = SOURCE_LABELS[inv.source] ?? 'Stok Parçası';
+
+        body.append(
+          el('h4', { textContent: formatPartTitle(inv) }),
+          el('p', { className: 'muted', textContent: `${sysLabel} · ${srcLabel} · Kondisyon: %${inv.condition} · Hasar: %${inv.damage}` })
         );
 
-        const controls = el('div', { className: 'mod-inv-controls' });
+        const controls = el('div', { className: 'mod-card-actions' });
+        if (selectedBike) {
+          const tpl = inv.systemType === 'original' ? inv : (exhaustById(inv.partId) ?? inv);
+          const fit = checkExhaustCompatibility(selectedBike, tpl);
+          const quote = fit.compatible ? exhaustInstallQuote(selectedBike, tpl, activeBranch) : null;
 
-        // Install onto compatible ready bike in this branch
-        if (readyBikes.length) {
-          const bikeSel = el('select', { 'aria-label': 'Montaj yapılacak motosiklet' });
-          for (const b of readyBikes) {
-            const fit = checkExhaustCompatibility(b, inv.systemType === 'original' ? inv : inv.partId);
-            const opt = new Option(`${b.name} (${b.year})${fit.compatible ? '' : ' [Uyumsuz]'}`, b.id);
-            opt.disabled = !fit.compatible;
-            bikeSel.append(opt);
+          if (fit.compatible && inv.systemType !== 'original') {
+            const previewBtn = el('button', {
+              type: 'button',
+              className: 'secondary mod-action-btn',
+              textContent: 'Üzerinde Önizle',
+            });
+            previewBtn.addEventListener('click', () => {
+              viewState.previewPart = {
+                partId: inv.partId,
+                systemType: inv.systemType,
+                material: inv.material,
+                damage: inv.damage ?? 0,
+                title: formatPartTitle(inv),
+              };
+              render(state, activeBranch);
+              hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            controls.append(previewBtn);
           }
+
           const installBtn = el('button', {
             type: 'button',
             className: 'primary mod-action-btn',
-            textContent: 'Motosiklete Tak',
+            disabled: !fit.compatible,
+            textContent: fit.compatible
+              ? `Motosiklete Tak (${money(quote.laborCost)} · ~${quote.durationMin} dk)`
+              : 'Montaj Uyumsuz',
           });
           installBtn.addEventListener('click', () => {
-            const targetBike = readyBikes.find(b => b.id === bikeSel.value);
-            if (!targetBike) return;
-            const quote = exhaustInstallQuote(targetBike, inv, activeBranch);
-            runAction('startInstallExhaust', targetBike.id, { partUid: inv.uid, retainStock: true }, activeBranch.id);
+            if (!fit.compatible) return;
+            viewState.previewPart = null;
+            runAction('startInstallExhaust', selectedBike.id, { partUid: inv.uid, retainStock: true }, activeBranch.id);
           });
-          controls.append(bikeSel, installBtn);
+          controls.append(installBtn);
+
+          if (!fit.compatible) {
+            body.append(el('p', { className: 'mod-incompatible-reason', textContent: fit.reason }));
+          }
         }
 
-        // Transfer to another branch
         const otherBranches = state.branches.filter(b => b.id !== activeBranch.id);
         if (otherBranches.length) {
           const brSel = el('select', { 'aria-label': 'Transfer edilecek şube' });
@@ -213,7 +471,7 @@ export function createModStoreView({ byId, money, runAction }) {
           const trBtn = el('button', {
             type: 'button',
             className: 'secondary mod-action-btn',
-            textContent: 'Transfer Et (150 TL)',
+            textContent: 'Şubeye Transfer (150 TL)',
           });
           trBtn.addEventListener('click', () => {
             runAction('transferPart', inv.uid, Number(brSel.value), activeBranch.id);
@@ -221,7 +479,6 @@ export function createModStoreView({ byId, money, runAction }) {
           controls.append(brSel, trBtn);
         }
 
-        // Sell part
         const sellBtn = el('button', {
           type: 'button',
           className: 'secondary mod-action-btn',
@@ -232,35 +489,14 @@ export function createModStoreView({ byId, money, runAction }) {
         });
         controls.append(sellBtn);
 
-        card.append(controls);
+        body.append(controls);
+        card.append(thumb, body);
         list.append(card);
-      }
-
-      // Remove mounted aftermarket exhausts from ready bikes
-      const moddedBikes = readyBikes.filter(b => b.mods?.exhaust && b.mods.exhaust.systemType !== 'original');
-      if (moddedBikes.length) {
-        list.append(el('h3', { textContent: 'Modifiyeli Garaj Motosikletleri' }));
-        for (const b of moddedBikes) {
-          const ex = b.mods.exhaust;
-          const card = el('article', { className: 'card mod-card' });
-          card.append(
-            el('h4', { textContent: `${b.name} (${b.year}) — ${ex.brand} ${ex.productCode}` }),
-            el('p', { className: 'muted', textContent: `Kondisyon: %${ex.condition} · Hasar: %${ex.damage} · Yol: ${ex.legalityStatus}` })
-          );
-          const rmBtn = el('button', {
-            type: 'button',
-            className: 'secondary mod-action-btn',
-            textContent: 'Egzozu Sök (Stoğa Al)',
-          });
-          rmBtn.addEventListener('click', () => runAction('startRemoveExhaust', b.id, null, activeBranch.id));
-          card.append(rmBtn);
-          list.append(card);
-        }
       }
     }
 
-    container.replaceChildren(tabBar, filterBar, list);
+    container.replaceChildren(hero, tabBar, filterBar, list);
   }
 
-  return { render };
+  return { render, openForBike };
 }

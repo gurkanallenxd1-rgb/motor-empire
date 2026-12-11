@@ -63,7 +63,7 @@ const money = value => `${numeric.format(value)} TL`;
 const signed = value => value > 0 ? `+${money(value)}` : money(value);
 const stages = {
   unchecked: 'Ekspertiz bekliyor', inspected: 'Tamir bekliyor',
-  repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir',
+  repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir', modifying:'Egzoz montajı',
 };
 
 let state;
@@ -112,6 +112,10 @@ function timedText(bike) {
   }
   if (bike.stage==='claiming' || bike.stage==='riding') {
     return countdownText(bike.claim?.due ?? bike.ride.end);
+  }
+  if (bike.stage==='modifying' && bike.modJob) {
+    const verb = bike.modJob.action==='remove' ? 'Orijinale dönüş' : 'Egzoz montajı';
+    return `${verb} · Kalan ${Math.ceil(bike.modJob.remainingMin)} dk · ${bike.modJob.workerName}`;
   }
   if (['internalInspection','internalRepair'].includes(bike.stage)) {
     const branch = activeBranch();
@@ -468,10 +472,15 @@ function garageCard(bike, slot) {
       element('p',`Nakliye · ${money(bike.shipping.fee)} · ${numeric.format(bike.shipping.km)} km`,'spec'));
     return card;
   }
+  const cardBtns = element('div','','quick-actions');
   const closeup = element('button','Motosiklet detayı');
   closeup.type = 'button';
   closeup.addEventListener('click',()=>openBike(bike));
-  card.append(closeup);
+  const modBtn = element('button','Modifiye Et');
+  modBtn.type = 'button';
+  modBtn.addEventListener('click',()=>{ modStoreView.openForBike(bike.id); showPage('mod-store'); render(); });
+  cardBtns.append(closeup, modBtn);
+  card.append(cardBtns);
   const representation = element('span','Temsili görsel','representative-label');
   representation.hidden = Boolean(spriteFor(bike));
   if (representation.hidden) loadSprite(bike).then(asset=>{ representation.hidden = !asset?.representative; });
@@ -511,7 +520,7 @@ function garageCard(bike, slot) {
       options.append(actionButton(`Şirket içi tamir · ${money(cost)}`,'internal-repair',bike.id,state.cash<cost));
     }
     card.append(issueDetails(bike),repairComparison(quote,'Tamir tahmini'),options,saleOptions(bike));
-  } else if (['claiming','riding','internalInspection','internalRepair'].includes(bike.stage)) {
+  } else if (['claiming','riding','internalInspection','internalRepair','modifying'].includes(bike.stage)) {
     const countdown = element('p',timedText(bike),'spec');
     countdown.dataset.timedBike = bike.id;
     card.append(countdown);
@@ -603,6 +612,13 @@ function openBike(bike,from3d=false) {
       ['Yapısal kondisyon',`%${condition.structural}`],['Alış fiyatı',money(bike.noticeCosts?.purchase ?? bike.price)],
       [bike.ask ? 'Satış ilanı' : 'Piyasa değeri',money(bike.ask ?? roadValue(bike))],
     ].flatMap(([label,value])=>[element('dt',label),element('dd',value)]));
+  }
+  const detailActions = byId('detail-actions');
+  if (detailActions) {
+    const modBtn = element('button','Modifiye Et','primary');
+    modBtn.type = 'button';
+    modBtn.addEventListener('click',()=>{ byId('bike-detail').close(); modStoreView.openForBike(bike.id); showPage('mod-store'); render(); });
+    detailActions.replaceChildren(modBtn);
   }
   byId('bike-detail').showModal();
   garageGraphics.inspect(bike,model,from3d);

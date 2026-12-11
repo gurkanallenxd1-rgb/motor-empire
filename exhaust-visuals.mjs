@@ -6,6 +6,7 @@ const PILOT_MOD_LAYOUTS = new Set([
   'yamaha-r25:2024',
   'ktm-super-duke1390:2024',
   'kawasaki-z900:2020',
+  'honda-cbr250r:2011',
   'honda-cbr250r:2014',
 ]);
 
@@ -13,6 +14,7 @@ const PILOT_MOD_LAYOUTS = new Set([
 const FULL_SYSTEM_HEADERS = {
   'yamaha-r25:2024': 'M278 364 Q236 368 208 352 Q188 338 176 322',
   'kawasaki-z900:2020': 'M336 358 Q284 370 242 354 Q214 340 194 322',
+  'honda-cbr250r:2011': 'M294 352 Q242 362 204 342 Q186 330 176 318',
   'honda-cbr250r:2014': 'M246 355 Q196 364 162 346 Q142 332 132 318',
   'yamaha-mt25:2024': 'M292 358 Q248 368 218 354 Q200 344 192 338',
   'ktm-super-duke1390:2024': 'M318 360 Q268 372 232 358 Q206 348 194 344',
@@ -298,4 +300,60 @@ export function drawBikeExhaustMod(context, source, bike) {
   }
   drawSilencer(context, layout.exhaust, ex);
   return true;
+}
+
+export function drawExhaustThumbnail(canvas, part) {
+  if (!canvas || !part) return;
+  const w = canvas.width || 140;
+  const h = canvas.height || 84;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+
+  // Subtle dark workshop backdrop
+  const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 4, w * 0.5, h * 0.5, w * 0.65);
+  bg.addColorStop(0, '#272d38');
+  bg.addColorStop(1, '#141820');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const partId = String(part.id || part.partId || '');
+  const material = part.material || 'stainless';
+  const sys = part.systemType || 'slip_on';
+
+  ctx.save();
+  // Full system header curve on the right side
+  if (sys === 'full_system') {
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(12, 14, 18, 0.85)';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.62, h * 0.58);
+    ctx.quadraticCurveTo(w * 0.84, h * 0.68, w * 0.90, h * 0.28);
+    ctx.stroke();
+
+    const hg = ctx.createLinearGradient(w * 0.62, h * 0.58, w * 0.90, h * 0.28);
+    if (material === 'titanium') {
+      hg.addColorStop(0, '#9ea4ae');
+      hg.addColorStop(0.5, '#d4b887');
+      hg.addColorStop(1, '#8ca8d4');
+    } else {
+      hg.addColorStop(0, '#c6cbd2');
+      hg.addColorStop(0.5, '#d7c49e');
+      hg.addColorStop(1, '#767c85');
+    }
+    ctx.strokeStyle = hg;
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+  }
+
+  // Draw scaled canister centered in thumbnail
+  const cx = sys === 'full_system' ? w * 0.42 : w * 0.52;
+  const cy = h * 0.54;
+  drawSilencer(ctx, [cx, cy, 34, 13, 18], {
+    partId,
+    material,
+    systemType: sys,
+    damage: Number(part.damage ?? 0),
+  });
+  ctx.restore();
 }

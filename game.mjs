@@ -1553,7 +1553,7 @@ export function synchronize(state, now) {
     remaining -= step;
     clock.offset += step;
     const newlyDelivered = deliver(next,gameTime(next.day,clock.offset)) + deliverDuePartOrders(next, next.day);
-    if (advanceModJobs(next, (step / HOUR_MS) * 60) > 0) summary.completed++;
+    if (advanceModJobs(next, (step / HOUR_MS) * 60, (branch, bike, job) => { notify(next, 'repair', gameTime(next.day, clock.offset), { title: `${bike.name} · ${job.action === 'remove' ? 'Orijinal egzoza dönüldü' : 'Egzoz montajı tamamlandı'}`, branch: branch.name, amount: job.cost ?? 0 }); }) > 0) summary.completed++;
     summary.delivered += newlyDelivered;
     let workChanged = newlyDelivered>0;
     for (const branch of next.branches) {
