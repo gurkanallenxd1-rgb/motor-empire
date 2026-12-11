@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.5
+
+R25 alternatifleri için fiziksel iPhone görsel seçimi bekleniyor. [R25 çalışması](docs/v024-stage445-r25.md)
+
 ## v0.24 · Aşama 4.4.4
 
 Beş kasa için 4.4.4 üretici referanslı görselleri fiziksel iPhone incelemesine hazırlandı. [Ürünler ve testler](docs/v024-stage444-pilot-egzozlar.md)

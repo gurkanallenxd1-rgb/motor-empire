@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.5
+
+R25 için üç deneysel egzoz çizimi, montaj referansları ve eş ölçekli bölge seçimi özel karşılaştırma sitesine eklendi. [R25 çalışması](docs/v024-stage445-r25.md)
+
 ## v0.24 · Aşama 4.4.4
 
 Beş kasada dört ürüne özgü egzoz çizimi, R25 manifold gölgeleri ve dar ekranda üretici bağlantısının satır kaydırması eklendi. [Ürünler ve testler](docs/v024-stage444-pilot-egzozlar.md)

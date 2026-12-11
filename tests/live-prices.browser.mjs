@@ -3085,3 +3085,47 @@ for (const [width,height] of [[320,568],[375,812],[390,844],[844,390]]) {
     }
   });
 }
+
+for (const [width,height] of [[320,568],[375,812],[390,844],[1440,900]]) {
+  test(`Stage 4.4.5 R25 study uses synchronized crops and preserves the foreground at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,garageFixture(0,0));
+    // Reference photos are hosted by the manufacturer. Keep its CDN outside
+    // the layout test so intermittent network errors cannot fail a crop check.
+    await page.route('https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/**',route=>
+      route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>'}));
+    await page.goto('https://motor.test/_private/r25-study.html');
+    await page.locator('#study-grid').waitFor();
+    assert.equal(await page.locator('.references img').count(),3);
+    assert.equal(await page.locator('[data-study]').count(),4);
+    const view = page.locator('#study-view');
+    for (const [mode,dimensions] of [['whole',[640,480]],['outlet',[160,102]],['header',[181,126]],['exhaust',[335,139]]]) {
+      await view.selectOption(mode);
+      const cards = await page.locator('[data-study]').evaluateAll(nodes=>nodes.map(node=>({
+        size:[node.width,node.height],image:node.toDataURL(),
+        displayWidth:node.getBoundingClientRect().width,
+        right:node.getBoundingClientRect().right,
+      })));
+      assert.equal(new Set(cards.map(card=>card.image)).size,4,mode);
+      for (const card of cards) {
+        assert.deepEqual(card.size,dimensions);
+        assert.equal(card.displayWidth,cards[0].displayWidth);
+        assert.ok(card.right<=width);
+      }
+    }
+    await view.selectOption('whole');
+    const preservation = await page.locator('[data-study]').evaluateAll(async nodes=>{
+      const {loadSprite}=await import('/sprite-display.mjs?v=0.24-stage4.4.4');
+      const sprite=await loadSprite({name:'Yamaha R25',modelId:'yamaha-r25',year:2024});
+      const source=document.createElement('canvas');
+      source.width=640;
+      source.height=480;
+      source.getContext('2d').drawImage(sprite.image,0,0);
+      const regions = [[245,100,100,60],[424,241,140,130],[201,279,8,6],[263,337,22,12]];
+      return regions.map(rect=>{
+        const values=[source,...nodes.slice(1)].map(node=>Array.from(node.getContext('2d').getImageData(...rect).data).join(','));
+        return new Set(values).size;
+      });
+    });
+    assert.deepEqual(preservation,[1,1,1,1]);
+  });
+}
