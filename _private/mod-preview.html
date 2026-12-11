@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MOTOR EMPIRE · v0.24 Aşama 4.4 Egzoz Görsel Karşılaştırması</title>
-  <link rel="stylesheet" href="../style.css?v=0.24-stage4.4">
-  <link rel="stylesheet" href="./mod-preview.css?v=0.24-stage4.4">
-  <script type="module" src="./mod-preview.mjs?v=0.24-stage4.4"></script>
+  <title>MOTOR EMPIRE · v0.24 Aşama 4.4.1 Egzoz Görsel Karşılaştırması</title>
+  <link rel="stylesheet" href="../style.css?v=0.24-stage4.4.1">
+  <link rel="stylesheet" href="./mod-preview.css?v=0.24-stage4.4.1">
+  <script type="module" src="./mod-preview.mjs?v=0.24-stage4.4.1"></script>
 </head>
 <body>
-  <main class="shell mod-lab">
+  <main class="mod-lab">
     <div class="mod-lab-header">
       <div>
         <a class="jump" href="../index.html">Tam oyuna dön</a>
-        <h1>Dinamik 2D Egzoz Karşılaştırması (5 Pilot Motosiklet)</h1>
-        <p class="spec">MOTOR EMPIRE v0.24 · Aşama 4.4 · Orijinal 640×480 vs. Modifiyeli 640×480</p>
+        <h1>Egzoz Karşılaştırması</h1>
+        <p class="spec">MOTOR EMPIRE v0.24 · Aşama 4.4.1 · Fabrika ve modifiye görünümü</p>
       </div>
       <div id="status-badge" class="mod-badge">Hazır</div>
     </div>
@@ -29,11 +29,11 @@
         <select id="exhaust-part"></select>
       </label>
       <label>
-        Motosiklet Boya Rengi (İzolasyon Testi)
+        Motosiklet rengi
         <select id="paint-color"></select>
       </label>
       <label for="exhaust-damage">
-        Egzoz Hasarı: <output id="exhaust-damage-val" for="exhaust-damage">0</output>%
+        <span class="mod-range-label">Egzoz hasarı <output id="exhaust-damage-val" for="exhaust-damage">0%</output></span>
         <input id="exhaust-damage" type="range" min="0" max="100" step="5" value="0">
       </label>
       <label class="mod-lab-check">
@@ -69,11 +69,34 @@
       </article>
     </section>
 
+    <section class="mod-closeup" aria-labelledby="closeup-title">
+      <div class="mod-closeup-head">
+        <h2 id="closeup-title">Egzoz yakın planı</h2>
+        <label for="exhaust-area">İncelenen bölge
+          <select id="exhaust-area">
+            <option value="muffler">Susturucu, çıkış ucu ve bağlantı borusu</option>
+            <option value="header">Bağlantı borusu ve manifold bölgesi</option>
+          </select>
+        </label>
+      </div>
+      <p class="spec">İki görünümde aynı bölge ve büyütme kullanılır. Grenajın arkasındaki parçalar çizimde kapalı kalır.</p>
+      <div id="closeup-grid" class="mod-lab-grid" hidden>
+        <figure class="mod-card">
+          <figcaption>Fabrika egzozu</figcaption>
+          <canvas id="closeup-original" width="280" height="156" role="img" aria-label="Fabrika egzozu yakın planı"></canvas>
+        </figure>
+        <figure class="mod-card">
+          <figcaption>Modifiye görünümü</figcaption>
+          <canvas id="closeup-modified" width="280" height="156" role="img" aria-label="Modifiye egzozu yakın planı"></canvas>
+        </figure>
+      </div>
+    </section>
+
     <section class="mod-meta" id="mod-meta" aria-live="polite"></section>
     <details class="mod-card mod-history">
       <summary>Aşama 4.3 ve 4.4 yakın planları</summary>
       <a href="./exhaust-comparison.webp">
-        <img src="./exhaust-comparison.webp" alt="Altı kasa için Aşama 4.3 solda ve Aşama 4.4 sağda" width="640" height="1116" loading="lazy">
+        <img src="./exhaust-comparison.webp" alt="Altı kasa için Aşama 4.3 solda ve Aşama 4.4.1 sağda" width="640" height="1116" loading="lazy">
       </a>
     </details>
   </main>

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.1
+
+Egzoz karşılaştırmasının telefon yerleşimi, tam genişlikli kontrolleri ve iki eş ölçekli yakın planı hazır. Fiziksel iPhone görünümü için yeniden kontrol gerekiyor.
+
 ## v0.24 · Aşama 4.4
 
 Beş pilot motosikletin altı kasa yerleşiminde egzozun montaj geometrisi, malzeme görünümü ve stok egzoz temizliği tamamlandı. Fiziksel iPhone görsel onayı açık. [Aşama 4.4](docs/v024-stage44-egzoz.md)
