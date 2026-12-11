@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { catalog } from './bikes.mjs?v=0.16.1';
 import {
   buildCombustionWaveCoeffs,
+  buildRz125WaveCoeffs,
   encodeWavPcm16,
   parseFiringAngles,
   renderOfflineWaveSamples,
@@ -215,7 +216,7 @@ test('Stage 5.5 RKS RZ 125 2024 custom single-cylinder sound, rev limiter, and p
   assert.equal(rzOem.idleRpm, 1450);
   assert.equal(rzOem.maxRpm, 10500);
   assert.equal(rzOem.vvaRpm, 0);
-  assert.ok(rzAlbus.canisterFreqHz < rzMivv.canisterFreqHz && rzMivv.canisterFreqHz < rzGprM3.canisterFreqHz);
+  assert.ok(rzAlbus.canisterFreqHz < rzGprM3.canisterFreqHz && rzGprM3.canisterFreqHz < rzMivv.canisterFreqHz);
 
   const sIdle = renderOfflineWaveSamples(rzOem, { durationSec: 0.6, sampleRate: 22050, rpmAt: () => rzOem.idleRpm });
   const sFull = renderOfflineWaveSamples(rzMivv, { durationSec: 0.6, sampleRate: 22050, rpmAt: () => rzMivv.maxRpm * 0.85 });
@@ -223,4 +224,37 @@ test('Stage 5.5 RKS RZ 125 2024 custom single-cylinder sound, rev limiter, and p
   assert.ok(rms(sIdle) >= 0.14);
   assert.ok(zeroCrossings(sFull) > zeroCrossings(sIdle));
   assert.ok(rms(sLimiter) < rms(sFull), 'Rev limiter fuel/ignition cut should modulate energy below steady full load');
+});
+
+test('Stage 5.5.1 RKS RZ 125 FFT-calibrated synthesis: even-harmonic light throttle, 250-600 Hz body, and Stage 5.5 A/B parity', () => {
+  const rzNew = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { systemType: 'original', material: 'stock' }, { equalLoudness: true });
+  const rzOld = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { systemType: 'original', material: 'stock' }, { equalLoudness: true, legacyStage55: true });
+  const rzMivv = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { partId: 'mivv-z-001-lxb' }, { equalLoudness: true });
+  const rzGprM3 = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { partId: 'gpr-e4-z-4-cat-m3-inox' }, { equalLoudness: true });
+  const rzAlbus = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { partId: 'gpr-gpe4-z-4-cat-albe4' }, { equalLoudness: true });
+
+  assert.equal(rzNew.customSynth, 'rks-rz125-v2');
+  assert.equal(rzNew.highpassHz, 22);
+  assert.equal(rzNew.coldIdleRpm, 2350);
+  assert.equal(rzOld.customSynth, null);
+  assert.equal(rzOld.legacyStage55, true);
+
+  // Even-harmonic light-throttle signature (H4, H6, H8, H10, H12 > odd H3, H5, H7, H9, H11)
+  const coeffs = buildRz125WaveCoeffs(24);
+  const mag = (arrR, arrI, n) => Math.hypot(arrR[n], arrI[n]);
+  assert.ok(mag(coeffs.evenReal, coeffs.evenImag, 6) > mag(coeffs.evenReal, coeffs.evenImag, 5) * 3);
+  assert.ok(mag(coeffs.evenReal, coeffs.evenImag, 10) > mag(coeffs.evenReal, coeffs.evenImag, 9) * 3);
+
+  // Distinct cutoff & formant character across stock and 3 aftermarket exhausts
+  assert.ok(rzNew.cutoffMaxHz < rzAlbus.cutoffMaxHz && rzAlbus.cutoffMaxHz < rzMivv.cutoffMaxHz && rzMivv.cutoffMaxHz < rzGprM3.cutoffMaxHz);
+
+  // Equal-loudness A/B parity between Stage 5.5 (Old) and Stage 5.5.1 (New) at revving RPM
+  const sOldLight = renderOfflineWaveSamples(rzOld, { durationSec: 0.7, sampleRate: 22050, rpmAt: () => 3850 });
+  const sNewLight = renderOfflineWaveSamples(rzNew, { durationSec: 0.7, sampleRate: 22050, rpmAt: () => 3850 });
+  const sNewIdle = renderOfflineWaveSamples(rzNew, { durationSec: 0.7, sampleRate: 22050, rpmAt: () => rzNew.idleRpm });
+  const sNewHigh = renderOfflineWaveSamples(rzNew, { durationSec: 0.7, sampleRate: 22050, rpmAt: () => 7600 });
+  assert.ok(zeroCrossings(sNewLight) > zeroCrossings(sOldLight) * 4, 'Stage 5.5.1 light throttle must have real 250-600 Hz exhaust body instead of sub-bass hum');
+  assert.ok(zeroCrossings(sNewHigh) > zeroCrossings(sNewIdle) * 2);
+  const spread = Math.abs(rms(sNewLight) - rms(sOldLight)) / Math.max(rms(sNewLight), rms(sOldLight));
+  assert.ok(spread < 0.28, `Expected reasonable A/B loudness parity (spread=${spread.toFixed(3)})`);
 });

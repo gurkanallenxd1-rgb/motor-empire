@@ -7,7 +7,7 @@ import {
 
 const TEST_MODELS = [
   { modelId: 'yamaha-mt125', year: 2024, label: 'Yamaha MT-125 (2024) · Aşama 5.2 Referans · Tek Silindir VVA' },
-  { modelId: 'rks-rz125', year: 2024, label: 'RKS RZ 125 (2024) · Aşama 5.5 · Zontes Tek Silindir' },
+  { modelId: 'rks-rz125', year: 2024, label: 'RKS RZ 125 (2024) · Aşama 5.5.1 · Zontes Tek Silindir' },
   { modelId: 'yamaha-mt25', year: 2024, label: 'Yamaha MT-25 (2024) · Paralel Çift 180°' },
   { modelId: 'honda-cbr250r', year: 2011, label: 'Honda CBR250R (2011) · Tek Silindir 720°' },
   { modelId: 'yamaha-r25', year: 2024, label: 'Yamaha YZF-R25 (2024) · Paralel Çift 180°' },
@@ -35,6 +35,9 @@ const blipHalfBtn = document.getElementById('audio-blip-half');
 const blipBtn = document.getElementById('audio-blip');
 const abABtn = document.getElementById('audio-ab-a');
 const abBBtn = document.getElementById('audio-ab-b');
+const rzOldBtn = document.getElementById('audio-rz-old');
+const rzNewBtn = document.getElementById('audio-rz-new');
+let legacyStage55 = false;
 const stopBtn = document.getElementById('audio-stop');
 const downloadBtn = document.getElementById('audio-download');
 const statusEl = document.getElementById('audio-status');
@@ -52,7 +55,7 @@ function currentSetup() {
   const exhaust = kind === 'part'
     ? { partId: val, damage }
     : { systemType: kind, material: val, damage };
-  const options = { equalLoudness: Boolean(eqCheckbox?.checked) };
+  const options = { equalLoudness: Boolean(eqCheckbox?.checked), legacyStage55: modelId === 'rks-rz125' && legacyStage55 };
   return { bike, exhaust, options };
 }
 
@@ -65,7 +68,7 @@ function renderSpecs() {
     ['Rölanti / Maks Devir', `${p.idleRpm} – ${p.maxRpm} d/d`],
     ['Egzoz & Karakter', `${p.partName} (${p.soundCharacter})`],
     ['Gövde / Susturucu Formantı', `${p.baseResonanceHz} Hz / ${p.canisterFreqHz} Hz (${p.canisterGainDb >= 0 ? '+' : ''}${p.canisterGainDb} dB)`],
-    ['Darbe / Overrun / A-B', `${p.pulseWidthDeg}° · Pop %${Math.round(p.overrunPopProb * 100)} · ${p.equalLoudness ? 'Eşit Ses' : 'Doğal dB'}`],
+    ['Darbe / Overrun / A-B', `${p.pulseWidthDeg}° · Pop %${Math.round(p.overrunPopProb * 100)} · ${p.equalLoudness ? 'Eşit Ses' : 'Doğal dB'}${p.legacyStage55 ? ' · Eski 5.5' : p.customSynth ? ' · Yeni 5.5.1' : ''}`],
   ];
   specsEl.replaceChildren(...items.map(([k, v]) => {
     const box = document.createElement('div');
@@ -164,7 +167,30 @@ function syncABLabels() {
   const isOem = exhaustSelect.value === 'original:stock';
   abABtn.classList.toggle('primary', isOem);
   abBBtn.classList.toggle('primary', !isOem);
+  const isRz = modelId === 'rks-rz125';
+  if (rzOldBtn && rzNewBtn) {
+    rzOldBtn.hidden = !isRz;
+    rzNewBtn.hidden = !isRz;
+    rzOldBtn.classList.toggle('primary', isRz && legacyStage55);
+    rzNewBtn.classList.toggle('primary', isRz && !legacyStage55);
+  }
 }
+
+rzOldBtn?.addEventListener('click', () => {
+  modelSelect.value = 'rks-rz125:2024';
+  legacyStage55 = true;
+  if (eqCheckbox) eqCheckbox.checked = true;
+  syncABLabels();
+  restartIfRunning();
+});
+
+rzNewBtn?.addEventListener('click', () => {
+  modelSelect.value = 'rks-rz125:2024';
+  legacyStage55 = false;
+  if (eqCheckbox) eqCheckbox.checked = true;
+  syncABLabels();
+  restartIfRunning();
+});
 
 abABtn.addEventListener('click', () => {
   exhaustSelect.value = 'original:stock';
@@ -181,5 +207,6 @@ abBBtn.addEventListener('click', () => {
 
 modelSelect.addEventListener('change', syncABLabels);
 exhaustSelect.addEventListener('change', syncABLabels);
+if ([...modelSelect.options].some(o => o.value === 'rks-rz125:2024')) modelSelect.value = 'rks-rz125:2024';
 syncABLabels();
 renderSpecs();
