@@ -82,7 +82,7 @@ function drawFullSystemHeader(ctx, layoutKey, material) {
   ctx.lineJoin = 'round';
 
   // Outer shadow/outline
-  ctx.strokeStyle = 'rgba(12, 14, 18, 0.85)';
+  ctx.strokeStyle = 'rgba(12, 14, 18, 0.88)';
   ctx.lineWidth = 12.5;
   ctx.stroke(path);
 
@@ -108,7 +108,7 @@ function drawFullSystemHeader(ctx, layoutKey, material) {
   ctx.stroke(path);
 
   // TIG weld seams
-  ctx.strokeStyle = 'rgba(40, 46, 58, 0.7)';
+  ctx.strokeStyle = 'rgba(40, 46, 58, 0.72)';
   ctx.lineWidth = 1.2;
   ctx.setLineDash([2, 14]);
   ctx.stroke(path);
@@ -120,6 +120,7 @@ function drawSilencer(ctx, exhaustTuple, ex) {
   const partId = String(ex.partId || '');
   const isShortMotoGP = partId.includes('ktm21a') || partId.includes('k34b-t36cr') || partId.includes('k056-lm3c') || partId.includes('austin');
   const isConical = partId.includes('s-k9so7') || partId.includes('71916xkr') || partId.includes('gpan');
+  const isHexAkra = partId.includes('akrapovic');
   const isBlackFinish = partId.includes('fne4') || partId.includes('h047-lxb') || partId.includes('tbr');
 
   const len = isShortMotoGP ? hw * 0.88 : hw * 1.06;
@@ -130,12 +131,24 @@ function drawSilencer(ctx, exhaustTuple, ex) {
   ctx.rotate((angleDeg * Math.PI) / 180);
 
   // Link pipe connecting from front/right (+len) into engine mid-pipe
-  ctx.fillStyle = '#8b919a';
+  const linkGrad = ctx.createLinearGradient(len - 4, -rad * 0.44, len + 14, rad * 0.44);
+  linkGrad.addColorStop(0, ex.material === 'titanium' ? '#b5a894' : '#9ca2ac');
+  linkGrad.addColorStop(0.5, '#c8ced6');
+  linkGrad.addColorStop(1, '#686e78');
+  ctx.fillStyle = linkGrad;
   ctx.strokeStyle = '#181b20';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.roundRect(len - 4, -rad * 0.44, 18, rad * 0.88, 3);
   ctx.fill();
+  ctx.stroke();
+
+  // Exhaust tension spring hook at link-pipe joint
+  ctx.strokeStyle = '#cfd5de';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(len - 2, -rad * 0.56);
+  ctx.lineTo(len + 6, -rad * 0.52);
   ctx.stroke();
 
   // Canister silhouette (pointing rear-left at -len, inlet at +len)
@@ -145,6 +158,14 @@ function drawSilencer(ctx, exhaustTuple, ex) {
     ctx.lineTo(len, -rad * 0.62);
     ctx.lineTo(len, rad * 0.62);
     ctx.lineTo(-len, rad * 0.95);
+    ctx.closePath();
+  } else if (isHexAkra) {
+    ctx.moveTo(-len + 2, -rad);
+    ctx.lineTo(len - 2, -rad * 0.92);
+    ctx.lineTo(len, -rad * 0.5);
+    ctx.lineTo(len, rad * 0.5);
+    ctx.lineTo(len - 2, rad * 0.92);
+    ctx.lineTo(-len + 2, rad);
     ctx.closePath();
   } else {
     ctx.roundRect(-len, -rad, len * 2, rad * 2, 4);
@@ -156,20 +177,26 @@ function drawSilencer(ctx, exhaustTuple, ex) {
     ctx.fillStyle = pattern || '#202226';
     ctx.fill();
     const gloss = ctx.createLinearGradient(0, -rad, 0, rad);
-    gloss.addColorStop(0, 'rgba(255,255,255,0.22)');
-    gloss.addColorStop(0.28, 'rgba(255,255,255,0.04)');
+    gloss.addColorStop(0, 'rgba(255,255,255,0.24)');
+    gloss.addColorStop(0.28, 'rgba(255,255,255,0.05)');
     gloss.addColorStop(0.75, 'rgba(0,0,0,0.35)');
-    gloss.addColorStop(1, 'rgba(0,0,0,0.55)');
+    gloss.addColorStop(1, 'rgba(0,0,0,0.58)');
     ctx.fillStyle = gloss;
     ctx.fill();
   } else if (ex.material === 'titanium') {
     const ti = ctx.createLinearGradient(-len, -rad, len, rad);
-    ti.addColorStop(0, '#7289b8'); // Heat-tinted blue/violet tip
-    ti.addColorStop(0.18, '#c5b496'); // Golden transition
-    ti.addColorStop(0.45, '#d2d5da'); // Brushed titanium body
+    ti.addColorStop(0, '#7289b8');
+    ti.addColorStop(0.18, '#c5b496');
+    ti.addColorStop(0.45, '#d2d5da');
     ti.addColorStop(0.82, '#9ea4ae');
     ti.addColorStop(1, '#707680');
     ctx.fillStyle = ti;
+    ctx.fill();
+    const cyl = ctx.createLinearGradient(0, -rad, 0, rad);
+    cyl.addColorStop(0, 'rgba(255,255,255,0.28)');
+    cyl.addColorStop(0.32, 'rgba(255,255,255,0)');
+    cyl.addColorStop(1, 'rgba(0,0,0,0.35)');
+    ctx.fillStyle = cyl;
     ctx.fill();
   } else if (isBlackFinish) {
     const blk = ctx.createLinearGradient(0, -rad, 0, rad);
@@ -195,8 +222,8 @@ function drawSilencer(ctx, exhaustTuple, ex) {
   // Carbon or titanium end-cap / outlet cone at rear-left (-len)
   ctx.beginPath();
   ctx.moveTo(-len, -rad * 0.96);
-  ctx.lineTo(-len - 8, -rad * 0.65);
-  ctx.lineTo(-len - 8, rad * 0.65);
+  ctx.lineTo(-len - (isHexAkra ? 9 : 8), -rad * (isHexAkra ? 0.56 : 0.65));
+  ctx.lineTo(-len - (isHexAkra ? 9 : 8), rad * (isHexAkra ? 0.72 : 0.65));
   ctx.lineTo(-len, rad * 0.96);
   ctx.closePath();
   ctx.fillStyle = ex.material === 'stainless' && !isBlackFinish ? '#8d949e' : '#1b1d22';
@@ -209,7 +236,7 @@ function drawSilencer(ctx, exhaustTuple, ex) {
   ctx.fillStyle = '#0c0d10';
   ctx.fill();
   if (isShortMotoGP) {
-    ctx.strokeStyle = 'rgba(200, 206, 214, 0.55)';
+    ctx.strokeStyle = 'rgba(200, 206, 214, 0.58)';
     ctx.lineWidth = 0.8;
     ctx.stroke();
   }
@@ -218,6 +245,9 @@ function drawSilencer(ctx, exhaustTuple, ex) {
   ctx.fillStyle = '#242830';
   ctx.fillRect(-len + 3, -rad, 4, rad * 2);
   ctx.fillRect(len - 7, -rad * 0.72, 4, rad * 1.44);
+  ctx.fillStyle = '#cfd5de';
+  ctx.fillRect(-len + 4.3, -rad * 0.6, 1.4, 1.4);
+  ctx.fillRect(-len + 4.3, rad * 0.5, 1.4, 1.4);
 
   // Subtle brand accent badge (geometric, no copyrighted logo bitmap)
   const badgeColor = partId.includes('akrapovic') ? '#d93829'

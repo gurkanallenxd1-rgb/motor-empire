@@ -78,7 +78,7 @@ function populatePaints(pilot) {
 function populateExhausts(pilot) {
   const probeBike = buildBaseBike(pilot);
   const compatible = EXHAUST_CATALOG.filter(part => {
-    if (part.systemType === 'original' || part.systemType === 'universal') return false;
+    if (part.systemType === 'original') return false;
     return checkExhaustCompatibility(probeBike, part, { ignoreStage: true }).compatible;
   });
 
