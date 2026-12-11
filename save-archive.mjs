@@ -43,6 +43,7 @@ export function createEmptyArchiveSummary() {
     hasLegacyArchivedSale: false,
     chunkIds: [],
     dailyRollups: [],
+    oldestSatisfactions: [],
   };
 }
 
@@ -274,6 +275,14 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
   summary._returnedDiffCents = (summary._returnedDiffCents ?? 0) +
     archivedSales.filter(s => s.returnedDay !== undefined).reduce((sum, s) => sum + cents(s.price) - cents(s.spent), 0);
   summary.complaintLoss = summary.compensation + summary.complaintRepair + summary._returnedDiffCents;
+
+  const prevOldest = summary.oldestSatisfactions ?? [];
+  if (prevOldest.length < 10 && archivedTradeHistory.length) {
+    const newlyArchivedSat = archivedTradeHistory
+      .filter(row => row.satisfaction !== null && row.satisfaction !== undefined)
+      .map(row => row.satisfaction);
+    summary.oldestSatisfactions = [...newlyArchivedSat, ...prevOldest].slice(-10);
+  }
 
   for (const row of archivedTradeHistory) {
     if (row.kind === 'sale' && row.outcome !== 'expired') {

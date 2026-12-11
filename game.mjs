@@ -1114,11 +1114,15 @@ function applyAction(next, action, id, amount, branchId, worker) {
       const campaignReserve=plans.some(plan=>plan.kind==='ad' && plan.status==='active')
         ? next.branches.reduce((sum,office)=>sum+operatingCost(office),0)+next.debt*.001 : 0;
       function acceptCustomer(office,item,meeting,city=branchProvince(office)) {
+        const activeSat = next.trade.history.filter(row=>row.satisfaction!==null).map(row=>row.satisfaction);
+        const archivedOldest = next.archiveSummary?.oldestSatisfactions ?? [];
+        const satSample = archivedOldest.length >= 10
+          ? archivedOldest.slice(-10)
+          : [...activeSat, ...archivedOldest].slice(-10);
         return !competitiveChoice(rivalMarket,meeting,item,city,next.trade.reputation,
           {protected:totalSalesRecords(next)<6 && next.branches.length===1,stock:office.garage.length,
             service:office.staff+workers(office).length,
-            satisfaction:next.trade.history.filter(row=>row.satisfaction!==null).slice(-10)
-              .reduce((total,row,_,all)=>total+row.satisfaction/all.length,0)||65});
+            satisfaction:satSample.reduce((total,val,_,all)=>total+val/all.length,0)||65});
       }
       const spentByCity=new Map();
       for (const item of next.listings) if (!item.id.startsWith(`${tomorrow}-`)) markToMarket(item,next.economy);

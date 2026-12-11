@@ -1,4 +1,4 @@
-import { FINANCE_CATEGORIES, debtSummary, filterTransactions, financeReport, pendingCosts, saleNet } from './finance.mjs?v=0.20';
+import { FINANCE_CATEGORIES, debtSummary, filterTransactions, financeReport, financeTransactions, pendingCosts, saleNet } from './finance.mjs?v=0.20';
 
 const colors = {green:'#9dd7ae',red:'#ff9a85',orange:'#ffad74',blue:'#a7c3f1'};
 const chartTypes = [
@@ -185,13 +185,34 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     return card;
   }
 
+  function hasUnloadedArchive() {
+    const totalChunks = state?.archiveSummary?.chunkIds?.length ?? 0;
+    return Boolean(loadArchive && totalChunks > 0 && archiveChunkCount < totalChunks);
+  }
+
+  async function ensureArchiveLoaded() {
+    const totalChunks = state?.archiveSummary?.chunkIds?.length ?? 0;
+    if (!loadArchive || !totalChunks || archiveChunkCount >= totalChunks) return;
+    const data = await loadArchive();
+    archivedState = {
+      sales: [...(data?.sales ?? [])].sort((a, b) => b.day - a.day),
+      tradeHistory: [...(data?.tradeHistory ?? [])].sort((a, b) => b.day - a.day),
+      entries: financeTransactions({
+        ledger: data?.ledger ?? [],
+        sales: data?.sales ?? [],
+      }),
+    };
+    archiveChunkCount = totalChunks;
+  }
+
   function displayTransactions() {
     if (!report) return;
     const read = id => {
       const value = byId(id).valueAsNumber;
       return Number.isFinite(value) ? value : null;
     };
-    const entries = filterTransactions(report.entries,{category:byId('finance-category').value,
+    const allEntries = archivedState?.entries?.length ? [...report.entries, ...archivedState.entries].sort((a, b) => b.day - a.day) : report.entries;
+    const entries = filterTransactions(allEntries,{category:byId('finance-category').value,
       branch:branchFilter.value,from:read('finance-from-day'),to:read('finance-to-day')});
     byId('transactions').replaceChildren(...(entries.length ? entries.slice(0,limit).map(entry=>{
       const branch = state.branches.find(item=>item.id===entry.branchId)?.name
@@ -209,8 +230,10 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
       metric('Satış başarı oranı',summary.success === null ? '—' : `%${summary.success}`),
       metric('Müşteri memnuniyeti',summary.average === null ? '—' : `%${summary.average}`));
     const outcomes = {sold:'Satıldı',bought:'Satın alındı',rejected:'Reddedildi',left:'Görüşme kesildi',expired:'Süresi doldu'};
-    const allTrades = archivedState?.tradeHistory?.length ? [...state.trade.history, ...archivedState.tradeHistory] : state.trade.history;
-    const allSales = archivedState?.sales?.length ? [...state.sales, ...archivedState.sales] : state.sales;
+    const allTrades = (archivedState?.tradeHistory?.length ? [...state.trade.history, ...archivedState.tradeHistory] : state.trade.history)
+      .slice().sort((a, b) => b.day - a.day);
+    const allSales = (archivedState?.sales?.length ? [...state.sales, ...archivedState.sales] : state.sales)
+      .slice().sort((a, b) => b.day - a.day);
     const trades = allTrades.slice(0,archiveLimit).map(item=>row(item.name,
       `Gün ${item.day} · ${item.person} · ${outcomes[item.outcome]} · ${item.rounds} tur`,money(item.price)));
     const sales = allSales.slice(0,archiveLimit).map(sale=>{
