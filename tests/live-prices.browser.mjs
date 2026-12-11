@@ -2893,3 +2893,69 @@ test('Stage 4.4 comparison renders six fitments on narrow touch layouts and rest
     assert.equal(await image(modified),await image(stock),key);
   }
 });
+
+for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
+  test(`Stage 4.4.1 fills ${width}×${height} and magnifies matching exhaust pixels`,async t=>{
+    const {page} = await open(t,width,height,garageFixture(0,0));
+    await page.goto('https://motor.test/_private/mod-preview.html');
+    if (width<=390) {
+      const controlWidths = await page.locator('#pilot-bike, #exhaust-part, #paint-color, #exhaust-damage, #remove-exhaust')
+        .evaluateAll(nodes=>nodes.map(node=>Math.round(node.getBoundingClientRect().width)));
+      assert.equal(new Set(controlWidths).size,1);
+      assert.ok(controlWidths[0]>=width-64);
+    }
+    const picker = page.locator('#pilot-bike');
+    const keys = await picker.locator('option').evaluateAll(items=>items.map(item=>item.value));
+    assert.equal(keys.length,6);
+    for (const key of keys) {
+      await picker.selectOption(key);
+      await page.locator('#closeup-grid').waitFor();
+      for (const region of ['muffler','header']) {
+        await page.selectOption('#exhaust-area',region);
+        const result = await page.evaluate(async()=>{
+          const {exhaustFitments} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4');
+          const {resolveExhaustLayoutKey} = await import('/exhaust-visuals.mjs?v=0.24-stage4.4');
+          const picker = document.querySelector('#pilot-bike');
+          const [modelId,year] = picker.value.split(':');
+          const {catalog} = await import('/bikes.mjs?v=0.16.1');
+          const bike = {name:catalog.find(model=>model.id===modelId).name,year:Number(year)};
+          const {mount:[x,y,halfLength],link:[,,,,collectorX,collectorY]} = exhaustFitments[resolveExhaustLayoutKey(bike)];
+          const header = document.querySelector('#exhaust-area').value==='header';
+          const left = Math.round(header ? collectorX-45 : Math.max(0,x-halfLength-35));
+          const top = Math.round(header ? collectorY-110 : y-67);
+          const original = document.querySelector('#canvas-original');
+          const modified = document.querySelector('#canvas-modified');
+          const sourceContext = original.getContext('2d');
+          const a = sourceContext.getImageData(0,0,640,480).data;
+          const b = modified.getContext('2d').getImageData(0,0,640,480).data;
+          let changed = 0, outside = 0;
+          for(let i=0;i<a.length;i+=4) {
+            if(a[i]===b[i] && a[i+1]===b[i+1] && a[i+2]===b[i+2] && a[i+3]===b[i+3]) continue;
+            changed++;
+            const px = i/4%640, py = Math.floor(i/4/640);
+            if(px<45 || px>=365 || py<229 || py>=410) outside++;
+          }
+          const exact = [[original,'#closeup-original'],[modified,'#closeup-modified']].every(([source,selector])=>{
+            const canvas = document.querySelector(selector);
+            const expected = source.getContext('2d').getImageData(left,top,canvas.width,canvas.height).data;
+            const actual = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+            // RGB round trips can differ for translucent pixels, whose alpha must still match.
+            return expected.every((value,i)=>i%4===3 || expected[i-i%4+3]===255 ? value===actual[i] : true);
+          });
+          return {changed,outside,exact,
+            widths:[original,modified].map(node=>node.getBoundingClientRect().width),
+            mainWidth:document.querySelector('main').getBoundingClientRect().width};
+        });
+        assert.ok(result.changed>0,key);
+        assert.equal(result.outside,0,key);
+        assert.equal(result.exact,true,key);
+        assert.equal(result.widths[0],result.widths[1],key);
+        assert.equal(result.mainWidth,Math.min(width,1360));
+      }
+    }
+    await page.locator('#remove-exhaust').tap();
+    await page.locator('#closeup-grid').waitFor();
+    const canvases = await page.locator('#closeup-grid canvas').evaluateAll(nodes=>nodes.map(node=>node.toDataURL()));
+    assert.equal(canvases[0],canvases[1]);
+  });
+}

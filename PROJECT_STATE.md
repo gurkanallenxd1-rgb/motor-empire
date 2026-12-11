@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4.1
+
+Özel önizleme sayfası bağımsız bir kapsayıcı ve açık telefon, tablet ve masaüstü grid kuralları kullanıyor. Susturucu ve manifold bölgeleri iki motosikletin aynı kaynak piksellerinden gösteriliyor. 4.4 tabanı yerel WebKit ve Chromium’da 375 ve 390 pikselde tam genişlikte ölçüldü. Bildirilen fiziksel iPhone yarım genişlik görünümü yerel ortamda yeniden üretilemedi. WebKit ve Chromium’da 375×812, 390×844, 768×1024 ve 1440×900 boyutlarında yatay taşma, eş ölçek ve altı kasanın piksel kontrolleri geçti. Paket, grafik ve modifikasyon denetimleri 35/35 geçti.
+
 ## v0.24 · Aşama 4.4
 
 `ff40a75` tabanlı ayrı dalda CBR250R 2011 üzerindeki GPR Deeptone Inox ve diğer pilot yerleşimler güncellendi. Garaj, detay ve Modifiye Atölyesi ortak 2D bileşimi kullanıyor. Özel test paketi fabrika ve 4.3/4.4 karşılaştırmalarını içeriyor. [Referanslar ve doğrulama](docs/v024-stage44-egzoz.md)

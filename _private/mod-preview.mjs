@@ -2,7 +2,9 @@ import { modelOf, paintOptions } from '../bikes.mjs?v=0.16.1';
 import { EXHAUST_CATALOG, exhaustById } from '../exhaust-catalog.mjs';
 import { checkExhaustCompatibility, evaluateStreetLegality } from '../modifications.mjs';
 import { renderSprite } from '../sprite-display.mjs?v=0.24-stage4.4';
-import { supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4';
+import { resolveExhaustLayoutKey, supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4';
+
+import { exhaustFitments } from '../exhaust-fitments.mjs?v=0.24-stage4.4';
 
 const PILOT_BIKES = [
   { id: 'honda-cbr250r', year: 2011, name: 'Honda CBR250R', label: 'Honda CBR250R (2011)' },
@@ -36,6 +38,30 @@ const origLabel = document.getElementById('orig-label');
 const modLabel = document.getElementById('mod-label');
 const statusBadge = document.getElementById('status-badge');
 const modMeta = document.getElementById('mod-meta');
+const regionSelect = document.getElementById('exhaust-area');
+const closeupGrid = document.getElementById('closeup-grid');
+const closeupPairs = [
+  [origCanvas, document.getElementById('closeup-original')],
+  [modCanvas, document.getElementById('closeup-modified')],
+];
+let renderVersion = 0;
+let closeupFit = null;
+
+function renderCloseups() {
+  if (!closeupFit) return;
+  const { mount: [x, y, halfLength], link: [, , , , collectorX, collectorY] } = closeupFit;
+  const header = regionSelect.value === 'header';
+  const left = Math.round(header ? collectorX - 45 : Math.max(0, x - halfLength - 35));
+  const top = Math.round(header ? collectorY - 110 : y - 67);
+  for (const [source, canvas] of closeupPairs) {
+    const ctx = canvas.getContext('2d');
+    const pixels = source.getContext('2d').getImageData(left, top, canvas.width, canvas.height);
+    ctx.putImageData(pixels, 0, 0);
+  }
+  closeupGrid.hidden = false;
+}
+
+regionSelect.addEventListener('change', renderCloseups);
 
 let activePartId = null;
 
@@ -107,7 +133,7 @@ function renderComparison() {
   const modBike = buildBaseBike(pilot);
   const part = activePartId ? exhaustById(activePartId) : null;
   const exDamage = Number(damageRange.value || 0);
-  damageOut.textContent = String(exDamage);
+  damageOut.textContent = `${exDamage}%`;
 
   if (part) {
     modBike.mods = {
@@ -125,15 +151,26 @@ function renderComparison() {
   }
 
   const showDmg = bodyDamageCheck.checked;
-  renderSprite(origCanvas, origFallback, origBike, null, { damage: showDmg });
-  renderSprite(modCanvas, modFallback, modBike, null, { damage: showDmg });
+  const version = ++renderVersion;
+  closeupFit = null;
+  closeupGrid.hidden = true;
+  Promise.all([
+    renderSprite(origCanvas, origFallback, origBike, null, { damage: showDmg }),
+    renderSprite(modCanvas, modFallback, modBike, null, { damage: showDmg }),
+  ]).then(() => {
+    if (version !== renderVersion || origCanvas.hidden || modCanvas.hidden ||
+        origCanvas.width !== 640 || origCanvas.height !== 480 ||
+        modCanvas.width !== 640 || modCanvas.height !== 480) return;
+    closeupFit = exhaustFitments[resolveExhaustLayoutKey(origBike)];
+    renderCloseups();
+  });
 
   origLabel.textContent = showDmg ? 'Stok + Gövde Hasarı' : 'Stok';
   if (part) {
     modLabel.textContent = part.systemType === 'full_system' ? 'Full System' : 'Slip-On';
     modLabel.className = 'mod-badge ok';
   } else {
-    modLabel.textContent = 'Orijinale Dönüldü';
+    modLabel.textContent = 'Fabrika egzozu';
     modLabel.className = 'mod-badge warn';
   }
 
@@ -147,11 +184,13 @@ function renderComparison() {
     : legality.status === 'race_only' ? 'Yalnızca Pist'
     : 'TR Yol: Bilinmiyor';
 
+  const materials = { stainless: 'Paslanmaz çelik', carbon: 'Karbon', titanium: 'Titanyum' };
+  const system = part?.systemType === 'full_system' ? 'Komple sistem' : 'Slip-on';
   modMeta.innerHTML = `
     <div><strong>Motosiklet:</strong> ${pilot.label}</div>
     <div><strong>Boya Kodu:</strong> ${modBike.color} (Egzoz boyadan izole)</div>
-    <div><strong>Takılı Egzoz:</strong> ${part ? `${part.brand} ${part.productName} (${part.productCode})` : 'Orijinal (Söküldü)'}</div>
-    <div><strong>Tür / Malzeme:</strong> ${part ? `${part.systemType} / ${part.material}` : 'original / stock'}</div>
+    <div><strong>Takılı Egzoz:</strong> ${part ? `${part.brand} ${part.productName} (${part.productCode})` : 'Fabrika egzozu'}</div>
+    <div><strong>Tür / Malzeme:</strong> ${part ? `${system} / ${materials[part.material] ?? part.material}` : 'Fabrika egzozu'}</div>
     <div><strong>TR Yol Uygunluğu:</strong> ${legText}</div>
     <div><strong>Egzoz Hasarı:</strong> %${exDamage} (Gövde hasarından bağımsız)</div>
   `;

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.1
+
+Mobil egzoz karşılaştırmasında tam genişlikli seçimler ve hasar kontrolü, okunabilir teknik bilgiler ve eş ölçekli iki yakın plan eklendi.
+
 ## v0.24 · Aşama 4.4
 
 CBR250R 2011 GPR Deeptone Inox montajı, beş modelde stok egzoz temizliği ve paslanmaz çelik, karbon, titanyum görünümü güncellendi. Dar mobil görünümde karşılaştırma taşması giderildi. [Aşama 4.4 ayrıntıları](docs/v024-stage44-egzoz.md)
