@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.7
+
+R25 üretici referanslı 3B renderı 4.4.7 için yüksek çözünürlükte yenilendi ve üç sürümlü karşılaştırma eklendi. [R25 render çalışması](docs/v024-stage447-r25-render.md)
+
 ## v0.24 · Aşama 4.4.6
 
 R25 için üretici montaj referansına göre özgün 3B egzoz katmanı ve özel karşılaştırma ekranı eklendi. [R25 üretici referansı](docs/v024-stage446-r25-referans.md)

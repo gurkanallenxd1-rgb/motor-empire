@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.7
+
+4.4.7 R25 görsel onayı açık. [R25 render çalışması](docs/v024-stage447-r25-render.md)
+
 ## v0.24 · Aşama 4.4.6
 
 4.4.6 R25 görsel onayı bekleniyor. [R25 üretici referansı](docs/v024-stage446-r25-referans.md)

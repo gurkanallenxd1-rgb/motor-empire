@@ -53,3 +53,7 @@
   .study-grid, .references { grid-template-columns: minmax(0,1fr); }
   .study-controls label { width: 100%; }
 }
+
+@media(min-width: 1000px) {
+  .study-grid-trio { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
