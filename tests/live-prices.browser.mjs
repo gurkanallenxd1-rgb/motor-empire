@@ -2895,7 +2895,7 @@ test('Stage 4.4 comparison renders six fitments on narrow touch layouts and rest
 });
 
 for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
-  test(`Stage 4.4.1 fills ${width}×${height} and magnifies matching exhaust pixels`,async t=>{
+  test(`Stage 4.4.2 fills ${width}×${height} and magnifies matching exhaust pixels`,async t=>{
     const {page} = await open(t,width,height,garageFixture(0,0));
     await page.goto('https://motor.test/_private/mod-preview.html');
     if (width<=390) {
@@ -2910,19 +2910,18 @@ for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
     for (const key of keys) {
       await picker.selectOption(key);
       await page.locator('#closeup-grid').waitFor();
-      for (const region of ['muffler','header']) {
+      for (const region of ['muffler','outlet','header']) {
         await page.selectOption('#exhaust-area',region);
         const result = await page.evaluate(async()=>{
-          const {exhaustFitments} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4');
-          const {resolveExhaustLayoutKey} = await import('/exhaust-visuals.mjs?v=0.24-stage4.4');
+          const {exhaustFitments,exhaustInspectionRect} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.2');
+          const {resolveExhaustLayoutKey} = await import('/exhaust-visuals.mjs?v=0.24-stage4.4.2');
           const picker = document.querySelector('#pilot-bike');
           const [modelId,year] = picker.value.split(':');
           const {catalog} = await import('/bikes.mjs?v=0.16.1');
           const bike = {name:catalog.find(model=>model.id===modelId).name,year:Number(year)};
-          const {mount:[x,y,halfLength],link:[,,,,collectorX,collectorY]} = exhaustFitments[resolveExhaustLayoutKey(bike)];
-          const header = document.querySelector('#exhaust-area').value==='header';
-          const left = Math.round(header ? collectorX-45 : Math.max(0,x-halfLength-35));
-          const top = Math.round(header ? collectorY-110 : y-67);
+          const fit = exhaustFitments[resolveExhaustLayoutKey(bike)];
+          const [left,top] = exhaustInspectionRect(fit,document.querySelector('#exhaust-area').value);
+          const pipeMask = new Path2D(fit.pipeMask);
           const original = document.querySelector('#canvas-original');
           const modified = document.querySelector('#canvas-modified');
           const sourceContext = original.getContext('2d');
@@ -2933,7 +2932,11 @@ for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
             if(a[i]===b[i] && a[i+1]===b[i+1] && a[i+2]===b[i+2] && a[i+3]===b[i+3]) continue;
             changed++;
             const px = i/4%640, py = Math.floor(i/4/640);
-            if(px<45 || px>=365 || py<229 || py>=410) outside++;
+            if ((px<45 || px>=277 || py<229 || py>=410) &&
+                !sourceContext.isPointInPath(pipeMask,px+.5,py+.5)) {
+              // A mask edge can cover a corner of a pixel without covering its center.
+              if (![0,1].some(dx=>[0,1].some(dy=>sourceContext.isPointInPath(pipeMask,px+dx,py+dy)))) outside++;
+            }
           }
           const exact = [[original,'#closeup-original'],[modified,'#closeup-modified']].every(([source,selector])=>{
             const canvas = document.querySelector(selector);
@@ -2959,3 +2962,49 @@ for (const [width,height] of [[375,812],[390,844],[768,1024],[1440,900]]) {
     assert.equal(canvases[0],canvases[1]);
   });
 }
+
+test('Stage 4.4.2 changes only the exposed header for a full system and distinguishes finishes',async t=>{
+  const {page} = await open(t,390,844,garageFixture(0,0));
+  const rows = await page.evaluate(async()=>{
+    const {exhaustFitments} = await import('/exhaust-fitments.mjs?v=0.24-stage4.4.2');
+    const {catalog} = await import('/bikes.mjs?v=0.16.1');
+    const {loadSprite,drawBikeSprite} = await import('/sprite-display.mjs?v=0.24-stage4.4.2');
+    const canvas = document.createElement('canvas');
+    canvas.width=640;
+    canvas.height=480;
+    const ctx = canvas.getContext('2d',{willReadFrequently:true});
+    const rows = [];
+    for (const [key,fit] of Object.entries(exhaustFitments)) {
+      const [modelId,year] = key.split(':');
+      const bike = {modelId,year:Number(year),name:catalog.find(model=>model.id===modelId).name};
+      const sprite = await loadSprite(bike);
+      const draw = (systemType,material)=>{
+        ctx.clearRect(0,0,640,480);
+        drawBikeSprite(ctx,sprite,{...bike,mods:{exhaust:{systemType,material}}});
+        return ctx.getImageData(0,0,640,480).data;
+      };
+      const slip = draw('slip_on','stainless');
+      const full = draw('full_system','stainless');
+      const mask = new Path2D(fit.pipeMask);
+      let changed = 0, outside = 0;
+      for (let i=0;i<slip.length;i+=4) {
+        if(slip[i]===full[i] && slip[i+1]===full[i+1] && slip[i+2]===full[i+2] && slip[i+3]===full[i+3]) continue;
+        const x=i/4%640, y=Math.floor(i/4/640);
+        changed++;
+        if (![0,.5,1].some(dx=>[0,.5,1].some(dy=>ctx.isPointInPath(mask,x+dx,y+dy)))) outside++;
+      }
+      const carbon = draw('slip_on','carbon');
+      const titanium = draw('slip_on','titanium');
+      const differentFinishes = [slip,carbon,titanium].every((a,index,all)=>
+        all.slice(index+1).every(b=>a.some((value,i)=>value!==b[i])));
+      rows.push({key,changed,outside,differentFinishes});
+    }
+    return rows;
+  });
+  assert.equal(rows.length,6);
+  for (const row of rows) {
+    assert.ok(row.changed>10,row.key);
+    assert.equal(row.outside,0,row.key);
+    assert.equal(row.differentFinishes,true,row.key);
+  }
+});

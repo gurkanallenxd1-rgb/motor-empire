@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4.2
+
+Kasa bazlı egzoz maskeleri, sabit jant bileşimi ve üç eş ölçekli inceleme bölgesi eklendi. WebKit ve Chromium’da sekizer, Node.js’te 35 odaklı test geçti. [Aşama 4.4.2](docs/v024-stage442-egzoz.md)
+
 ## v0.24 · Aşama 4.4.1
 
 Özel önizleme sayfası bağımsız bir kapsayıcı ve açık telefon, tablet ve masaüstü grid kuralları kullanıyor. Susturucu ve manifold bölgeleri iki motosikletin aynı kaynak piksellerinden gösteriliyor. 4.4 tabanı yerel WebKit ve Chromium’da 375 ve 390 pikselde tam genişlikte ölçüldü. Bildirilen fiziksel iPhone yarım genişlik görünümü yerel ortamda yeniden üretilemedi. WebKit ve Chromium’da 375×812, 390×844, 768×1024 ve 1440×900 boyutlarında yatay taşma, eş ölçek ve altı kasanın piksel kontrolleri geçti. Paket, grafik ve modifikasyon denetimleri 35/35 geçti.

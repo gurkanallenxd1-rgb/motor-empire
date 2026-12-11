@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.2
+
+Altı kasa için egzoz yerleşimi ve Full System manifold maskesi güncellendi. Fiziksel iPhone görsel onayı açık. [Aşama 4.4.2](docs/v024-stage442-egzoz.md)
+
 ## v0.24 · Aşama 4.4.1
 
 Egzoz karşılaştırmasının telefon yerleşimi, tam genişlikli kontrolleri ve iki eş ölçekli yakın planı hazır. Fiziksel iPhone görünümü için yeniden kontrol gerekiyor.

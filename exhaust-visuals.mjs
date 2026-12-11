@@ -1,6 +1,6 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { damageLayouts, damageYearAliases } from './damage-layouts.mjs';
-import { drawStockRemoval, exhaustFitments } from './exhaust-fitments.mjs?v=0.24-stage4.4';
+import { drawStockRemoval, exhaustFitments } from './exhaust-fitments.mjs?v=0.24-stage4.4.2';
 
 let carbonPatternCanvas = null;
 function getCarbonPattern(ctx) {
@@ -38,7 +38,7 @@ export function supportsDynamicExhaustVisual(bike) {
 }
 
 const inox = ['#656971', '#e8eaec', '#a9afb5', '#777d86', '#454951', '#898c91'];
-const titanium = ['#646881', '#c5b29a', '#ad9a94', '#727f9e', '#464557', '#797286'];
+const titanium = ['#565e75', '#a5a5ad', '#938995', '#6c7893', '#454651', '#6e768d'];
 const black = ['#24262a', '#5b6068', '#34383e', '#24262a', '#131418', '#41434a'];
 
 function gradient(ctx, y1, y2, colors) {
@@ -75,9 +75,6 @@ function drawLink(ctx, start, angle, radius, [bendX, bendY, neckX, neckY, endX, 
   const pipe = new Path2D();
   pipe.moveTo(x, y);
   pipe.bezierCurveTo(bendX, bendY, neckX, neckY, endX, endY);
-  if (ex.systemType === 'full_system') {
-    pipe.quadraticCurveTo(endX + 22, endY + 8, endX + 46, endY + 4);
-  }
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#292729';
@@ -103,6 +100,43 @@ function drawLink(ctx, start, angle, radius, [bendX, bendY, neckX, neckY, endX, 
   ctx.rotate(angle);
   ring(ctx, 0, radius + .2, 1.4, '#594f46', 2);
   ring(ctx, 1, radius, 1.4, '#c9b396', .7);
+  ctx.restore();
+}
+
+function drawHeader(ctx, fit, material) {
+  const mask = new Path2D(fit.pipeMask);
+  const [, , , , x, y] = fit.link;
+  const finish = ctx.createLinearGradient(x, y + 8, x + 150, y - 56);
+  finish.addColorStop(0, '#8d8175');
+  finish.addColorStop(.35, material === 'titanium' ? '#8285a3' : '#948575');
+  finish.addColorStop(.72, material === 'titanium' ? '#9a7e85' : '#8e7765');
+  finish.addColorStop(1, '#575157');
+  ctx.save();
+  ctx.clip(mask);
+  // Restrict replacement strokes to the exposed OEM route, including where
+  // the visible sections are split by the fairing.
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const [index, data] of fit.pipes.entries()) {
+    const pipe = new Path2D(data);
+    const width = index === 0 ? 12 : 7;
+    ctx.strokeStyle = '#262325';
+    ctx.lineWidth = width + 1.5;
+    ctx.stroke(pipe);
+    ctx.strokeStyle = finish;
+    ctx.lineWidth = width;
+    ctx.stroke(pipe);
+    ctx.save();
+    ctx.translate(-1.3,-1.5);
+    ctx.strokeStyle = '#e8d4b477';
+    ctx.lineWidth = width * .67;
+    ctx.stroke(pipe);
+    ctx.translate(-.6,-.5);
+    ctx.strokeStyle = '#f9e7ca80';
+    ctx.lineWidth = width * .18;
+    ctx.stroke(pipe);
+    ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -159,7 +193,7 @@ function drawSilencer(ctx, [cx, cy, halfLength, radius, degrees], ex, link, hang
   if (carbon) {
     ctx.fillStyle = gradient(ctx, -r, r, ['#b6c5dd0b','#b6c5dd45','#b6c5dd21','#0001','#0008','#0005']);
     ctx.fillRect(outlet, -r, inlet - outlet, 2 * r);
-  } else if (!dark) {
+  } else if (!dark && ex.material !== 'titanium') {
     // Brushing follows the length of the tube, with broken fine highlights.
     for (let line = 0; line < 15; line++) {
       ctx.fillStyle = line % 2 ? '#ffffff1d' : '#25283023';
@@ -237,8 +271,17 @@ export function drawBikeExhaustMod(context, source, bike, image) {
   const fit = exhaustFitments[key];
   // Coordinates are only valid on the measured sprite, never on its fallback.
   if (!fit || source?.base !== damageLayouts[key]?.base || !image) return false;
+  context.save();
+  if (fit.foreground) {
+    const visible = new Path2D();
+    visible.rect(0, 0, 640, 480);
+    visible.addPath(new Path2D(fit.foreground));
+    context.clip(visible, 'evenodd');
+  }
   drawStockRemoval(context, image, fit);
+  if (ex.systemType === 'full_system') drawHeader(context, fit, ex.material);
   drawSilencer(context, fit.mount, ex, fit.link, fit.hanger);
+  context.restore();
   return true;
 }
 

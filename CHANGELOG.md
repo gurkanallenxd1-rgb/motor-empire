@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.2
+
+Egzoz temizleme katmanı, askı yerleşimi, Full System manifold ve toplayıcı görünümü ile üç yakın plan güncellendi. [Aşama 4.4.2](docs/v024-stage442-egzoz.md)
+
 ## v0.24 · Aşama 4.4.1
 
 Mobil egzoz karşılaştırmasında tam genişlikli seçimler ve hasar kontrolü, okunabilir teknik bilgiler ve eş ölçekli iki yakın plan eklendi.
