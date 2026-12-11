@@ -29,6 +29,11 @@ test('public package ships autosave and excludes private code and URLs',async t=
   assert.match(privateIndex,/href="\.\/garage-preview\.html"/);
   assert.match(privateIndex,/href="\.\/_private\/mod-preview\.html"/);
   assert.ok((await stat(join(internal,'_private','exhaust-comparison.webp'))).isFile());
+  assert.match(privateIndex,/href="\.\/_private\/r25-study\.html"/);
+  for (const file of ['r25-study.html','r25-study.css','r25-study.mjs','r25-study-render.mjs']) {
+    assert.ok((await stat(join(internal,'_private',file))).isFile());
+  }
+
 
   for (const name of ['ktm-duke125-2017','ktm-duke250-2017','ktm-duke250-2022',
     'ktm-duke790-2018','ktm-duke890-2021','ktm-duke990-2024']) {

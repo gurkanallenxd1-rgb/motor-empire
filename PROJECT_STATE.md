@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4.5
+
+4.4.4 fiziksel görsel onay almadı. R25 üç çizim tekniğiyle özel test sitesinde inceleniyor. [R25 çalışması](docs/v024-stage445-r25.md)
+
 ## v0.24 · Aşama 4.4.4
 
 MT-25 GPR onaylı çizimiyle piksel eşitliği korundu. Diğer beş kasa gerçek ürün referanslarıyla özel test paketinde karşılaştırılabilir. [Ürünler ve testler](docs/v024-stage444-pilot-egzozlar.md)

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MOTOR EMPIRE · 4.4.5 R25 egzoz karşılaştırması</title>
+  <link rel="stylesheet" href="../style.css?v=0.24-stage4.4">
+  <link rel="stylesheet" href="./r25-study.css?v=0.24-stage4.4.5">
+  <script type="module" src="./r25-study.mjs?v=0.24-stage4.4.5"></script>
+</head>
+<body>
+  <main class="study">
+    <a class="jump" href="../index.html">Tam oyun</a>
+    <h1>R25 egzoz karşılaştırması</h1>
+    <p class="study-lede">Aşama 4.4.5 · Yamaha YZF-R25 2024 · Akrapovič S-Y3R3-APC</p>
+    <section aria-labelledby="reference-title">
+      <h2 id="reference-title">Üretici referansları</h2>
+      <p class="study-copy">Akrapovič ürünü R25 2024 için listeliyor. Montaj fotoğraflarında R3 yazısı görülüyor. Bu fotoğraflar bağlantı hattını, egzoz açısını ve gölgeleri incelemek için kullanıldı.</p>
+      <div class="references">
+        <figure>
+          <figcaption>Montaj · Yan görünüm</figcaption>
+          <a href="https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/57ea6ff8-09a1-40e5-a863-d0c034291049.webp">
+            <img src="https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/57ea6ff8-09a1-40e5-a863-d0c034291049.webp" alt="Akrapovič takılı fabrikanın R3 yan görünüm fotoğrafı" referrerpolicy="no-referrer">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>Montaj · Arka üç çeyrek</figcaption>
+          <a href="https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/d361edda-1cdd-445c-8c20-38e9961591dc.webp">
+            <img src="https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/d361edda-1cdd-445c-8c20-38e9961591dc.webp" alt="Akrapovič takılı R3, çıkış ucu ve kelepçelerin görüldüğü açı" referrerpolicy="no-referrer">
+          </a>
+        </figure>
+        <figure>
+          <figcaption>Tam ürün</figcaption>
+          <a href="https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/9e4246ae-8888-4d4f-8ee5-4254b80a492a.webp">
+            <img src="https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/9e4246ae-8888-4d4f-8ee5-4254b80a492a.webp" alt="Akrapovič karbon susturucu ve iki borulu tam sistem" referrerpolicy="no-referrer">
+          </a>
+        </figure>
+      </div>
+      <a class="jump" href="https://www.akrapovic.com/en/moto/product/22346/Yamaha/YZF-R25/2024?brandId=41&amp;modelId=697&amp;yearId=7397">Resmi ürün sayfası</a>
+    </section>
+    <section aria-labelledby="render-title">
+      <div class="study-controls">
+        <h2 id="render-title">Mevcut çizim ve üç alternatif</h2>
+        <label for="study-view">Tüm kartlarda aynı bölge
+          <select id="study-view" disabled>
+            <option value="exhaust">Egzoz ve manifold</option>
+            <option value="whole">Tam motosiklet</option>
+            <option value="outlet">Susturucu ve çıkış</option>
+            <option value="header">Manifold ve grenaj</option>
+          </select>
+        </label>
+      </div>
+      <p id="study-loading" role="status">Çizimler yükleniyor…</p>
+      <div class="study-grid" id="study-grid" hidden>
+        <figure>
+          <figcaption><h3>4.4.4 · Mevcut çizim</h3><p>Oyundaki S‑Y3R3‑APC katmanı.</p></figcaption>
+          <canvas data-study="current" aria-label="R25 mevcut egzoz çizimi"></canvas>
+        </figure>
+        <figure>
+          <figcaption><h3>A · Katmanlı fırça ışığı</h3><p>Karbon ve metal için ayrı ışık, kelepçe ve çıkış katmanları.</p></figcaption>
+          <canvas data-study="vector" aria-label="R25 katmanlı fırça ışığı alternatifi"></canvas>
+        </figure>
+        <figure>
+          <figcaption><h3>B · Hacim gölgelendirmesi</h3><p>Gövde eğrisinden hesaplanan gölge ve yansıma, oval derin çıkış.</p></figcaption>
+          <canvas data-study="volume" aria-label="R25 hacim gölgelendirmesi alternatifi"></canvas>
+        </figure>
+        <figure>
+          <figcaption><h3>C · Kaynak ışığı ve doku</h3><p>Fabrika egzozundaki ışık ve doku dağılımı, yeni karbon gövdeye aktarılıyor.</p></figcaption>
+          <canvas data-study="source" aria-label="R25 kaynak ışığı ve doku alternatifi"></canvas>
+        </figure>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
