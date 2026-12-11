@@ -9,6 +9,7 @@ import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
 import { DAY_MS,HOUR_MS } from '../clock.mjs';
 import { newGame,perform,purchaseAnalysis,synchronize } from '../game.mjs';
+import { createPartInstance } from '../modifications.mjs';
 import { buyerComplaint } from '../risk.mjs';
 import { chance } from '../characters.mjs';
 import { roadValue } from '../damage.mjs';
@@ -2829,4 +2830,66 @@ test('v0.22 damage listing reveals a hidden visual fault only after the checked 
   await ui.jump(2*HOUR_MS);
   await ui.page.waitForFunction(()=>document.querySelector('#listing-image').getAttribute('aria-label').includes('Kırık ayna'));
   assert.notEqual(await pixels(),undisclosed);
+});
+
+for (const [width,height] of [[320,568],[390,844],[844,390]]) {
+  test(`Stage 4.4 exhaust sprites fit ${width}×${height} and match across the garage, detail and workshop`,async t=>{
+    const seed = garageFixture(0,1);
+    const bike = seed.branches[0].garage[0];
+    const exhaust = createPartInstance('gpr-h194-de-cbr250r',{uid:'test-deeptone',damage:20});
+    Object.assign(bike,{name:'Honda CBR250R',year:2011,mods:{exhaust}});
+    exhaust.installedOnBikeId = bike.id;
+    const ui = await open(t,width,height,seed);
+    const {page} = ui;
+    await page.evaluate(()=>{
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage = function(image,...args) {
+        if (this.canvas.id==='garage-art' && image instanceof HTMLCanvasElement &&
+            image.width===640 && image.height===480 && args.length===4) window.exhaustGarageSprite = image;
+        return draw.call(this,image,...args);
+      };
+    });
+
+    await ui.tap('.bottom-nav [data-page=garage]');
+    await page.locator('#garage-art').scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>Boolean(window.exhaustGarageSprite));
+    const garage = await page.evaluate(()=>window.exhaustGarageSprite.toDataURL());
+    await page.getByRole('button',{name:'Motosiklet detayı',exact:true}).tap();
+    const detail = page.locator('#detail-image');
+    await detail.waitFor();
+    const verifyCanvas = async canvas=> {
+      assert.deepEqual(await canvas.evaluate(node=>[node.width,node.height,getComputedStyle(node).objectFit]),
+        [640,480,'contain']);
+      assert.ok((await canvas.boundingBox()).width<=width);
+      assert.equal(await canvas.evaluate(node=>node.toDataURL()),garage);
+    };
+    await verifyCanvas(detail);
+    await page.getByRole('button',{name:'Modifiye Et',exact:true}).last().tap();
+    const workshop = page.locator('.mod-hero-canvas');
+    await workshop.waitFor();
+    await verifyCanvas(workshop);
+  });
+}
+
+test('Stage 4.4 comparison renders six fitments on narrow touch layouts and restores the factory pixels',async t=>{
+  const {page} = await open(t,320,568,garageFixture(0,0));
+  await page.goto('https://motor.test/_private/mod-preview.html');
+  const picker = page.locator('#pilot-bike');
+  const options = await picker.locator('option').evaluateAll(items=>items.map(item=>item.value));
+  assert.equal(options.length,6);
+  const stock = page.locator('#canvas-original');
+  const modified = page.locator('#canvas-modified');
+  const image = async canvas=>{
+    await canvas.waitFor();
+    const size = await canvas.boundingBox();
+    assert.ok(Math.abs(size.width/size.height - 4/3)<.01);
+    assert.ok(size.x>=0 && size.x+size.width<=320);
+    return canvas.evaluate(node=>node.toDataURL());
+  };
+  for (const key of options) {
+    await picker.selectOption(key);
+    assert.notEqual(await image(modified),await image(stock),key);
+    await page.locator('#remove-exhaust').tap();
+    assert.equal(await image(modified),await image(stock),key);
+  }
 });

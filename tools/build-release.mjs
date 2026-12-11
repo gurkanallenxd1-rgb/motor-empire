@@ -38,10 +38,10 @@ export async function buildRelease(target,destination) {
     }
     index = index.replace(notice,panel+notice).replace('</head>',
       '  <script type="module" src="./_private/save-tools.mjs?v=0.21.1-release-split"></script>\n</head>');
-    index = index.replace(market,market+'\n        <p class="market-foot"><a class="jump" href="./visual-audit.html?dev=1">Geliştirici · Görsel denetimi</a></p>\n        <p class="market-foot"><a class="jump" href="./damage-preview.html">2D hasar karşılaştırması</a></p>\n        <p class="market-foot"><a class="jump" href="./garage-preview.html">Garaj test merkezi</a></p>');
+    index = index.replace(market,market+'\n        <p class="market-foot"><a class="jump" href="./visual-audit.html?dev=1">Geliştirici · Görsel denetimi</a></p>\n        <p class="market-foot"><a class="jump" href="./damage-preview.html">2D hasar karşılaştırması</a></p>\n        <p class="market-foot"><a class="jump" href="./garage-preview.html">Garaj test merkezi</a></p>\n        <p class="market-foot"><a class="jump" href="./_private/mod-preview.html">Egzoz görsel karşılaştırması</a></p>');
     await mkdir(join(out,'_private'));
     await Promise.all([
-      ...['save-tools.mjs','save-files.mjs'].map(name=>cp(join(source,name),join(out,'_private',name))),
+      ...['save-tools.mjs','save-files.mjs','mod-preview.html','mod-preview.mjs','mod-preview.css','exhaust-comparison.webp'].map(name=>cp(join(source,name),join(out,'_private',name))),
       cp(join(root,'docs','v0211-grafik-envanteri-519.csv'),join(out,'graphics-inventory.csv')),
       ...['damage-preview.html','damage-preview.mjs','damage-preview.css','garage-preview.html','garage-preview.mjs','garage-preview.css','visual-audit.html','visual-audit.mjs','graphics-comparison.mjs','graphics-comparison.css','graphics-inventory.mjs','ktm-group18.mjs','group19.mjs','group20.mjs','group21.mjs','group22.mjs','group23.mjs','group24.mjs','group25.mjs','group26.mjs','group27.mjs'].map(name=>cp(join(source,name),join(out,name))),
     ]);

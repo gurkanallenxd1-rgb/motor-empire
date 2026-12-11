@@ -15,7 +15,7 @@
 
 .mod-lab-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
   gap: 12px;
   background: var(--surface, #171a21);
   border: 1px solid var(--border, #2a303c);
@@ -54,7 +54,7 @@
 
 .mod-lab-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 16px;
   margin-bottom: 16px;
 }
@@ -92,7 +92,7 @@
 
 .mod-meta {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
   gap: 10px;
   background: var(--surface, #171a21);
   border: 1px solid var(--border, #2a303c);
@@ -114,3 +114,37 @@
 .mod-badge.ok { background: #1d3b2b; color: #7ae2a8; }
 .mod-badge.warn { background: #413219; color: #f4c66a; }
 .mod-badge.race { background: #461e24; color: #ff8e9e; }
+
+.mod-lab-controls > *,
+.mod-card {
+  min-width: 0;
+}
+
+.mod-lab-controls select {
+  width: 100%;
+  max-width: 100%;
+  font-size: 16px;
+}
+
+.mod-canvas-wrap canvas {
+  object-fit: contain;
+}
+
+.mod-canvas-wrap canvas[hidden] {
+  display: none;
+}
+
+.mod-history {
+  margin-top: 16px;
+}
+
+.mod-history summary {
+  cursor: pointer;
+}
+
+.mod-history img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 12px auto 0;
+}

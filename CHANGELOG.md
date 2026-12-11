@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4
+
+CBR250R 2011 GPR Deeptone Inox montajı, beş modelde stok egzoz temizliği ve paslanmaz çelik, karbon, titanyum görünümü güncellendi. Dar mobil görünümde karşılaştırma taşması giderildi. [Aşama 4.4 ayrıntıları](docs/v024-stage44-egzoz.md)
+
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 
 - Kalan 21 motosiklet (33 gövde) ve önceki 80 motosikletin eksik 224 model yılı (28 yeni gövde + 2 SHA-256 doğrulamalı ortak gövde) eklenerek görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni ve 1.186 parça bölgesi doğrulandı, karşılaştırma ekranı Grup 7’ye güncellendi. [Grup 7](docs/v022-hasar-grup-7.md)
