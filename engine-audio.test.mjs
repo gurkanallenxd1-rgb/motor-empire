@@ -125,3 +125,37 @@ test('Stage 5.1 Yamaha MT-25 reference: cold-start high idle and light/half/full
   assert.ok(zeroCrossings(sLight) < zeroCrossings(sHalf), 'Half throttle must shift pitch/harmonics above light throttle');
   assert.ok(zeroCrossings(sHalf) < zeroCrossings(sFull), 'Full throttle must shift pitch/harmonics above half throttle');
 });
+
+test('Stage 5.2 Yamaha MT-125 reference: audible idle, low/mid/high VVA zones, and distinct from MT-25', () => {
+  const mt125 = resolveEngineAudioProfile({ modelId: 'yamaha-mt125', year: 2024 }, { systemType: 'original', material: 'stock', damage: 0 });
+  const mt25 = resolveEngineAudioProfile({ modelId: 'yamaha-mt25', year: 2024 }, { systemType: 'original', material: 'stock', damage: 0 });
+
+  assert.equal(mt125.engineLayout, 'single');
+  assert.equal(mt125.firingInterval, '720deg');
+  assert.equal(mt125.vvaRpm, 7400);
+  assert.equal(mt125.blowdownShape, true);
+  assert.ok(mt125.cutoffIdleHz >= 750, 'MT-125 idle cutoff must let 100-500 Hz single-cylinder pulses through');
+  assert.ok(mt125.masterGain >= 0.60, 'MT-125 idle master gain must remain clearly audible');
+
+  // Distinct from MT-25
+  assert.notEqual(mt125.layoutKey, mt25.layoutKey);
+  assert.notDeepEqual(mt125.firingAngles, mt25.firingAngles);
+  const w125 = buildCombustionWaveCoeffs(mt125, 24);
+  const w25 = buildCombustionWaveCoeffs(mt25, 24);
+  let specDiff = 0;
+  for (let k = 1; k < w125.real.length; k++) {
+    specDiff += Math.abs(w125.real[k] - w25.real[k]) + Math.abs(w125.imag[k] - w25.imag[k]);
+  }
+  assert.ok(specDiff > 0.5, `MT-125 and MT-25 Fourier spectra must stay distinct (diff=${specDiff})`);
+
+  // Idle audibility + low / mid / VVA-high progression
+  const sIdle = renderOfflineWaveSamples(mt125, { durationSec: 0.8, sampleRate: 22050, rpmAt: () => mt125.idleRpm });
+  const sLow = renderOfflineWaveSamples(mt125, { durationSec: 0.8, sampleRate: 22050, rpmAt: () => 2800 });
+  const sMid = renderOfflineWaveSamples(mt125, { durationSec: 0.8, sampleRate: 22050, rpmAt: () => 5800 });
+  const sVvaHigh = renderOfflineWaveSamples(mt125, { durationSec: 0.8, sampleRate: 22050, rpmAt: () => 9200 });
+
+  assert.ok(rms(sIdle) >= 0.14, `MT-125 idle RMS must be clearly audible (got ${rms(sIdle).toFixed(4)})`);
+  assert.ok(zeroCrossings(sIdle) < zeroCrossings(sLow));
+  assert.ok(zeroCrossings(sLow) < zeroCrossings(sMid));
+  assert.ok(zeroCrossings(sMid) < zeroCrossings(sVvaHigh));
+});

@@ -6,7 +6,8 @@ import {
 } from '../engine-audio.mjs';
 
 const TEST_MODELS = [
-  { modelId: 'yamaha-mt25', year: 2024, label: 'Yamaha MT-25 (2024) · Referans · Paralel Çift 180°' },
+  { modelId: 'yamaha-mt125', year: 2024, label: 'Yamaha MT-125 (2024) · Aşama 5.2 Referans · Tek Silindir VVA' },
+  { modelId: 'yamaha-mt25', year: 2024, label: 'Yamaha MT-25 (2024) · Paralel Çift 180°' },
   { modelId: 'honda-cbr250r', year: 2011, label: 'Honda CBR250R (2011) · Tek Silindir 720°' },
   { modelId: 'yamaha-r25', year: 2024, label: 'Yamaha YZF-R25 (2024) · Paralel Çift 180°' },
   { modelId: 'yamaha-mt07', year: 2024, label: 'Yamaha MT-07 (2024) · Paralel Çift 270°' },

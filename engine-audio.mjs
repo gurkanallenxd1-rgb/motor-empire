@@ -93,6 +93,25 @@ const MATERIAL_AUDIO_MODS = {
   carbon: { cutoffScale: 0.90, warmthDb: 4.0, crispScale: 0.88 },
 };
 
+const MODEL_AUDIO_OVERRIDES = {
+  'yamaha-mt125': {
+    pulseWidthDeg: 12,
+    blowdownShape: true,
+    crankSubWeight: 0.26,
+    flywheelInertia: 0.58,
+    baseResonanceHz: 215,
+    warmthDbBoost: 3.5,
+    idleCutoffFloorHz: 820,
+    maxCutoffFloorHz: 2450,
+    idleMasterFloor: 0.62,
+    idlePresenceFloor: 0.34,
+    driveBoost: 0.16,
+    intakeNoiseScale: 1.35,
+    highHarmonicMul: 5,
+    vvaRpm: 7400,
+  },
+};
+
 export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
   const spec = modelEngineSpec(bike?.modelId || bike?.name || 'honda-cbr250r', bike?.year);
   const resolvedSpec = spec || {
@@ -119,10 +138,22 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
   const matMod = MATERIAL_AUDIO_MODS[material] || MATERIAL_AUDIO_MODS.stainless;
   const firingAngles = parseFiringAngles(resolvedSpec.firingInterval);
 
+  const modelOverride = MODEL_AUDIO_OVERRIDES[resolvedSpec.modelId] || null;
   const ccNorm = Math.max(0.125, Math.min(1.5, (resolvedSpec.cc || 250) / 1000));
-  const baseResonanceHz = Math.round((275 - 120 * Math.pow(ccNorm, 0.45)) * layoutChar.barkFreqBias);
+  const baseResonanceHz = modelOverride?.baseResonanceHz
+    ?? Math.round((275 - 120 * Math.pow(ccNorm, 0.45)) * layoutChar.barkFreqBias);
   const dmgRatio = damage / 100;
   const coldIdleRpm = Math.min(Math.round(resolvedSpec.idleRpm * 1.68), Math.round(resolvedSpec.maxRpm * 0.35));
+
+  const rawCutoffIdle = Math.round(sysPreset.cutoffIdleHz * matMod.cutoffScale * (1 + dmgRatio * 0.25));
+  const rawCutoffMax = Math.round(sysPreset.cutoffMaxHz * matMod.cutoffScale * (1 + dmgRatio * 0.18));
+  const sysCutoffScale = sysPreset.cutoffIdleHz / SYSTEM_AUDIO_PRESETS.original.cutoffIdleHz;
+  const cutoffIdleHz = modelOverride?.idleCutoffFloorHz
+    ? Math.max(rawCutoffIdle, Math.round(modelOverride.idleCutoffFloorHz * Math.pow(sysCutoffScale, 0.55) * matMod.cutoffScale))
+    : rawCutoffIdle;
+  const cutoffMaxHz = modelOverride?.maxCutoffFloorHz
+    ? Math.max(rawCutoffMax, Math.round(modelOverride.maxCutoffFloorHz * Math.pow(sysCutoffScale, 0.65) * matMod.cutoffScale))
+    : rawCutoffMax;
 
   return {
     modelId: resolvedSpec.modelId,
@@ -141,19 +172,23 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
     material,
     damage,
     partName: ex?.productName || ex?.name || catalogPart?.productName || 'Orijinal Fabrika Egzozu',
-    pulseWidthDeg: layoutChar.pulseWidthDeg,
-    crankSubWeight: layoutChar.crankSubWeight,
+    pulseWidthDeg: modelOverride?.pulseWidthDeg ?? layoutChar.pulseWidthDeg,
+    blowdownShape: Boolean(modelOverride?.blowdownShape),
+    crankSubWeight: modelOverride?.crankSubWeight ?? layoutChar.crankSubWeight,
     cylinderJitter: layoutChar.jitter,
-    flywheelInertia: layoutChar.inertia,
+    flywheelInertia: modelOverride?.flywheelInertia ?? layoutChar.inertia,
     baseResonanceHz,
-    cutoffIdleHz: Math.round(sysPreset.cutoffIdleHz * matMod.cutoffScale * (1 + dmgRatio * 0.25)),
-    cutoffMaxHz: Math.round(sysPreset.cutoffMaxHz * matMod.cutoffScale * (1 + dmgRatio * 0.18)),
-    qFactor: sysPreset.qFactor * matMod.crispScale,
-    warmthDb: matMod.warmthDb,
-    drive: Math.min(0.95, sysPreset.drive + dmgRatio * 0.28),
-    masterGain: Math.min(0.88, sysPreset.masterGain + dmgRatio * 0.08),
+    cutoffIdleHz,
+    cutoffMaxHz,
+    qFactor: sysPreset.qFactor * matMod.crispScale + (modelOverride ? 0.35 : 0),
+    warmthDb: matMod.warmthDb + (modelOverride?.warmthDbBoost ?? 0),
+    drive: Math.min(0.95, sysPreset.drive + (modelOverride?.driveBoost ?? 0) + dmgRatio * 0.28),
+    masterGain: Math.min(0.88, Math.max(sysPreset.masterGain, modelOverride?.idleMasterFloor ?? 0) + dmgRatio * 0.08),
+    idlePresenceFloor: modelOverride?.idlePresenceFloor ?? 0,
+    vvaRpm: modelOverride?.vvaRpm ?? 0,
+    highHarmonicMul: modelOverride?.highHarmonicMul ?? 2,
     overrunPopProb: Math.min(1, sysPreset.overrunPopProb + dmgRatio * 0.30),
-    intakeNoiseGain: sysPreset.intakeNoiseGain,
+    intakeNoiseGain: +(sysPreset.intakeNoiseGain * (modelOverride?.intakeNoiseScale ?? 1)).toFixed(4),
     highHarmonicGain: sysPreset.highHarmonicGain,
     leakHissGain: +(dmgRatio * 0.24).toFixed(4),
     rattleGain: +(dmgRatio * 0.22).toFixed(4),
@@ -161,7 +196,7 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
   };
 }
 
-export function buildCombustionWaveCoeffs(profile, harmonics = 36) {
+export function buildCombustionWaveCoeffs(profile, harmonics = 44) {
   const real = new Float32Array(harmonics + 1);
   const imag = new Float32Array(harmonics + 1);
   const angles = profile.firingAngles || [0];
@@ -170,7 +205,9 @@ export function buildCombustionWaveCoeffs(profile, harmonics = 36) {
   const invCount = 1 / Math.max(1, angles.length);
 
   for (let n = 1; n <= harmonics; n++) {
-    const env = Math.exp(-0.5 * (n * sigmaRad) * (n * sigmaRad));
+    const env = profile.blowdownShape
+      ? 1 / (1 + Math.pow(n * sigmaRad * 1.15, 1.75))
+      : Math.exp(-0.5 * (n * sigmaRad) * (n * sigmaRad));
     let a = 0;
     let b = 0;
     for (let k = 0; k < angles.length; k++) {
@@ -233,7 +270,7 @@ export function renderOfflineWaveSamples(profile, {
 } = {}) {
   const total = Math.floor(durationSec * sampleRate);
   const out = new Float32Array(total);
-  const { real, imag } = buildCombustionWaveCoeffs(profile, 28);
+  const { real, imag } = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 28);
   const baseCutoff = profile.cutoffIdleHz;
   const maxCutoff = profile.cutoffMaxHz;
   const idle = profile.idleRpm || 1300;
@@ -256,11 +293,12 @@ export function renderOfflineWaveSamples(profile, {
       sample += real[n] * Math.cos(n * phase) + imag[n] * Math.sin(n * phase);
     }
 
-    // High-RPM harmonic presence boost
-    if (rpmNorm > 0.45) {
-      const highWeight = (rpmNorm - 0.45) / 0.55;
-      const firingFreq = fCycle * (profile.cylinders || 1);
-      sample += Math.sin(2 * Math.PI * firingFreq * t) * highWeight * (profile.highHarmonicGain || 0.3) * 0.45;
+    // High-RPM harmonic presence boost (+ VVA cam-switch lift when configured)
+    if (rpmNorm > 0.35) {
+      const highWeight = (rpmNorm - 0.35) / 0.65;
+      const vvaBoost = profile.vvaRpm && rpm >= profile.vvaRpm ? 1.45 : 1.0;
+      const firingFreq = fCycle * (profile.cylinders || 1) * (profile.highHarmonicMul ? profile.highHarmonicMul / 2 : 1);
+      sample += Math.sin(2 * Math.PI * firingFreq * t) * highWeight * vvaBoost * (profile.highHarmonicGain || 0.3) * 0.45;
     }
 
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -419,21 +457,34 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     const subLevel = p.crankSubWeight * (0.48 - 0.18 * rpmNorm);
     nodes.subGain.gain.setTargetAtTime(Math.max(0.05, subLevel), t, timeConstant);
 
-    // High-RPM harmonic layer kicks in smoothly above 40% RPM and scales with throttle load
+    // VVA smoothstep factor (e.g. 7,000 -> 7,800 RPM cam switch on MT-125)
+    const vvaFactor = p.vvaRpm
+      ? Math.max(0, Math.min(1, (rpm - (p.vvaRpm - 400)) / 800))
+      : 0;
+
+    // High-RPM harmonic layer kicks in smoothly and steps up with VVA + throttle load
     const firingFreq = fCycle * (p.cylinders || 1);
-    nodes.highOsc.frequency.setTargetAtTime(firingFreq * 2, t, timeConstant);
-    const highLevel = Math.max(0, (rpmNorm - 0.32) / 0.68) * p.highHarmonicGain * (0.55 + 0.45 * thr);
+    const highMul = p.highHarmonicMul || 2;
+    nodes.highOsc.frequency.setTargetAtTime(firingFreq * highMul, t, timeConstant);
+    const baseHigh = Math.max(0, (rpmNorm - 0.28) / 0.72) * p.highHarmonicGain * (0.55 + 0.45 * thr);
+    const highLevel = baseHigh * (1 + vvaFactor * 0.65);
     nodes.highGain.gain.setTargetAtTime(highLevel, t, timeConstant);
 
-    // Exhaust filter opens with BOTH RPM and throttle load (light vs half vs full throttle)
-    const loadOpen = 0.65 * rpmNorm + 0.35 * thr;
-    const cutoff = p.cutoffIdleHz + (p.cutoffMaxHz - p.cutoffIdleHz) * Math.pow(Math.min(1, loadOpen), 0.85);
+    // Exhaust filter opens with BOTH RPM and throttle load (and VVA cam lift)
+    const loadOpen = Math.max(p.idlePresenceFloor || 0, 0.65 * rpmNorm + 0.35 * thr);
+    const vvaCutoffMul = 1 + vvaFactor * 0.28;
+    const cutoff = (p.cutoffIdleHz + (p.cutoffMaxHz - p.cutoffIdleHz) * Math.pow(Math.min(1, loadOpen), 0.85)) * vvaCutoffMul;
     nodes.lowpass.frequency.setTargetAtTime(cutoff, t, timeConstant);
-    nodes.lowpass.Q.setTargetAtTime(p.qFactor + thr * 0.55, t, timeConstant);
+    nodes.lowpass.Q.setTargetAtTime(p.qFactor + thr * 0.55 + vvaFactor * 0.35, t, timeConstant);
 
-    // Induction / intake roar reacts immediately to throttle opening
-    nodes.noiseFilter.frequency.setTargetAtTime(280 + rpmNorm * 1600 + thr * 650, t, timeConstant);
-    nodes.noiseGain.gain.setTargetAtTime(p.intakeNoiseGain * (0.35 + 0.65 * rpmNorm + 0.85 * thr), t, timeConstant);
+    // Induction / intake roar reacts immediately to throttle opening and VVA cam switch
+    const idleNoiseFloor = p.idlePresenceFloor ? 0.62 : 0.35;
+    nodes.noiseFilter.frequency.setTargetAtTime(320 + rpmNorm * 1650 + thr * 680 + vvaFactor * 380, t, timeConstant);
+    nodes.noiseGain.gain.setTargetAtTime(
+      p.intakeNoiseGain * (idleNoiseFloor + 0.65 * rpmNorm + 0.85 * thr + vvaFactor * 0.32),
+      t,
+      timeConstant,
+    );
   }
 
   function triggerOverrunPops(fromRpm) {
@@ -573,7 +624,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     currentRpm = 310;
     startedAtMs = Date.now();
 
-    const { real, imag } = buildCombustionWaveCoeffs(profile, 36);
+    const { real, imag } = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 36);
     const wave = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
 
     const combOsc = ctx.createOscillator();
