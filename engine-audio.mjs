@@ -184,6 +184,53 @@ const PRODUCT_AUDIO_PROFILES = {
     inertiaScale: 0.93,
   },
   'mivv-z-001-lxb': {
+    bodyFreqScale: 1.04,
+    warmthDbOffset: 1.6,
+    canisterFreqHz: 1020,
+    canisterGainDb: 6.2,
+    canisterQ: 2.35,
+    pulseScale: 0.70,
+    barkBoost: 0.18,
+    inertiaScale: 0.84,
+    blowdownShape: true,
+  },
+  'gpr-e4-z-4-cat-m3-inox': {
+    bodyFreqScale: 1.10,
+    warmthDbOffset: 1.1,
+    canisterFreqHz: 1140,
+    canisterGainDb: 5.8,
+    canisterQ: 2.50,
+    pulseScale: 0.68,
+    barkBoost: 0.19,
+    inertiaScale: 0.83,
+    blowdownShape: true,
+  },
+  'gpr-gpe4-z-4-cat-albe4': {
+    bodyFreqScale: 0.88,
+    warmthDbOffset: 2.8,
+    canisterFreqHz: 690,
+    canisterGainDb: 4.8,
+    canisterQ: 1.75,
+    pulseScale: 0.78,
+    barkBoost: 0.13,
+    inertiaScale: 0.88,
+    blowdownShape: true,
+  },
+  'termignoni-d20009400itc-v4': {
+    bodyFreqScale: 1.04,
+    warmthDbOffset: 1.5,
+    canisterFreqHz: 1280,
+    canisterGainDb: 6.6,
+    canisterQ: 2.50,
+    pulseScale: 0.68,
+    barkBoost: 0.22,
+    inertiaScale: 0.82,
+    blowdownShape: true,
+  },
+};
+
+const RZ125_FFT_EXHAUST_PROFILES = {
+  'mivv-z-001-lxb': {
     bodyFreqScale: 0.70,
     warmthDbOffset: 1.2,
     midBodyFreqHz: 315,
@@ -356,11 +403,14 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
   const layoutChar = LAYOUT_CHARACTER[layoutKey] || LAYOUT_CHARACTER.single;
   const sysPreset = SYSTEM_AUDIO_PRESETS[systemType] || SYSTEM_AUDIO_PRESETS.original;
   const matMod = MATERIAL_AUDIO_MODS[material] || MATERIAL_AUDIO_MODS.stainless;
-  const prodAudio = (partId && PRODUCT_AUDIO_PROFILES[partId]) || null;
+  const isRz125 = resolvedSpec.modelId === 'rks-rz125';
+  const prodAudio = (isRz125 && !options?.legacyStage55 ? RZ125_FFT_EXHAUST_PROFILES[partId] : null)
+    ?? PRODUCT_AUDIO_PROFILES[partId]
+    ?? null;
   const catSound = ex?.soundProfile || catalogPart?.soundProfile || null;
   const firingAngles = parseFiringAngles(resolvedSpec.firingInterval);
 
-  const overrideKey = (resolvedSpec.modelId === 'rks-rz125' && options?.legacyStage55)
+  const overrideKey = (isRz125 && options?.legacyStage55)
     ? 'rks-rz125-s55'
     : resolvedSpec.modelId;
   const modelOverride = MODEL_AUDIO_OVERRIDES[overrideKey] || null;
@@ -904,7 +954,8 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     const subLevel = p.customSynth === 'rks-rz125-v2'
       ? p.crankSubWeight * (0.35 - 0.18 * rpmNorm)
       : p.crankSubWeight * (0.48 - 0.18 * rpmNorm);
-    nodes.subGain.gain.setTargetAtTime(Math.max(0.03, subLevel), t, timeConstant);
+    const subFloor = p.customSynth === 'rks-rz125-v2' ? 0.03 : 0.05;
+    nodes.subGain.gain.setTargetAtTime(Math.max(subFloor, subLevel), t, timeConstant);
 
     // VVA smoothstep factor (e.g. 7,000 -> 7,800 RPM cam switch on MT-125)
     const vvaFactor = p.vvaRpm
