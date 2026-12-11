@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4.6
+
+4.4.4 ve A/B/C görsel onay almadı. R25 için yeniden modellenen S-Y3R3-APC katmanı fiziksel iPhone incelemesine hazır. [R25 üretici referansı](docs/v024-stage446-r25-referans.md)
+
 ## v0.24 · Aşama 4.4.5
 
 4.4.4 fiziksel görsel onay almadı. R25 üç çizim tekniğiyle özel test sitesinde inceleniyor. [R25 çalışması](docs/v024-stage445-r25.md)

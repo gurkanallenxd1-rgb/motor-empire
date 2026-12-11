@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.6
+
+R25 için üretici montaj referansına göre özgün 3B egzoz katmanı ve özel karşılaştırma ekranı eklendi. [R25 üretici referansı](docs/v024-stage446-r25-referans.md)
+
 ## v0.24 · Aşama 4.4.5
 
 R25 için üç deneysel egzoz çizimi, montaj referansları ve eş ölçekli bölge seçimi özel karşılaştırma sitesine eklendi. [R25 çalışması](docs/v024-stage445-r25.md)
