@@ -1,0 +1,13 @@
+/*.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+/*.css
+  Content-Type: text/css; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+/*.mjs
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+/_private/*.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+/_private/*.mjs
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
