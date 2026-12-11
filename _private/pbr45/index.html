@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MOTOR EMPIRE · 4.5 Egzoz pilotları</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../r25-study.css?v=0.24-stage4.4.7">
+<link rel="stylesheet" href="./pilot.css?v=4.5">
+<script type="module" src="./preview.mjs?v=4.5"></script>
+</head>
+<body>
+<main class="study">
+  <a class="jump" href="../../index.html">Tam oyun</a>
+  <h1>Egzoz pilotları</h1>
+  <p class="study-lede">MOTOR EMPIRE · Aşama 4.5</p>
+  <section aria-labelledby="pilot-title">
+    <div class="study-controls pilot-controls">
+      <label>Motosiklet <select id="pilot"></select></label>
+      <label>Görünüm <select id="view">
+        <option value="crop">Egzoz yakın planı</option><option value="whole">Tam motosiklet</option>
+      </select></label>
+      <label id="size-group">R25 katman çözünürlüğü <select id="size">
+        <option value="640">640 × 480</option><option value="1280">1280 × 960</option><option value="2560">2560 × 1920</option>
+      </select></label>
+    </div>
+    <h2 id="pilot-title"></h2>
+    <p id="pilot-note" class="study-copy"></p>
+    <p class="study-copy">Çap, boy ve bağlantı koordinatları fotoğraf ile çizimden yaklaştırıldı. Fiziksel ölçü ve montaj testi açık.</p>
+    <a class="jump" id="reference-link">Ürün ve uyumluluk kaynağı</a>
+    <div class="references" id="reference-grid"></div>
+  </section>
+  <section aria-label="Eş ölçekli egzoz karşılaştırması">
+    <p id="status" role="status">Çizimler yükleniyor…</p>
+    <div class="study-grid" id="compare" hidden>
+      <figure><figcaption><h3 id="old-title">Mevcut çizim</h3></figcaption>
+        <canvas id="old" aria-label="Mevcut egzoz çizimi"></canvas></figure>
+      <figure><figcaption><h3>4.5 · Yeni PBR render</h3></figcaption>
+        <canvas id="new" aria-label="Özgün 3B egzoz renderı"></canvas></figure>
+    </div>
+  </section>
+</main>
+</body>
+</html>

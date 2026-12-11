@@ -80,3 +80,7 @@ Grup 22’deki Ténéré 700 2024 WebP çizimi, projenin Ténéré 700 2019 çiz
 ## v0.21.1 · Grup 27
 
 Kuba Bluebird 125 için temsili 125 cc çizim OpenAI görsel üretimiyle hazırlandı. Kuba Brilliant 125 ürün görseli kasa ve donanım referansı, depodaki KTM 1390 çizimi açı ve ışık referansı olarak kullanıldı. Üretici fotoğrafı oyuna eklenmedi. Boya maskesi yeni çizime özel hazırlandı. Eski Bluebird 50 referanslı çizim ve maskesi özel karşılaştırma arşivinde tutuluyor. [Grup 27](docs/v0211-2d-grup-27.md) · [Kuba Brilliant 125](https://www.kubamotor.com.tr/model/brilliant-125) · [OpenAI kullanım şartları](https://openai.com/policies/terms-of-use/)
+
+### 4.5 egzoz karşılaştırması
+
+Özgün Blender geometrileri ve raster katmanlar yalnızca pilot inceleme ekranı için oluşturuldu. Üretici fotoğraflarına dış bağlantı veriliyor. Rozet işaretleri ürün tanımlama amacıyla özgün geometri olarak çizildi. RKS fabrika çizimi mevcut proje kaynağından alındı. [Pilot raporu](docs/v024-stage45-pbr.md)

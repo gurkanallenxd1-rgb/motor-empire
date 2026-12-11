@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.5
+
+R25, MT-25, KTM 1390, Z900, iki CBR250R kasası ve deneysel RKS için özgün Blender sahneleri ve özel karşılaştırma eklendi. [4.5 pilot raporu](docs/v024-stage45-pbr.md)
+
 ## v0.24 · Aşama 4.4.7
 
 R25 üretici referanslı 3B renderı 4.4.7 için yüksek çözünürlükte yenilendi ve üç sürümlü karşılaştırma eklendi. [R25 render çalışması](docs/v024-stage447-r25-render.md)

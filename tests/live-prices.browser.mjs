@@ -1,7 +1,7 @@
 import {decodeSave,encodeSave} from '../save-codec.mjs';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildRelease } from '../tools/build-release.mjs';
@@ -3152,4 +3152,67 @@ for (const [stage,route,total] of [['4.4.6','r25-reference',2],['4.4.7','r25-pho
       }
     });
   }
+}
+
+for (const [width,height] of [[375,812],[390,844],[844,390],[1440,960]]) {
+  test(`4.5 private PBR comparison fits ${width}×${height}`, async t=>{
+    const {page}=await open(t,width,height,initial());
+    await page.route(url=>url.hostname!=='motor.test',route=>route.fulfill({
+      contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="70"/>',
+    }));
+    await page.goto('https://motor.test/_private/pbr45/index.html');
+    const ready=()=>page.locator('#compare').waitFor({state:'visible'});
+    await ready();
+    assert.equal(await page.locator('#pilot option').count(),7);
+    if(width===390) {
+      for(const key of ['r25','mt25','ktm','z900','cbr11','cbr14','rks']) {
+        await page.selectOption('#pilot',key);
+        await ready();
+        const result=await page.evaluate(()=>{
+          const old=document.querySelector('#old'), next=document.querySelector('#new');
+          return [old.width,old.height,next.width,next.height,old.toDataURL()!==next.toDataURL()];
+        });
+        assert.deepEqual(result.slice(0,2),result.slice(2,4),key);
+        assert.equal(result[4],true,key);
+        if(process.env.MOTOR_PBR_CAPTURES) {
+          await page.locator('#compare').screenshot({path:join(process.env.MOTOR_PBR_CAPTURES,key+'-390.png')});
+        }
+        assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width,key);
+      }
+      assert.match(await page.locator('#pilot-note').innerText(),/RKS montaj onayı/);
+      await page.selectOption('#pilot','r25');
+      await ready();
+      await page.selectOption('#view','whole');
+      const measurements=[];
+      for(const size of [640,1280,2560]) {
+        await page.selectOption('#size',String(size));
+        await ready();
+        assert.equal(await page.locator('#new').getAttribute('width'),String(size));
+        if(process.env.MOTOR_PBR_CAPTURES) measurements.push(await page.evaluate(async size=>{
+          const blob=await fetch('./r25-'+size+'.webp').then(response=>response.blob());
+          const ctx=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
+          ctx.canvas.width=size;
+          ctx.canvas.height=size*.75;
+          const decode=[],draw=[];
+          for(let n=0;n<5;n++) {
+            const url=URL.createObjectURL(blob),image=new Image();
+            const start=performance.now();
+            image.src=url;
+            await image.decode();
+            decode.push(performance.now()-start);
+            const drawing=performance.now();
+            ctx.drawImage(image,0,0);
+            ctx.getImageData(100,100,1,1);
+            draw.push(performance.now()-drawing);
+            URL.revokeObjectURL(url);
+          }
+          const median=values=>values.sort((a,b)=>a-b)[2];
+          return {size,bytes:blob.size,rgbaBytes:size*size*3,decodeMs:median(decode),drawMs:median(draw)};
+        },size));
+      }
+      if(process.env.MOTOR_PBR_CAPTURES) {
+        await writeFile(join(process.env.MOTOR_PBR_CAPTURES,'webkit-resolution.json'),JSON.stringify(measurements,null,2));
+      }
+    }
+  });
 }

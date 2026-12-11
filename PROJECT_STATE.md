@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.5
+
+4.5 test ekranı eski çizim ve PBR renderlarını gösteriyor. RKS montaj uyumu açık. Oyun içi egzoz seçimi ve ses sistemi önceki durumda. [4.5 pilot raporu](docs/v024-stage45-pbr.md)
+
 ## v0.24 · Aşama 4.4.7
 
 4.4.7 R25 katmanı özel test ortamında fiziksel cihaz değerlendirmesini bekliyor. [R25 render çalışması](docs/v024-stage447-r25-render.md)
