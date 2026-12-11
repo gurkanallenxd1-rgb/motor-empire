@@ -1,6 +1,9 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { damageLayouts, damageYearAliases } from './damage-layouts.mjs';
 import { drawStockRemoval, exhaustFitments } from './exhaust-fitments.mjs?v=0.24-stage4.4.2';
+import { drawGrandPrixTitanium, drawMountedGrandPrix, grandPrixPartId, grandPrixStockOutline } from './exhaust-gpr-gpan.mjs';
+
+const grandPrixFit = { ...exhaustFitments['yamaha-mt25:2024'], stock: grandPrixStockOutline };
 
 let carbonPatternCanvas = null;
 function getCarbonPattern(ctx) {
@@ -268,7 +271,8 @@ export function drawBikeExhaustMod(context, source, bike, image) {
   const ex = bike?.mods?.exhaust;
   if (!ex || ex.systemType === 'original') return false;
   const key = resolveExhaustLayoutKey(bike);
-  const fit = exhaustFitments[key];
+  const isGrandPrix = key === 'yamaha-mt25:2024' && ex.partId === grandPrixPartId && ex.systemType === 'slip_on';
+  const fit = isGrandPrix ? grandPrixFit : exhaustFitments[key];
   // Coordinates are only valid on the measured sprite, never on its fallback.
   if (!fit || source?.base !== damageLayouts[key]?.base || !image) return false;
   context.save();
@@ -280,7 +284,11 @@ export function drawBikeExhaustMod(context, source, bike, image) {
   }
   drawStockRemoval(context, image, fit);
   if (ex.systemType === 'full_system') drawHeader(context, fit, ex.material);
-  drawSilencer(context, fit.mount, ex, fit.link, fit.hanger);
+  if (isGrandPrix) {
+    drawMountedGrandPrix(context,Number(ex.damage ?? 0));
+  } else {
+    drawSilencer(context, fit.mount, ex, fit.link, fit.hanger);
+  }
   context.restore();
   return true;
 }
@@ -303,6 +311,15 @@ export function drawExhaustThumbnail(canvas, part) {
   const sys = part.systemType || 'slip_on';
 
   ctx.save();
+  if (partId === grandPrixPartId && sys === 'slip_on') {
+    ctx.translate(w * .46,h * .50);
+    ctx.rotate(.30);
+    const scale = Math.min(w / 133,h / 69);
+    ctx.scale(scale,scale);
+    drawGrandPrixTitanium(ctx,Number(part.damage ?? 0),true);
+    ctx.restore();
+    return;
+  }
   if (sys === 'full_system') {
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(12, 14, 18, 0.85)';

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4.3
+
+4.4.2 tabanlı ayrı dalda MT-25 GPR pilotu hazır. Üretici fotoğrafları bağlantı olarak sunuluyor. [Pilot ve ürün kaynakları](docs/v024-stage443-gpr-mt25.md)
+
 ## v0.24 · Aşama 4.4.2
 
 Kasa bazlı egzoz maskeleri, sabit jant bileşimi ve üç eş ölçekli inceleme bölgesi eklendi. WebKit ve Chromium’da sekizer, Node.js’te 35 odaklı test geçti. [Aşama 4.4.2](docs/v024-stage442-egzoz.md)

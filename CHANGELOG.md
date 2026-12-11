@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Aşama 4.4.3
+
+MT-25 2024 için GPR E5.Y.211.1.GPAN.TO ürününe özel titanyum Slip-On çizimi ve önce/sonra karşılaştırması eklendi. [Pilot ve ürün kaynakları](docs/v024-stage443-gpr-mt25.md)
+
 ## v0.24 · Aşama 4.4.2
 
 Egzoz temizleme katmanı, askı yerleşimi, Full System manifold ve toplayıcı görünümü ile üç yakın plan güncellendi. [Aşama 4.4.2](docs/v024-stage442-egzoz.md)
