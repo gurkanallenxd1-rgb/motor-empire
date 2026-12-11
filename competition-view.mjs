@@ -1,6 +1,7 @@
 import { regionalPlayerValue } from './game.mjs?v=0.20';
 import { ECONOMY_MODELS } from './economy.mjs?v=0.16.1';
 import { financeReport } from './finance.mjs?v=0.20';
+import { totalSalesRecords } from './save-archive.mjs';
 import { BRANCH_TIERS,branchProvince } from './business.mjs?v=0.16.1';
 import { provinceName,PROVINCES } from './provinces.mjs?v=0.16.1';
 import { regionalRivalValue,rivalOffer,rivalManagement,SIZES,STRATEGIES } from './rivals.mjs?v=0.20';
@@ -132,7 +133,7 @@ export function createCompetitionView({byId,element,money,signed,assets,getState
       ['Aylık satış cirosu',money(player.revenue)],['En yakın rakip',closest?.name??'—'],
       [`${cityName(city)} rekabeti`,`${regional>=6?'Yüksek':regional>=3?'Orta':'Düşük'} · ${regional} rakip`],
       ['Aktif / toplam kurulmuş',`${world.companies.length} / ${world.founded}`],['Devraldığım şirket',world.acquired],['Rakipler arası devralma',world.rivalTakeovers?.length??0],
-      ['Yeni galeri koruması',state.sales.length<6&&state.branches.length===1?'Etkin':'Tam rekabet']]);
+      ['Yeni galeri koruması',totalSalesRecords(state)<6&&state.branches.length===1?'Etkin':'Tam rekabet']]);
     const notes=[...world.customerNotes].reverse().slice(0,3).map(note=>
       element('p',`Gün ${note.day} · ${note.model} · ${note.lost?note.company+' seçildi':'Müşteri sizi seçti'} · ${note.reason}`,'competition-story'));
     list('competition-summary',[hero,stats,element('h3','Son rekabet haberleri'),...(textNews(world,4).length?textNews(world,4):

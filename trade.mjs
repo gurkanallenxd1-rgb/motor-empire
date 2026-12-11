@@ -131,7 +131,7 @@ function admitBuyer(bike,meeting,trade,accept) {
   if (meeting.profile.id && trade) {
     const customers = trade.customers ??= {};
     const id = meeting.profile.id;
-    const member = customers[id] ??= {id,purchases:0,visits:0};
+    const member = customers[id] = {...(customers[id] ?? {id,purchases:0,visits:0})};
     member.visits++;
     if (meeting.returning) member.returningVisits = (member.returningVisits ?? 0)+1;
   }
@@ -311,9 +311,12 @@ export function finishTrade(state,meeting,bike,outcome,worker) {
   });
 }
 
-export function tradeSummary(trade) {
+export function tradeSummary(trade, archiveSummary) {
   const buyers = trade.history.filter(row => row.kind === 'sale' && row.outcome !== 'expired');
   const sales = buyers.filter(row => row.outcome === 'sold');
-  const average = sales.length ? Math.round(sales.reduce((total,row) => total + row.satisfaction,0) / sales.length) : null;
-  return { success:buyers.length ? Math.round(sales.length * 100 / buyers.length) : null, average };
+  const totalBuyers = (archiveSummary?.tradeBuyers ?? 0) + buyers.length;
+  const totalSales = (archiveSummary?.tradeSold ?? 0) + sales.length;
+  const totalSat = (archiveSummary?.tradeSatisfactionSum ?? 0) + sales.reduce((total,row) => total + row.satisfaction,0);
+  const average = totalSales ? Math.round(totalSat / totalSales) : null;
+  return { success:totalBuyers ? Math.round(totalSales * 100 / totalBuyers) : null, average };
 }

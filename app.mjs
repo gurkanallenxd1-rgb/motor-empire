@@ -17,7 +17,26 @@ import { purchasePreview } from './valuation.mjs?v=0.16.1';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, saveLock } from './time-store.mjs?v=0.21.1-release-split';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.21.1-release-split';
+const archiveCache = new Map();
+async function loadArchiveHistory() {
+  const ids = state?.archiveSummary?.chunkIds ?? [];
+  const missing = ids.filter(id => !archiveCache.has(id));
+  if (missing.length && window.indexedDB) {
+    const chunks = await readArchiveChunks(window.indexedDB, missing);
+    for (const chunk of chunks) archiveCache.set(chunk.id, chunk);
+  }
+  const sales = [], ledger = [], tradeHistory = [], reviews = [];
+  for (let i = ids.length - 1; i >= 0; i--) {
+    const chunk = archiveCache.get(ids[i]);
+    if (!chunk) continue;
+    if (chunk.sales?.length) sales.push(...chunk.sales);
+    if (chunk.ledger?.length) ledger.push(...chunk.ledger);
+    if (chunk.tradeHistory?.length) tradeHistory.push(...chunk.tradeHistory);
+    if (chunk.reviews?.length) reviews.push(...chunk.reviews);
+  }
+  return { sales, ledger, tradeHistory, reviews };
+}
 import { createFinanceView } from './finance-view.mjs?v=0.20';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
@@ -1168,7 +1187,7 @@ document.addEventListener('submit',event=>{
 });
 
 const renderFinance = createFinanceView({byId,element,metric,money,signed,repairForecast,
-  inspectionFee:INSPECTION_FEE,loanLimit:LOAN_LIMIT,tradeSummary,issueDetails,reportCard});
+  inspectionFee:INSPECTION_FEE,loanLimit:LOAN_LIMIT,tradeSummary,issueDetails,reportCard,loadArchive:loadArchiveHistory});
 
 function render(action, animationBike) {
   const branch = activeBranch();
@@ -1580,7 +1599,7 @@ window.addEventListener('pageshow',async event=>{
 const updateNotifications = createNotifications({byId,element,money,signed,dispatch:runAction});
 const marketAnalysis = createMarketAnalysis({byId,element,money,signed,
   getState:()=>state,getDestination:()=>branchProvince(activeBranch()),estimate:purchaseForecast,openListing});
-const galleryView=createGalleryView({byId,element,getState:()=>state});
+const galleryView=createGalleryView({byId,element,getState:()=>state,loadArchive:loadArchiveHistory});
 const marketingView=createMarketingView({byId,element,money,getState:()=>state,dispatch:runAction});
 const competitionView=createCompetitionView({byId,element,money,signed,assets,getState:()=>state,dispatch:runAction});
 const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()=>{

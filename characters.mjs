@@ -64,7 +64,7 @@ export function recordCustomerPurchase(trade,sale,meeting,satisfaction) {
   const profile=meeting.profile;
   if(!profile.id)return;
   const customers=trade.customers??={};
-  const member=customers[profile.id]??={id:profile.id,purchases:0,visits:0};
+  const member=customers[profile.id]={...(customers[profile.id]??{id:profile.id,purchases:0,visits:0}),lastAnswers:(customers[profile.id]?.lastAnswers??[]).slice()};
   member.purchases++;
   member.lastModel=sale.name;
   member.lastAnswers=meeting.dialogue?.answers??[];
@@ -89,12 +89,16 @@ export function complaintCost(sale,choice,repairQuote) {
 }
 
 export function reviewComplaint(state,sale,choice,day = state.day) {
-  const review = state.trade.reviews?.find(item=>item.saleId===sale.id);
-  if (!review) return;
+  const reviews = state.trade.reviews;
+  const idx = reviews?.findIndex(item=>item.saleId===sale.id) ?? -1;
+  if (idx === -1) return;
+  const review = reviews[idx] = {...reviews[idx]};
   [review.stars,review.text] = complaintReview(choice,stableNumber(`${sale.id}:${choice}`));
   review.day = day;
-  const customer = state.trade.customers?.[review.customerId];
-  if (customer) customer.satisfaction = review.stars*20;
+  const existingCustomer = state.trade.customers?.[review.customerId];
+  if (existingCustomer) {
+    state.trade.customers[review.customerId] = {...existingCustomer, satisfaction: review.stars*20};
+  }
   state.trade.reviews.sort((a,b)=>b.day-a.day);
 }
 

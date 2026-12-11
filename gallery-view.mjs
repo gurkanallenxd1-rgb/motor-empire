@@ -4,9 +4,10 @@ import { reputationTier } from './characters.mjs?v=0.18.4';
 const formatter=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1});
 
 export function gallerySummary(state) {
+  const archive=state.archiveSummary;
   const reviews=state.trade.reviews??[];
-  const counts=[0,0,0,0,0];
-  let total=0,recentTotal=0,recentCount=0;
+  const counts=[...(archive?.reviewStarCounts??[0,0,0,0,0])];
+  let total=archive?.reviewStarSum??0,recentTotal=0,recentCount=0;
   for(const review of reviews){
     counts[review.stars-1]++;
     total+=review.stars;
@@ -14,16 +15,18 @@ export function gallerySummary(state) {
   }
   const repeat=Object.values(state.trade.customers??{}).filter(c=>c.purchases>1).length;
   const complaints=state.sales.filter(s=>s.complaintResult || s.complaintDay!==undefined || s.openComplaint);
-  const resolved=complaints.filter(s=>s.complaintResult?.outcome && s.complaintResult.outcome!=='dismiss'
+  const resolved=(archive?.resolvedComplaintsCount??0)+complaints.filter(s=>s.complaintResult?.outcome && s.complaintResult.outcome!=='dismiss'
     || s.complaintDay!==undefined && !s.openComplaint && !s.complaintResult).length;
-  return {counts,count:reviews.length,average:reviews.length?total/reviews.length:null,
-    recent:recentCount?recentTotal/recentCount:null,repeat,complaints:complaints.length,resolved,
-    satisfaction:reviews.length?(counts[3]+counts[4])/reviews.length:null};
+  const count=(archive?.reviewCount??0)+reviews.length;
+  const totalComplaints=(archive?.complaintsCount??0)+complaints.length;
+  return {counts,count,average:count?total/count:null,
+    recent:recentCount?recentTotal/recentCount:null,repeat,complaints:totalComplaints,resolved,
+    satisfaction:count?(counts[3]+counts[4])/count:null};
 }
 
-export function createGalleryView({byId,element,getState}) {
+export function createGalleryView({byId,element,getState,loadArchive}) {
   const branch=byId('gallery-branch-filter');
-  let limit=20;
+  let limit=20, archivedReviews=null, archiveChunkCount=0;
   const customerView=createCustomerView({byId,element,getState});
   function showCustomers(active) {
     byId('gallery-show-reputation').setAttribute('aria-pressed',String(!active));
@@ -92,16 +95,29 @@ export function createGalleryView({byId,element,getState}) {
     const stars=Number(byId('gallery-stars-filter').value);
     const period=Number(byId('gallery-period-filter').value);
     const saleBranches=new Map(state.sales.map(sale=>[sale.id,sale.branchId]));
-    const reviews=(state.trade.reviews??[]).filter(review=>
+    const totalChunks=state.archiveSummary?.chunkIds?.length??0;
+    const hasMoreArchive=Boolean(loadArchive && totalChunks>0 && archiveChunkCount<totalChunks);
+    const allReviews=archivedReviews?.length ? [...(state.trade.reviews??[]), ...archivedReviews] : (state.trade.reviews??[]);
+    const reviews=allReviews.filter(review=>
       (!stars||review.stars===stars)&&(!period||review.day>=state.day-period+1)
       &&(!branch.value||String(review.branchId??saleBranches.get(review.saleId))===branch.value));
     const rows=reviews.slice(0,limit).map(review=>element('li',
       `${review.stars}/5 ★ · Gün ${review.day} · ${review.person} · ${review.text}`,'competition-story'));
     byId('gallery-reviews').replaceChildren(...(rows.length?rows:[element('li','Bu filtrelerde yorum yok.','spec')]));
-    byId('gallery-more').hidden=reviews.length<=limit;
+    byId('gallery-more').hidden=reviews.length<=limit && !hasMoreArchive;
   }
   for(const id of ['gallery-stars-filter','gallery-period-filter','gallery-branch-filter'])
     byId(id).addEventListener('change',()=>{limit=20;renderReviews();});
-  byId('gallery-more').addEventListener('click',()=>{limit+=20;renderReviews();});
+  byId('gallery-more').addEventListener('click',async ()=>{
+    limit+=20;
+    const state=getState();
+    const totalChunks=state.archiveSummary?.chunkIds?.length??0;
+    if (loadArchive && totalChunks>0 && archiveChunkCount<totalChunks) {
+      const data=await loadArchive();
+      archivedReviews=data?.reviews??[];
+      archiveChunkCount=totalChunks;
+    }
+    renderReviews();
+  });
   return {overview,detail};
 }

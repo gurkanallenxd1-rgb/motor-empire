@@ -84,22 +84,35 @@ export function saleNet(sale) {
 }
 
 export function reputationFinance(state) {
+  const archive = state.archiveSummary;
   const customers = Object.values(state.trade.customers ?? {});
   const visits = customers.reduce((sum,customer)=>sum+customer.visits,0);
   const returningVisits = customers.reduce((sum,customer)=>sum+(customer.returningVisits ?? 0),0);
   const reviews = state.trade.reviews ?? [];
   const complaintEntries = state.ledger.filter(row=>['compensation','complaint_repair','refund'].includes(entryDetails(row).category));
-  const expense = type=>round(complaintEntries.filter(row=>entryDetails(row).category===type)
-    .reduce((total,row)=>total+row.amount,0));
-  const profit = risk=>round(state.sales.filter(sale=>isRisky(sale.strategy ?? sale.disclosureMode)===risk)
-    .reduce((total,sale)=>total+saleNet(sale),0));
-  return {honestProfit:profit(false),riskyProfit:profit(true),
-    refund:expense('refund'),compensation:expense('compensation'),repair:expense('complaint_repair'),
-    complaintOutflow:round(complaintEntries.reduce((sum,row)=>sum+row.amount,0)),
-    complaintLoss:round(expense('compensation')+expense('complaint_repair')
-      +state.sales.filter(sale=>sale.returnedDay!==undefined).reduce((sum,sale)=>sum+sale.price-sale.spent,0)),
-    returning:visits ? returningVisits/visits : null,
-    reviews:reviews.length,stars:reviews.length ? reviews.reduce((sum,item)=>sum+item.stars,0)/reviews.length : null};
+  const expenseCents = type=>complaintEntries.filter(row=>entryDetails(row).category===type)
+    .reduce((total,row)=>total+cents(row.amount),0);
+  const profitCents = risk=>state.sales.filter(sale=>isRisky(sale.strategy ?? sale.disclosureMode)===risk)
+    .reduce((total,sale)=>total+cents(saleNet(sale)),0);
+  const refundCents = (archive?.refund ?? 0) + expenseCents('refund');
+  const compCents = (archive?.compensation ?? 0) + expenseCents('compensation');
+  const repairCents = (archive?.complaintRepair ?? 0) + expenseCents('complaint_repair');
+  const activeReturnedLossCents = state.sales.filter(sale=>sale.returnedDay!==undefined)
+    .reduce((sum,sale)=>sum+cents(sale.price)-cents(sale.spent),0);
+  const totalReviews = (archive?.reviewCount ?? 0) + reviews.length;
+  const totalStars = (archive?.reviewStarSum ?? 0) + reviews.reduce((sum,item)=>sum+item.stars,0);
+  return {
+    honestProfit: ((archive?.honestProfit ?? 0) + profitCents(false)) / 100,
+    riskyProfit: ((archive?.riskyProfit ?? 0) + profitCents(true)) / 100,
+    refund: refundCents / 100,
+    compensation: compCents / 100,
+    repair: repairCents / 100,
+    complaintOutflow: (refundCents + compCents + repairCents) / 100,
+    complaintLoss: ((archive?.complaintLoss ?? 0) + expenseCents('compensation') + expenseCents('complaint_repair') + activeReturnedLossCents) / 100,
+    returning: visits ? returningVisits/visits : null,
+    reviews: totalReviews,
+    stars: totalReviews ? totalStars / totalReviews : null,
+  };
 }
 
 export function financeReport(state,worth,period) {
@@ -109,6 +122,13 @@ export function financeReport(state,worth,period) {
     if (!rows.has(day)) rows.set(day,blank(day));
     return rows.get(day);
   };
+  for (const r of state.archiveSummary?.dailyRollups ?? []) {
+    const day = onDay(r[0]);
+    day.cashIn += r[1]; day.cashOut += r[2]; day.revenue += r[3]; day.operatingCost += r[4];
+    day.salesRevenue += r[5]; day.salesCost += r[6]; day.salesCount += r[7];
+    day.rentalRevenue += r[8]; day.rentalDays += r[9]; day.afterSaleCost += r[10];
+    day.interest += r[11]; day.principalPaid += r[12];
+  }
   for (const row of entries) {
     const day = onDay(row.day);
     if (row.change >= 0) day.cashIn += cents(row.amount);
@@ -162,7 +182,7 @@ export function financeReport(state,worth,period) {
 
   const snapshots = new Map((state.financeSnapshots ?? []).map(snapshot=>[snapshot.day,snapshot]));
   const openingCash = cents(state.cash)-totals.cashIn+totals.cashOut;
-  const canReconcileCash = openingCash === 7_500_000 && !entries.some(entry=>entry.archived);
+  const canReconcileCash = openingCash === 7_500_000 && !entries.some(entry=>entry.archived) && !state.archiveSummary?.hasLegacyArchivedSale;
   const points = new Map();
   for (const day of rows.keys()) if (day >= start) points.set(day,rows.get(day));
   const reputationHistory = state.trade.reputationHistory ?? [];
