@@ -2,7 +2,7 @@ import { catalog } from './bikes.mjs?v=0.16.1';
 import { generationFor } from './generations.mjs?v=0.16.1';
 
 /**
- * Engine & exhaust architecture specifications for all 101 models (519 model-years).
+ * Engine & exhaust architecture specifications for all 102 models (520 model-years).
  * Used for exhaust compatibility, procedural engine audio synthesis (Stage 5),
  * and 2D exhaust placement/side visibility (Stage 4/6).
  *
@@ -201,6 +201,7 @@ export const MODEL_ENGINE_SPECS = {
   'harley-iron883': spec('v_twin_45', 1000, 6000, 'harley-xl883-staggered', 45, 'dual_slip_on', 'right', 2, 'XL883N', 'Euro 4'),
   'harley-sportster-s': spec('v_twin_60', 1150, 9500, 'harley-rh1250s-high', 52, 'dual_slip_on_high', 'right', 2, 'RH1250S', 'Euro 5'),
   'rks-freccia150': spec('single', 1600, 8800, 'rks-150-scooter', 32, 'scooter_flange', 'right', 1, 'Freccia', 'Euro 5'),
+  'rks-rz125': spec('single', 1450, 10500, 'zontes-zt125u-e5', 38, 'welded_header', 'right', 1, 'ZT125U E5', 'Euro 5'),
   'mondial-uag125': spec('single', 1400, 9000, 'mondial-125-commuter', 32, 'welded_header', 'right', 1, 'UAG', 'Euro 4'),
   'kuba-bluebird125': spec('single', 1600, 8500, 'kuba-125-scooter', 30, 'scooter_flange', 'right', 1, 'Bluebird', 'Euro 5'),
   'benelli-tnt125': spec('single', 1450, 9500, 'benelli-tnt125-dual', 35, 'dual_slip_on_high', 'right', 2, 'TNT125', 'Euro 5'),

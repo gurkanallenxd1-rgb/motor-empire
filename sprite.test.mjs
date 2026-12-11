@@ -298,5 +298,5 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.deepEqual(displayPilotSpriteFor(model.id,year),pilotSpriteFor(model.id,original),`${model.id} ${year}`);
       checked++;
     }
-  assert.equal(checked,519);
+  assert.equal(checked,520);
 });

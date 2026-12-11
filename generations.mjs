@@ -39,6 +39,10 @@ const standalone = {
     {firstYear:2024,lastYear:2024,label:'1390 Super Duke R · LED far ve depo kanatları',
       source:'https://press.ktm.com/news-introducing-the-ktm-1390-super-duke-r-the-beast-reborn?id=189969&l=uk&menueid=5904'},
   ],
+  'rks-rz125': [
+    {firstYear:2024,lastYear:2024,label:'Zontes ZT125-U Euro 5 · LED aydınlatma',
+      source:'https://www.rksmotor.com.tr/model/rz125.html'},
+  ],
 };
 
 export function generationFor(modelId,year) {

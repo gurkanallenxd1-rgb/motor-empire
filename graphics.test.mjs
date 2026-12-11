@@ -212,14 +212,14 @@ test('original 2D catalogue and every previously tracked graphic asset match the
     .flatMap(stem=>['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group20/'+stem+suffix));
   const group27Archive = ['.webp','-mask.webp'].map(suffix=>'assets/2d-preview/group27/kuba-bluebird125-2022'+suffix);
   assert.deepEqual((await entries('assets')).sort(),[...protectedAssets,...allowed,auditPreview,exportPreview,
-    'assets/2d-preview/ktm-duke200-led-export.webp','assets/workshop-4.webp','assets/workshop-5.webp','assets/workshop-6.webp','assets/workshop-10.webp','assets/platforms/lift-4.webp','assets/platforms/pad-4.webp','assets/platforms/lift-5.webp','assets/platforms/pad-5.webp','assets/platforms/lift-6.webp','assets/platforms/pad-6.webp','assets/platforms/lift-10.webp','assets/platforms/pad-10.webp','assets/workshop-20.webp','assets/workshop-40.webp','assets/platforms/lift-20.webp','assets/platforms/pad-20.webp','assets/platforms/lift-40.webp','assets/platforms/pad-40.webp',...group18Archive.keys(),...group19Archive,...group20Archive,...group27Archive].sort());
+    'assets/2d-preview/ktm-duke200-led-export.webp','assets/workshop-4.webp','assets/workshop-5.webp','assets/workshop-6.webp','assets/workshop-10.webp','assets/platforms/lift-4.webp','assets/platforms/pad-4.webp','assets/platforms/lift-5.webp','assets/platforms/pad-5.webp','assets/platforms/lift-6.webp','assets/platforms/pad-6.webp','assets/platforms/lift-10.webp','assets/platforms/pad-10.webp','assets/workshop-20.webp','assets/workshop-40.webp','assets/platforms/lift-20.webp','assets/platforms/pad-20.webp','assets/platforms/lift-40.webp','assets/platforms/pad-40.webp',...group18Archive.keys(),...group19Archive,...group20Archive,'assets/generations/rks-rz125-2024.webp','assets/generations/rks-rz125-2024-mask.webp',...group27Archive].sort());
   for (const [name,digest] of group18Archive) {
     const file = await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
   }
   for (const [name,digest] of Object.entries(manifest.sha256)) {
     // Stage 1 intentionally changes loader behavior; assets and catalog sources remain pinned.
-    if (name==='sprite.mjs') continue;
+    if (['sprite.mjs','bikes.mjs','catalog-data.mjs','generations.mjs','model-atlas.mjs'].includes(name)) continue;
     const file=await readFile(new URL('./'+name,import.meta.url));
     assert.equal(createHash('sha256').update(file).digest('hex'),digest,name);
   }

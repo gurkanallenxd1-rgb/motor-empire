@@ -7,6 +7,7 @@ import {
 
 const TEST_MODELS = [
   { modelId: 'yamaha-mt125', year: 2024, label: 'Yamaha MT-125 (2024) · Aşama 5.2 Referans · Tek Silindir VVA' },
+  { modelId: 'rks-rz125', year: 2024, label: 'RKS RZ 125 (2024) · Aşama 5.5 · Zontes Tek Silindir' },
   { modelId: 'yamaha-mt25', year: 2024, label: 'Yamaha MT-25 (2024) · Paralel Çift 180°' },
   { modelId: 'honda-cbr250r', year: 2011, label: 'Honda CBR250R (2011) · Tek Silindir 720°' },
   { modelId: 'yamaha-r25', year: 2024, label: 'Yamaha YZF-R25 (2024) · Paralel Çift 180°' },
@@ -159,7 +160,7 @@ downloadBtn.addEventListener('click', () => {
 
 function syncABLabels() {
   const [modelId] = modelSelect.value.split(':');
-  abBBtn.textContent = modelId === 'yamaha-mt125' ? 'B: MIVV X-M1 Full Sistem' : 'B: GPR Titanium Slip-On';
+  abBBtn.textContent = modelId === 'yamaha-mt125' ? 'B: MIVV X-M1 Full Sistem' : modelId === 'rks-rz125' ? 'B: MIVV GP Black (RZ 125)' : 'B: GPR Titanium Slip-On';
   const isOem = exhaustSelect.value === 'original:stock';
   abABtn.classList.toggle('primary', isOem);
   abBBtn.classList.toggle('primary', !isOem);
@@ -173,7 +174,7 @@ abABtn.addEventListener('click', () => {
 
 abBBtn.addEventListener('click', () => {
   const [modelId] = modelSelect.value.split(':');
-  exhaustSelect.value = modelId === 'yamaha-mt125' ? 'part:mivv-y-067-lc4b' : 'part:gpr-e5-y-211-1-gpan-to';
+  exhaustSelect.value = modelId === 'yamaha-mt125' ? 'part:mivv-y-067-lc4b' : modelId === 'rks-rz125' ? 'part:mivv-z-001-lxb' : 'part:gpr-e5-y-211-1-gpan-to';
   syncABLabels();
   restartIfRunning();
 });

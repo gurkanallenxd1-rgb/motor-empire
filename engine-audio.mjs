@@ -182,6 +182,39 @@ const PRODUCT_AUDIO_PROFILES = {
     barkBoost: 0.12,
     inertiaScale: 0.93,
   },
+  'mivv-z-001-lxb': {
+    bodyFreqScale: 1.04,
+    warmthDbOffset: 1.6,
+    canisterFreqHz: 1020,
+    canisterGainDb: 6.2,
+    canisterQ: 2.35,
+    pulseScale: 0.70,
+    barkBoost: 0.18,
+    inertiaScale: 0.84,
+    blowdownShape: true,
+  },
+  'gpr-e4-z-4-cat-m3-inox': {
+    bodyFreqScale: 1.10,
+    warmthDbOffset: 1.1,
+    canisterFreqHz: 1140,
+    canisterGainDb: 5.8,
+    canisterQ: 2.50,
+    pulseScale: 0.68,
+    barkBoost: 0.19,
+    inertiaScale: 0.83,
+    blowdownShape: true,
+  },
+  'gpr-gpe4-z-4-cat-albe4': {
+    bodyFreqScale: 0.88,
+    warmthDbOffset: 2.8,
+    canisterFreqHz: 690,
+    canisterGainDb: 4.8,
+    canisterQ: 1.75,
+    pulseScale: 0.78,
+    barkBoost: 0.13,
+    inertiaScale: 0.88,
+    blowdownShape: true,
+  },
   'termignoni-d20009400itc-v4': {
     bodyFreqScale: 1.04,
     warmthDbOffset: 1.5,
@@ -216,6 +249,27 @@ const MODEL_AUDIO_OVERRIDES = {
     revBarkGain: 0.26,
     microJitter: 0.008,
     vvaRpm: 7400,
+  },
+  'rks-rz125': {
+    pulseWidthDeg: 13,
+    blowdownShape: true,
+    crankSubWeight: 0.28,
+    flywheelInertia: 0.60,
+    baseResonanceHz: 205,
+    warmthDbBoost: 3.2,
+    idleCutoffFloorHz: 790,
+    maxCutoffFloorHz: 2350,
+    idleMasterFloor: 0.60,
+    idlePresenceFloor: 0.32,
+    driveBoost: 0.14,
+    intakeNoiseScale: 1.25,
+    highOscType: 'triangle',
+    highHarmonicMul: 3,
+    highHarmonicScale: 0.50,
+    dampedLowpassQ: 0.78,
+    revBarkGain: 0.25,
+    microJitter: 0.009,
+    vvaRpm: 0,
   },
   'yamaha-mt25': {
     dampedLowpassQ: 0.78,
@@ -512,7 +566,8 @@ export function renderOfflineWaveSamples(profile, {
     const alpha = Math.min(0.95, (2 * Math.PI * cutoff) / (2 * Math.PI * cutoff + sampleRate));
     lp = lp + alpha * (sample - lp);
 
-    const driven = lp * (1 + profile.drive * 2.4);
+    const limiterGate = rpm >= maxRpm * 0.975 && ((Math.floor(t * 13) % 2) === 1) ? 0.28 : 1.0;
+    const driven = lp * limiterGate * (1 + profile.drive * 2.4);
     out[i] = Math.tanh(driven) * profile.masterGain;
   }
   return out;
@@ -812,7 +867,21 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       const prevRpm = currentRpm;
       currentRpm += (target - currentRpm) * Math.min(1, rate * dt);
 
-      if (Math.abs(currentRpm - prevRpm) > 4 || throttle > 0.01) {
+      // Rev limiter (devir kesici) ignition/fuel-cut bounce at redline
+      const inLimiter = throttle >= 0.88 && currentRpm >= activeProfile.maxRpm * 0.972;
+      if (inLimiter) {
+        const cutWindow = Math.floor(now / 78) % 2 === 1;
+        if (cutWindow) {
+          currentRpm = activeProfile.maxRpm * 0.972;
+          nodes.combBusGain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.008);
+        } else {
+          nodes.combBusGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.008);
+        }
+      } else if (state === 'running') {
+        nodes.combBusGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.02);
+      }
+
+      if (Math.abs(currentRpm - prevRpm) > 4 || throttle > 0.01 || inLimiter) {
         applyAudioParameters(currentRpm, throttle, 0.035);
       }
       notify();

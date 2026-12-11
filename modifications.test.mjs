@@ -21,8 +21,8 @@ import { validBike, newGame, purchaseAnalysis } from './game.mjs';
 import { encodeSave, decodeSave } from './save-codec.mjs?v=0.21.1-stage1';
 import { FINANCE_CATEGORIES } from './finance.mjs';
 
-test('all 101 models and 519 model-years have complete engine and exhaust specs', () => {
-  assert.equal(catalog.length, 101);
+test('all 102 models and 520 model-years have complete engine and exhaust specs', () => {
+  assert.equal(catalog.length, 102);
   let totalYears = 0;
   for (const model of catalog) {
     assert.ok(MODEL_ENGINE_SPECS[model.id], `Missing engine spec for ${model.id}`);
@@ -40,7 +40,7 @@ test('all 101 models and 519 model-years have complete engine and exhaust specs'
       assert.ok(['right', 'left', 'both', 'underbelly'].includes(spec.visibleExhaustSide));
     }
   }
-  assert.equal(totalYears, 519);
+  assert.equal(totalYears, 520);
 });
 
 test('Kawasaki Z900 2024 uses 2020-2024 generation and layout, never 2025', () => {
@@ -502,4 +502,46 @@ test('Stage 5.4 no exhaust duplication across 105 install/remove/revert cycles, 
   const sold = perform(transferred, 'sellPart', boughtUid, null, 2).state;
   assert.equal(sold.branches[1].partsInventory.length, 0);
   assert.equal(validatePartsIntegrity(sold).valid, true);
+});
+
+test('Stage 5.5 RKS RZ 125 2024 integration: catalog, 3 verified exhausts, 2D visual, and zero duplication', () => {
+  let state = newGame();
+  state.cash = 500000;
+  state.clock = { wall: 1000, offset: 0, paused: false };
+  const branch = state.branches[0];
+  branch.workers = [makeEmployee('m1', 'master')];
+
+  const rz = {
+    id: 'rz125_test_1',
+    name: 'RKS RZ 125',
+    year: 2024,
+    km: 2500,
+    price: 105000,
+    value: 142000,
+    condition: 94,
+    faults: [],
+    stage: 'ready',
+    spent: 105000,
+  };
+  branch.garage.push(rz);
+
+  assert.equal(resolveExhaustLayoutKey(rz), 'rks-rz125:2024');
+  assert.equal(supportsDynamicExhaustVisual(rz), true);
+
+  const compat = compatibleExhaustsForBike(rz, { verifiedOnly: true });
+  assert.equal(compat.length, 3);
+  assert.ok(compat.every(p => p.systemType === 'full_system'));
+
+  state = perform(state, 'buyPart', 'mivv-z-001-lxb', { isUsed: false, deliveryDays: 0 }, branch.id).state;
+  state = synchronize(state, state.clock.wall + 60000 * 5).state;
+  const uid = state.branches[0].partsInventory[0].uid;
+
+  for (let i = 0; i < 10; i++) {
+    state = perform(state, 'startInstallExhaust', rz.id, { partUid: uid, retainStock: true }, branch.id).state;
+    state = synchronize(state, state.clock.wall + 5000).state;
+    state = perform(state, 'startRemoveExhaust', rz.id, null, branch.id).state;
+    state = synchronize(state, state.clock.wall + 5000).state;
+  }
+  assert.equal(state.branches[0].partsInventory.length, 2);
+  assert.equal(validatePartsIntegrity(state).valid, true);
 });

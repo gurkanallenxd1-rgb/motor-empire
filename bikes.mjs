@@ -37,7 +37,7 @@ export const PAINT_COLORS = {
   duke23orange:{name:'Turuncu / Mavi-gri',hex:'#e86920',accent:'#526279'},
   duke23grey:{name:'Mat gri / Siyah',hex:'#747c82',accent:'#292b2e'},
   orangeBlack:{name:'Turuncu-siyah',hex:'#e86920',accent:'#292b2e'},
-  orange:{name:'Turuncu',hex:'#e86920'}, yellow:{name:'Sarı',hex:'#e7b843'}, mirror:{name:'Ayna siyahı',hex:'#383a40'},
+  orange:{name:'Turuncu',hex:'#e86920'}, yellow:{name:'Sarı',hex:'#e7b843'}, neonYellowBlack:{name:'Neon Sarı / Siyah-Gri',hex:'#d8e624',accent:'#292b2e'}, mirror:{name:'Ayna siyahı',hex:'#383a40'},
 };
 
 const legacyPaints = {

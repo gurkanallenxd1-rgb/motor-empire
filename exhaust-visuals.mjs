@@ -8,6 +8,7 @@ const PILOT_MOD_LAYOUTS = new Set([
   'kawasaki-z900:2020',
   'honda-cbr250r:2011',
   'honda-cbr250r:2014',
+  'rks-rz125:2024',
 ]);
 
 // Model-specific full-system header & mid-pipe paths in 640x480 space
@@ -18,6 +19,7 @@ const FULL_SYSTEM_HEADERS = {
   'honda-cbr250r:2014': 'M246 355 Q196 364 162 346 Q142 332 132 318',
   'yamaha-mt25:2024': 'M292 358 Q248 368 218 354 Q200 344 192 338',
   'ktm-super-duke1390:2024': 'M318 360 Q268 372 232 358 Q206 348 194 344',
+  'rks-rz125:2024': 'M328 360 Q282 368 242 356 Q220 348 206 338',
 };
 
 // Full stock muffler suppression polygons (ensuring zero stock muffler edge remains underneath)
@@ -26,6 +28,7 @@ const STOCK_EXHAUST_SUPPRESS_OVERRIDE = {
   'honda-cbr250r:2011': 'M86 258 L106 236 L142 256 L200 294 L236 328 L222 344 L156 322 L90 286 Z',
   'honda-cbr250r:2014': 'M74 274 L94 252 L156 296 L182 330 L168 344 L98 316 L72 292 Z',
   'yamaha-r25:2024': 'M124 276 L142 258 L204 302 L218 328 L202 340 L134 308 Z',
+  'rks-rz125:2024': 'M160 314 L182 302 L248 338 L244 364 L184 352 L160 332 Z',
 };
 
 let carbonPatternCanvas = null;

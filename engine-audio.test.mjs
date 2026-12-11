@@ -23,7 +23,7 @@ function zeroCrossings(samples) {
   return zc;
 }
 
-test('Stage 5 audio profiles resolve cleanly for all 101 models and 519 model-years', () => {
+test('Stage 5 audio profiles resolve cleanly for all 102 models and 520 model-years', () => {
   let count = 0;
   for (const model of catalog) {
     for (let year = model.firstYear; year <= model.lastYear; year++) {
@@ -35,7 +35,7 @@ test('Stage 5 audio profiles resolve cleanly for all 101 models and 519 model-ye
       count++;
     }
   }
-  assert.equal(count, 519);
+  assert.equal(count, 520);
 });
 
 test('Stage 5 180°, 270°, 360° parallel twins, V-twin, inline-4, CP4, and V4 have distinct firing & Fourier spectra', () => {
@@ -203,4 +203,24 @@ test('Stage 5.4 product-specific exhaust character (non-volume) and equal-loudne
   assert.ok(zeroCrossings(sMivv) > zeroCrossings(sOem) * 1.4, 'MIVV must have richer upper harmonics than OEM');
   assert.ok(zeroCrossings(sLeo) > zeroCrossings(sOem) * 1.4, 'LeoVince must have richer harmonics than OEM');
   assert.notEqual(zeroCrossings(sMivv), zeroCrossings(sLeo));
+});
+
+test('Stage 5.5 RKS RZ 125 2024 custom single-cylinder sound, rev limiter, and product-specific exhausts', () => {
+  const rzOem = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { systemType: 'original', material: 'stock' }, { equalLoudness: true });
+  const rzMivv = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { partId: 'mivv-z-001-lxb' }, { equalLoudness: true });
+  const rzGprM3 = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { partId: 'gpr-e4-z-4-cat-m3-inox' }, { equalLoudness: true });
+  const rzAlbus = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 }, { partId: 'gpr-gpe4-z-4-cat-albe4' }, { equalLoudness: true });
+
+  assert.equal(rzOem.engineLayout, 'single');
+  assert.equal(rzOem.idleRpm, 1450);
+  assert.equal(rzOem.maxRpm, 10500);
+  assert.equal(rzOem.vvaRpm, 0);
+  assert.ok(rzAlbus.canisterFreqHz < rzMivv.canisterFreqHz && rzMivv.canisterFreqHz < rzGprM3.canisterFreqHz);
+
+  const sIdle = renderOfflineWaveSamples(rzOem, { durationSec: 0.6, sampleRate: 22050, rpmAt: () => rzOem.idleRpm });
+  const sFull = renderOfflineWaveSamples(rzMivv, { durationSec: 0.6, sampleRate: 22050, rpmAt: () => rzMivv.maxRpm * 0.85 });
+  const sLimiter = renderOfflineWaveSamples(rzMivv, { durationSec: 0.6, sampleRate: 22050, rpmAt: () => rzMivv.maxRpm });
+  assert.ok(rms(sIdle) >= 0.14);
+  assert.ok(zeroCrossings(sFull) > zeroCrossings(sIdle));
+  assert.ok(rms(sLimiter) < rms(sFull), 'Rev limiter fuel/ignition cut should modulate energy below steady full load');
 });

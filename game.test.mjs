@@ -188,8 +188,8 @@ test('v0.3 migration preserves legacy storage, delivery day, listings and sales'
 });
 
 test('daily market offers thirty distinct models with changing valid attributes', () => {
-  assert.equal(catalog.length,101);
-  assert.equal(new Set(catalog.map(model => model.id)).size,101);
+  assert.equal(catalog.length,102);
+  assert.equal(new Set(catalog.map(model => model.id)).size,102);
   let seed=14;
   const random = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 2 ** 32);
   const all = new Set();
