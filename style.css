@@ -688,3 +688,14 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 .marketing-status{color:var(--accent);font-size:.77rem;text-align:end}
 .marketing-values dd{overflow-wrap:anywhere}
 @media(max-width:360px){.marketing-builder form{gap:7px}.marketing-builder label{font-size:.82rem}}
+
+/* Stage 3: Exhaust & Parts Store (Mobile Safari friendly) */
+.section-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mod-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.mod-tab-btn, .mod-action-btn { min-height: 44px; padding: 10px 14px; touch-action: manipulation; }
+.mod-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.mod-filters select, .mod-filters input, .mod-inv-controls select { min-height: 44px; font-size: 16px; padding: 8px 10px; border-radius: 8px; }
+.mod-list { display: grid; gap: 12px; padding-bottom: env(safe-area-inset-bottom); -webkit-overflow-scrolling: touch; }
+.mod-card { display: grid; gap: 6px; padding: 14px; }
+.mod-inv-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.mod-price { font-weight: 700; }

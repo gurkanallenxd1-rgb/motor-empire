@@ -74,7 +74,16 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade) {
   const trust = bike.disclosureMode==='disclose' && bike.damageHistory?.length ? .018 : request && bike.disclosureMode==='conceal' ? -.025 : 0;
   const riskyPremium = enhanced && isRisky(bike.tradeStrategy)
     ? (1-(profile.knowledge+profile.mechanical)/200)*(bike.cosmeticPresentation ? .20 : .11) : 0;
-  const calculatedBudget = roundPrice(value * (bike.marketTerms?.budget ?? 1) * ((enhanced ? .89+profile.wealth*.0025 : profile.premium) + fit + condition - mileage + trust + riskyPremium + (reputation - 50) * .0018));
+  const mountedEx = bike.mods?.exhaust;
+  let modAdjustment = 0;
+  if (mountedEx && mountedEx.systemType !== 'original') {
+    const isSportNaked = ['sport','naked'].includes(category);
+    const isPurist = (profile.knowledge ?? 50) >= 75 && (profile.risk ?? 50) < 35;
+    if (isPurist) modAdjustment -= 0.04;
+    else if (isSportNaked || (profile.enthusiasm ?? 50) >= 60) modAdjustment += mountedEx.material === 'titanium' ? 0.045 : 0.03;
+    if (mountedEx.legalityStatus === 'race_only' && (profile.risk ?? 50) < 45) modAdjustment -= 0.035;
+  }
+  const calculatedBudget = roundPrice(value * (bike.marketTerms?.budget ?? 1) * ((enhanced ? .89+profile.wealth*.0025 : profile.premium) + fit + condition - mileage + trust + riskyPremium + modAdjustment + (reputation - 50) * .0018));
   const budget = enhanced ? Math.min(roundPrice(profile.budget*(bike.marketTerms?.budget ?? 1)),calculatedBudget) : calculatedBudget;
   const price = legacy?.price ?? Math.min(bike.ask,roundPrice(budget * (.76 + (seed % 14) / 100)));
   return { id, kind:'sale', profile, day, price, anchor:bike.ask, limit:Math.max(price,budget), round:0, patience:profile.patience,

@@ -4,7 +4,8 @@ import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,
 export {generateMarket,purchaseForecast};
 import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { totalSalesRecords } from './save-archive.mjs';
-import { validBikeMods } from './modifications.mjs';
+import { exhaustById } from './exhaust-catalog.mjs';
+import { advanceModJobs, checkExhaustCompatibility, createPartOrder, deliverDuePartOrders, ensureBranchPartsInventory, ensurePartsState, exhaustInstallQuote, partShippingQuote, transferBranchPart, usedPartValue, validBikeMods } from './modifications.mjs';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
@@ -1174,6 +1175,112 @@ function applyAction(next, action, id, amount, branchId, worker) {
       return {state:next,completed,returned,delivered,visits,accidents,complaints,
         message:`Gün kapandı · ${completed} tamir tamamlandı · ${returned} kiralık motosiklet döndü · ${delivered} nakliye teslim edildi · ${visits} müşteri geldi.`};
     }
+    case 'buyPart': {
+      ensurePartsState(next);
+      const part = exhaustById(id);
+      if (!part) throw new Error('Egzoz parçası bulunamadı.');
+      const opts = typeof amount === 'object' && amount !== null ? amount : {};
+      const isUsed = Boolean(opts.isUsed);
+      const condition = isUsed ? Math.max(25, Math.min(98, Math.round(opts.condition ?? 75))) : 100;
+      const damage = isUsed ? Math.max(0, Math.min(80, Math.round(opts.damage ?? 10))) : 0;
+      const unitPrice = isUsed ? (Number.isFinite(opts.price) && opts.price >= 250 ? Math.round(opts.price) : usedPartValue(part, condition, damage)) : part.buyPrice;
+      const { shippingFee, deliveryDays } = partShippingQuote(part, branch, { isUsed });
+      const total = decimal(unitPrice + shippingFee);
+      pay(total, `${part.brand} ${part.productCode} parça siparişi`, branch, false, { category: 'mod_part_purchase', model: part.productName });
+      const order = createPartOrder({
+        state: next,
+        branch,
+        part,
+        isUsed,
+        condition,
+        damage,
+        boughtPrice: unitPrice,
+        shippingFee,
+        deliveryDays,
+        orderedDay: next.day,
+      });
+      message = `${part.brand} ${part.productCode} sipariş edildi (${deliveryDays} gün teslimat, ${total.toLocaleString('tr-TR')} TL).`;
+      break;
+    }
+    case 'transferPart': {
+      ensurePartsState(next);
+      const targetBranch = next.branches.find(b => b.id === amount);
+      if (!targetBranch) throw new Error('Hedef şube bulunamadı.');
+      const fee = 150;
+      pay(fee, `Parça şube transferi (${branch.name} -> ${targetBranch.name})`, branch, false, { category: 'shipping' });
+      const moved = transferBranchPart({ state: next, fromBranch: branch, toBranch: targetBranch, partUid: id });
+      message = `${moved.brand} ${moved.productCode} ${targetBranch.name} stoğuna aktarıldı.`;
+      break;
+    }
+    case 'startInstallExhaust': {
+      ensurePartsState(next);
+      if (!bike) throw new Error('Motosiklet bulunamadı.');
+      if (!['ready', 'inspected'].includes(bike.stage)) throw new Error('Motosiklet şu an montaj için uygun değil.');
+      const opts = typeof amount === 'object' && amount !== null ? amount : {};
+      const inventory = ensureBranchPartsInventory(branch);
+      const idx = inventory.findIndex(item => item.uid === opts.partUid);
+      if (idx === -1) throw new Error('Parça bu şubenin stoğunda bulunamadı.');
+      const partInstance = inventory[idx];
+      const partTemplate = partInstance.systemType === 'original' ? partInstance : (exhaustById(partInstance.partId) ?? partInstance);
+      const fit = checkExhaustCompatibility(bike, partTemplate);
+      if (!fit.compatible) throw new Error(fit.reason);
+      const quote = exhaustInstallQuote(bike, partTemplate, branch);
+      pay(quote.laborCost, `${bike.name} egzoz montaj işçiliği`, branch, false, { category: 'mod_labor', model: bike.name });
+      bike.spent = decimal((bike.spent ?? 0) + quote.laborCost);
+      inventory.splice(idx, 1);
+      const returnStage = bike.stage;
+      bike.stage = 'modifying';
+      bike.modJob = {
+        action: 'install',
+        returnStage,
+        pendingPart: partInstance,
+        retainStock: opts.retainStock !== false,
+        remainingMin: quote.durationMin,
+        totalMin: quote.durationMin,
+        cost: quote.laborCost,
+        workerName: quote.workerName,
+      };
+      message = `${bike.name} için egzoz montajı başlatıldı (${quote.durationMin} dk · ${quote.workerName}).`;
+      break;
+    }
+    case 'startRemoveExhaust': {
+      ensurePartsState(next);
+      if (!bike) throw new Error('Motosiklet bulunamadı.');
+      if (!['ready', 'inspected'].includes(bike.stage)) throw new Error('Motosiklet şu an söküm için uygun değil.');
+      const mounted = bike.mods?.exhaust;
+      if (!mounted) throw new Error('Motosiklette sökülecek modifiye egzoz yok.');
+      const partTemplate = exhaustById(mounted.partId) ?? mounted;
+      const quote = exhaustInstallQuote(bike, partTemplate, branch);
+      const removeCost = Math.max(200, Math.round((quote.laborCost * 0.7) / 50) * 50);
+      const removeMin = Math.max(15, Math.round(quote.durationMin * 0.7));
+      pay(removeCost, `${bike.name} egzoz söküm işçiliği`, branch, false, { category: 'mod_labor', model: bike.name });
+      bike.spent = decimal((bike.spent ?? 0) + removeCost);
+      const returnStage = bike.stage;
+      bike.stage = 'modifying';
+      bike.modJob = {
+        action: 'remove',
+        returnStage,
+        remainingMin: removeMin,
+        totalMin: removeMin,
+        cost: removeCost,
+        workerName: quote.workerName,
+      };
+      message = `${bike.name} egzoz sökümü başlatıldı (${removeMin} dk · ${quote.workerName}).`;
+      break;
+    }
+    case 'sellPart': {
+      ensurePartsState(next);
+      const inventory = ensureBranchPartsInventory(branch);
+      const idx = inventory.findIndex(item => item.uid === id);
+      if (idx === -1) throw new Error('Satılacak parça şube stoğunda bulunamadı.');
+      const item = inventory[idx];
+      if (item.installedOnBikeId) throw new Error('Motosiklete takılı parça satılamaz.');
+      const saleValue = usedPartValue(item.partId, item.condition, item.damage);
+      inventory.splice(idx, 1);
+      earn(saleValue, `${item.brand} ${item.productCode} parça satışı`, branch, { category: 'mod_part_sale', model: item.productName });
+      message = `${item.brand} ${item.productCode} ${saleValue.toLocaleString('tr-TR')} TL karşılığında satıldı.`;
+      break;
+    }
     default:
       throw new Error('Geçersiz işlem.');
   }
@@ -1445,7 +1552,8 @@ export function synchronize(state, now) {
     const step = Math.min(remaining,DAY_MS-clock.offset,Math.max(0,due-current));
     remaining -= step;
     clock.offset += step;
-    const newlyDelivered = deliver(next,gameTime(next.day,clock.offset));
+    const newlyDelivered = deliver(next,gameTime(next.day,clock.offset)) + deliverDuePartOrders(next, next.day);
+    if (advanceModJobs(next, (step / HOUR_MS) * 60) > 0) summary.completed++;
     summary.delivered += newlyDelivered;
     let workChanged = newlyDelivered>0;
     for (const branch of next.branches) {
@@ -1530,6 +1638,8 @@ function validGarageBike(bike, day, offset) {
       && validAmount(bike.claim.payout) && bike.claim.payout<=bike.spent && Number.isSafeInteger(bike.claim.hours)
       && bike.claim.hours>0;
     case 'riding': return Number.isSafeInteger(bike.ride?.end) && bike.ride.end>gameTime(day,offset);
+    case 'modifying':
+      return Boolean(bike.modJob && Number.isFinite(bike.modJob.remainingMin) && bike.modJob.remainingMin > 0);
     case 'internalInspection': case 'internalRepair':
       return Number.isSafeInteger(bike.internalJob?.remaining) && bike.internalJob.remaining>0
         && Number.isSafeInteger(bike.internalJob.order) && validMoney(bike.internalJob.cost);

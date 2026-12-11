@@ -225,3 +225,123 @@ test('v10 save compatibility, finance categories, and unmodified bike valuation 
   assert.equal(decoded.branches[0].partsInventory.length, 1);
   assert.equal(decoded.branches[0].partsInventory[0].uid, wrongPart.uid);
 });
+
+import {
+  exhaustInstallQuote,
+  exhaustResaleBonus,
+  filterStoreParts,
+  partShippingQuote,
+  usedPartValue,
+  usedPartsMarketForDay,
+} from './modifications.mjs';
+import { perform, synchronize, roadValue } from './game.mjs';
+import { createBuyer } from './trade.mjs';
+import { makeEmployee } from './business.mjs?v=0.16.1';
+
+test('Stage 3 store filters, used part pricing monotonicity, and shipping quotes', () => {
+  const byBrand = filterStoreParts({ brand: 'SC-Project', includeUsed: false });
+  assert.ok(byBrand.length >= 2);
+  assert.ok(byBrand.every(i => i.part.brand === 'SC-Project'));
+
+  const mt25 = { name: 'Yamaha MT-25', year: 2024, stage: 'ready' };
+  const compatible = filterStoreParts({ onlyCompatibleBike: mt25, maxPrice: 20000, includeUsed: false });
+  assert.ok(compatible.length >= 1);
+  assert.ok(compatible.every(i => i.price <= 20000));
+
+  const part = exhaustById('gpr-e5-y-211-1-gpan-to');
+  const usedClean = usedPartValue(part, 90, 0);
+  const usedDamaged = usedPartValue(part, 70, 25);
+  assert.ok(part.buyPrice > usedClean);
+  assert.ok(usedClean > usedDamaged);
+
+  const usedDay = usedPartsMarketForDay(5);
+  assert.ok(usedDay.length >= 3);
+  const ship = partShippingQuote(part, { province: 6 }, { isUsed: false });
+  assert.ok(ship.shippingFee > 0 && ship.deliveryDays >= 1);
+});
+
+test('Stage 3 end-to-end buyPart -> deliver -> install -> remove -> transfer -> sellPart and exploit prevention', () => {
+  let state = newGame();
+  state.cash = 250000;
+  state.clock = { wall: 1000, offset: 0, paused: false };
+  const branch1 = state.branches[0];
+  branch1.workers = [makeEmployee('m1', 'master')];
+  const branch2 = { id: 2, name: 'Ankara Şubesi', province: 6, tier: 1, level: 1, staff: 0, workers: [], garage: [], partsInventory: [] };
+  state.branches.push(branch2);
+
+  const mt25 = {
+    id: 'mt25_stage3',
+    name: 'Yamaha MT-25',
+    year: 2024,
+    km: 4000,
+    price: 112000,
+    value: 141000,
+    condition: 94,
+    faults: [],
+    stage: 'ready',
+    spent: 112000,
+  };
+  branch1.garage.push(mt25);
+
+  // 1. Mechanic quote faster/cheaper with internal master
+  const part = exhaustById('gpr-e5-y-211-1-gpan-to');
+  const internalQuote = exhaustInstallQuote(mt25, part, branch1);
+  const externalQuote = exhaustInstallQuote(mt25, part, branch2);
+  assert.equal(internalQuote.hasMaster, true);
+  assert.equal(externalQuote.hasMaster, false);
+  assert.ok(internalQuote.laborCost < externalQuote.laborCost);
+
+  // 2. Buy part (order placed)
+  const cashStart = state.cash;
+  state = perform(state, 'buyPart', part.id, { isUsed: false }, branch1.id).state;
+  assert.equal(state.partOrders.length, 1);
+  const orderCost = part.buyPrice + partShippingQuote(part, branch1, { isUsed: false }).shippingFee;
+  assert.equal(state.cash, cashStart - orderCost);
+
+  // 3. Advance time until delivery
+  state = synchronize(state, 1000 + 60000 * 3).state;
+  assert.equal(state.partOrders.length, 0);
+  assert.equal(state.branches[0].partsInventory.length, 1);
+  const boughtUid = state.branches[0].partsInventory[0].uid;
+
+  // 4. Start install (bike enters modifying stage; pendingPart reserved so cannot be sold/transferred!)
+  state = perform(state, 'startInstallExhaust', mt25.id, { partUid: boughtUid, retainStock: true }, branch1.id).state;
+  const liveBike = state.branches[0].garage.find(b => b.id === mt25.id);
+  assert.equal(liveBike.stage, 'modifying');
+  assert.throws(() => perform(state, 'sellPart', boughtUid, null, branch1.id));
+  assert.throws(() => perform(state, 'transferPart', boughtUid, 2, branch1.id));
+
+  // 5. Complete install via synchronize
+  state = synchronize(state, state.clock.wall + 5000).state;
+  const moddedBike = state.branches[0].garage.find(b => b.id === mt25.id);
+  assert.equal(moddedBike.stage, 'ready');
+  assert.equal(moddedBike.mods.exhaust.uid, boughtUid);
+  // Stock exhaust was retained as a real inventory record
+  assert.equal(state.branches[0].partsInventory.length, 1);
+  assert.equal(state.branches[0].partsInventory[0].systemType, 'original');
+
+  // 6. Resale value & buyer reaction (unmodified vs modified)
+  const stockCopy = { ...moddedBike, mods: undefined, ask: roadValue({ ...moddedBike, mods: undefined }) };
+  const moddedListed = { ...moddedBike, ask: roadValue(moddedBike) };
+  assert.equal(exhaustResaleBonus(stockCopy), 0);
+  assert.ok(roadValue(moddedBike) > roadValue(stockCopy));
+  const buyerOnStock = createBuyer(stockCopy, state.day, 0, state.trade.reputation, roadValue(stockCopy));
+  const buyerOnMod = createBuyer(moddedListed, state.day, 0, state.trade.reputation, roadValue(moddedBike));
+  assert.notEqual(buyerOnStock.limit, buyerOnMod.limit);
+
+  // 7. Remove exhaust, verify spent is NOT inflated by removed part's boughtPrice, transfer & sell
+  const spentWithPart = moddedBike.spent;
+  state = perform(state, 'startRemoveExhaust', mt25.id, null, branch1.id).state;
+  state = synchronize(state, state.clock.wall + 5000).state;
+  const unmoddedBike = state.branches[0].garage.find(b => b.id === mt25.id);
+  assert.equal(unmoddedBike.mods.exhaust, null);
+  assert.ok(unmoddedBike.spent < spentWithPart);
+
+  state = perform(state, 'transferPart', boughtUid, 2, branch1.id).state;
+  assert.equal(state.branches[1].partsInventory.length, 1);
+  state = perform(state, 'sellPart', boughtUid, null, 2).state;
+  assert.equal(state.branches[1].partsInventory.length, 0);
+
+  const integrity = validatePartsIntegrity(state);
+  assert.equal(integrity.valid, true);
+});

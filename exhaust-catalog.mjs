@@ -1243,3 +1243,22 @@ export function oemExhaustTemplate(spec) {
     verificationStatus: 'game_balance',
   };
 }
+
+export function usedPartValue(partOrId, condition = 85, damage = 0) {
+  const part = typeof partOrId === 'string'
+    ? (exhaustById(partOrId) ?? { usedSellValue: 2500, buyPrice: 4000 })
+    : partOrId;
+  if (!part) return 0;
+  const baseUsed = part.usedSellValue ?? Math.round((part.buyPrice ?? 4000) * 0.58);
+  const condFactor = Math.max(0.25, Math.min(1, condition / 100));
+  const dmgFactor = Math.max(0.3, 1 - Math.max(0, Math.min(100, damage)) * 0.0055);
+  return Math.max(250, Math.round((baseUsed * condFactor * dmgFactor) / 50) * 50);
+}
+
+export function exhaustResaleBonus(bike) {
+  const ex = bike?.mods?.exhaust;
+  if (!ex || ex.systemType === 'original') return 0;
+  const val = usedPartValue(ex.partId, ex.condition ?? 90, ex.damage ?? 0);
+  const legalityFactor = ex.legalityStatus === 'race_only' ? 0.42 : ex.legalityStatus === 'unknown' ? 0.5 : 0.62;
+  return Math.round((val * legalityFactor) / 50) * 50;
+}

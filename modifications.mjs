@@ -1,5 +1,8 @@
 import { modelEngineSpec } from './model-engine-specs.mjs';
-import { EXHAUST_CATALOG, exhaustById, oemExhaustTemplate } from './exhaust-catalog.mjs';
+import { EXHAUST_CATALOG, exhaustById, exhaustResaleBonus, oemExhaustTemplate, usedPartValue } from './exhaust-catalog.mjs';
+export { exhaustResaleBonus, usedPartValue };
+import { availableStaff, workshopRate } from './business.mjs?v=0.16.1';
+import { shippingQuote, ISTANBUL } from './provinces.mjs?v=0.16.1';
 
 const LOCKED_STAGES = new Set([
   'shipping',
@@ -126,6 +129,116 @@ export function compatibleExhaustsForBike(bike, { includeUniversal = true, verif
   });
 }
 
+// =========================================================================
+// Stage 3: Pricing, Used Market, Shipping, Labor & Resale Valuation
+// =========================================================================
+
+export function usedPartsMarketForDay(day = 1) {
+  const offers = [];
+  const count = Math.min(6, EXHAUST_CATALOG.length);
+  for (let i = 0; i < count; i++) {
+    const idx = (day * 5 + i * 7) % EXHAUST_CATALOG.length;
+    const part = EXHAUST_CATALOG[idx];
+    const hash = Math.abs((day * 131 + i * 97) % 100);
+    const condition = 62 + (hash % 31); // 62-92
+    const damage = hash % 24; // 0-23
+    const askPrice = Math.min(
+      Math.round((part.buyPrice * 0.82) / 50) * 50,
+      Math.max(usedPartValue(part, condition, damage), Math.round((usedPartValue(part, condition, damage) * 1.12) / 50) * 50)
+    );
+    offers.push({
+      offerId: `used:${day}:${i}:${part.id}`,
+      partId: part.id,
+      part,
+      isUsed: true,
+      condition,
+      damage,
+      price: askPrice,
+      sellerNote: damage > 12 ? 'Hafif sürtme/kullanım izi mevcut' : 'Temiz ikinci el parça',
+    });
+  }
+  return offers;
+}
+
+export function filterStoreParts({
+  brand = '',
+  modelId = '',
+  year = null,
+  maxPrice = null,
+  systemType = '',
+  material = '',
+  onlyCompatibleBike = null,
+  includeUsed = true,
+  day = 1,
+} = {}) {
+  const newItems = EXHAUST_CATALOG.map(part => ({
+    offerId: `new:${part.id}`,
+    partId: part.id,
+    part,
+    isUsed: false,
+    condition: 100,
+    damage: 0,
+    price: part.buyPrice,
+  }));
+  const usedItems = includeUsed ? usedPartsMarketForDay(day) : [];
+  const all = [...newItems, ...usedItems];
+
+  return all.filter(item => {
+    const p = item.part;
+    if (brand && p.brand !== brand) return false;
+    if (systemType && p.systemType !== systemType) return false;
+    if (material && p.material !== material) return false;
+    if (maxPrice !== null && maxPrice > 0 && item.price > maxPrice) return false;
+    if (onlyCompatibleBike) {
+      if (!checkExhaustCompatibility(onlyCompatibleBike, p, { ignoreStage: true }).compatible) return false;
+    } else if (modelId) {
+      const targetYear = Number.isInteger(year) ? year : undefined;
+      if (p.systemType === 'universal') {
+        const spec = modelEngineSpec(modelId, targetYear);
+        if (!spec) return false;
+        if (!checkExhaustCompatibility({ name: spec.modelName, year: spec.year, stage: 'ready' }, p, { ignoreStage: true }).compatible) return false;
+      } else {
+        const fits = (p.compatibleFitments ?? []).some(f =>
+          f.modelId === modelId && (targetYear === undefined || (targetYear >= f.firstYear && targetYear <= f.lastYear))
+        );
+        if (!fits) return false;
+      }
+    }
+    return true;
+  });
+}
+
+export function partShippingQuote(part, branch, { isUsed = false } = {}) {
+  const province = branch?.province ?? ISTANBUL;
+  const quote = shippingQuote(ISTANBUL, province);
+  const weight = part?.weightKg ?? 2.2;
+  const baseFee = isUsed ? 180 : 280;
+  const distanceFee = Math.round((quote.km ?? 0) * 0.35);
+  const weightFee = Math.round(weight * 45);
+  const shippingFee = Math.round((baseFee + distanceFee + weightFee) / 10) * 10;
+  const deliveryDays = isUsed ? (quote.km > 400 ? 2 : 1) : (quote.km > 500 ? 3 : 2);
+  return { shippingFee, deliveryDays };
+}
+
+export function exhaustInstallQuote(bike, part, branch) {
+  const baseMin = part?.installMinutes ?? 45;
+  const staff = branch ? availableStaff(branch) : [];
+  const hasMaster = staff.some(w => w.role === 'master');
+  const rate = branch ? workshopRate(branch, 'internalRepair') : 0;
+  const speedFactor = hasMaster && rate > 0 ? Math.max(0.85, Math.min(1.6, rate / 95)) : 0.9;
+  const durationMin = Math.max(15, Math.round(baseMin / speedFactor));
+  const baseHourly = hasMaster ? 550 : 850; // Internal master is cheaper than external shop
+  const complexity = part?.systemType === 'full_system' ? 1.35 : part?.systemType === 'universal' ? 1.2 : 1.0;
+  const laborCost = Math.max(250, Math.round(((durationMin / 60) * baseHourly * complexity) / 50) * 50);
+  const workerName = staff.find(w => w.role === 'master')?.name ?? 'Dış Atölye Ustası';
+  return { durationMin, laborCost, hasMaster, workerName };
+}
+
+
+// =========================================================================
+// Physical Part Inventory, Orders & Atomic State Transitions
+// =========================================================================
+
 export function createPartInstance(partOrId, {
   uid = nextPartUid(),
   condition = 100,
@@ -166,6 +279,49 @@ export function ensurePartsState(state) {
   return state;
 }
 
+export function createPartOrder({ state, branch, part, isUsed = false, condition = 100, damage = 0, boughtPrice, shippingFee, deliveryDays, orderedDay }) {
+  ensurePartsState(state);
+  const instance = createPartInstance(part, {
+    condition,
+    damage,
+    source: isUsed ? 'used_market' : 'new',
+    boughtPrice,
+  });
+  const etaDay = (orderedDay ?? state.day ?? 1) + Math.max(1, deliveryDays);
+  const order = {
+    id: nextPartUid('ord'),
+    branchId: branch.id,
+    orderedDay: orderedDay ?? state.day ?? 1,
+    etaDay,
+    shippingFee,
+    partInstance: instance,
+  };
+  state.partOrders.push(order);
+  return order;
+}
+
+export function deliverDuePartOrders(state, currentDay) {
+  ensurePartsState(state);
+  if (!state.partOrders.length) return 0;
+  const remaining = [];
+  let delivered = 0;
+  for (const order of state.partOrders) {
+    if (currentDay >= order.etaDay) {
+      const branch = (state.branches ?? []).find(b => b.id === order.branchId) ?? state.branches?.[0];
+      if (branch) {
+        ensureBranchPartsInventory(branch).push(order.partInstance);
+        delivered += 1;
+      } else {
+        remaining.push(order);
+      }
+    } else {
+      remaining.push(order);
+    }
+  }
+  state.partOrders = remaining;
+  return delivered;
+}
+
 export function installExhaustPart({ state, branch, bike, partUid, day = state?.day ?? 1, retainStock = true }) {
   ensurePartsState(state);
   if (!branch || !bike) throw new Error('Şube veya motosiklet eksik.');
@@ -181,16 +337,19 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
   const template = instance.systemType === 'original'
     ? oemExhaustTemplate(modelEngineSpec(bike.name, bike.year))
     : exhaustById(instance.partId);
-  const fit = checkExhaustCompatibility(bike, template);
+  const fit = checkExhaustCompatibility(bike, template, { ignoreStage: bike.stage === 'modifying' });
   if (!fit.compatible) throw new Error(fit.reason);
 
-  // Detach existing mounted exhaust (or create real OEM inventory record for stock exhaust)
   const previous = bike.mods?.exhaust ?? null;
   if (previous) {
     if (previous.installedOnBikeId !== bike.id) throw new Error('Takılı egzoz kaydı tutarsız.');
+    if (typeof previous.costAddedToBike === 'number' && previous.costAddedToBike > 0) {
+      bike.spent = Math.max(0, (bike.spent ?? 0) - previous.costAddedToBike);
+    }
     if (retainStock || previous.systemType !== 'original') {
+      const { costAddedToBike, installedDay, requiresAdapter, adapterType, legalityStatus, ...cleanPrev } = previous;
       inventory.push({
-        ...previous,
+        ...cleanPrev,
         installedOnBikeId: null,
       });
     }
@@ -207,12 +366,15 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
     inventory.push(stockRecord);
   }
 
-  // Consume from inventory and mount onto bike with its own independent condition/damage
   inventory.splice(idx, 1);
+  const costAddedToBike = instance.boughtPrice ?? 0;
+  if (costAddedToBike > 0) bike.spent = (bike.spent ?? 0) + costAddedToBike;
+
   const mounted = {
     ...instance,
     installedOnBikeId: bike.id,
     installedDay: day,
+    costAddedToBike,
     requiresAdapter: fit.requiresAdapter,
     adapterType: fit.adapterType,
     legalityStatus: fit.legality.status,
@@ -235,8 +397,13 @@ export function removeExhaustPart({ state, branch, bike, day = state?.day ?? 1 }
   const mounted = bike.mods?.exhaust;
   if (!mounted) throw new Error('Motosiklette sökülecek modifiye egzoz yok.');
 
+  if (typeof mounted.costAddedToBike === 'number' && mounted.costAddedToBike > 0) {
+    bike.spent = Math.max(0, (bike.spent ?? 0) - mounted.costAddedToBike);
+  }
+
   const inventory = ensureBranchPartsInventory(branch);
-  const detached = { ...mounted, installedOnBikeId: null };
+  const { costAddedToBike, installedDay, requiresAdapter, adapterType, legalityStatus, ...clean } = mounted;
+  const detached = { ...clean, installedOnBikeId: null };
   inventory.push(detached);
 
   bike.mods = {
@@ -265,6 +432,37 @@ export function transferBranchPart({ state, fromBranch, toBranch, partUid }) {
   return item;
 }
 
+export function advanceModJobs(state, elapsedMinutes) {
+  if (!elapsedMinutes || elapsedMinutes <= 0) return 0;
+  let completed = 0;
+  for (const branch of state?.branches ?? []) {
+    for (const bike of branch.garage ?? []) {
+      if (bike.stage !== 'modifying' || !bike.modJob) continue;
+      bike.modJob.remainingMin = Math.max(0, bike.modJob.remainingMin - elapsedMinutes);
+      if (bike.modJob.remainingMin <= 0) {
+        const job = bike.modJob;
+        if (job.action === 'install' && job.pendingPart) {
+          ensureBranchPartsInventory(branch).push(job.pendingPart);
+          installExhaustPart({
+            state,
+            branch,
+            bike,
+            partUid: job.pendingPart.uid,
+            day: state.day,
+            retainStock: job.retainStock ?? true,
+          });
+        } else if (job.action === 'remove') {
+          removeExhaustPart({ state, branch, bike, day: state.day });
+        }
+        bike.stage = job.returnStage ?? 'ready';
+        delete bike.modJob;
+        completed += 1;
+      }
+    }
+  }
+  return completed;
+}
+
 export function validatePartsIntegrity(state) {
   const seen = new Map();
   const duplicateUids = [];
@@ -291,7 +489,14 @@ export function validatePartsIntegrity(state) {
         }
         register(ex, `bike:${bike.id}`);
       }
+      if (bike.stage === 'modifying' && bike.modJob?.pendingPart) {
+        register(bike.modJob.pendingPart, `modJob:${bike.id}`);
+      }
     }
+  }
+
+  for (const order of state?.partOrders ?? []) {
+    if (order.partInstance) register(order.partInstance, `order:${order.id}`);
   }
 
   for (const sale of state?.sales ?? []) {

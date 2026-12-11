@@ -58,7 +58,7 @@
     </section>
     <div class="dashboard">
       <section class="workshop page" id="garage-page" aria-labelledby="garage-title" hidden>
-        <header class="section-head"><div><p class="eyebrow">ATÖLYE</p><h2 id="garage-title">Garajım</h2></div><button type="button" data-page="market">İlanlar →</button></header>
+        <header class="section-head"><div><p class="eyebrow">ATÖLYE</p><h2 id="garage-title">Garajım</h2></div><div class="section-actions"><button type="button" data-page="mod-store">Egzoz & Parça</button><button type="button" data-page="market">İlanlar →</button></div></header>
         <div class="scene" id="garage-scene">
           <canvas id="garage-art" width="1536" height="1024" tabindex="0" aria-label="İzometrik garaj"></canvas>
         </div>
@@ -324,6 +324,10 @@
         <button type="submit">İşe al</button>
       </form>
       <div id="staff-list" class="business-list"></div>
+    </section>
+    <section class="overview page" id="mod-store-page" aria-labelledby="mod-store-title" hidden>
+      <header class="section-head"><div><p class="eyebrow">MODİFİYE</p><h2 id="mod-store-title">Egzoz ve Parça Mağazası</h2></div><button type="button" data-page="garage">Garaja Dön →</button></header>
+      <div id="mod-store-content"></div>
     </section>
     <section class="overview page" id="finance-page" aria-labelledby="finance-title" hidden>
       <header class="section-head"><div><p class="eyebrow">KASA</p><h2 id="finance-title">Finans merkezi</h2></div></header>

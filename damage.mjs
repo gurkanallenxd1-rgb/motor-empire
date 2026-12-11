@@ -1,3 +1,4 @@
+import { exhaustResaleBonus } from './exhaust-catalog.mjs';
 // Restoration costs are gameplay data in TL. The loss remains after a working repair.
 const issue = (name,kind,cost,hours,gain,grade,loss=0,group) =>
   Object.freeze({name,kind,cost,hours,gain,grade,loss,group});
@@ -174,7 +175,8 @@ export function roadValue(bike, preFaults, prePermanent) {
   const permanent = prePermanent !== undefined ? prePermanent : permanentDiscount(bike);
   const discount = clamp(Math.max(wear,activeDiscount,permanent),0,.75);
   const proof = bike.documented ? Math.min(.02,Math.max(0,discount-permanent)) : 0;
-  return Math.max(1,Math.round(cleanValue(bike) * (1-discount+proof)));
+  const modBonus = exhaustResaleBonus(bike);
+  return Math.max(1,Math.round(cleanValue(bike) * (1-discount+proof) + modBonus));
 }
 
 export function repairForecast(bike) {

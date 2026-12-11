@@ -1186,6 +1186,7 @@ document.addEventListener('submit',event=>{
   runAction(action,form.dataset.item,amount,branch);
 });
 
+const modStoreView = createModStoreView({byId,element,money,runAction});
 const renderFinance = createFinanceView({byId,element,metric,money,signed,repairForecast,
   inspectionFee:INSPECTION_FEE,loanLimit:LOAN_LIMIT,tradeSummary,issueDetails,reportCard,loadArchive:loadArchiveHistory});
 
@@ -1220,6 +1221,7 @@ function render(action, animationBike) {
   if (currentPage === 'competition') competitionView.render();
   if (currentPage === 'marketing') marketingView.render();
   if (currentPage === 'staff') renderPersonnel();
+  if (currentPage === 'mod-store') modStoreView.render(state, branch);
   if (currentPage === 'finance') renderFinance(state,worth);
   renderComplaints();
   updateSave();
@@ -1231,7 +1233,7 @@ function showPage(page) {
   document.body.dataset.view = page;
   document.querySelectorAll('.page').forEach(section => { section.hidden = section.id !== `${page}-page`; });
   document.querySelectorAll('.bottom-nav button').forEach(button => {
-    if (button.dataset.page === (page==='market-analysis' ? 'market' : (['competition','staff','marketing'].includes(page)) ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
+    if (button.dataset.page === (page==='market-analysis' ? 'market' : page==='mod-store' ? 'garage' : (['competition','staff','marketing'].includes(page)) ? 'business' : page==='gallery-profile' ? 'home' : page)) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   });
   window.scrollTo(0,0);
