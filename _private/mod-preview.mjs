@@ -9,6 +9,7 @@ const PILOT_BIKES = [
   { id: 'yamaha-r25', year: 2024, name: 'Yamaha R25', label: 'Yamaha YZF-R25 (2024)' },
   { id: 'ktm-super-duke1390', year: 2024, name: 'KTM 1390 Super Duke R', label: 'KTM 1390 Super Duke R (2024)' },
   { id: 'kawasaki-z900', year: 2024, name: 'Kawasaki Z900', label: 'Kawasaki Z900 (2024)' },
+  { id: 'honda-cbr250r', year: 2011, name: 'Honda CBR250R', label: 'Honda CBR250R (2011)' },
   { id: 'honda-cbr250r', year: 2014, name: 'Honda CBR250R', label: 'Honda CBR250R (2014)' },
 ];
 

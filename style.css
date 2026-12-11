@@ -152,20 +152,22 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset:
   width: min(calc(100% - 24px), 530px);
   max-height: calc(100% - 24px);
   border: 1px solid #625146;
-  padding: 12px;
+  padding: 10px;
   border-radius: 13px;
   color: var(--text);
   background: radial-gradient(ellipse at 50% 44%, #3d3128, #1d2120 72%);
 }
 #bike-detail::backdrop { background: #0a0c0dda; }
-#bike-detail form { display: flex; justify-content: flex-end; }
+#bike-detail form { display: flex; justify-content: flex-end; margin-bottom: 2px; }
 #bike-detail button { min-width: 44px; font-size: 20px; }
-#detail-image { display: block; width: 100%; height: min(52vh, 450px); object-fit: contain; }
+#detail-image { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; max-height: 52vh; object-fit: contain; }
 .damage-comparison { display: flex; gap: 10px; }
 .damage-comparison figure { flex: 1; min-width: 0; margin: 0; }
 .damage-comparison figcaption { text-align: center; font-size: .9rem; }
 .damage-comparison:has(#detail-reference:not([hidden])) canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; }
-.detail-info { padding: 10px; }
+.detail-info { padding: 6px 8px 4px; }
+.detail-info h2 { margin-block: 2px 4px; }
+.detail-info .spec { margin-block: 4px 8px; }
 @media (max-width: 520px) {
   .workshop .scene { margin-inline: -7px; }
   .workshop .section-head { margin-bottom: 5px; }
