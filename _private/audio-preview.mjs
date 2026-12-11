@@ -27,6 +27,7 @@ const damageInput = document.getElementById('audio-damage');
 const damageOut = document.getElementById('audio-damage-val');
 const throttleInput = document.getElementById('audio-throttle');
 const throttleOut = document.getElementById('audio-throttle-val');
+const eqCheckbox = document.getElementById('audio-equal-loudness');
 const startBtn = document.getElementById('audio-start');
 const blipLightBtn = document.getElementById('audio-blip-light');
 const blipHalfBtn = document.getElementById('audio-blip-half');
@@ -44,23 +45,26 @@ for (const m of TEST_MODELS) {
 
 function currentSetup() {
   const [modelId, y] = modelSelect.value.split(':');
-  const [systemType, material] = exhaustSelect.value.split(':');
+  const [kind, val] = exhaustSelect.value.split(':');
   const damage = Number(damageInput.value) || 0;
   const bike = { modelId, year: Number(y), name: modelId };
-  const exhaust = { systemType, material, damage };
-  return { bike, exhaust };
+  const exhaust = kind === 'part'
+    ? { partId: val, damage }
+    : { systemType: kind, material: val, damage };
+  const options = { equalLoudness: Boolean(eqCheckbox?.checked) };
+  return { bike, exhaust, options };
 }
 
 function renderSpecs() {
-  const { bike, exhaust } = currentSetup();
-  const p = resolveEngineAudioProfile(bike, exhaust);
+  const { bike, exhaust, options } = currentSetup();
+  const p = resolveEngineAudioProfile(bike, exhaust, options);
   const items = [
     ['Silindir / Düzen', `${p.cylinders} Silindir · ${p.engineLayout}`],
     ['Ateşleme Aralığı', p.firingInterval],
     ['Rölanti / Maks Devir', `${p.idleRpm} – ${p.maxRpm} d/d`],
-    ['Egzoz & Malzeme', `${p.systemType} · ${p.material}`],
-    ['Kesim Frekansı', `${p.cutoffIdleHz} – ${p.cutoffMaxHz} Hz`],
-    ['Hasar Sızıntı / Tıkırtı', `%${p.damage} (Sızıntı ${p.leakHissGain})`],
+    ['Egzoz & Karakter', `${p.partName} (${p.soundCharacter})`],
+    ['Gövde / Susturucu Formantı', `${p.baseResonanceHz} Hz / ${p.canisterFreqHz} Hz (${p.canisterGainDb >= 0 ? '+' : ''}${p.canisterGainDb} dB)`],
+    ['Darbe / Overrun / A-B', `${p.pulseWidthDeg}° · Pop %${Math.round(p.overrunPopProb * 100)} · ${p.equalLoudness ? 'Eşit Ses' : 'Doğal dB'}`],
   ];
   specsEl.replaceChildren(...items.map(([k, v]) => {
     const box = document.createElement('div');
@@ -90,8 +94,8 @@ const restartIfRunning = () => {
   renderSpecs();
   const st = player.getStatus().state;
   if (st === 'starting' || st === 'running') {
-    const { bike, exhaust } = currentSetup();
-    player.start(bike, exhaust);
+    const { bike, exhaust, options } = currentSetup();
+    player.start(bike, exhaust, options);
     const ratio = Number(throttleInput.value) / 100;
     if (ratio > 0) setTimeout(() => player.setThrottle(ratio, bike, exhaust), 340);
   }
@@ -99,6 +103,7 @@ const restartIfRunning = () => {
 
 modelSelect.addEventListener('change', restartIfRunning);
 exhaustSelect.addEventListener('change', restartIfRunning);
+eqCheckbox?.addEventListener('change', restartIfRunning);
 damageInput.addEventListener('input', () => {
   damageOut.textContent = `%${damageInput.value}`;
   restartIfRunning();
@@ -112,8 +117,8 @@ throttleInput.addEventListener('input', () => {
 });
 
 startBtn.addEventListener('click', () => {
-  const { bike, exhaust } = currentSetup();
-  player.start(bike, exhaust);
+  const { bike, exhaust, options } = currentSetup();
+  player.start(bike, exhaust, options);
 });
 
 blipLightBtn.addEventListener('click', () => {
@@ -132,8 +137,8 @@ blipBtn.addEventListener('click', () => {
 stopBtn.addEventListener('click', () => player.stop());
 
 downloadBtn.addEventListener('click', () => {
-  const { bike, exhaust } = currentSetup();
-  const profile = resolveEngineAudioProfile(bike, exhaust);
+  const { bike, exhaust, options } = currentSetup();
+  const profile = resolveEngineAudioProfile(bike, exhaust, options);
   const samples = renderOfflineWaveSamples(profile, {
     durationSec: 2.5,
     sampleRate: 22050,
@@ -154,7 +159,7 @@ downloadBtn.addEventListener('click', () => {
 
 function syncABLabels() {
   const [modelId] = modelSelect.value.split(':');
-  abBBtn.textContent = modelId === 'yamaha-mt125' ? 'B: MIVV Full Sistem' : 'B: GPR Titanium Slip-On';
+  abBBtn.textContent = modelId === 'yamaha-mt125' ? 'B: MIVV X-M1 Full Sistem' : 'B: GPR Titanium Slip-On';
   const isOem = exhaustSelect.value === 'original:stock';
   abABtn.classList.toggle('primary', isOem);
   abBBtn.classList.toggle('primary', !isOem);
@@ -168,7 +173,7 @@ abABtn.addEventListener('click', () => {
 
 abBBtn.addEventListener('click', () => {
   const [modelId] = modelSelect.value.split(':');
-  exhaustSelect.value = modelId === 'yamaha-mt125' ? 'full_system:stainless' : 'slip_on:titanium';
+  exhaustSelect.value = modelId === 'yamaha-mt125' ? 'part:mivv-y-067-lc4b' : 'part:gpr-e5-y-211-1-gpan-to';
   syncABLabels();
   restartIfRunning();
 });

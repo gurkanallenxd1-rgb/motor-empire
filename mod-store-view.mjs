@@ -260,6 +260,8 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
             textContent: 'Orijinale Dön (Egzozu Sök)',
           });
           revertBtn.addEventListener('click', () => {
+            if (revertBtn.disabled) return;
+            revertBtn.disabled = true;
             viewState.previewPart = null;
             runAction('startRemoveExhaust', selectedBike.id, null, activeBranch.id);
           });
@@ -419,6 +421,8 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
         });
         if (state.cash < totalCost) buyBtn.title = 'Yeterli nakit yok.';
         buyBtn.addEventListener('click', () => {
+          if (buyBtn.disabled) return;
+          buyBtn.disabled = true;
           runAction('buyPart', p.id, {
             isUsed: item.isUsed,
             condition: item.condition,
@@ -506,7 +510,8 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
               : 'Montaj Uyumsuz',
           });
           installBtn.addEventListener('click', () => {
-            if (!fit.compatible) return;
+            if (installBtn.disabled || !fit.compatible) return;
+            installBtn.disabled = true;
             viewState.previewPart = null;
             runAction('startInstallExhaust', selectedBike.id, { partUid: inv.uid, retainStock: true }, activeBranch.id);
           });
@@ -527,6 +532,8 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
             textContent: 'Şubeye Transfer (150 TL)',
           });
           trBtn.addEventListener('click', () => {
+            if (trBtn.disabled) return;
+            trBtn.disabled = true;
             runAction('transferPart', inv.uid, Number(brSel.value), activeBranch.id);
           });
           controls.append(brSel, trBtn);
@@ -538,6 +545,8 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
           textContent: `Sat (${money(sellVal)})`,
         });
         sellBtn.addEventListener('click', () => {
+          if (sellBtn.disabled) return;
+          sellBtn.disabled = true;
           runAction('sellPart', inv.uid, null, activeBranch.id);
         });
         controls.append(sellBtn);

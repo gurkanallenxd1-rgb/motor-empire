@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>MOTOR EMPIRE · Aşama 5 Ses Sentezi Laboratuvarı</title>
-  <link rel="stylesheet" href="../style.css">
+  <title>MOTOR EMPIRE · Aşama 5.4 Ses Sentezi Laboratuvarı</title>
+  <link rel="stylesheet" href="../style.css?v=0.24-s54">
   <style>
     .audio-lab { max-width: 760px; margin: 20px auto; padding: 16px; display: grid; gap: 14px; }
     .audio-lab-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
     .audio-lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .audio-lab-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
     .audio-lab-grid select, .audio-lab-grid input[type=range] { min-height: 40px; }
+    .audio-ab-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .audio-eq-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
     .audio-spec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 13px; }
     .audio-spec-item { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
     .audio-spec-item span { display: block; font-size: 11px; color: var(--muted); }
@@ -20,7 +22,7 @@
   <main class="audio-lab">
     <header class="section-head">
       <div>
-        <p class="eyebrow">AŞAMA 5 · WEB AUDIO API</p>
+        <p class="eyebrow">AŞAMA 5.4 · WEB AUDIO API</p>
         <h1>Motor ve Egzoz Sesi Sentezi</h1>
       </div>
       <a class="jump" href="../index.html">Tam oyuna dön</a>
@@ -33,14 +35,16 @@
           <select id="audio-model"></select>
         </label>
         <label>
-          Egzoz Sistemi
+          Egzoz Sistemi / Ürün
           <select id="audio-exhaust">
             <option value="original:stock">Orijinal Fabrika Egzozu</option>
             <option value="slip_on:stainless">Slip-On (Paslanmaz Çelik)</option>
-            <option value="slip_on:titanium">Slip-On (Titanyum · GPR Evo)</option>
+            <option value="part:gpr-e5-y-211-1-gpan-to">GPR New GP Evo Titanium Slip-On (MT-25)</option>
             <option value="slip_on:carbon">Slip-On (Karbon Fiber)</option>
-            <option value="full_system:stainless">Full Sistem (Paslanmaz Çelik · MIVV)</option>
-            <option value="full_system:titanium">Full Sistem (Titanyum)</option>
+            <option value="part:mivv-y-067-lc4b">MIVV X-M1 Black Steel Full Sistem (MT-125)</option>
+            <option value="part:leovince-14457eu">LeoVince LV ONE EVO Carbon Full Sistem (MT-125)</option>
+            <option value="part:arrow-51004pri-51019kz">Arrow Pro-Race Full Sistem (MT-125)</option>
+            <option value="full_system:titanium">Full Sistem (Titanyum Yarış)</option>
           </select>
         </label>
         <label>
@@ -53,9 +57,13 @@
         </label>
       </div>
 
-      <div class="audio-controls" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <div class="audio-ab-row">
         <button id="audio-ab-a" type="button" class="secondary">A: Orijinal Egzoz</button>
         <button id="audio-ab-b" type="button" class="secondary">B: Modifiyeli Egzoz</button>
+        <label class="audio-eq-toggle">
+          <input id="audio-equal-loudness" type="checkbox" checked>
+          Eşit Ses (A/B)
+        </label>
       </div>
       <div class="audio-controls">
         <button id="audio-start" type="button" class="primary">Motoru Çalıştır</button>
@@ -70,6 +78,6 @@
       <div id="audio-specs" class="audio-spec-list"></div>
     </section>
   </main>
-  <script type="module" src="./audio-preview.mjs"></script>
+  <script type="module" src="./audio-preview.mjs?v=0.24-s54"></script>
 </body>
 </html>

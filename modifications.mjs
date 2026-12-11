@@ -323,6 +323,32 @@ export function deliverDuePartOrders(state, currentDay) {
   return delivered;
 }
 
+function hasExistingOemForBike(state, bikeId) {
+  if (!bikeId) return false;
+  const isBikeOem = item => item && item.systemType === 'original' && item.originBikeId === bikeId;
+  for (const b of state?.branches ?? []) {
+    if ((b.partsInventory ?? []).some(isBikeOem)) return true;
+    for (const g of b.garage ?? []) {
+      if (isBikeOem(g.mods?.exhaust)) return true;
+      if (g.stage === 'modifying' && isBikeOem(g.modJob?.pendingPart)) return true;
+    }
+  }
+  if ((state?.partOrders ?? []).some(o => isBikeOem(o.partInstance))) return true;
+  return false;
+}
+
+function isPartMountedAnywhere(state, uid, ignoreBikeId = null) {
+  if (!uid) return false;
+  for (const b of state?.branches ?? []) {
+    for (const g of b.garage ?? []) {
+      if (g.id === ignoreBikeId) continue;
+      if (g.mods?.exhaust?.uid === uid) return true;
+      if (g.stage === 'modifying' && g.modJob?.pendingPart?.uid === uid) return true;
+    }
+  }
+  return false;
+}
+
 export function installExhaustPart({ state, branch, bike, partUid, day = state?.day ?? 1, retainStock = true }) {
   ensurePartsState(state);
   if (!branch || !bike) throw new Error('Şube veya motosiklet eksik.');
@@ -331,7 +357,10 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
   if (idx === -1) throw new Error(`Parça şube stoğunda bulunamadı: ${partUid}`);
 
   const instance = inventory[idx];
-  if (instance.installedOnBikeId && instance.installedOnBikeId !== bike.id) {
+  if (
+    (instance.installedOnBikeId && instance.installedOnBikeId !== bike.id)
+    || isPartMountedAnywhere(state, partUid, bike.id)
+  ) {
     throw new Error(`Parça (${partUid}) zaten başka bir motosiklete takılı.`);
   }
 
@@ -342,6 +371,7 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
   if (!fit.compatible) throw new Error(fit.reason);
 
   const previous = bike.mods?.exhaust ?? null;
+  let oemSpawned = Boolean(bike.mods?.oemSpawned);
   if (previous) {
     if (previous.installedOnBikeId !== bike.id) throw new Error('Takılı egzoz kaydı tutarsız.');
     if (typeof previous.costAddedToBike === 'number' && previous.costAddedToBike > 0) {
@@ -349,12 +379,14 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
     }
     if (retainStock || previous.systemType !== 'original') {
       const { costAddedToBike, installedDay, requiresAdapter, adapterType, legalityStatus, ...cleanPrev } = previous;
-      inventory.push({
-        ...cleanPrev,
-        installedOnBikeId: null,
-      });
+      if (!inventory.some(item => item.uid === cleanPrev.uid)) {
+        inventory.push({
+          ...cleanPrev,
+          installedOnBikeId: null,
+        });
+      }
     }
-  } else if (retainStock) {
+  } else if (retainStock && !oemSpawned && !hasExistingOemForBike(state, bike.id)) {
     const oem = oemExhaustTemplate(fit.spec);
     const bikeHadExhaustFault = Array.isArray(bike.faults) && bike.faults.includes('exhaust');
     const stockRecord = createPartInstance(oem, {
@@ -365,6 +397,7 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
       boughtPrice: 0,
     });
     inventory.push(stockRecord);
+    oemSpawned = true;
   }
 
   inventory.splice(idx, 1);
@@ -383,6 +416,7 @@ export function installExhaustPart({ state, branch, bike, partUid, day = state?.
 
   bike.mods = {
     ...(bike.mods ?? {}),
+    oemSpawned: oemSpawned || mounted.systemType === 'original',
     exhaust: mounted,
     history: [
       ...(bike.mods?.history ?? []),
@@ -405,7 +439,9 @@ export function removeExhaustPart({ state, branch, bike, day = state?.day ?? 1 }
   const inventory = ensureBranchPartsInventory(branch);
   const { costAddedToBike, installedDay, requiresAdapter, adapterType, legalityStatus, ...clean } = mounted;
   const detached = { ...clean, installedOnBikeId: null };
-  inventory.push(detached);
+  if (!inventory.some(item => item.uid === detached.uid)) {
+    inventory.push(detached);
+  }
 
   bike.mods = {
     ...bike.mods,
@@ -443,7 +479,8 @@ export function advanceModJobs(state, elapsedMinutes, onComplete = null) {
       if (bike.modJob.remainingMin <= 0) {
         const job = bike.modJob;
         if (job.action === 'install' && job.pendingPart) {
-          ensureBranchPartsInventory(branch).push(job.pendingPart);
+          const inv = ensureBranchPartsInventory(branch);
+          if (!inv.some(item => item.uid === job.pendingPart.uid)) inv.push(job.pendingPart);
           installExhaustPart({
             state,
             branch,

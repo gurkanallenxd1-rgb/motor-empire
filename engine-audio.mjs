@@ -48,11 +48,17 @@ const SYSTEM_AUDIO_PRESETS = {
     cutoffIdleHz: 520,
     cutoffMaxHz: 1650,
     qFactor: 1.35,
-    drive: 0.18,
-    masterGain: 0.44,
+    drive: 0.16,
+    masterGain: 0.54,
     overrunPopProb: 0.08,
     intakeNoiseGain: 0.08,
-    highHarmonicGain: 0.24,
+    highHarmonicGain: 0.22,
+    pulseScale: 1.15,
+    inertiaScale: 1.06,
+    canisterFreqHz: 420,
+    canisterGainDb: -3.2,
+    canisterQ: 1.0,
+    barkScale: 0.55,
   },
   slip_on: {
     cutoffIdleHz: 940,
@@ -63,34 +69,130 @@ const SYSTEM_AUDIO_PRESETS = {
     overrunPopProb: 0.45,
     intakeNoiseGain: 0.14,
     highHarmonicGain: 0.36,
+    pulseScale: 0.88,
+    inertiaScale: 0.94,
+    canisterFreqHz: 680,
+    canisterGainDb: 4.0,
+    canisterQ: 1.8,
+    barkScale: 1.15,
   },
   full_system: {
     cutoffIdleHz: 1380,
     cutoffMaxHz: 4850,
     qFactor: 2.55,
     drive: 0.62,
-    masterGain: 0.72,
+    masterGain: 0.62,
     overrunPopProb: 0.85,
     intakeNoiseGain: 0.20,
     highHarmonicGain: 0.48,
+    pulseScale: 0.72,
+    inertiaScale: 0.85,
+    canisterFreqHz: 1020,
+    canisterGainDb: 5.8,
+    canisterQ: 2.3,
+    barkScale: 1.50,
   },
   universal: {
     cutoffIdleHz: 1050,
     cutoffMaxHz: 3350,
     qFactor: 2.1,
     drive: 0.42,
-    masterGain: 0.60,
+    masterGain: 0.59,
     overrunPopProb: 0.52,
     intakeNoiseGain: 0.15,
     highHarmonicGain: 0.38,
+    pulseScale: 0.86,
+    inertiaScale: 0.94,
+    canisterFreqHz: 760,
+    canisterGainDb: 4.4,
+    canisterQ: 1.9,
+    barkScale: 1.25,
   },
 };
 
 const MATERIAL_AUDIO_MODS = {
-  stock: { cutoffScale: 0.95, warmthDb: 1.5, crispScale: 0.85 },
-  stainless: { cutoffScale: 1.0, warmthDb: 2.0, crispScale: 1.0 },
-  titanium: { cutoffScale: 1.14, warmthDb: 1.0, crispScale: 1.22 },
-  carbon: { cutoffScale: 0.90, warmthDb: 4.0, crispScale: 0.88 },
+  stock: { cutoffScale: 0.95, warmthDb: 1.5, crispScale: 0.85, bodyFreqScale: 0.96, canisterFreqScale: 0.90, canisterDbOffset: 0.0, pulseScale: 1.0 },
+  stainless: { cutoffScale: 1.0, warmthDb: 2.0, crispScale: 1.0, bodyFreqScale: 1.0, canisterFreqScale: 1.0, canisterDbOffset: 0.4, pulseScale: 0.98 },
+  titanium: { cutoffScale: 1.14, warmthDb: 1.2, crispScale: 1.22, bodyFreqScale: 1.08, canisterFreqScale: 1.24, canisterDbOffset: 1.2, pulseScale: 0.92 },
+  carbon: { cutoffScale: 0.90, warmthDb: 4.2, crispScale: 0.86, bodyFreqScale: 0.84, canisterFreqScale: 0.74, canisterDbOffset: 0.8, pulseScale: 1.04 },
+};
+
+const PRODUCT_AUDIO_PROFILES = {
+  'gpr-e5-y-211-1-gpan-to': {
+    bodyFreqScale: 1.08,
+    warmthDbOffset: 1.8,
+    canisterFreqHz: 910,
+    canisterGainDb: 5.4,
+    canisterQ: 2.25,
+    pulseScale: 0.84,
+    barkBoost: 0.14,
+    inertiaScale: 0.92,
+  },
+  'mivv-y-067-lc4b': {
+    bodyFreqScale: 1.06,
+    warmthDbOffset: 1.2,
+    canisterFreqHz: 1060,
+    canisterGainDb: 6.4,
+    canisterQ: 2.45,
+    pulseScale: 0.68,
+    barkBoost: 0.18,
+    inertiaScale: 0.84,
+    blowdownShape: true,
+  },
+  'leovince-14457eu': {
+    bodyFreqScale: 0.82,
+    warmthDbOffset: 3.4,
+    canisterFreqHz: 540,
+    canisterGainDb: 4.8,
+    canisterQ: 1.60,
+    pulseScale: 0.78,
+    barkBoost: 0.12,
+    inertiaScale: 0.88,
+    blowdownShape: true,
+  },
+  'arrow-51004pri-51019kz': {
+    bodyFreqScale: 1.12,
+    warmthDbOffset: 0.8,
+    canisterFreqHz: 1180,
+    canisterGainDb: 6.2,
+    canisterQ: 2.60,
+    pulseScale: 0.66,
+    barkBoost: 0.20,
+    inertiaScale: 0.83,
+    blowdownShape: true,
+  },
+  'akrapovic-s-y2r1-cubss': {
+    bodyFreqScale: 0.94,
+    warmthDbOffset: 2.2,
+    canisterFreqHz: 1120,
+    canisterGainDb: 6.0,
+    canisterQ: 2.30,
+    pulseScale: 0.70,
+    barkBoost: 0.18,
+    inertiaScale: 0.84,
+    blowdownShape: true,
+  },
+  'gpr-h194-de-cbr250r': {
+    bodyFreqScale: 0.90,
+    warmthDbOffset: 2.6,
+    canisterFreqHz: 620,
+    canisterGainDb: 4.5,
+    canisterQ: 1.85,
+    pulseScale: 0.86,
+    barkBoost: 0.12,
+    inertiaScale: 0.93,
+  },
+  'termignoni-d20009400itc-v4': {
+    bodyFreqScale: 1.04,
+    warmthDbOffset: 1.5,
+    canisterFreqHz: 1280,
+    canisterGainDb: 6.6,
+    canisterQ: 2.50,
+    pulseScale: 0.68,
+    barkBoost: 0.22,
+    inertiaScale: 0.82,
+    blowdownShape: true,
+  },
 };
 
 const MODEL_AUDIO_OVERRIDES = {
@@ -128,7 +230,7 @@ const MODEL_AUDIO_OVERRIDES = {
   },
 };
 
-export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
+export function resolveEngineAudioProfile(bike, exhaustOverride = null, options = {}) {
   const spec = modelEngineSpec(bike?.modelId || bike?.name || 'honda-cbr250r', bike?.year);
   const resolvedSpec = spec || {
     modelId: 'generic-single',
@@ -143,35 +245,80 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
   };
 
   const ex = exhaustOverride || bike?.mods?.exhaust || null;
-  const catalogPart = ex?.partId ? exhaustById(ex.partId) : null;
+  const partId = ex?.partId || null;
+  const catalogPart = partId ? exhaustById(partId) : null;
   const systemType = ex?.systemType || catalogPart?.systemType || 'original';
   const material = ex?.material || catalogPart?.material || (systemType === 'original' ? 'stock' : 'stainless');
   const damage = Math.max(0, Math.min(100, Number(ex?.damage ?? 0)));
+  const equalLoudness = Boolean(options?.equalLoudness);
 
   const layoutKey = resolveLayoutKey(resolvedSpec);
   const layoutChar = LAYOUT_CHARACTER[layoutKey] || LAYOUT_CHARACTER.single;
   const sysPreset = SYSTEM_AUDIO_PRESETS[systemType] || SYSTEM_AUDIO_PRESETS.original;
   const matMod = MATERIAL_AUDIO_MODS[material] || MATERIAL_AUDIO_MODS.stainless;
+  const prodAudio = (partId && PRODUCT_AUDIO_PROFILES[partId]) || null;
+  const catSound = ex?.soundProfile || catalogPart?.soundProfile || null;
   const firingAngles = parseFiringAngles(resolvedSpec.firingInterval);
 
   const modelOverride = MODEL_AUDIO_OVERRIDES[resolvedSpec.modelId] || null;
   const isTitaniumSlipOn = systemType === 'slip_on' && material === 'titanium';
   const ccNorm = Math.max(0.125, Math.min(1.5, (resolvedSpec.cc || 250) / 1000));
-  const baseResonanceHz = (isTitaniumSlipOn && modelOverride?.titaniumSlipOnResonanceHz)
+  const rawBaseRes = (isTitaniumSlipOn && modelOverride?.titaniumSlipOnResonanceHz)
     || modelOverride?.baseResonanceHz
     || Math.round((275 - 120 * Math.pow(ccNorm, 0.45)) * layoutChar.barkFreqBias);
+  const bassShift = catSound?.bassBoost ? (1 - (catSound.bassBoost - 0.45) * 0.14) : 1;
+  const baseResonanceHz = Math.round(rawBaseRes * (prodAudio?.bodyFreqScale ?? matMod.bodyFreqScale ?? 1) * bassShift);
+
   const dmgRatio = damage / 100;
   const coldIdleRpm = Math.min(Math.round(resolvedSpec.idleRpm * 1.68), Math.round(resolvedSpec.maxRpm * 0.35));
 
+  const highScreamScale = catSound?.highScream != null ? (0.88 + catSound.highScream * 0.24) : 1;
   const rawCutoffIdle = Math.round(sysPreset.cutoffIdleHz * matMod.cutoffScale * (1 + dmgRatio * 0.25));
-  const rawCutoffMax = Math.round(sysPreset.cutoffMaxHz * matMod.cutoffScale * (1 + dmgRatio * 0.18));
+  const rawCutoffMax = Math.round(sysPreset.cutoffMaxHz * matMod.cutoffScale * highScreamScale * (1 + dmgRatio * 0.18));
   const sysCutoffScale = sysPreset.cutoffIdleHz / SYSTEM_AUDIO_PRESETS.original.cutoffIdleHz;
   const cutoffIdleHz = modelOverride?.idleCutoffFloorHz
     ? Math.max(rawCutoffIdle, Math.round(modelOverride.idleCutoffFloorHz * Math.pow(sysCutoffScale, 0.55) * matMod.cutoffScale))
     : rawCutoffIdle;
   const cutoffMaxHz = modelOverride?.maxCutoffFloorHz
-    ? Math.max(rawCutoffMax, Math.round(modelOverride.maxCutoffFloorHz * Math.pow(sysCutoffScale, 0.65) * matMod.cutoffScale))
+    ? Math.max(rawCutoffMax, Math.round(modelOverride.maxCutoffFloorHz * Math.pow(sysCutoffScale, 0.65) * matMod.cutoffScale * highScreamScale))
     : rawCutoffMax;
+
+  const basePulse = modelOverride?.pulseWidthDeg ?? layoutChar.pulseWidthDeg;
+  const pulseScale = (prodAudio?.pulseScale ?? sysPreset.pulseScale) * (matMod.pulseScale ?? 1);
+  const pulseWidthDeg = Math.max(8, +(basePulse * pulseScale).toFixed(2));
+  const blowdownShape = Boolean(modelOverride?.blowdownShape || prodAudio?.blowdownShape || systemType === 'full_system');
+
+  const canisterFreqHz = Math.round(
+    (prodAudio?.canisterFreqHz ?? (sysPreset.canisterFreqHz * (matMod.canisterFreqScale ?? 1)))
+    * (catSound?.midCrispness != null ? (0.86 + catSound.midCrispness * 0.32) : 1)
+  );
+  const canisterGainDb = +(
+    (prodAudio?.canisterGainDb ?? (sysPreset.canisterGainDb + (matMod.canisterDbOffset ?? 0)))
+    + (catSound?.midCrispness != null ? (catSound.midCrispness - 0.40) * 2.2 : 0)
+  ).toFixed(2);
+  const canisterQ = +(prodAudio?.canisterQ ?? sysPreset.canisterQ).toFixed(2);
+
+  const warmthDb = +(
+    matMod.warmthDb
+    + (modelOverride?.warmthDbBoost ?? 0)
+    + (isTitaniumSlipOn ? (modelOverride?.titaniumSlipOnWarmthBoost ?? 0) : 0)
+    + (prodAudio?.warmthDbOffset ?? 0)
+    + (catSound?.bassBoost ? catSound.bassBoost * 2.4 : 0)
+  ).toFixed(2);
+
+  const drive = Math.min(0.95, +(sysPreset.drive + (modelOverride?.driveBoost ?? 0) + dmgRatio * 0.28).toFixed(3));
+  const rawMaster = Math.min(0.88, Math.max(sysPreset.masterGain, modelOverride?.idleMasterFloor ?? 0) + dmgRatio * 0.08);
+  const eqEnergyBoost = 1 + Math.max(0, warmthDb) * 0.042 + Math.max(0, canisterGainDb) * 0.038 + drive * 0.42;
+  const masterGain = equalLoudness
+    ? +Math.max(0.34, Math.min(0.72, 0.68 / Math.sqrt(eqEnergyBoost))).toFixed(4)
+    : +rawMaster.toFixed(4);
+
+  const flywheelInertia = +((modelOverride?.flywheelInertia ?? layoutChar.inertia) * (prodAudio?.inertiaScale ?? sysPreset.inertiaScale)).toFixed(3);
+  const revBarkGain = +(
+    ((modelOverride?.revBarkGain ?? 0.08) * (sysPreset.barkScale ?? 1))
+    + (isTitaniumSlipOn ? (modelOverride?.titaniumSlipOnBarkBoost ?? 0) : 0)
+    + (prodAudio?.barkBoost ?? 0)
+  ).toFixed(4);
 
   return {
     modelId: resolvedSpec.modelId,
@@ -186,32 +333,38 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
     coldIdleRpm,
     maxRpm: resolvedSpec.maxRpm,
     exhaustExitCount: resolvedSpec.exhaustExitCount || 1,
+    partId,
     systemType,
     material,
+    soundCharacter: catSound?.character || prodAudio?.character || `${systemType}_${material}`,
+    equalLoudness,
     damage,
     partName: ex?.productName || ex?.name || catalogPart?.productName || 'Orijinal Fabrika Egzozu',
-    pulseWidthDeg: modelOverride?.pulseWidthDeg ?? layoutChar.pulseWidthDeg,
-    blowdownShape: Boolean(modelOverride?.blowdownShape),
+    pulseWidthDeg,
+    blowdownShape,
     crankSubWeight: modelOverride?.crankSubWeight ?? layoutChar.crankSubWeight,
     cylinderJitter: layoutChar.jitter,
-    flywheelInertia: modelOverride?.flywheelInertia ?? layoutChar.inertia,
+    flywheelInertia,
     baseResonanceHz,
+    canisterFreqHz,
+    canisterGainDb,
+    canisterQ,
     cutoffIdleHz,
     cutoffMaxHz,
     qFactor: modelOverride?.dampedLowpassQ ?? (sysPreset.qFactor * matMod.crispScale),
     dampedLowpassQ: modelOverride?.dampedLowpassQ ?? null,
-    warmthDb: matMod.warmthDb + (modelOverride?.warmthDbBoost ?? 0) + (isTitaniumSlipOn ? (modelOverride?.titaniumSlipOnWarmthBoost ?? 0) : 0),
-    drive: Math.min(0.95, sysPreset.drive + (modelOverride?.driveBoost ?? 0) + dmgRatio * 0.28),
-    masterGain: Math.min(0.88, Math.max(sysPreset.masterGain, modelOverride?.idleMasterFloor ?? 0) + dmgRatio * 0.08),
+    warmthDb,
+    drive,
+    masterGain,
     idlePresenceFloor: modelOverride?.idlePresenceFloor ?? 0,
     vvaRpm: modelOverride?.vvaRpm ?? 0,
     highOscType: modelOverride?.highOscType ?? 'sawtooth',
     highHarmonicMul: modelOverride?.highHarmonicMul ?? 2,
-    revBarkGain: (modelOverride?.revBarkGain ?? 0) + (isTitaniumSlipOn ? (modelOverride?.titaniumSlipOnBarkBoost ?? 0) : 0),
+    revBarkGain,
     microJitter: modelOverride?.microJitter ?? 0,
-    overrunPopProb: Math.min(1, sysPreset.overrunPopProb + dmgRatio * 0.30),
+    overrunPopProb: Math.min(1, +( (catSound?.decelPop != null ? (0.55 * sysPreset.overrunPopProb + 0.45 * catSound.decelPop) : sysPreset.overrunPopProb) + dmgRatio * 0.30 ).toFixed(3)),
     intakeNoiseGain: +(sysPreset.intakeNoiseGain * (modelOverride?.intakeNoiseScale ?? 1)).toFixed(4),
-    highHarmonicGain: +(sysPreset.highHarmonicGain * (modelOverride?.highHarmonicScale ?? 1)).toFixed(4),
+    highHarmonicGain: +(sysPreset.highHarmonicGain * (modelOverride?.highHarmonicScale ?? 1) * highScreamScale).toFixed(4),
     leakHissGain: +(dmgRatio * 0.24).toFixed(4),
     rattleGain: +(dmgRatio * 0.22).toFixed(4),
     roughness: +(dmgRatio * 0.45).toFixed(4),
@@ -298,6 +451,27 @@ export function renderOfflineWaveSamples(profile, {
   const idle = profile.idleRpm || 1300;
   const maxRpm = profile.maxRpm || 11000;
 
+  const makePeaking = (freq, q, gainDb) => {
+    const A = Math.pow(10, (gainDb || 0) / 40);
+    const w0 = (2 * Math.PI * Math.min(sampleRate * 0.42, Math.max(30, freq || 200))) / sampleRate;
+    const alpha = Math.sin(w0) / (2 * Math.max(0.3, q || 1));
+    const cosW0 = Math.cos(w0);
+    const b0 = 1 + alpha * A;
+    const b1 = -2 * cosW0;
+    const b2 = 1 - alpha * A;
+    const a0 = 1 + alpha / A;
+    const a1 = -2 * cosW0;
+    const a2 = 1 - alpha / A;
+    return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  };
+  const stepBiquad = (f, x) => {
+    const y = f.b0 * x + f.b1 * f.x1 + f.b2 * f.x2 - f.a1 * f.y1 - f.a2 * f.y2;
+    f.x2 = f.x1; f.x1 = x; f.y2 = f.y1; f.y1 = y;
+    return y;
+  };
+  const bodyBq = makePeaking(profile.baseResonanceHz || 210, 1.4, profile.warmthDb || 0);
+  const canisterBq = makePeaking(profile.canisterFreqHz || 680, profile.canisterQ || 1.6, profile.canisterGainDb || 0);
+
   let phase = 0;
   let lp = 0;
   let seed = 4242;
@@ -330,6 +504,9 @@ export function renderOfflineWaveSamples(profile, {
     if (profile.rattleGain > 0) {
       sample += Math.sin(2 * Math.PI * 245 * t) * profile.rattleGain * (0.5 + 0.5 * noise);
     }
+
+    sample = stepBiquad(bodyBq, sample);
+    sample = stepBiquad(canisterBq, sample);
 
     const cutoff = baseCutoff + (maxCutoff - baseCutoff) * Math.pow(rpmNorm, 0.85);
     const alpha = Math.min(0.95, (2 * Math.PI * cutoff) / (2 * Math.PI * cutoff + sampleRate));
@@ -443,7 +620,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       try { src?.disconnect(); } catch {}
     }
     for (const node of [
-      nodes.subGain, nodes.highGain, nodes.shaper, nodes.bodyPeak, nodes.lowpass,
+      nodes.subGain, nodes.highGain, nodes.shaper, nodes.bodyPeak, nodes.canisterPeak, nodes.lowpass,
       nodes.noiseFilter, nodes.noiseGain, nodes.leakFilter, nodes.leakGain,
       nodes.rattleGain, nodes.combBusGain, nodes.master,
     ]) {
@@ -642,11 +819,11 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     }, 33);
   }
 
-  function start(bike, exhaustOverride = null) {
+  function start(bike, exhaustOverride = null, options = {}) {
     if (!unlock() || !ctx) return false;
     teardownNodes();
 
-    const profile = resolveEngineAudioProfile(bike, exhaustOverride);
+    const profile = resolveEngineAudioProfile(bike, exhaustOverride, options);
     activeProfile = profile;
     state = 'starting';
     throttle = 0;
@@ -682,6 +859,12 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     bodyPeak.frequency.value = profile.baseResonanceHz;
     bodyPeak.Q.value = 1.4;
     bodyPeak.gain.value = profile.warmthDb;
+
+    const canisterPeak = ctx.createBiquadFilter();
+    canisterPeak.type = 'peaking';
+    canisterPeak.frequency.value = profile.canisterFreqHz;
+    canisterPeak.Q.value = profile.canisterQ;
+    canisterPeak.gain.value = profile.canisterGainDb;
 
     const lowpass = ctx.createBiquadFilter();
     lowpass.type = 'lowpass';
@@ -730,7 +913,8 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
     combBusGain.connect(shaper);
     shaper.connect(bodyPeak);
-    bodyPeak.connect(lowpass);
+    bodyPeak.connect(canisterPeak);
+    canisterPeak.connect(lowpass);
     lowpass.connect(master);
 
     noiseSrc.connect(noiseFilter);
@@ -751,7 +935,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
     nodes = {
       combOsc, subOsc, subGain, highOsc, highGain, combBusGain,
-      shaper, bodyPeak, lowpass, noiseSrc, noiseFilter, noiseGain,
+      shaper, bodyPeak, canisterPeak, lowpass, noiseSrc, noiseFilter, noiseGain,
       leakFilter, leakGain, rattleOsc, rattleGain, master,
     };
 

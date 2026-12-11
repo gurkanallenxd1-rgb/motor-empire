@@ -417,3 +417,89 @@ test('Stage 5.3 MT-125 2020-2024 has verified full-system compatibility while 20
   const univ38 = exhaustById('universal-gp-short-ss-38-51');
   assert.equal(checkExhaustCompatibility(mt125_2024, univ38, { ignoreStage: true }).compatible, false);
 });
+
+test('Stage 5.4 no exhaust duplication across 105 install/remove/revert cycles, save/reload, transfer, and sell', () => {
+  let state = newGame();
+  state.cash = 500000;
+  state.clock = { wall: 1000, offset: 0, paused: false };
+  const branch1 = state.branches[0];
+  branch1.capacity = 4;
+  branch1.workers = [makeEmployee('m1', 'master')];
+  state.branches.push({
+    id: 2,
+    city: 'Ankara',
+    name: 'Ankara Şubesi',
+    capacity: 2,
+    garage: [],
+    workers: [],
+    partsInventory: [],
+  });
+  const mt25 = {
+    id: 'mt25_54_a',
+    name: 'Yamaha MT-25',
+    year: 2024,
+    km: 4000,
+    price: 115000,
+    value: 145000,
+    condition: 95,
+    faults: [],
+    stage: 'ready',
+    spent: 115000,
+  };
+  const mt25b = {
+    id: 'mt25_54_b',
+    name: 'Yamaha MT-25',
+    year: 2024,
+    km: 6000,
+    price: 110000,
+    value: 140000,
+    condition: 92,
+    faults: [],
+    stage: 'ready',
+    spent: 110000,
+  };
+  branch1.garage.push(mt25, mt25b);
+
+  state = perform(state, 'buyPart', 'gpr-e5-y-211-1-gpan-to', { isUsed: false, deliveryDays: 0 }, branch1.id).state;
+  state = synchronize(state, state.clock.wall + 60000 * 5).state;
+  const boughtUid = state.branches[0].partsInventory[0].uid;
+
+  // Cycle 1: spawns 1 OEM record + mounts GPR
+  state = perform(state, 'startInstallExhaust', mt25.id, { partUid: boughtUid, retainStock: true }, branch1.id).state;
+  state = synchronize(state, state.clock.wall + 5000).state;
+  assert.throws(() => perform(state, 'startInstallExhaust', mt25b.id, { partUid: boughtUid, retainStock: true }, branch1.id));
+
+  state = perform(state, 'startRemoveExhaust', mt25.id, null, branch1.id).state;
+  // Double-click / repeat remove while modifying must fail
+  assert.throws(() => perform(state, 'startRemoveExhaust', mt25.id, null, branch1.id));
+  state = synchronize(state, state.clock.wall + 5000).state;
+  // Repeat remove after already reverted must fail
+  assert.throws(() => perform(state, 'startRemoveExhaust', mt25.id, null, branch1.id));
+
+  const baselineCount = state.branches[0].partsInventory.length;
+  const baselineValue = state.branches[0].partsInventory.reduce((s, p) => s + usedPartValue(p.partId, p.condition, p.damage), 0);
+  assert.equal(baselineCount, 2, 'Should hold exactly 1 GPR + 1 OEM after first cycle');
+
+  // 105 install/remove cycles must keep exact inventory count, total asset value, and zero duplicate UIDs
+  for (let i = 0; i < 105; i++) {
+    state = perform(state, 'startInstallExhaust', mt25.id, { partUid: boughtUid, retainStock: true }, branch1.id).state;
+    state = synchronize(state, state.clock.wall + 5000).state;
+    state = perform(state, 'startRemoveExhaust', mt25.id, null, branch1.id).state;
+    state = synchronize(state, state.clock.wall + 5000).state;
+  }
+
+  assert.equal(state.branches[0].partsInventory.length, baselineCount);
+  const afterValue = state.branches[0].partsInventory.reduce((s, p) => s + usedPartValue(p.partId, p.condition, p.damage), 0);
+  assert.equal(afterValue, baselineValue);
+  assert.equal(validatePartsIntegrity(state).valid, true);
+
+  // Save/reload + transfer + sell preserves integrity
+  const reloaded = decodeSave(encodeSave(state));
+  assert.equal(reloaded.branches[0].partsInventory.length, baselineCount);
+  const transferred = perform(reloaded, 'transferPart', boughtUid, 2, branch1.id).state;
+  assert.equal(transferred.branches[0].partsInventory.length, 1);
+  assert.equal(transferred.branches[1].partsInventory.length, 1);
+  const sold = perform(transferred, 'sellPart', boughtUid, null, 2).state;
+  assert.equal(sold.branches[1].partsInventory.length, 0);
+  assert.equal(validatePartsIntegrity(sold).valid, true);
+});

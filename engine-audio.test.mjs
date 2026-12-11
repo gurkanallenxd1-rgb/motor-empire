@@ -171,3 +171,36 @@ test('Stage 5.3 MT-125 & MT-25 damped Q (no duck-quack), triangle high harmonic,
   assert.ok(mt25Gpr.revBarkGain > mt25Oem.revBarkGain, 'GPR Titanium adds exhaust bark under throttle');
   assert.ok(mt25Gpr.cutoffMaxHz > mt25Oem.cutoffMaxHz);
 });
+
+test('Stage 5.4 product-specific exhaust character (non-volume) and equal-loudness A/B parity', () => {
+  const mt125 = { modelId: 'yamaha-mt125', year: 2024 };
+  const oem = resolveEngineAudioProfile(mt125, { systemType: 'original', material: 'stock' }, { equalLoudness: true });
+  const mivv = resolveEngineAudioProfile(mt125, { partId: 'mivv-y-067-lc4b' }, { equalLoudness: true });
+  const leo = resolveEngineAudioProfile(mt125, { partId: 'leovince-14457eu' }, { equalLoudness: true });
+  const arrow = resolveEngineAudioProfile(mt125, { partId: 'arrow-51004pri-51019kz' }, { equalLoudness: true });
+
+  // Distinct formant, pulse, inertia, and overrun character across products
+  assert.ok(oem.canisterGainDb < 0 && mivv.canisterGainDb > 4 && leo.canisterGainDb > 3 && arrow.canisterGainDb > 4);
+  assert.ok(leo.canisterFreqHz < mivv.canisterFreqHz && mivv.canisterFreqHz < arrow.canisterFreqHz);
+  assert.ok(leo.baseResonanceHz < mivv.baseResonanceHz, 'Carbon LeoVince must sit deeper in body resonance than steel MIVV');
+  assert.ok(arrow.pulseWidthDeg < oem.pulseWidthDeg, 'Full system header pulse must be sharper than baffled OEM');
+  assert.ok(arrow.flywheelInertia < oem.flywheelInertia, 'Full system must rev snappier than OEM');
+  assert.ok(oem.overrunPopProb < leo.overrunPopProb && leo.overrunPopProb < arrow.overrunPopProb);
+
+  // Equal-loudness A/B RMS parity at revving RPM despite dramatic tonal differences
+  const revAt = p => () => p.idleRpm + (p.maxRpm - p.idleRpm) * 0.65;
+  const sOem = renderOfflineWaveSamples(oem, { durationSec: 0.7, sampleRate: 22050, rpmAt: revAt(oem) });
+  const sMivv = renderOfflineWaveSamples(mivv, { durationSec: 0.7, sampleRate: 22050, rpmAt: revAt(mivv) });
+  const sLeo = renderOfflineWaveSamples(leo, { durationSec: 0.7, sampleRate: 22050, rpmAt: revAt(leo) });
+  const sArrow = renderOfflineWaveSamples(arrow, { durationSec: 0.7, sampleRate: 22050, rpmAt: revAt(arrow) });
+
+  const rmsValues = [rms(sOem), rms(sMivv), rms(sLeo), rms(sArrow)];
+  const maxRms = Math.max(...rmsValues);
+  const minRms = Math.min(...rmsValues);
+  assert.ok((maxRms - minRms) / maxRms < 0.12, `Equal-loudness RMS spread too wide: ${rmsValues.map(v => v.toFixed(4)).join(', ')}`);
+
+  // Spectral character must differ clearly even at matched loudness
+  assert.ok(zeroCrossings(sMivv) > zeroCrossings(sOem) * 1.4, 'MIVV must have richer upper harmonics than OEM');
+  assert.ok(zeroCrossings(sLeo) > zeroCrossings(sOem) * 1.4, 'LeoVince must have richer harmonics than OEM');
+  assert.notEqual(zeroCrossings(sMivv), zeroCrossings(sLeo));
+});
