@@ -9,6 +9,14 @@ import {
   renderOfflineWaveSamples,
   resolveEngineAudioProfile,
 } from './engine-audio.mjs';
+import {
+  ENGINE_LAYOUT_SAMPLE_TOPOLOGIES,
+  REQUIRED_SAMPLE_LAYERS,
+  applyLoopCrossfade,
+  computeLayerMix,
+  createSampleBankManager,
+  resolveSampleBankSpec,
+} from './audio-sample-bank.mjs';
 
 function rms(samples) {
   let sum = 0;
@@ -257,4 +265,59 @@ test('Stage 5.5.1 RKS RZ 125 FFT-calibrated synthesis: even-harmonic light throt
   assert.ok(zeroCrossings(sNewHigh) > zeroCrossings(sNewIdle) * 2);
   const spread = Math.abs(rms(sNewLight) - rms(sOldLight)) / Math.max(rms(sNewLight), rms(sOldLight));
   assert.ok(spread < 0.28, `Expected reasonable A/B loudness parity (spread=${spread.toFixed(3)})`);
+});
+
+test('Stage 5.7 RKS RZ 125 pilot sample-based & hybrid audio architecture: 8+1 layers, crossfade, loop smoothing, LRU RAM cap, and non-pilot isolation', async () => {
+  // Only RKS RZ 125 is converted to sample_hybrid pilot; other models stay untouched
+  const rz = resolveEngineAudioProfile({ modelId: 'rks-rz125', year: 2024 });
+  const mt125 = resolveEngineAudioProfile({ modelId: 'yamaha-mt125', year: 2024 });
+  assert.equal(rz.audioMode, 'sample_hybrid');
+  assert.equal(rz.sampleBankId, 'rks-rz125/original');
+  assert.equal(mt125.audioMode, 'synthetic');
+  assert.equal(resolveSampleBankSpec('yamaha-mt125'), null);
+
+  // Extensible layout topologies exist for single, twin, triple, inline_4, v4, boxer
+  for (const layout of ['single', 'parallel_twin', 'v_twin', 'triple', 'inline_4', 'v4', 'boxer']) {
+    assert.ok(ENGINE_LAYOUT_SAMPLE_TOPOLOGIES[layout]);
+  }
+
+  // Separate banks for stock and 3 aftermarket exhausts (never volume-only)
+  const bankOem = resolveSampleBankSpec('rks-rz125', null);
+  const bankMivv = resolveSampleBankSpec('rks-rz125', 'mivv-z-001-lxb');
+  const bankGprM3 = resolveSampleBankSpec('rks-rz125', 'gpr-e4-z-4-cat-m3-inox');
+  const bankAlbus = resolveSampleBankSpec('rks-rz125', 'gpr-gpe4-z-4-cat-albe4');
+  assert.equal(new Set([bankOem.bankId, bankMivv.bankId, bankGprM3.bankId, bankAlbus.bankId]).size, 4);
+  assert.ok(bankOem.mechanicalMix > bankGprM3.mechanicalMix);
+  assert.ok(bankOem.decelGain < bankMivv.decelGain && bankMivv.decelGain < bankGprM3.decelGain);
+
+  // Equal-power crossfade & bounded pitch matching across RPM zones
+  const mixIdle = computeLayerMix(bankOem, 1450, 0.0);
+  const mixMid = computeLayerMix(bankOem, 4300, 0.45);
+  const mixLimiter = computeLayerMix(bankOem, 10300, 0.96, { inLimiter: true });
+  assert.ok(mixIdle.idle.gain > 0.4 && mixIdle.mechanical.gain > 0.15);
+  assert.ok(mixMid.low.gain > 0.1 && mixMid.mid.gain > 0.1, 'Adjacent RPM zones must crossfade smoothly');
+  assert.ok(mixLimiter.limiter.gain > 0.5);
+
+  // Loop boundary smoothing
+  const raw = new Float32Array(22050);
+  for (let i = 0; i < raw.length; i++) raw[i] = Math.sin(i * 0.05) * 0.5 + (i > 21000 ? 0.3 : 0);
+  const smoothed = applyLoopCrossfade(raw, 22050, 36);
+  assert.ok(Math.abs(smoothed[0] - smoothed[smoothed.length - 1]) < 0.05, 'Loop boundary must be click-free');
+
+  // LRU RAM budget (maxCachedBanks = 2) with mock AudioContext
+  const mockCtx = {
+    sampleRate: 22050,
+    createBuffer: (ch, len, sr) => {
+      const data = new Float32Array(len);
+      return { length: len, numberOfChannels: ch, sampleRate: sr, getChannelData: () => data };
+    },
+  };
+  const mgr = createSampleBankManager({ maxCachedBanks: 2 });
+  const entry1 = await mgr.loadBank(mockCtx, bankOem);
+  assert.equal(Object.keys(entry1.buffers).length, REQUIRED_SAMPLE_LAYERS.length);
+  await mgr.loadBank(mockCtx, bankMivv);
+  await mgr.loadBank(mockCtx, bankGprM3);
+  const stats = mgr.getStats();
+  assert.equal(stats.cachedCount, 2, 'LRU cache must evict oldest bank to bound RAM usage');
+  assert.ok(stats.totalMb < 2.0, `Expected compact RAM usage per bank, got ${stats.totalMb} MB`);
 });

@@ -1,5 +1,6 @@
 import { modelEngineSpec } from './model-engine-specs.mjs';
 import { exhaustById } from './exhaust-catalog.mjs';
+import { computeLayerMix, createSampleBankManager, resolveSampleBankSpec } from './audio-sample-bank.mjs';
 
 export function parseFiringAngles(firingInterval) {
   const raw = String(firingInterval || '720deg')
@@ -429,7 +430,15 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
     + (prodAudio?.barkBoost ?? 0)
   ).toFixed(4);
 
+  const sampleBankSpec = (!options?.legacyStage55 && options?.synthesisMode !== 'synthetic')
+    ? resolveSampleBankSpec(resolvedSpec.modelId, partId)
+    : null;
+
   return {
+    audioMode: sampleBankSpec ? 'sample_hybrid' : 'synthetic',
+    sampleBankId: sampleBankSpec?.bankId || null,
+    sampleBankLabel: sampleBankSpec?.label || null,
+    sampleSourceMode: sampleBankSpec ? (sampleBankSpec.licensedAssetsBundled ? 'licensed_samples' : 'hybrid_scaffold') : 'synthetic',
     modelId: resolvedSpec.modelId,
     modelName: resolvedSpec.modelName,
     cc: resolvedSpec.cc,
@@ -751,7 +760,14 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
   let throttle = 0; // 0..1
   let coldWarmupFactor = 0; // 1 -> 0 over cold start settle
   let startedAtMs = 0;
+  const sampleBankManager = createSampleBankManager({
+    maxCachedBanks: 2,
+    renderExhaustFn: renderOfflineWaveSamples,
+  });
   let nodes = null;
+  let sampleNodes = null;
+  let lastLayerMix = null;
+  let startSeq = 0;
   let physicsTimer = null;
   let stopTimer = null;
   let blipTimer = null;
@@ -759,7 +775,15 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
   const notify = () => {
     if (typeof onStateChange === 'function') {
-      onStateChange({ state, muted, rpm: Math.round(currentRpm), throttle, profile: activeProfile });
+      onStateChange({
+        state,
+        muted,
+        rpm: Math.round(currentRpm),
+        throttle,
+        profile: activeProfile,
+        layerMix: lastLayerMix,
+        bankStats: sampleBankManager.getStats(),
+      });
     }
   };
 
@@ -801,6 +825,18 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
   function teardownNodes() {
     clearTimers();
+    if (sampleNodes) {
+      for (const layer of Object.values(sampleNodes.layers || {})) {
+        try { layer.src?.stop(); } catch {}
+        try { layer.src?.disconnect(); } catch {}
+        try { layer.gain?.disconnect(); } catch {}
+      }
+      for (const n of [sampleNodes.exhaustBus, sampleNodes.mechanicalBus, sampleNodes.master]) {
+        try { n?.disconnect(); } catch {}
+      }
+      sampleNodes = null;
+      lastLayerMix = null;
+    }
     if (!nodes) return;
     for (const src of [nodes.combOsc, nodes.evenBarkOsc, nodes.subOsc, nodes.highOsc, nodes.noiseSrc, nodes.rattleOsc]) {
       try { src?.stop(); } catch {}
@@ -832,7 +868,21 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
   }
 
   function applyAudioParameters(rpm, thr, timeConstant = 0.04) {
-    if (!nodes || !ctx || !activeProfile) return;
+    if (!ctx || !activeProfile) return;
+    if (sampleNodes) {
+      const t = ctx.currentTime;
+      const inLimiter = thr >= 0.88 && rpm >= activeProfile.maxRpm * 0.968;
+      const mix = computeLayerMix(sampleNodes.spec, rpm, thr, { inLimiter });
+      lastLayerMix = mix;
+      for (const [key, layer] of Object.entries(sampleNodes.layers)) {
+        const target = mix[key];
+        if (!target || !layer) continue;
+        layer.gain.gain.setTargetAtTime(target.gain, t, timeConstant);
+        layer.src.playbackRate.setTargetAtTime(target.playbackRate, t, timeConstant);
+      }
+      return;
+    }
+    if (!nodes) return;
     const p = activeProfile;
     const t = ctx.currentTime;
     const fCycle = Math.max(4, rpm / 120);
@@ -891,7 +941,24 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
   }
 
   function triggerOverrunPops(fromRpm) {
-    if (!nodes || !ctx || muted || !activeProfile) return;
+    if (!ctx || muted || !activeProfile) return;
+    if (sampleNodes && sampleNodes.buffers?.decel) {
+      const t0 = ctx.currentTime;
+      const decelSrc = ctx.createBufferSource();
+      decelSrc.buffer = sampleNodes.buffers.decel;
+      const anchor = sampleNodes.spec.anchors.decel?.rpm || 4200;
+      decelSrc.playbackRate.setValueAtTime(Math.max(0.75, Math.min(1.35, fromRpm / anchor)), t0);
+      const decelGain = ctx.createGain();
+      decelGain.gain.setValueAtTime(0.0001, t0);
+      decelGain.gain.linearRampToValueAtTime(sampleNodes.spec.decelGain || 0.4, t0 + 0.02);
+      decelGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.78);
+      decelSrc.connect(decelGain);
+      decelGain.connect(sampleNodes.exhaustBus);
+      decelSrc.start(t0);
+      decelSrc.stop(t0 + 0.82);
+      return;
+    }
+    if (!nodes) return;
     const p = activeProfile;
     const intensity = Math.max(0, Math.min(1, (fromRpm - p.idleRpm) / Math.max(1500, p.maxRpm - p.idleRpm)));
     if (intensity < 0.14) return;
@@ -975,7 +1042,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     clearInterval(physicsTimer);
     let lastTick = Date.now();
     physicsTimer = setInterval(() => {
-      if (!nodes || !ctx || !activeProfile || (state !== 'starting' && state !== 'running')) return;
+      if ((!nodes && !sampleNodes) || !ctx || !activeProfile || (state !== 'starting' && state !== 'running')) return;
       const now = Date.now();
       const dt = Math.min(0.1, Math.max(0.005, (now - lastTick) / 1000));
       lastTick = now;
@@ -1015,12 +1082,12 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
         const cutWindow = Math.floor(now / 78) % 2 === 1;
         if (cutWindow) {
           currentRpm = activeProfile.maxRpm * 0.972;
-          nodes.combBusGain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.008);
+          if (nodes?.combBusGain) nodes.combBusGain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.008);
         } else {
-          nodes.combBusGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.008);
+          if (nodes?.combBusGain) nodes.combBusGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.008);
         }
       } else if (state === 'running') {
-        nodes.combBusGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.02);
+        if (nodes?.combBusGain) nodes.combBusGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.02);
       }
 
       if (Math.abs(currentRpm - prevRpm) > 4 || throttle > 0.01 || inLimiter) {
@@ -1036,11 +1103,72 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
     const profile = resolveEngineAudioProfile(bike, exhaustOverride, options);
     activeProfile = profile;
+    const seq = ++startSeq;
     state = 'starting';
     throttle = 0;
     coldWarmupFactor = 1.0;
     currentRpm = 310;
     startedAtMs = Date.now();
+
+    if (profile.audioMode === 'sample_hybrid') {
+      const bankSpec = resolveSampleBankSpec(profile.modelId, profile.partId);
+      if (bankSpec) {
+        sampleBankManager.loadBank(ctx, bankSpec, profile).then((bankEntry) => {
+          if (!bankEntry || seq !== startSeq || state === 'stopped' || state === 'stopping') return;
+          const master = ctx.createGain();
+          master.gain.value = muted ? 0 : profile.masterGain;
+          const exhaustBus = ctx.createGain();
+          exhaustBus.gain.value = 1.0;
+          const mechanicalBus = ctx.createGain();
+          mechanicalBus.gain.value = 1.0;
+          exhaustBus.connect(master);
+          mechanicalBus.connect(master);
+          master.connect(ctx.destination);
+
+          const layers = {};
+          const t0 = ctx.currentTime;
+          for (const key of ['idle', 'low', 'mid', 'high', 'full', 'limiter', 'mechanical']) {
+            const buf = bankEntry.buffers[key];
+            if (!buf) continue;
+            const srcNode = ctx.createBufferSource();
+            srcNode.buffer = buf;
+            srcNode.loop = true;
+            const gNode = ctx.createGain();
+            gNode.gain.setValueAtTime(0.0001, t0);
+            srcNode.connect(gNode);
+            gNode.connect(key === 'mechanical' ? mechanicalBus : exhaustBus);
+            srcNode.start(t0 + 0.36);
+            layers[key] = { src: srcNode, gain: gNode };
+          }
+
+          if (bankEntry.buffers.crank && !muted) {
+            const crankSrc = ctx.createBufferSource();
+            crankSrc.buffer = bankEntry.buffers.crank;
+            const crankGain = ctx.createGain();
+            crankGain.gain.setValueAtTime(0.85, t0);
+            crankSrc.connect(crankGain);
+            crankGain.connect(mechanicalBus);
+            crankSrc.start(t0);
+            crankSrc.stop(t0 + 0.56);
+          }
+
+          sampleNodes = {
+            spec: bankSpec,
+            buffers: bankEntry.buffers,
+            sourceMode: bankEntry.sourceMode,
+            exhaustBus,
+            mechanicalBus,
+            master,
+            layers,
+          };
+          activeProfile = { ...profile, sampleSourceMode: bankEntry.sourceMode };
+          startPhysicsLoop();
+          notify();
+        });
+        notify();
+        return true;
+      }
+    }
 
     const waveCoeffs = buildCombustionWaveCoeffs(profile, profile.blowdownShape ? 44 : 36);
     const { real, imag, evenReal, evenImag } = waveCoeffs;
@@ -1246,7 +1374,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     if (state === 'stopped') return;
     clearTimers();
     throttle = 0;
-    if (!nodes || !ctx || immediate) {
+    if ((!nodes && !sampleNodes) || !ctx || immediate) {
       teardownNodes();
       state = 'stopped';
       currentRpm = 0;
@@ -1257,6 +1385,20 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
     state = 'stopping';
     const t = ctx.currentTime;
+    if (sampleNodes) {
+      sampleNodes.master.gain.cancelScheduledValues(t);
+      sampleNodes.master.gain.setValueAtTime(sampleNodes.master.gain.value, t);
+      sampleNodes.master.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      currentRpm = 0;
+      notify();
+      stopTimer = setTimeout(() => {
+        teardownNodes();
+        state = 'stopped';
+        if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+        notify();
+      }, 360);
+      return;
+    }
     const spinStartRpm = Math.max(500, currentRpm);
 
     // 1. Cut combustion abruptly-but-cleanly (no click)
@@ -1303,12 +1445,13 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
 
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
-    if (nodes && ctx) {
+    const activeMaster = sampleNodes?.master || nodes?.master;
+    if (activeMaster && ctx) {
       const t = ctx.currentTime;
       const target = muted ? 0 : (activeProfile?.masterGain ?? 0.5);
-      nodes.master.gain.cancelScheduledValues(t);
-      nodes.master.gain.setValueAtTime(nodes.master.gain.value, t);
-      nodes.master.gain.linearRampToValueAtTime(target, t + 0.03);
+      activeMaster.gain.cancelScheduledValues(t);
+      activeMaster.gain.setValueAtTime(activeMaster.gain.value, t);
+      activeMaster.gain.linearRampToValueAtTime(target, t + 0.03);
     }
     notify();
     return muted;
@@ -1321,6 +1464,8 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       rpm: Math.round(currentRpm),
       throttle,
       profile: activeProfile,
+      layerMix: lastLayerMix,
+      bankStats: sampleBankManager.getStats(),
     };
   }
 

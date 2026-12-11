@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>MOTOR EMPIRE · Aşama 5.5.1 Ses Sentezi Laboratuvarı</title>
-  <link rel="stylesheet" href="../style.css?v=0.24-s551">
+  <title>MOTOR EMPIRE · Aşama 5.7 Gerçek Motor Sesi Laboratuvarı</title>
+  <link rel="stylesheet" href="../style.css?v=0.24-s57">
   <style>
     .audio-lab { max-width: 760px; margin: 20px auto; padding: 16px; display: grid; gap: 14px; }
     .audio-lab-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
@@ -22,7 +22,7 @@
   <main class="audio-lab">
     <header class="section-head">
       <div>
-        <p class="eyebrow">AŞAMA 5.5.1 · WEB AUDIO API</p>
+        <p class="eyebrow">AŞAMA 5.7 · SAMPLE-BASED & HYBRID AUDIO</p>
         <h1>Motor ve Egzoz Sesi Sentezi</h1>
       </div>
       <a class="jump" href="../index.html">Tam oyuna dön</a>
@@ -63,12 +63,20 @@
       <div class="audio-ab-row">
         <button id="audio-ab-a" type="button" class="secondary">A: Orijinal Egzoz</button>
         <button id="audio-ab-b" type="button" class="secondary">B: Modifiyeli Egzoz</button>
-        <button id="audio-rz-old" type="button" class="secondary">RZ 125 A: Eski (5.5)</button>
-        <button id="audio-rz-new" type="button" class="secondary primary">RZ 125 B: Yeni (5.5.1)</button>
+        <button id="audio-rz-old" type="button" class="secondary">2. Eski Sentetik (5.5)</button>
+        <button id="audio-rz-synth" type="button" class="secondary">2b. Sentetik (5.5.1)</button>
+        <button id="audio-rz-new" type="button" class="secondary primary">3. Yeni Sample-Based (5.7)</button>
         <label class="audio-eq-toggle">
           <input id="audio-equal-loudness" type="checkbox" checked>
-          Eşit Ses (A/B)
+          Eşit Ses (A/B/C)
         </label>
+      </div>
+      <div class="audio-ab-row">
+        <label class="audio-eq-toggle">
+          1. Gerçek Referans (WAV/MP3/M4A):
+          <input id="audio-ref-file" type="file" accept="audio/*">
+        </label>
+        <audio id="audio-ref-player" controls style="height:36px;max-width:280px;" hidden></audio>
       </div>
       <div class="audio-controls">
         <button id="audio-start" type="button" class="primary">Motoru Çalıştır</button>
@@ -83,6 +91,6 @@
       <div id="audio-specs" class="audio-spec-list"></div>
     </section>
   </main>
-  <script type="module" src="./audio-preview.mjs?v=0.24-s551"></script>
+  <script type="module" src="./audio-preview.mjs?v=0.24-s57"></script>
 </body>
 </html>
