@@ -403,3 +403,17 @@ test('Stage 4.2 Honda CBR250R 2011 removed stock exhaust remains compatible, 201
   // Completion notification was recorded
   assert.ok((state.inbox?.items ?? []).some(n => /egzoz montajı tamamlandı/i.test(n.title || '')));
 });
+
+test('Stage 5.3 MT-125 2020-2024 has verified full-system compatibility while 2025 Euro5+ and universal 38mm remain blocked', () => {
+  const mt125_2024 = { name: 'Yamaha MT-125', modelId: 'yamaha-mt125', year: 2024, stage: 'ready' };
+  const mt125_2025 = { name: 'Yamaha MT-125', modelId: 'yamaha-mt125', year: 2025, stage: 'ready' };
+  const compat2024 = compatibleExhaustsForBike(mt125_2024, { verifiedOnly: true });
+  assert.ok(compat2024.length >= 3, `Expected >= 3 verified MT-125 2024 exhausts, got ${compat2024.length}`);
+  assert.ok(compat2024.every(p => p.systemType === 'full_system'));
+
+  const compat2025 = compatibleExhaustsForBike(mt125_2025, { verifiedOnly: true });
+  assert.equal(compat2025.length, 0, 'Unverified 2025 Euro 5+ MT-125 must not be marked compatible');
+
+  const univ38 = exhaustById('universal-gp-short-ss-38-51');
+  assert.equal(checkExhaustCompatibility(mt125_2024, univ38, { ignoreStage: true }).compatible, false);
+});

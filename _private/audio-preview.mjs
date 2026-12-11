@@ -31,6 +31,8 @@ const startBtn = document.getElementById('audio-start');
 const blipLightBtn = document.getElementById('audio-blip-light');
 const blipHalfBtn = document.getElementById('audio-blip-half');
 const blipBtn = document.getElementById('audio-blip');
+const abABtn = document.getElementById('audio-ab-a');
+const abBBtn = document.getElementById('audio-ab-b');
 const stopBtn = document.getElementById('audio-stop');
 const downloadBtn = document.getElementById('audio-download');
 const statusEl = document.getElementById('audio-status');
@@ -150,4 +152,28 @@ downloadBtn.addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });
 
+function syncABLabels() {
+  const [modelId] = modelSelect.value.split(':');
+  abBBtn.textContent = modelId === 'yamaha-mt125' ? 'B: MIVV Full Sistem' : 'B: GPR Titanium Slip-On';
+  const isOem = exhaustSelect.value === 'original:stock';
+  abABtn.classList.toggle('primary', isOem);
+  abBBtn.classList.toggle('primary', !isOem);
+}
+
+abABtn.addEventListener('click', () => {
+  exhaustSelect.value = 'original:stock';
+  syncABLabels();
+  restartIfRunning();
+});
+
+abBBtn.addEventListener('click', () => {
+  const [modelId] = modelSelect.value.split(':');
+  exhaustSelect.value = modelId === 'yamaha-mt125' ? 'full_system:stainless' : 'slip_on:titanium';
+  syncABLabels();
+  restartIfRunning();
+});
+
+modelSelect.addEventListener('change', syncABLabels);
+exhaustSelect.addEventListener('change', syncABLabels);
+syncABLabels();
 renderSpecs();

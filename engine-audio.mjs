@@ -107,8 +107,24 @@ const MODEL_AUDIO_OVERRIDES = {
     idlePresenceFloor: 0.34,
     driveBoost: 0.16,
     intakeNoiseScale: 1.35,
-    highHarmonicMul: 5,
+    highOscType: 'triangle',
+    highHarmonicMul: 3,
+    highHarmonicScale: 0.55,
+    dampedLowpassQ: 0.76,
+    revBarkGain: 0.26,
+    microJitter: 0.008,
     vvaRpm: 7400,
+  },
+  'yamaha-mt25': {
+    dampedLowpassQ: 0.78,
+    highOscType: 'triangle',
+    highHarmonicMul: 2,
+    highHarmonicScale: 0.50,
+    revBarkGain: 0.28,
+    microJitter: 0.009,
+    titaniumSlipOnResonanceHz: 255,
+    titaniumSlipOnWarmthBoost: 2.0,
+    titaniumSlipOnBarkBoost: 0.12,
   },
 };
 
@@ -139,9 +155,11 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
   const firingAngles = parseFiringAngles(resolvedSpec.firingInterval);
 
   const modelOverride = MODEL_AUDIO_OVERRIDES[resolvedSpec.modelId] || null;
+  const isTitaniumSlipOn = systemType === 'slip_on' && material === 'titanium';
   const ccNorm = Math.max(0.125, Math.min(1.5, (resolvedSpec.cc || 250) / 1000));
-  const baseResonanceHz = modelOverride?.baseResonanceHz
-    ?? Math.round((275 - 120 * Math.pow(ccNorm, 0.45)) * layoutChar.barkFreqBias);
+  const baseResonanceHz = (isTitaniumSlipOn && modelOverride?.titaniumSlipOnResonanceHz)
+    || modelOverride?.baseResonanceHz
+    || Math.round((275 - 120 * Math.pow(ccNorm, 0.45)) * layoutChar.barkFreqBias);
   const dmgRatio = damage / 100;
   const coldIdleRpm = Math.min(Math.round(resolvedSpec.idleRpm * 1.68), Math.round(resolvedSpec.maxRpm * 0.35));
 
@@ -180,16 +198,20 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
     baseResonanceHz,
     cutoffIdleHz,
     cutoffMaxHz,
-    qFactor: sysPreset.qFactor * matMod.crispScale + (modelOverride ? 0.35 : 0),
-    warmthDb: matMod.warmthDb + (modelOverride?.warmthDbBoost ?? 0),
+    qFactor: modelOverride?.dampedLowpassQ ?? (sysPreset.qFactor * matMod.crispScale),
+    dampedLowpassQ: modelOverride?.dampedLowpassQ ?? null,
+    warmthDb: matMod.warmthDb + (modelOverride?.warmthDbBoost ?? 0) + (isTitaniumSlipOn ? (modelOverride?.titaniumSlipOnWarmthBoost ?? 0) : 0),
     drive: Math.min(0.95, sysPreset.drive + (modelOverride?.driveBoost ?? 0) + dmgRatio * 0.28),
     masterGain: Math.min(0.88, Math.max(sysPreset.masterGain, modelOverride?.idleMasterFloor ?? 0) + dmgRatio * 0.08),
     idlePresenceFloor: modelOverride?.idlePresenceFloor ?? 0,
     vvaRpm: modelOverride?.vvaRpm ?? 0,
+    highOscType: modelOverride?.highOscType ?? 'sawtooth',
     highHarmonicMul: modelOverride?.highHarmonicMul ?? 2,
+    revBarkGain: (modelOverride?.revBarkGain ?? 0) + (isTitaniumSlipOn ? (modelOverride?.titaniumSlipOnBarkBoost ?? 0) : 0),
+    microJitter: modelOverride?.microJitter ?? 0,
     overrunPopProb: Math.min(1, sysPreset.overrunPopProb + dmgRatio * 0.30),
     intakeNoiseGain: +(sysPreset.intakeNoiseGain * (modelOverride?.intakeNoiseScale ?? 1)).toFixed(4),
-    highHarmonicGain: sysPreset.highHarmonicGain,
+    highHarmonicGain: +(sysPreset.highHarmonicGain * (modelOverride?.highHarmonicScale ?? 1)).toFixed(4),
     leakHissGain: +(dmgRatio * 0.24).toFixed(4),
     rattleGain: +(dmgRatio * 0.22).toFixed(4),
     roughness: +(dmgRatio * 0.45).toFixed(4),
@@ -451,9 +473,13 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     const fCycle = Math.max(4, rpm / 120);
     const rpmNorm = Math.max(0, Math.min(1, (rpm - p.idleRpm) / Math.max(1000, p.maxRpm - p.idleRpm)));
 
-    nodes.combOsc.frequency.setTargetAtTime(fCycle, t, timeConstant);
+    // Organic cycle-to-cycle micro-jitter during revving (keeps idle steady, prevents synth lock)
+    const jitterScale = p.microJitter && rpmNorm > 0.08
+      ? 1 + (Math.random() - 0.5) * p.microJitter * (0.35 + rpmNorm)
+      : 1;
+    nodes.combOsc.frequency.setTargetAtTime(fCycle * jitterScale, t, timeConstant);
     // Sub-bass tapers slightly at high RPM so high-RPM stays crisp rather than muddy
-    nodes.subOsc.frequency.setTargetAtTime(fCycle * 2, t, timeConstant);
+    nodes.subOsc.frequency.setTargetAtTime(fCycle * 2 * jitterScale, t, timeConstant);
     const subLevel = p.crankSubWeight * (0.48 - 0.18 * rpmNorm);
     nodes.subGain.gain.setTargetAtTime(Math.max(0.05, subLevel), t, timeConstant);
 
@@ -465,23 +491,27 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     // High-RPM harmonic layer kicks in smoothly and steps up with VVA + throttle load
     const firingFreq = fCycle * (p.cylinders || 1);
     const highMul = p.highHarmonicMul || 2;
-    nodes.highOsc.frequency.setTargetAtTime(firingFreq * highMul, t, timeConstant);
+    nodes.highOsc.frequency.setTargetAtTime(firingFreq * highMul * jitterScale, t, timeConstant);
     const baseHigh = Math.max(0, (rpmNorm - 0.28) / 0.72) * p.highHarmonicGain * (0.55 + 0.45 * thr);
-    const highLevel = baseHigh * (1 + vvaFactor * 0.65);
+    const highLevel = baseHigh * (1 + vvaFactor * 0.45);
     nodes.highGain.gain.setTargetAtTime(highLevel, t, timeConstant);
 
-    // Exhaust filter opens with BOTH RPM and throttle load (and VVA cam lift)
+    // Exhaust filter opens with BOTH RPM and throttle load; damped Q prevents nasal duck-quack
     const loadOpen = Math.max(p.idlePresenceFloor || 0, 0.65 * rpmNorm + 0.35 * thr);
-    const vvaCutoffMul = 1 + vvaFactor * 0.28;
+    const vvaCutoffMul = 1 + vvaFactor * 0.22;
     const cutoff = (p.cutoffIdleHz + (p.cutoffMaxHz - p.cutoffIdleHz) * Math.pow(Math.min(1, loadOpen), 0.85)) * vvaCutoffMul;
     nodes.lowpass.frequency.setTargetAtTime(cutoff, t, timeConstant);
-    nodes.lowpass.Q.setTargetAtTime(p.qFactor + thr * 0.55 + vvaFactor * 0.35, t, timeConstant);
+    const nextQ = p.dampedLowpassQ
+      ? Math.min(0.92, p.dampedLowpassQ + thr * 0.08 + vvaFactor * 0.04)
+      : (p.qFactor + thr * 0.55 + vvaFactor * 0.35);
+    nodes.lowpass.Q.setTargetAtTime(nextQ, t, timeConstant);
 
-    // Induction / intake roar reacts immediately to throttle opening and VVA cam switch
+    // Induction + exhaust-gas turbulence bark scales organically with throttle load and RPM
     const idleNoiseFloor = p.idlePresenceFloor ? 0.62 : 0.35;
-    nodes.noiseFilter.frequency.setTargetAtTime(320 + rpmNorm * 1650 + thr * 680 + vvaFactor * 380, t, timeConstant);
+    const barkLift = (p.revBarkGain || 0) * (0.45 * rpmNorm + 0.55 * thr);
+    nodes.noiseFilter.frequency.setTargetAtTime(320 + rpmNorm * 1350 + thr * 520 + vvaFactor * 280, t, timeConstant);
     nodes.noiseGain.gain.setTargetAtTime(
-      p.intakeNoiseGain * (idleNoiseFloor + 0.65 * rpmNorm + 0.85 * thr + vvaFactor * 0.32),
+      p.intakeNoiseGain * (idleNoiseFloor + 0.65 * rpmNorm + 0.85 * thr + vvaFactor * 0.28) + barkLift,
       t,
       timeConstant,
     );
@@ -636,7 +666,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     subGain.gain.value = profile.crankSubWeight * 0.45;
 
     const highOsc = ctx.createOscillator();
-    highOsc.type = 'sawtooth';
+    highOsc.type = profile.highOscType || 'sawtooth';
     const highGain = ctx.createGain();
     highGain.gain.value = 0.0001;
 

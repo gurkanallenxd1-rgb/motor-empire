@@ -159,3 +159,15 @@ test('Stage 5.2 Yamaha MT-125 reference: audible idle, low/mid/high VVA zones, a
   assert.ok(zeroCrossings(sLow) < zeroCrossings(sMid));
   assert.ok(zeroCrossings(sMid) < zeroCrossings(sVvaHigh));
 });
+
+test('Stage 5.3 MT-125 & MT-25 damped Q (no duck-quack), triangle high harmonic, and GPR Titanium character', () => {
+  const mt125 = resolveEngineAudioProfile({ modelId: 'yamaha-mt125', year: 2024 }, { systemType: 'original', material: 'stock', damage: 0 });
+  const mt25Oem = resolveEngineAudioProfile({ modelId: 'yamaha-mt25', year: 2024 }, { systemType: 'original', material: 'stock', damage: 0 });
+  const mt25Gpr = resolveEngineAudioProfile({ modelId: 'yamaha-mt25', year: 2024 }, { partId: 'gpr-e5-y-211-1-gpan-to' });
+
+  assert.ok(mt125.dampedLowpassQ <= 0.85 && mt125.highOscType === 'triangle');
+  assert.ok(mt25Oem.dampedLowpassQ <= 0.85 && mt25Oem.highOscType === 'triangle');
+  assert.ok(mt25Gpr.baseResonanceHz > mt25Oem.baseResonanceHz, 'GPR Titanium conical silencer shifts body resonance higher');
+  assert.ok(mt25Gpr.revBarkGain > mt25Oem.revBarkGain, 'GPR Titanium adds exhaust bark under throttle');
+  assert.ok(mt25Gpr.cutoffMaxHz > mt25Oem.cutoffMaxHz);
+});
