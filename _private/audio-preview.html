@@ -65,7 +65,7 @@
         <button id="audio-ab-b" type="button" class="secondary">B: Modifiyeli Egzoz</button>
         <button id="audio-rz-old" type="button" class="secondary">2. Eski Sentetik (5.5)</button>
         <button id="audio-rz-synth" type="button" class="secondary">2b. Sentetik (5.5.1)</button>
-        <button id="audio-rz-new" type="button" class="secondary primary">3. Yeni Sample-Based (5.7)</button>
+        <button id="audio-rz-new" type="button" class="secondary primary">3. Katmanlı Ses (5.7)</button>
         <label class="audio-eq-toggle">
           <input id="audio-equal-loudness" type="checkbox" checked>
           Eşit Ses (A/B/C)
@@ -78,16 +78,18 @@
         </label>
         <audio id="audio-ref-player" controls style="height:36px;max-width:280px;" hidden></audio>
       </div>
+      <p id="audio-ref-status" role="status"></p>
       <div class="audio-controls">
         <button id="audio-start" type="button" class="primary">Motoru Çalıştır</button>
         <button id="audio-blip-light" type="button" disabled>Hafif Gaz</button>
         <button id="audio-blip-half" type="button" disabled>Yarım Gaz</button>
         <button id="audio-blip" type="button" disabled>Tam Gaz</button>
         <button id="audio-stop" type="button" disabled>Motoru Durdur</button>
-        <button id="audio-download" type="button" class="secondary">WAV Örneği İndir</button>
+        <button id="audio-download" type="button" class="secondary">Sentetik WAV Örneği İndir</button>
         <span id="audio-status" class="audio-status-pill">Motor Kapalı</span>
       </div>
 
+      <p id="audio-source-status" role="status"></p>
       <div id="audio-specs" class="audio-spec-list"></div>
     </section>
   </main>

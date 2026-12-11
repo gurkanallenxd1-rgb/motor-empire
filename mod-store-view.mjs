@@ -1,3 +1,4 @@
+import { sampleAudioSourceLabel } from './engine-audio.mjs';
 import { catalog } from './bikes.mjs?v=0.16.1';
 import { EXHAUST_BRANDS, exhaustById } from './exhaust-catalog.mjs';
 import {
@@ -171,7 +172,9 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
           blipLightBtn.disabled = !running;
           blipBtn.disabled = !running;
           muteBtn.textContent = st.muted ? 'Sesi Aç' : 'Sessiz';
-          statusSpan.textContent = running ? `Çalışıyor · ${st.rpm.toLocaleString('tr-TR')} d/d` : 'Motor Kapalı';
+          const source = running ? sampleAudioSourceLabel(st.profile) : '';
+          const status = running ? `Çalışıyor · ${st.rpm.toLocaleString('tr-TR')} d/d` : 'Motor Kapalı';
+          statusSpan.textContent = source ? `${status} · ${source}` : status;
           if (running && !rpmTimer) {
             rpmTimer = setInterval(syncAudioBar, 90);
           } else if (!running && rpmTimer) {

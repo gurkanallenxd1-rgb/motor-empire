@@ -3,6 +3,7 @@ import {
   encodeWavPcm16,
   renderOfflineWaveSamples,
   resolveEngineAudioProfile,
+  sampleAudioSourceLabel,
 } from '../engine-audio.mjs';
 
 const TEST_MODELS = [
@@ -66,16 +67,25 @@ function currentSetup() {
   return { bike, exhaust, options };
 }
 
+const sourceStatus = document.getElementById('audio-source-status');
+const refStatus = document.getElementById('audio-ref-status');
+
+function showAudioSource(profile) {
+  const label = sampleAudioSourceLabel(profile);
+  if (sourceStatus.textContent !== label) sourceStatus.textContent = label;
+}
+
 function renderSpecs() {
   const { bike, exhaust, options } = currentSetup();
   const p = resolveEngineAudioProfile(bike, exhaust, options);
+  showAudioSource(p);
   const items = [
     ['Silindir / Düzen', `${p.cylinders} Silindir · ${p.engineLayout}`],
     ['Ateşleme Aralığı', p.firingInterval],
     ['Rölanti / Maks Devir', `${p.idleRpm} – ${p.maxRpm} d/d`],
     ['Egzoz & Karakter', `${p.partName} (${p.soundCharacter})`],
     ['Gövde / Susturucu Formantı', `${p.baseResonanceHz} Hz / ${p.canisterFreqHz} Hz (${p.canisterGainDb >= 0 ? '+' : ''}${p.canisterGainDb} dB)`],
-    ['Mimari / Banka / A-B', `${p.audioMode === 'sample_hybrid' ? `Sample-Based (${p.sampleBankId} · ${p.sampleSourceMode})` : p.legacyStage55 ? 'Eski Sentetik 5.5' : 'Sentetik 5.5.1'} · ${p.equalLoudness ? 'Eşit Ses' : 'Doğal dB'}`],
+    ['Mimari / Banka / A-B', `${p.audioMode === 'sample_hybrid' ? `Sample-Based (${p.sampleBankId})` : p.legacyStage55 ? 'Eski Sentetik 5.5' : p.customSynth ? 'Sentetik 5.5.1' : 'Sentetik'} · ${p.equalLoudness ? 'Eşit Ses' : 'Doğal dB'}`],
   ];
   specsEl.replaceChildren(...items.map(([k, v]) => {
     const box = document.createElement('div');
@@ -90,8 +100,9 @@ function renderSpecs() {
 }
 
 const player = createEngineAudioPlayer({
-  onStateChange: ({ state, rpm }) => {
+  onStateChange: ({ state, rpm, profile }) => {
     const active = state === 'starting' || state === 'running';
+    if (active) showAudioSource(profile);
     startBtn.disabled = active;
     blipLightBtn.disabled = !active;
     blipHalfBtn.disabled = !active;
@@ -106,9 +117,7 @@ const restartIfRunning = () => {
   const st = player.getStatus().state;
   if (st === 'starting' || st === 'running') {
     const { bike, exhaust, options } = currentSetup();
-    player.start(bike, exhaust, options);
-    const ratio = Number(throttleInput.value) / 100;
-    if (ratio > 0) setTimeout(() => player.setThrottle(ratio, bike, exhaust), 340);
+    if (player.start(bike, exhaust, options)) player.setThrottle(Number(throttleInput.value) / 100);
   }
 };
 
@@ -123,8 +132,12 @@ damageInput.addEventListener('input', () => {
 throttleInput.addEventListener('input', () => {
   const pct = Number(throttleInput.value);
   throttleOut.textContent = pct === 0 ? 'Rölanti' : `%${pct}`;
-  const { bike, exhaust } = currentSetup();
-  player.setThrottle(pct / 100, bike, exhaust);
+  const { bike, exhaust, options } = currentSetup();
+  const { state } = player.getStatus();
+  if ((state === 'stopped' || state === 'stopping') && pct > 0) {
+    player.start(bike, exhaust, options);
+  }
+  player.setThrottle(pct / 100);
 });
 
 startBtn.addEventListener('click', () => {
@@ -211,12 +224,21 @@ rzNewBtn?.addEventListener('click', () => {
 
 refFileInput?.addEventListener('change', () => {
   const file = refFileInput.files?.[0];
-  if (!file || !refAudioEl) return;
+  if (!file) return;
+  refAudioEl.pause();
   if (refAudioEl.dataset.objUrl) URL.revokeObjectURL(refAudioEl.dataset.objUrl);
   const url = URL.createObjectURL(file);
+  refStatus.textContent = 'Referans dosyası yükleniyor…';
   refAudioEl.dataset.objUrl = url;
   refAudioEl.src = url;
   refAudioEl.hidden = false;
+});
+
+refAudioEl.addEventListener('loadedmetadata', () => {
+  refStatus.textContent = 'Yerel referans oynatmaya hazır.';
+});
+refAudioEl.addEventListener('error', () => {
+  refStatus.textContent = 'Referans açılamadı. Geçerli bir WAV, MP3 veya M4A dosyası seçin.';
 });
 
 abABtn.addEventListener('click', () => {

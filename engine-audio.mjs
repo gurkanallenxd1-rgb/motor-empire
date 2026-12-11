@@ -488,7 +488,7 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
     audioMode: sampleBankSpec ? 'sample_hybrid' : 'synthetic',
     sampleBankId: sampleBankSpec?.bankId || null,
     sampleBankLabel: sampleBankSpec?.label || null,
-    sampleSourceMode: sampleBankSpec ? (sampleBankSpec.licensedAssetsBundled ? 'licensed_samples' : 'hybrid_scaffold') : 'synthetic',
+    sampleSourceMode: sampleBankSpec ? (sampleBankSpec.licensedAssetsBundled ? 'loading_samples' : 'hybrid_scaffold') : 'synthetic',
     modelId: resolvedSpec.modelId,
     modelName: resolvedSpec.modelName,
     cc: resolvedSpec.cc,
@@ -543,6 +543,16 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null, options 
     rattleGain: +(dmgRatio * 0.22).toFixed(4),
     roughness: +(dmgRatio * 0.45).toFixed(4),
   };
+}
+
+export function sampleAudioSourceLabel(profile) {
+  switch (profile?.sampleSourceMode) {
+    case 'loading_samples': return 'Ses kayıtları yükleniyor';
+    case 'licensed_samples': return 'Lisanslı ses kayıtları';
+    case 'hybrid_partial_samples': return 'Lisanslı kayıtlar ve eksik katmanlar için sentetik ses';
+    case 'hybrid_scaffold': return 'Gerçek kayıt yok. Sentetik ses kullanılıyor.';
+    default: return '';
+  }
 }
 
 export function buildRz125WaveCoeffs(harmonics = 28) {

@@ -358,24 +358,13 @@ export function createSampleBankManager({
   async function tryFetchAudioBuffer(ctx, url) {
     if (typeof fetch !== 'function') return null;
     try {
-      let response = null;
-      if (typeof caches !== 'undefined') {
-        const cache = await caches.open(AUDIO_CACHE_NAME);
-        response = await cache.match(url);
-        if (!response) {
-          const netResp = await fetch(url);
-          if (netResp && netResp.ok) {
-            await cache.put(url, netResp.clone());
-            response = netResp;
-          }
-        }
-      } else {
-        const netResp = await fetch(url);
-        if (netResp && netResp.ok) response = netResp;
-      }
-      if (!response) return null;
-      const arr = await response.arrayBuffer();
-      return await ctx.decodeAudioData(arr);
+      const cache = typeof caches === 'undefined' ? null : await caches.open(AUDIO_CACHE_NAME).catch(() => null);
+      let response = await cache?.match(url).catch(() => null);
+      if (!response) response = await fetch(url);
+      if (!response?.ok) return null;
+      const decoded = await ctx.decodeAudioData(await response.clone().arrayBuffer());
+      await cache?.put(url, response).catch(() => {});
+      return decoded;
     } catch {
       return null;
     }
@@ -383,8 +372,9 @@ export function createSampleBankManager({
 
   async function loadBank(ctx, bankSpec, profile = null) {
     if (!ctx || !bankSpec) return null;
-    if (lruCache.has(bankSpec.bankId)) {
-      const cached = lruCache.get(bankSpec.bankId);
+    const profileKey = JSON.stringify(profile);
+    const cached = lruCache.get(bankSpec.bankId);
+    if (cached?.profileKey === profileKey) {
       touchLru(bankSpec.bankId, cached);
       return cached;
     }
@@ -424,6 +414,7 @@ export function createSampleBankManager({
 
     const entry = {
       spec: bankSpec,
+      profileKey,
       buffers,
       sourceMode: licensedCount === REQUIRED_SAMPLE_LAYERS.length
         ? 'licensed_samples'

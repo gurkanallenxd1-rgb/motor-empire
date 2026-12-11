@@ -39,7 +39,7 @@ async function loadArchiveHistory() {
 }
 import { createFinanceView } from './finance-view.mjs?v=0.20';
 import { createModStoreView } from './mod-store-view.mjs';
-import { createEngineAudioPlayer } from './engine-audio.mjs';
+import { createEngineAudioPlayer, sampleAudioSourceLabel } from './engine-audio.mjs';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
@@ -640,7 +640,11 @@ function openBike(bike,from3d=false) {
       engineAudio.blip(bike);
       syncDetailAudioUi();
     });
-    detailActions.replaceChildren(modBtn, startBtn, revBtn);
+    const sourceStatus = element('span', '', 'audio-status-pill');
+    sourceStatus.id = 'detail-audio-source';
+    sourceStatus.setAttribute('role', 'status');
+    sourceStatus.hidden = true;
+    detailActions.replaceChildren(modBtn, startBtn, revBtn, sourceStatus);
   }
   byId('bike-detail').showModal();
   garageGraphics.inspect(bike,model,from3d);
@@ -1225,7 +1229,16 @@ document.addEventListener('submit',event=>{
   runAction(action,form.dataset.item,amount,branch);
 });
 
-const engineAudio = createEngineAudioPlayer();
+const engineAudio = createEngineAudioPlayer({
+  onStateChange: ({ state, profile }) => {
+    const status = byId('detail-audio-source');
+    const label = state === 'starting' || state === 'running' ? sampleAudioSourceLabel(profile) : '';
+    if (status && status.textContent !== label) {
+      status.textContent = label;
+      status.hidden = !label;
+    }
+  },
+});
 const modStoreView = createModStoreView({byId,element,money,runAction,engineAudio});
 const renderFinance = createFinanceView({byId,element,metric,money,signed,repairForecast,
   inspectionFee:INSPECTION_FEE,loanLimit:LOAN_LIMIT,tradeSummary,issueDetails,reportCard,loadArchive:loadArchiveHistory});
