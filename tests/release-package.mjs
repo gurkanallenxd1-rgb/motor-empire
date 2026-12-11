@@ -30,7 +30,7 @@ test('public package ships autosave and excludes private code and URLs',async t=
   assert.match(privateIndex,/href="\.\/_private\/mod-preview\.html"/);
   assert.ok((await stat(join(internal,'_private','exhaust-comparison.webp'))).isFile());
   assert.match(privateIndex,/href="\.\/_private\/r25-study\.html"/);
-  for (const file of ['r25-study.html','r25-study.css','r25-study.mjs','r25-study-render.mjs']) {
+  for (const file of ['r25-study.html','r25-study.css','r25-study.mjs','r25-study-render.mjs','r25-reference.html','r25-reference.mjs','r25-reference-kit.webp']) {
     assert.ok((await stat(join(internal,'_private',file))).isFile());
   }
 

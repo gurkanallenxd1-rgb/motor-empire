@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4.6
+
+4.4.6 R25 görsel onayı bekleniyor. [R25 üretici referansı](docs/v024-stage446-r25-referans.md)
+
 ## v0.24 · Aşama 4.4.5
 
 R25 alternatifleri için fiziksel iPhone görsel seçimi bekleniyor. [R25 çalışması](docs/v024-stage445-r25.md)

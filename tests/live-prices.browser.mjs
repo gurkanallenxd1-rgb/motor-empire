@@ -3129,3 +3129,26 @@ for (const [width,height] of [[320,568],[375,812],[390,844],[1440,900]]) {
     assert.deepEqual(preservation,[1,1,1,1]);
   });
 }
+
+for (const [width,height] of [[375,812],[390,844],[1440,900]]) {
+  test(`Stage 4.4.6 R25 keeps synchronized reference crops at ${width}×${height}`,async t=>{
+    const {page} = await open(t,width,height,garageFixture(0,0));
+    await page.route('https://d1sfhav1wboke3.azureedge.net/ImageServer/Apim2Media/Images/22346/**',route=>
+      route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>'}));
+    await page.goto('https://motor.test/_private/r25-reference.html');
+    await page.locator('#study-grid').waitFor();
+    assert.equal(await page.locator('.references img').count(),3);
+    for (const [mode,w,h] of [['whole',640,480],['outlet',160,102],['header',181,126],['exhaust',335,139]]) {
+      await page.selectOption('#study-view',mode);
+      const cards=await page.locator('[data-study]').evaluateAll(nodes=>nodes.map(canvas=>({
+        size:[canvas.width,canvas.height],right:canvas.getBoundingClientRect().right,
+        scale:canvas.getBoundingClientRect().width,content:canvas.toDataURL(),
+      })));
+      assert.equal(cards.length,2);
+      assert.deepEqual(cards.map(i=>i.size),[[w,h],[w,h]]);
+      assert.equal(cards[0].scale,cards[1].scale);
+      assert.ok(cards.every(i=>i.right<=width));
+      assert.notEqual(cards[0].content,cards[1].content);
+    }
+  });
+}
