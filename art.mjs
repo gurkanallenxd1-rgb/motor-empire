@@ -1,6 +1,6 @@
 import { damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
-import { supportsDynamicExhaustVisual } from './exhaust-visuals.mjs?v=0.24-stage4.4';
-import { drawBikeSprite, watchSprite, spriteKey } from './sprite-display.mjs?v=0.24-stage4.4';
+import { supportsDynamicExhaustVisual } from './exhaust-visuals.mjs?v=0.24-stage4.4.2';
+import { drawBikeSprite, watchSprite, spriteKey } from './sprite-display.mjs?v=0.24-stage4.4.2';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
@@ -390,7 +390,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
       const key = spriteKey(entry.bike);
       const damage = damageLayers(entry.bike);
       const ex = entry.bike?.mods?.exhaust;
-      const modKey = ex && ex.systemType !== 'original' ? [ex.partId, ex.damage ?? 0] : null;
+      const modKey = ex && ex.systemType !== 'original' ? [ex.partId, ex.systemType, ex.material, ex.damage ?? 0] : null;
       return {...entry,key:damage.length || modKey ? JSON.stringify([key,damage,modKey]) : key};
     });
     zones = new Map(parking.filter(({bay,zone})=>bay.zone!==zone).map(({bay,zone})=>[bay.index,zone]));

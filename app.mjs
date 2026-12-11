@@ -38,7 +38,7 @@ async function loadArchiveHistory() {
   return { sales, ledger, tradeHistory, reviews };
 }
 import { createFinanceView } from './finance-view.mjs?v=0.20';
-import { createModStoreView } from './mod-store-view.mjs?v=0.24-stage4.4';
+import { createModStoreView } from './mod-store-view.mjs?v=0.24-stage4.4.2';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
@@ -46,12 +46,12 @@ import {
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
 } from './game.mjs?v=0.21.1-release-split';
-import { createGarageRenderer } from './art.mjs?v=0.24-stage4.4';
+import { createGarageRenderer } from './art.mjs?v=0.24-stage4.4.2';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
 import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
 import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22.1';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.24-stage4.4';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.24-stage4.4.2';
 
 import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
   repairForecast } from './damage.mjs?v=0.16.1';

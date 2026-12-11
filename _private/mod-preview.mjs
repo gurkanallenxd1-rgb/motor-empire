@@ -1,10 +1,10 @@
 import { modelOf, paintOptions } from '../bikes.mjs?v=0.16.1';
 import { EXHAUST_CATALOG, exhaustById } from '../exhaust-catalog.mjs';
 import { checkExhaustCompatibility, evaluateStreetLegality } from '../modifications.mjs';
-import { renderSprite } from '../sprite-display.mjs?v=0.24-stage4.4';
-import { resolveExhaustLayoutKey, supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4';
+import { renderSprite } from '../sprite-display.mjs?v=0.24-stage4.4.2';
+import { resolveExhaustLayoutKey, supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4.2';
 
-import { exhaustFitments } from '../exhaust-fitments.mjs?v=0.24-stage4.4';
+import { exhaustFitments, exhaustInspectionRect } from '../exhaust-fitments.mjs?v=0.24-stage4.4.2';
 
 const PILOT_BIKES = [
   { id: 'honda-cbr250r', year: 2011, name: 'Honda CBR250R', label: 'Honda CBR250R (2011)' },
@@ -49,11 +49,10 @@ let closeupFit = null;
 
 function renderCloseups() {
   if (!closeupFit) return;
-  const { mount: [x, y, halfLength], link: [, , , , collectorX, collectorY] } = closeupFit;
-  const header = regionSelect.value === 'header';
-  const left = Math.round(header ? collectorX - 45 : Math.max(0, x - halfLength - 35));
-  const top = Math.round(header ? collectorY - 110 : y - 67);
+  const [left, top, width, height] = exhaustInspectionRect(closeupFit, regionSelect.value);
   for (const [source, canvas] of closeupPairs) {
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext('2d');
     const pixels = source.getContext('2d').getImageData(left, top, canvas.width, canvas.height);
     ctx.putImageData(pixels, 0, 0);
