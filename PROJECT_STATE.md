@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4
+
+`ff40a75` tabanlı ayrı dalda CBR250R 2011 üzerindeki GPR Deeptone Inox ve diğer pilot yerleşimler güncellendi. Garaj, detay ve Modifiye Atölyesi ortak 2D bileşimi kullanıyor. Özel test paketi fabrika ve 4.3/4.4 karşılaştırmalarını içeriyor. [Referanslar ve doğrulama](docs/v024-stage44-egzoz.md)
+
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 
 Grup 6 fiziksel iPhone’da görsel olarak onaylandı. Grup 7 ile kalan **21 motosiklet** ve önceki 80 motosikletteki **224 eksik model yılı** (61 yeni kasa düzeni + 2 SHA-256 doğrulamalı birebir kasa) kapsama alındı. Görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni, 1.186 parça bölgesi, 1.068 fabrika rengi ve `_private/damage-preview.html` Grup 7 güncellemesi doğrulandı. Grup 7 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-7.md)

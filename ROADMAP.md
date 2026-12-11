@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Aşama 4.4
+
+Beş pilot motosikletin altı kasa yerleşiminde egzozun montaj geometrisi, malzeme görünümü ve stok egzoz temizliği tamamlandı. Fiziksel iPhone görsel onayı açık. [Aşama 4.4](docs/v024-stage44-egzoz.md)
+
 ## v0.22 · Aşama 3 Grup 5
 
 Görsel hasar kapsamı 164 model yılına ulaştı. Grup 5 fiziksel iPhone görsel onayı bekleniyor. [Grup 5](docs/v022-hasar-grup-5.md)

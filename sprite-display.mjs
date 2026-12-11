@@ -1,5 +1,5 @@
 import { drawVisualDamage } from './visual-damage.mjs?v=0.22.1';
-import { drawBikeExhaustMod } from './exhaust-visuals.mjs';
+import { drawBikeExhaustMod } from './exhaust-visuals.mjs?v=0.24-stage4.4';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
@@ -123,6 +123,14 @@ export async function watchSprite(bike,onAsset,active=()=>true,onAttempt=()=>{},
   }
 }
 
+// Compose in the sprite's native coordinates on all three screens.
+export function drawBikeSprite(context, {image,source}, bike, {damage=false,compact=false,layers}={}) {
+  context.drawImage(image,0,0);
+  if ((image.naturalWidth ?? image.width)!==640 || (image.naturalHeight ?? image.height)!==480) return;
+  drawBikeExhaustMod(context,source,bike,image);
+  if (damage || layers) drawVisualDamage(context,source,bike,layers,{compact});
+}
+
 const previews = new WeakMap();
 
 export function renderSprite(canvas,fallback,bike,label,{damage=false,compact=false,layers}={}) {
@@ -140,11 +148,7 @@ export function renderSprite(canvas,fallback,bike,label,{damage=false,compact=fa
     canvas.width = image.naturalWidth ?? image.width;
     canvas.height = image.naturalHeight ?? image.height;
     const context = canvas.getContext('2d');
-    context.drawImage(image,0,0);
-    if (canvas.width===640 && canvas.height===480) drawBikeExhaustMod(context,sprite.source,bike);
-    if ((damage || layers) && canvas.width===640 && canvas.height===480) {
-      drawVisualDamage(context,sprite.source,bike,layers,{compact});
-    }
+    drawBikeSprite(context,sprite,bike,{damage,compact,layers});
     canvas.hidden = false;
     if (label) label.hidden = !representative;
   },()=>previews.get(canvas)===token && (!started || canvas.isConnected));

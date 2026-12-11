@@ -1,6 +1,6 @@
-import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
-import { drawBikeExhaustMod, supportsDynamicExhaustVisual } from './exhaust-visuals.mjs';
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g7';
+import { damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
+import { supportsDynamicExhaustVisual } from './exhaust-visuals.mjs?v=0.24-stage4.4';
+import { drawBikeSprite, watchSprite, spriteKey } from './sprite-display.mjs?v=0.24-stage4.4';
 import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
 import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
 
@@ -236,14 +236,8 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     imageCanvas.width = Math.min(w,limit);
     imageCanvas.height = Math.round(h*imageCanvas.width/w);
     const context = imageCanvas.getContext('2d');
-    context.drawImage(image,0,0,imageCanvas.width,imageCanvas.height);
-    if (w===640 && h===480 && (damage.length || hasExhaustMod)) {
-      context.save();
-      context.scale(imageCanvas.width/w,imageCanvas.height/h);
-      if (hasExhaustMod) drawBikeExhaustMod(context,source,bike);
-      if (damage.length) drawVisualDamage(context,source,bike,damage);
-      context.restore();
-    }
+    context.scale(imageCanvas.width/w,imageCanvas.height/h);
+    drawBikeSprite(context,{image,source},bike,{layers:damage});
     return imageCanvas;
   }
 

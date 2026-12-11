@@ -1,15 +1,15 @@
 import { modelOf, paintOptions } from '../bikes.mjs?v=0.16.1';
 import { EXHAUST_CATALOG, exhaustById } from '../exhaust-catalog.mjs';
 import { checkExhaustCompatibility, evaluateStreetLegality } from '../modifications.mjs';
-import { renderSprite } from '../sprite-display.mjs';
-import { supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs';
+import { renderSprite } from '../sprite-display.mjs?v=0.24-stage4.4';
+import { supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4';
 
 const PILOT_BIKES = [
+  { id: 'honda-cbr250r', year: 2011, name: 'Honda CBR250R', label: 'Honda CBR250R (2011)' },
   { id: 'yamaha-mt25', year: 2024, name: 'Yamaha MT-25', label: 'Yamaha MT-25 (2024)' },
   { id: 'yamaha-r25', year: 2024, name: 'Yamaha R25', label: 'Yamaha YZF-R25 (2024)' },
   { id: 'ktm-super-duke1390', year: 2024, name: 'KTM 1390 Super Duke R', label: 'KTM 1390 Super Duke R (2024)' },
   { id: 'kawasaki-z900', year: 2024, name: 'Kawasaki Z900', label: 'Kawasaki Z900 (2024)' },
-  { id: 'honda-cbr250r', year: 2011, name: 'Honda CBR250R', label: 'Honda CBR250R (2011)' },
   { id: 'honda-cbr250r', year: 2014, name: 'Honda CBR250R', label: 'Honda CBR250R (2014)' },
 ];
 
@@ -84,6 +84,7 @@ function populateExhausts(pilot) {
   });
 
   exhaustSelect.innerHTML = '';
+  exhaustSelect.add(new Option('Fabrika egzozu', ''));
   for (const part of compatible) {
     const opt = document.createElement('option');
     opt.value = part.id;
@@ -180,6 +181,7 @@ damageRange.addEventListener('input', renderComparison);
 bodyDamageCheck.addEventListener('change', renderComparison);
 removeBtn.addEventListener('click', () => {
   activePartId = null;
+  exhaustSelect.value = '';
   renderComparison();
 });
 
