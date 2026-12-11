@@ -69,7 +69,7 @@ function trLegalityLabel(part) {
   return LEGALITY_LABELS[status] ?? LEGALITY_LABELS.unknown;
 }
 
-export function createModStoreView({ byId, money, runAction }) {
+export function createModStoreView({ byId, money, runAction, engineAudio }) {
   const viewState = {
     brand: '',
     modelId: '',
@@ -149,6 +149,41 @@ export function createModStoreView({ byId, money, runAction }) {
       stageWrap.append(canvas, missing);
       renderSprite(canvas, missing, displayBike, undefined, { damage: true });
       hero.append(stageWrap);
+
+      if (engineAudio) {
+        const audioBar = el('div', { className: 'audio-controls' });
+        const startStopBtn = el('button', { type: 'button', className: 'secondary' });
+        const blipBtn = el('button', { type: 'button', className: 'secondary', textContent: 'Gaz Ver' });
+        const muteBtn = el('button', { type: 'button', className: 'secondary' });
+        const statusSpan = el('span', { className: 'audio-status-pill' });
+
+        const syncAudioBar = () => {
+          const st = engineAudio.getStatus();
+          const running = st.state === 'starting' || st.state === 'running';
+          startStopBtn.textContent = running ? 'Motoru Durdur' : 'Motoru Çalıştır';
+          blipBtn.disabled = !running;
+          muteBtn.textContent = st.muted ? 'Sesi Aç' : 'Sessiz';
+          statusSpan.textContent = running ? `Çalışıyor · ${st.rpm.toLocaleString('tr-TR')} d/d` : 'Motor Kapalı';
+        };
+        syncAudioBar();
+
+        startStopBtn.addEventListener('click', () => {
+          const st = engineAudio.getStatus();
+          if (st.state === 'starting' || st.state === 'running') engineAudio.stop();
+          else engineAudio.start(displayBike);
+          syncAudioBar();
+        });
+        blipBtn.addEventListener('click', () => {
+          engineAudio.blip(displayBike);
+          syncAudioBar();
+        });
+        muteBtn.addEventListener('click', () => {
+          engineAudio.setMuted(!engineAudio.getStatus().muted);
+          syncAudioBar();
+        });
+        audioBar.append(startStopBtn, blipBtn, muteBtn, statusSpan);
+        hero.append(audioBar);
+      }
 
       if (viewState.previewPart) {
         const previewBar = el('div', { className: 'mod-preview-banner' });

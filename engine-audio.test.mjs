@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { catalog } from './bikes.mjs?v=0.16.1';
+import {
+  buildCombustionWaveCoeffs,
+  encodeWavPcm16,
+  parseFiringAngles,
+  renderOfflineWaveSamples,
+  resolveEngineAudioProfile,
+} from './engine-audio.mjs';
+
+function rms(samples) {
+  let sum = 0;
+  for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+  return Math.sqrt(sum / Math.max(1, samples.length));
+}
+
+function zeroCrossings(samples) {
+  let zc = 0;
+  for (let i = 1; i < samples.length; i++) {
+    if ((samples[i - 1] < 0 && samples[i] >= 0) || (samples[i - 1] >= 0 && samples[i] < 0)) zc++;
+  }
+  return zc;
+}
+
+test('Stage 5 audio profiles resolve cleanly for all 101 models and 519 model-years', () => {
+  let count = 0;
+  for (const model of catalog) {
+    for (let year = model.firstYear; year <= model.lastYear; year++) {
+      const profile = resolveEngineAudioProfile({ modelId: model.id, year, name: model.name });
+      assert.ok(profile.cylinders >= 1);
+      assert.ok(profile.idleRpm > 500 && profile.maxRpm > profile.idleRpm);
+      assert.ok(profile.firingAngles.length === profile.cylinders, `${model.id} firing angle count`);
+      assert.ok(profile.cutoffMaxHz > profile.cutoffIdleHz);
+      count++;
+    }
+  }
+  assert.equal(count, 519);
+});
+
+test('Stage 5 180°, 270°, 360° parallel twins, V-twin, inline-4, CP4, and V4 have distinct firing & Fourier spectra', () => {
+  const r25 = resolveEngineAudioProfile({ modelId: 'yamaha-r25', year: 2024 });
+  const mt07 = resolveEngineAudioProfile({ modelId: 'yamaha-mt07', year: 2024 });
+  const tmax = resolveEngineAudioProfile({ modelId: 'yamaha-tmax560', year: 2024 });
+  const sd1390 = resolveEngineAudioProfile({ modelId: 'ktm-super-duke1390', year: 2024 });
+  const z900 = resolveEngineAudioProfile({ modelId: 'kawasaki-z900', year: 2024 });
+  const r1 = resolveEngineAudioProfile({ modelId: 'yamaha-r1', year: 2024 });
+  const v4 = resolveEngineAudioProfile({ modelId: 'ducati-panigale-v4', year: 2024 });
+
+  assert.deepEqual(r25.firingAngles, [0, 180]);
+  assert.deepEqual(mt07.firingAngles, [0, 270]);
+  assert.deepEqual(tmax.firingAngles, [0, 360]);
+  assert.deepEqual(sd1390.firingAngles, [0, 285]);
+  assert.deepEqual(z900.firingAngles, [0, 180, 360, 540]);
+  assert.deepEqual(r1.firingAngles, [0, 270, 450, 540]);
+  assert.deepEqual(v4.firingAngles, [0, 90, 290, 380]);
+
+  const waves = [r25, mt07, tmax, sd1390, z900, r1, v4].map(p => buildCombustionWaveCoeffs(p, 24));
+  // Every pair of Fourier spectra must differ meaningfully
+  for (let i = 0; i < waves.length; i++) {
+    for (let j = i + 1; j < waves.length; j++) {
+      let diff = 0;
+      for (let k = 1; k < waves[i].real.length; k++) {
+        diff += Math.abs(waves[i].real[k] - waves[j].real[k]) + Math.abs(waves[i].imag[k] - waves[j].imag[k]);
+      }
+      assert.ok(diff > 0.25, `Expected distinct Fourier spectrum between layout ${i} and ${j} (diff=${diff})`);
+    }
+  }
+});
+
+test('Stage 5 original vs slip_on vs full_system, RPM sweep, and exhaust damage affect acoustic output', () => {
+  const bike = { modelId: 'honda-cbr250r', year: 2011 };
+  const oem = resolveEngineAudioProfile(bike, { systemType: 'original', material: 'stock', damage: 0 });
+  const slip = resolveEngineAudioProfile(bike, { systemType: 'slip_on', material: 'stainless', damage: 0 });
+  const full = resolveEngineAudioProfile(bike, { systemType: 'full_system', material: 'titanium', damage: 0 });
+  const damaged = resolveEngineAudioProfile(bike, { systemType: 'slip_on', material: 'stainless', damage: 75 });
+
+  assert.ok(oem.cutoffMaxHz < slip.cutoffMaxHz && slip.cutoffMaxHz < full.cutoffMaxHz);
+  assert.ok(oem.overrunPopProb < slip.overrunPopProb && slip.overrunPopProb < full.overrunPopProb);
+  assert.ok(damaged.leakHissGain > 0.15 && damaged.rattleGain > 0.15 && damaged.roughness > 0.3);
+
+  const sOem = renderOfflineWaveSamples(oem, { durationSec: 1.0, sampleRate: 22050 });
+  const sFull = renderOfflineWaveSamples(full, { durationSec: 1.0, sampleRate: 22050 });
+  const sHighRpm = renderOfflineWaveSamples(full, {
+    durationSec: 1.0,
+    sampleRate: 22050,
+    rpmAt: () => full.maxRpm * 0.85,
+  });
+  const sDmg = renderOfflineWaveSamples(damaged, { durationSec: 1.0, sampleRate: 22050 });
+
+  assert.ok(rms(sFull) > rms(sOem), 'Full system should have higher acoustic energy than OEM');
+  assert.ok(zeroCrossings(sHighRpm) > zeroCrossings(sFull) * 2, 'High RPM should shift frequency upward');
+  assert.ok(zeroCrossings(sDmg) > zeroCrossings(sOem), 'Damaged exhaust should add high-frequency leak/rattle');
+
+  const wav = encodeWavPcm16(sFull, 22050);
+  assert.equal(String.fromCharCode(...wav.slice(0, 4)), 'RIFF');
+  assert.equal(String.fromCharCode(...wav.slice(8, 12)), 'WAVE');
+  assert.equal(wav.length, 44 + sFull.length * 2);
+});

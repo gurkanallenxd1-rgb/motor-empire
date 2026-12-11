@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>MOTOR EMPIRE · Aşama 5 Ses Sentezi Laboratuvarı</title>
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .audio-lab { max-width: 760px; margin: 20px auto; padding: 16px; display: grid; gap: 14px; }
+    .audio-lab-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+    .audio-lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .audio-lab-grid label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+    .audio-lab-grid select, .audio-lab-grid input[type=range] { min-height: 40px; }
+    .audio-spec-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; font-size: 13px; }
+    .audio-spec-item { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+    .audio-spec-item span { display: block; font-size: 11px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main class="audio-lab">
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">AŞAMA 5 · WEB AUDIO API</p>
+        <h1>Motor ve Egzoz Sesi Sentezi</h1>
+      </div>
+      <a class="jump" href="../index.html">Tam oyuna dön</a>
+    </header>
+
+    <section class="audio-lab-card">
+      <div class="audio-lab-grid">
+        <label>
+          Motor ve Düzen
+          <select id="audio-model"></select>
+        </label>
+        <label>
+          Egzoz Sistemi
+          <select id="audio-exhaust">
+            <option value="original:stock">Orijinal Fabrika Egzozu</option>
+            <option value="slip_on:stainless">Slip-On (Paslanmaz Çelik)</option>
+            <option value="slip_on:carbon">Slip-On (Karbon Fiber)</option>
+            <option value="full_system:titanium">Full Sistem (Titanyum)</option>
+          </select>
+        </label>
+        <label>
+          Egzoz Hasarı: <strong id="audio-damage-val">%0</strong>
+          <input id="audio-damage" type="range" min="0" max="100" step="5" value="0">
+        </label>
+        <label>
+          Gaz / Devir: <strong id="audio-throttle-val">Rölanti</strong>
+          <input id="audio-throttle" type="range" min="0" max="100" step="1" value="0">
+        </label>
+      </div>
+
+      <div class="audio-controls">
+        <button id="audio-start" type="button" class="primary">Motoru Çalıştır</button>
+        <button id="audio-blip" type="button" disabled>Gaz Ver (Blip)</button>
+        <button id="audio-stop" type="button" disabled>Motoru Durdur</button>
+        <button id="audio-download" type="button" class="secondary">WAV Örneği İndir</button>
+        <span id="audio-status" class="audio-status-pill">Motor Kapalı</span>
+      </div>
+
+      <div id="audio-specs" class="audio-spec-list"></div>
+    </section>
+  </main>
+  <script type="module" src="./audio-preview.mjs"></script>
+</body>
+</html>

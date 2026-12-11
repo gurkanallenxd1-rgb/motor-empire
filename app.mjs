@@ -39,6 +39,7 @@ async function loadArchiveHistory() {
 }
 import { createFinanceView } from './finance-view.mjs?v=0.20';
 import { createModStoreView } from './mod-store-view.mjs';
+import { createEngineAudioPlayer } from './engine-audio.mjs';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
@@ -617,8 +618,29 @@ function openBike(bike,from3d=false) {
   if (detailActions) {
     const modBtn = element('button','Modifiye Et','primary');
     modBtn.type = 'button';
-    modBtn.addEventListener('click',()=>{ byId('bike-detail').close(); modStoreView.openForBike(bike.id); showPage('mod-store'); render(); });
-    detailActions.replaceChildren(modBtn);
+    modBtn.addEventListener('click',()=>{ engineAudio.stop(); byId('bike-detail').close(); modStoreView.openForBike(bike.id); showPage('mod-store'); render(); });
+    const startBtn = element('button','Motoru Çalıştır');
+    startBtn.type = 'button';
+    const revBtn = element('button','Gaz Ver');
+    revBtn.type = 'button';
+    revBtn.disabled = true;
+    const syncDetailAudioUi = () => {
+      const st = engineAudio.getStatus();
+      const running = st.state === 'starting' || st.state === 'running';
+      startBtn.textContent = running ? 'Motoru Durdur' : 'Motoru Çalıştır';
+      revBtn.disabled = !running;
+    };
+    startBtn.addEventListener('click', () => {
+      const st = engineAudio.getStatus();
+      if (st.state === 'starting' || st.state === 'running') engineAudio.stop();
+      else engineAudio.start(bike);
+      syncDetailAudioUi();
+    });
+    revBtn.addEventListener('click', () => {
+      engineAudio.blip(bike);
+      syncDetailAudioUi();
+    });
+    detailActions.replaceChildren(modBtn, startBtn, revBtn);
   }
   byId('bike-detail').showModal();
   garageGraphics.inspect(bike,model,from3d);
@@ -1203,7 +1225,8 @@ document.addEventListener('submit',event=>{
   runAction(action,form.dataset.item,amount,branch);
 });
 
-const modStoreView = createModStoreView({byId,element,money,runAction});
+const engineAudio = createEngineAudioPlayer();
+const modStoreView = createModStoreView({byId,element,money,runAction,engineAudio});
 const renderFinance = createFinanceView({byId,element,metric,money,signed,repairForecast,
   inspectionFee:INSPECTION_FEE,loanLimit:LOAN_LIMIT,tradeSummary,issueDetails,reportCard,loadArchive:loadArchiveHistory});
 
@@ -1245,6 +1268,7 @@ function render(action, animationBike) {
 }
 
 function showPage(page) {
+  if (page!=='mod-store' && currentPage==='mod-store') engineAudio.stop();
   if (page!=='garage' && currentPage==='garage') garageGraphics.leave();
   currentPage = page;
   document.body.dataset.view = page;
@@ -1268,7 +1292,7 @@ async function runAction(action, id, amount, targetBranch = branchId) {
     }
     if (action === 'toggle-clock' || action === 'hold-buyer') {
       acceptTime(result.state);
-      if (action === 'toggle-clock') startTicker();
+      if (action === 'toggle-clock') { startTicker(); if (result.state.clock?.paused) engineAudio.stop(); }
       return true;
     }
     state = result.state;
@@ -1625,3 +1649,5 @@ const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()
   if (currentPage==='garage') render();
 }});
 startGame();
+
+byId('bike-detail')?.addEventListener('close', () => engineAudio.stop());
