@@ -153,17 +153,31 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
       if (engineAudio) {
         const audioBar = el('div', { className: 'audio-controls' });
         const startStopBtn = el('button', { type: 'button', className: 'secondary' });
+        const blipLightBtn = el('button', { type: 'button', className: 'secondary', textContent: 'Hafif Gaz' });
         const blipBtn = el('button', { type: 'button', className: 'secondary', textContent: 'Gaz Ver' });
         const muteBtn = el('button', { type: 'button', className: 'secondary' });
         const statusSpan = el('span', { className: 'audio-status-pill' });
 
+        let rpmTimer = null;
         const syncAudioBar = () => {
+          if (!audioBar.isConnected && rpmTimer) {
+            clearInterval(rpmTimer);
+            rpmTimer = null;
+            return;
+          }
           const st = engineAudio.getStatus();
           const running = st.state === 'starting' || st.state === 'running';
           startStopBtn.textContent = running ? 'Motoru Durdur' : 'Motoru Çalıştır';
+          blipLightBtn.disabled = !running;
           blipBtn.disabled = !running;
           muteBtn.textContent = st.muted ? 'Sesi Aç' : 'Sessiz';
           statusSpan.textContent = running ? `Çalışıyor · ${st.rpm.toLocaleString('tr-TR')} d/d` : 'Motor Kapalı';
+          if (running && !rpmTimer) {
+            rpmTimer = setInterval(syncAudioBar, 90);
+          } else if (!running && rpmTimer) {
+            clearInterval(rpmTimer);
+            rpmTimer = null;
+          }
         };
         syncAudioBar();
 
@@ -173,15 +187,19 @@ export function createModStoreView({ byId, money, runAction, engineAudio }) {
           else engineAudio.start(displayBike);
           syncAudioBar();
         });
+        blipLightBtn.addEventListener('click', () => {
+          engineAudio.blipLight(displayBike);
+          syncAudioBar();
+        });
         blipBtn.addEventListener('click', () => {
-          engineAudio.blip(displayBike);
+          engineAudio.blipFull(displayBike);
           syncAudioBar();
         });
         muteBtn.addEventListener('click', () => {
           engineAudio.setMuted(!engineAudio.getStatus().muted);
           syncAudioBar();
         });
-        audioBar.append(startStopBtn, blipBtn, muteBtn, statusSpan);
+        audioBar.append(startStopBtn, blipLightBtn, blipBtn, muteBtn, statusSpan);
         hero.append(audioBar);
       }
 

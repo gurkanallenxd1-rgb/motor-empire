@@ -97,3 +97,31 @@ test('Stage 5 original vs slip_on vs full_system, RPM sweep, and exhaust damage 
   assert.equal(String.fromCharCode(...wav.slice(8, 12)), 'WAVE');
   assert.equal(wav.length, 44 + sFull.length * 2);
 });
+
+test('Stage 5.1 Yamaha MT-25 reference: cold-start high idle and light/half/full throttle differentiation', () => {
+  const mt25 = resolveEngineAudioProfile({ modelId: 'yamaha-mt25', year: 2024 }, { systemType: 'slip_on', material: 'stainless', damage: 0 });
+  assert.equal(mt25.engineLayout, 'parallel_twin');
+  assert.equal(mt25.firingInterval, '180-540deg');
+  assert.equal(mt25.idleRpm, 1350);
+  assert.equal(mt25.maxRpm, 14000);
+  assert.ok(mt25.coldIdleRpm > mt25.idleRpm * 1.4, 'Cold start idle must be higher than warm idle');
+
+  const sLight = renderOfflineWaveSamples(mt25, {
+    durationSec: 0.8,
+    sampleRate: 22050,
+    rpmAt: () => mt25.idleRpm + (mt25.maxRpm - mt25.idleRpm) * 0.28,
+  });
+  const sHalf = renderOfflineWaveSamples(mt25, {
+    durationSec: 0.8,
+    sampleRate: 22050,
+    rpmAt: () => mt25.idleRpm + (mt25.maxRpm - mt25.idleRpm) * 0.58,
+  });
+  const sFull = renderOfflineWaveSamples(mt25, {
+    durationSec: 0.8,
+    sampleRate: 22050,
+    rpmAt: () => mt25.idleRpm + (mt25.maxRpm - mt25.idleRpm) * 0.96,
+  });
+
+  assert.ok(zeroCrossings(sLight) < zeroCrossings(sHalf), 'Half throttle must shift pitch/harmonics above light throttle');
+  assert.ok(zeroCrossings(sHalf) < zeroCrossings(sFull), 'Full throttle must shift pitch/harmonics above half throttle');
+});

@@ -18,16 +18,16 @@ export function parseFiringAngles(firingInterval) {
 }
 
 const LAYOUT_CHARACTER = {
-  single: { pulseWidthDeg: 38, crankSubWeight: 0.42, jitter: [0], barkFreqBias: 0.92 },
-  parallel_twin_180: { pulseWidthDeg: 30, crankSubWeight: 0.28, jitter: [0, 0.04], barkFreqBias: 1.0 },
-  parallel_twin_270: { pulseWidthDeg: 33, crankSubWeight: 0.34, jitter: [0, -0.09], barkFreqBias: 1.06 },
-  parallel_twin_360: { pulseWidthDeg: 32, crankSubWeight: 0.48, jitter: [0, 0.02], barkFreqBias: 0.96 },
-  v_twin: { pulseWidthDeg: 35, crankSubWeight: 0.38, jitter: [0, -0.14], barkFreqBias: 1.08 },
-  triple: { pulseWidthDeg: 26, crankSubWeight: 0.24, jitter: [0, 0.03, -0.03], barkFreqBias: 1.12 },
-  inline_4_180: { pulseWidthDeg: 21, crankSubWeight: 0.14, jitter: [0, 0.02, -0.01, 0.02], barkFreqBias: 1.18 },
-  inline_4_cp4: { pulseWidthDeg: 25, crankSubWeight: 0.30, jitter: [0, -0.08, 0.06, -0.05], barkFreqBias: 1.10 },
-  v4: { pulseWidthDeg: 24, crankSubWeight: 0.32, jitter: [0, -0.10, 0.05, -0.12], barkFreqBias: 1.15 },
-  boxer: { pulseWidthDeg: 34, crankSubWeight: 0.50, jitter: [0, -0.03], barkFreqBias: 0.90 },
+  single: { pulseWidthDeg: 38, crankSubWeight: 0.42, jitter: [0], barkFreqBias: 0.92, inertia: 0.85 },
+  parallel_twin_180: { pulseWidthDeg: 29, crankSubWeight: 0.28, jitter: [0, 0.05], barkFreqBias: 1.0, inertia: 0.65 },
+  parallel_twin_270: { pulseWidthDeg: 33, crankSubWeight: 0.34, jitter: [0, -0.09], barkFreqBias: 1.06, inertia: 0.78 },
+  parallel_twin_360: { pulseWidthDeg: 32, crankSubWeight: 0.48, jitter: [0, 0.02], barkFreqBias: 0.96, inertia: 0.80 },
+  v_twin: { pulseWidthDeg: 35, crankSubWeight: 0.38, jitter: [0, -0.14], barkFreqBias: 1.08, inertia: 0.88 },
+  triple: { pulseWidthDeg: 26, crankSubWeight: 0.24, jitter: [0, 0.03, -0.03], barkFreqBias: 1.12, inertia: 0.68 },
+  inline_4_180: { pulseWidthDeg: 21, crankSubWeight: 0.14, jitter: [0, 0.02, -0.01, 0.02], barkFreqBias: 1.18, inertia: 0.56 },
+  inline_4_cp4: { pulseWidthDeg: 25, crankSubWeight: 0.30, jitter: [0, -0.08, 0.06, -0.05], barkFreqBias: 1.10, inertia: 0.62 },
+  v4: { pulseWidthDeg: 24, crankSubWeight: 0.32, jitter: [0, -0.10, 0.05, -0.12], barkFreqBias: 1.15, inertia: 0.60 },
+  boxer: { pulseWidthDeg: 34, crankSubWeight: 0.50, jitter: [0, -0.03], barkFreqBias: 0.90, inertia: 0.92 },
 };
 
 function resolveLayoutKey(spec) {
@@ -46,39 +46,43 @@ function resolveLayoutKey(spec) {
 const SYSTEM_AUDIO_PRESETS = {
   original: {
     cutoffIdleHz: 520,
-    cutoffMaxHz: 1450,
+    cutoffMaxHz: 1650,
     qFactor: 1.35,
     drive: 0.18,
-    masterGain: 0.42,
+    masterGain: 0.44,
     overrunPopProb: 0.08,
-    intakeNoiseGain: 0.07,
+    intakeNoiseGain: 0.08,
+    highHarmonicGain: 0.24,
   },
   slip_on: {
     cutoffIdleHz: 940,
-    cutoffMaxHz: 2950,
+    cutoffMaxHz: 3150,
     qFactor: 2.05,
     drive: 0.38,
     masterGain: 0.58,
     overrunPopProb: 0.45,
-    intakeNoiseGain: 0.13,
+    intakeNoiseGain: 0.14,
+    highHarmonicGain: 0.36,
   },
   full_system: {
     cutoffIdleHz: 1380,
-    cutoffMaxHz: 4600,
+    cutoffMaxHz: 4850,
     qFactor: 2.55,
     drive: 0.62,
     masterGain: 0.72,
     overrunPopProb: 0.85,
-    intakeNoiseGain: 0.19,
+    intakeNoiseGain: 0.20,
+    highHarmonicGain: 0.48,
   },
   universal: {
     cutoffIdleHz: 1050,
-    cutoffMaxHz: 3200,
+    cutoffMaxHz: 3350,
     qFactor: 2.1,
     drive: 0.42,
     masterGain: 0.60,
     overrunPopProb: 0.52,
-    intakeNoiseGain: 0.14,
+    intakeNoiseGain: 0.15,
+    highHarmonicGain: 0.38,
   },
 };
 
@@ -118,6 +122,7 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
   const ccNorm = Math.max(0.125, Math.min(1.5, (resolvedSpec.cc || 250) / 1000));
   const baseResonanceHz = Math.round((275 - 120 * Math.pow(ccNorm, 0.45)) * layoutChar.barkFreqBias);
   const dmgRatio = damage / 100;
+  const coldIdleRpm = Math.min(Math.round(resolvedSpec.idleRpm * 1.68), Math.round(resolvedSpec.maxRpm * 0.35));
 
   return {
     modelId: resolvedSpec.modelId,
@@ -129,6 +134,7 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
     firingInterval: resolvedSpec.firingInterval,
     firingAngles,
     idleRpm: resolvedSpec.idleRpm,
+    coldIdleRpm,
     maxRpm: resolvedSpec.maxRpm,
     exhaustExitCount: resolvedSpec.exhaustExitCount || 1,
     systemType,
@@ -138,6 +144,7 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
     pulseWidthDeg: layoutChar.pulseWidthDeg,
     crankSubWeight: layoutChar.crankSubWeight,
     cylinderJitter: layoutChar.jitter,
+    flywheelInertia: layoutChar.inertia,
     baseResonanceHz,
     cutoffIdleHz: Math.round(sysPreset.cutoffIdleHz * matMod.cutoffScale * (1 + dmgRatio * 0.25)),
     cutoffMaxHz: Math.round(sysPreset.cutoffMaxHz * matMod.cutoffScale * (1 + dmgRatio * 0.18)),
@@ -147,16 +154,13 @@ export function resolveEngineAudioProfile(bike, exhaustOverride = null) {
     masterGain: Math.min(0.88, sysPreset.masterGain + dmgRatio * 0.08),
     overrunPopProb: Math.min(1, sysPreset.overrunPopProb + dmgRatio * 0.30),
     intakeNoiseGain: sysPreset.intakeNoiseGain,
+    highHarmonicGain: sysPreset.highHarmonicGain,
     leakHissGain: +(dmgRatio * 0.24).toFixed(4),
     rattleGain: +(dmgRatio * 0.22).toFixed(4),
     roughness: +(dmgRatio * 0.45).toFixed(4),
   };
 }
 
-/**
- * Computes exact Fourier series coefficients (real, imag) over the 720-degree 4-stroke cycle
- * for Web Audio API `createPeriodicWave(real, imag)` so any firing interval has zero loop seams.
- */
 export function buildCombustionWaveCoeffs(profile, harmonics = 36) {
   const real = new Float32Array(harmonics + 1);
   const imag = new Float32Array(harmonics + 1);
@@ -166,14 +170,12 @@ export function buildCombustionWaveCoeffs(profile, harmonics = 36) {
   const invCount = 1 / Math.max(1, angles.length);
 
   for (let n = 1; n <= harmonics; n++) {
-    // Gaussian-shaped combustion pulse envelope in harmonic space
     const env = Math.exp(-0.5 * (n * sigmaRad) * (n * sigmaRad));
     let a = 0;
     let b = 0;
     for (let k = 0; k < angles.length; k++) {
       const phi = (angles[k] * Math.PI) / 180;
       const amp = 1 + (jitter[k % jitter.length] || 0) + (profile.roughness || 0) * (k % 2 === 0 ? 0.12 : -0.15);
-      // Periodic cosine-like impulse centered at phi
       a += amp * Math.cos(n * phi);
       b += amp * Math.sin(n * phi);
     }
@@ -182,7 +184,6 @@ export function buildCombustionWaveCoeffs(profile, harmonics = 36) {
     imag[n] = -b * scale;
   }
 
-  // Add crank 1st-order & 2nd-order sub-harmonics (n=2 is 360deg crank rev, n=1 is 720deg cycle)
   real[2] += (profile.crankSubWeight || 0.25) * 0.55;
   real[1] += (profile.crankSubWeight || 0.25) * 0.25;
 
@@ -195,7 +196,6 @@ function makeDistortionCurve(drive) {
   const k = 1 + drive * 18;
   for (let i = 0; i < n; i++) {
     const x = (i * 2) / n - 1;
-    // Slight asymmetric soft clipping for realistic exhaust pulse compression
     curve[i] = ((1 + k) * x) / (1 + k * Math.abs(x)) + 0.06 * drive * x * x;
   }
   return curve;
@@ -205,7 +205,6 @@ function createNoiseBuffer(ctx, seconds = 2) {
   const len = Math.floor(ctx.sampleRate * seconds);
   const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
   const data = buffer.getChannelData(0);
-  // Deterministic-seed pink-ish noise with seamless loop crossfade at edges
   let b0 = 0, b1 = 0, b2 = 0;
   let seed = 1337;
   for (let i = 0; i < len; i++) {
@@ -227,10 +226,6 @@ function createNoiseBuffer(ctx, seconds = 2) {
   return buffer;
 }
 
-/**
- * Pure-JS offline sample renderer using the exact same Fourier coefficients and acoustic parameters
- * for unit tests and WAV sample export.
- */
 export function renderOfflineWaveSamples(profile, {
   durationSec = 2.0,
   sampleRate = 22050,
@@ -261,7 +256,13 @@ export function renderOfflineWaveSamples(profile, {
       sample += real[n] * Math.cos(n * phase) + imag[n] * Math.sin(n * phase);
     }
 
-    // Add noise + damage leak/rattle
+    // High-RPM harmonic presence boost
+    if (rpmNorm > 0.45) {
+      const highWeight = (rpmNorm - 0.45) / 0.55;
+      const firingFreq = fCycle * (profile.cylinders || 1);
+      sample += Math.sin(2 * Math.PI * firingFreq * t) * highWeight * (profile.highHarmonicGain || 0.3) * 0.45;
+    }
+
     seed = (seed * 1664525 + 1013904223) >>> 0;
     const noise = (seed / 0xffffffff) * 2 - 1;
     sample += noise * (profile.intakeNoiseGain * 0.35 + profile.leakHissGain * 0.65);
@@ -270,12 +271,10 @@ export function renderOfflineWaveSamples(profile, {
       sample += Math.sin(2 * Math.PI * 245 * t) * profile.rattleGain * (0.5 + 0.5 * noise);
     }
 
-    // Dynamic 1-pole lowpass tracking RPM
     const cutoff = baseCutoff + (maxCutoff - baseCutoff) * Math.pow(rpmNorm, 0.85);
     const alpha = Math.min(0.95, (2 * Math.PI * cutoff) / (2 * Math.PI * cutoff + sampleRate));
     lp = lp + alpha * (sample - lp);
 
-    // Soft saturation
     const driven = lp * (1 + profile.drive * 2.4);
     out[i] = Math.tanh(driven) * profile.masterGain;
   }
@@ -310,9 +309,13 @@ export function encodeWavPcm16(samples, sampleRate = 22050) {
 }
 
 /**
- * Live Web Audio API synthesis engine with iOS Safari user-gesture unlock,
- * zero-seam PeriodicWave oscillators, starter/stop sequences, throttle/overrun pops,
- * and automatic node teardown to prevent CPU/RAM waste.
+ * Stage 5.1 Web Audio API synthesis engine:
+ * - Separate starter motor (solenoid + electric gear whine + compression cranking)
+ *   and initial combustion catch layers
+ * - Cold-start high idle that gradually settles to normal idle RPM
+ * - Real-time RPM + throttle load physics loop (30 Hz) coupling light/half/full throttle
+ * - High-RPM harmonic evolution and natural overrun deceleration
+ * - Smooth spin-down engine stop and zero-click ramp transitions
  */
 export function createEngineAudioPlayer({ onStateChange } = {}) {
   let ctx = null;
@@ -321,16 +324,18 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
   let muted = false;
   let activeProfile = null;
   let currentRpm = 0;
-  let targetRpm = 0;
+  let throttle = 0; // 0..1
+  let coldWarmupFactor = 0; // 1 -> 0 over cold start settle
+  let startedAtMs = 0;
   let nodes = null;
+  let physicsTimer = null;
   let stopTimer = null;
-  let decelTimer = null;
   let blipTimer = null;
   let listenersBound = false;
 
   const notify = () => {
     if (typeof onStateChange === 'function') {
-      onStateChange({ state, muted, rpm: Math.round(currentRpm), profile: activeProfile });
+      onStateChange({ state, muted, rpm: Math.round(currentRpm), throttle, profile: activeProfile });
     }
   };
 
@@ -350,7 +355,6 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     if (!c) return false;
     if (c.state === 'suspended') {
       c.resume().catch(() => {});
-      // Silent 1-sample buffer unlock for iOS WebKit
       try {
         const b = c.createBuffer(1, 1, 22050);
         const s = c.createBufferSource();
@@ -362,19 +366,27 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     return true;
   }
 
-  function teardownNodes() {
+  function clearTimers() {
+    clearInterval(physicsTimer);
     clearTimeout(stopTimer);
-    clearTimeout(decelTimer);
     clearTimeout(blipTimer);
+    physicsTimer = null;
     stopTimer = null;
-    decelTimer = null;
     blipTimer = null;
+  }
+
+  function teardownNodes() {
+    clearTimers();
     if (!nodes) return;
-    for (const src of [nodes.combOsc, nodes.subOsc, nodes.noiseSrc, nodes.rattleOsc]) {
+    for (const src of [nodes.combOsc, nodes.subOsc, nodes.highOsc, nodes.noiseSrc, nodes.rattleOsc]) {
       try { src?.stop(); } catch {}
       try { src?.disconnect(); } catch {}
     }
-    for (const node of [nodes.shaper, nodes.bodyPeak, nodes.lowpass, nodes.noiseFilter, nodes.leakFilter, nodes.rattleGain, nodes.master]) {
+    for (const node of [
+      nodes.subGain, nodes.highGain, nodes.shaper, nodes.bodyPeak, nodes.lowpass,
+      nodes.noiseFilter, nodes.noiseGain, nodes.leakFilter, nodes.leakGain,
+      nodes.rattleGain, nodes.combBusGain, nodes.master,
+    ]) {
       try { node?.disconnect(); } catch {}
     }
     nodes = null;
@@ -394,85 +406,159 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     }
   }
 
-  function updateRpmNodes(rpm, timeConstant = 0.05) {
-    if (!nodes || !ctx) return;
+  function applyAudioParameters(rpm, thr, timeConstant = 0.04) {
+    if (!nodes || !ctx || !activeProfile) return;
     const p = activeProfile;
-    currentRpm = Math.max(0, Math.min(p.maxRpm * 1.04, rpm));
     const t = ctx.currentTime;
-    const fCycle = Math.max(4, currentRpm / 120);
-    const rpmNorm = Math.max(0, Math.min(1, (currentRpm - p.idleRpm) / Math.max(1000, p.maxRpm - p.idleRpm)));
+    const fCycle = Math.max(4, rpm / 120);
+    const rpmNorm = Math.max(0, Math.min(1, (rpm - p.idleRpm) / Math.max(1000, p.maxRpm - p.idleRpm)));
 
     nodes.combOsc.frequency.setTargetAtTime(fCycle, t, timeConstant);
+    // Sub-bass tapers slightly at high RPM so high-RPM stays crisp rather than muddy
     nodes.subOsc.frequency.setTargetAtTime(fCycle * 2, t, timeConstant);
+    const subLevel = p.crankSubWeight * (0.48 - 0.18 * rpmNorm);
+    nodes.subGain.gain.setTargetAtTime(Math.max(0.05, subLevel), t, timeConstant);
 
-    const cutoff = p.cutoffIdleHz + (p.cutoffMaxHz - p.cutoffIdleHz) * Math.pow(rpmNorm, 0.85);
+    // High-RPM harmonic layer kicks in smoothly above 40% RPM and scales with throttle load
+    const firingFreq = fCycle * (p.cylinders || 1);
+    nodes.highOsc.frequency.setTargetAtTime(firingFreq * 2, t, timeConstant);
+    const highLevel = Math.max(0, (rpmNorm - 0.32) / 0.68) * p.highHarmonicGain * (0.55 + 0.45 * thr);
+    nodes.highGain.gain.setTargetAtTime(highLevel, t, timeConstant);
+
+    // Exhaust filter opens with BOTH RPM and throttle load (light vs half vs full throttle)
+    const loadOpen = 0.65 * rpmNorm + 0.35 * thr;
+    const cutoff = p.cutoffIdleHz + (p.cutoffMaxHz - p.cutoffIdleHz) * Math.pow(Math.min(1, loadOpen), 0.85);
     nodes.lowpass.frequency.setTargetAtTime(cutoff, t, timeConstant);
-    nodes.noiseFilter.frequency.setTargetAtTime(260 + rpmNorm * 1650, t, timeConstant);
-    nodes.noiseGain.gain.setTargetAtTime(p.intakeNoiseGain * (0.4 + 0.9 * rpmNorm), t, timeConstant);
-    notify();
+    nodes.lowpass.Q.setTargetAtTime(p.qFactor + thr * 0.55, t, timeConstant);
+
+    // Induction / intake roar reacts immediately to throttle opening
+    nodes.noiseFilter.frequency.setTargetAtTime(280 + rpmNorm * 1600 + thr * 650, t, timeConstant);
+    nodes.noiseGain.gain.setTargetAtTime(p.intakeNoiseGain * (0.35 + 0.65 * rpmNorm + 0.85 * thr), t, timeConstant);
   }
 
   function triggerOverrunPops(fromRpm) {
     if (!nodes || !ctx || muted || !activeProfile) return;
     const p = activeProfile;
     const intensity = Math.max(0, Math.min(1, (fromRpm - p.idleRpm) / Math.max(1500, p.maxRpm - p.idleRpm)));
+    if (intensity < 0.14) return;
     const popCount = Math.round((1 + intensity * 4) * p.overrunPopProb);
     if (popCount <= 0) return;
 
     for (let i = 0; i < popCount; i++) {
-      const delay = 0.07 + i * (0.085 + (i % 2) * 0.045);
+      const delay = 0.08 + i * (0.09 + (i % 2) * 0.05);
       const t0 = ctx.currentTime + delay;
       const popSrc = ctx.createBufferSource();
       popSrc.buffer = noiseBuffer;
       const popFilter = ctx.createBiquadFilter();
       popFilter.type = 'bandpass';
-      popFilter.frequency.setValueAtTime(160 + (i % 3) * 85 + (p.systemType === 'full_system' ? 120 : 0), t0);
-      popFilter.Q.setValueAtTime(2.4, t0);
+      popFilter.frequency.setValueAtTime(165 + (i % 3) * 90 + (p.systemType === 'full_system' ? 120 : 0), t0);
+      popFilter.Q.setValueAtTime(2.3, t0);
       const popGain = ctx.createGain();
-      const peak = Math.min(0.55, (0.14 + 0.25 * p.overrunPopProb) * (0.6 + 0.4 * intensity));
+      const peak = Math.min(0.52, (0.12 + 0.24 * p.overrunPopProb) * (0.5 + 0.5 * intensity));
       popGain.gain.setValueAtTime(0.0001, t0);
-      popGain.gain.exponentialRampToValueAtTime(peak, t0 + 0.008);
-      popGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.065);
+      popGain.gain.exponentialRampToValueAtTime(peak, t0 + 0.009);
+      popGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
       popSrc.connect(popFilter);
       popFilter.connect(popGain);
       popGain.connect(nodes.master);
-      popSrc.start(t0, (i * 0.23) % 1.2, 0.08);
-      popSrc.stop(t0 + 0.085);
+      popSrc.start(t0, (i * 0.23) % 1.2, 0.085);
+      popSrc.stop(t0 + 0.09);
     }
   }
 
-  function triggerStarterSequence(profile) {
+  function triggerStarterAndCatch(profile) {
     if (!nodes || !ctx) return;
     const t0 = ctx.currentTime;
-    // 3 rhythmic starter motor cranking compressions (~220 ms total) before catching
-    for (let i = 0; i < 3; i++) {
-      const st = t0 + i * 0.075;
-      const starterOsc = ctx.createOscillator();
-      starterOsc.type = 'triangle';
-      starterOsc.frequency.setValueAtTime(185, st);
-      starterOsc.frequency.exponentialRampToValueAtTime(125, st + 0.055);
-      const sg = ctx.createGain();
-      sg.gain.setValueAtTime(0.0001, st);
-      sg.gain.exponentialRampToValueAtTime(0.14, st + 0.012);
-      sg.gain.exponentialRampToValueAtTime(0.0001, st + 0.062);
-      starterOsc.connect(sg);
-      sg.connect(nodes.master);
-      starterOsc.start(st);
-      starterOsc.stop(st + 0.068);
+
+    // Layer 1A: Starter relay click + electric starter motor whine (0.00s -> 0.42s)
+    const motorOsc = ctx.createOscillator();
+    motorOsc.type = 'sawtooth';
+    motorOsc.frequency.setValueAtTime(640, t0);
+    motorOsc.frequency.linearRampToValueAtTime(790, t0 + 0.14);
+    motorOsc.frequency.linearRampToValueAtTime(720, t0 + 0.36);
+    const motorFilter = ctx.createBiquadFilter();
+    motorFilter.type = 'bandpass';
+    motorFilter.frequency.setValueAtTime(820, t0);
+    motorFilter.Q.setValueAtTime(2.6, t0);
+    const motorGain = ctx.createGain();
+    motorGain.gain.setValueAtTime(0.0001, t0);
+    motorGain.gain.linearRampToValueAtTime(muted ? 0 : 0.075, t0 + 0.03);
+    motorGain.gain.setValueAtTime(muted ? 0 : 0.07, t0 + 0.34);
+    motorGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.44);
+    motorOsc.connect(motorFilter);
+    motorFilter.connect(motorGain);
+    motorGain.connect(nodes.master);
+    motorOsc.start(t0);
+    motorOsc.stop(t0 + 0.46);
+
+    // Layer 1B: 4 rhythmic compression cranking pulses (~300 RPM cranking speed)
+    for (let i = 0; i < 4; i++) {
+      const st = t0 + 0.02 + i * 0.092;
+      const compOsc = ctx.createOscillator();
+      compOsc.type = 'triangle';
+      compOsc.frequency.setValueAtTime(115, st);
+      compOsc.frequency.exponentialRampToValueAtTime(68, st + 0.068);
+      const compGain = ctx.createGain();
+      compGain.gain.setValueAtTime(0.0001, st);
+      compGain.gain.exponentialRampToValueAtTime(muted ? 0.0001 : 0.16, st + 0.015);
+      compGain.gain.exponentialRampToValueAtTime(0.0001, st + 0.078);
+      compOsc.connect(compGain);
+      compGain.connect(nodes.master);
+      compOsc.start(st);
+      compOsc.stop(st + 0.085);
     }
 
-    // Combustion catch flare -> settle to idle
-    const flareRpm = Math.min(profile.maxRpm * 0.65, profile.idleRpm * 1.52);
-    nodes.master.gain.setValueAtTime(0.0001, t0);
-    nodes.master.gain.linearRampToValueAtTime(muted ? 0 : profile.masterGain, t0 + 0.24);
-    updateRpmNodes(flareRpm, 0.04);
-    setTimeout(() => {
-      if (state === 'starting' || state === 'running') {
+    // Layer 2: Initial combustion catch at t=0.40s (smooth fade-in, zero click)
+    const catchTime = t0 + 0.40;
+    nodes.master.gain.setValueAtTime(muted ? 0 : profile.masterGain, t0);
+    nodes.combBusGain.gain.setValueAtTime(0.0001, t0);
+    nodes.combBusGain.gain.setValueAtTime(0.0001, catchTime - 0.01);
+    nodes.combBusGain.gain.linearRampToValueAtTime(1.0, catchTime + 0.07);
+  }
+
+  function startPhysicsLoop() {
+    clearInterval(physicsTimer);
+    let lastTick = Date.now();
+    physicsTimer = setInterval(() => {
+      if (!nodes || !ctx || !activeProfile || (state !== 'starting' && state !== 'running')) return;
+      const now = Date.now();
+      const dt = Math.min(0.1, Math.max(0.005, (now - lastTick) / 1000));
+      lastTick = now;
+      const elapsedSec = (now - startedAtMs) / 1000;
+
+      if (state === 'starting') {
+        if (elapsedSec < 0.40) {
+          currentRpm = 310;
+          applyAudioParameters(currentRpm, 0.05, 0.03);
+          notify();
+          return;
+        }
         state = 'running';
-        targetRpm = profile.idleRpm;
-        updateRpmNodes(profile.idleRpm, 0.16);
+        currentRpm = activeProfile.coldIdleRpm;
+        coldWarmupFactor = 1.0;
       }
-    }, 320);
+
+      // Cold-start high idle decays smoothly to normal idle over ~2.8 seconds
+      if (coldWarmupFactor > 0) {
+        coldWarmupFactor = Math.max(0, coldWarmupFactor - dt * 0.36);
+      }
+
+      const effectiveIdle = activeProfile.idleRpm + (activeProfile.coldIdleRpm - activeProfile.idleRpm) * coldWarmupFactor;
+      const target = effectiveIdle + (activeProfile.maxRpm - effectiveIdle) * Math.pow(throttle, 0.92);
+
+      // Asymmetric rotational inertia: faster rise under throttle, smooth engine-braking decay when released
+      const riseRate = (4.2 / (activeProfile.flywheelInertia || 0.7)) * (0.45 + 0.85 * throttle);
+      const fallRate = 2.1 / (activeProfile.flywheelInertia || 0.7);
+      const rate = target >= currentRpm ? riseRate : fallRate;
+
+      const prevRpm = currentRpm;
+      currentRpm += (target - currentRpm) * Math.min(1, rate * dt);
+
+      if (Math.abs(currentRpm - prevRpm) > 4 || throttle > 0.01) {
+        applyAudioParameters(currentRpm, throttle, 0.035);
+      }
+      notify();
+    }, 33);
   }
 
   function start(bike, exhaustOverride = null) {
@@ -482,8 +568,10 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     const profile = resolveEngineAudioProfile(bike, exhaustOverride);
     activeProfile = profile;
     state = 'starting';
-    currentRpm = profile.idleRpm * 0.65;
-    targetRpm = profile.idleRpm;
+    throttle = 0;
+    coldWarmupFactor = 1.0;
+    currentRpm = 310;
+    startedAtMs = Date.now();
 
     const { real, imag } = buildCombustionWaveCoeffs(profile, 36);
     const wave = ctx.createPeriodicWave(real, imag, { disableNormalization: false });
@@ -495,6 +583,14 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     subOsc.type = 'triangle';
     const subGain = ctx.createGain();
     subGain.gain.value = profile.crankSubWeight * 0.45;
+
+    const highOsc = ctx.createOscillator();
+    highOsc.type = 'sawtooth';
+    const highGain = ctx.createGain();
+    highGain.gain.value = 0.0001;
+
+    const combBusGain = ctx.createGain();
+    combBusGain.gain.value = 0.0001;
 
     const shaper = ctx.createWaveShaper();
     shaper.curve = makeDistortionCurve(profile.drive);
@@ -521,9 +617,8 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     noiseFilter.Q.value = 0.9;
 
     const noiseGain = ctx.createGain();
-    noiseGain.gain.value = profile.intakeNoiseGain * 0.45;
+    noiseGain.gain.value = profile.intakeNoiseGain * 0.35;
 
-    // Damage exhaust-leak hiss & metallic rattle
     const leakFilter = ctx.createBiquadFilter();
     leakFilter.type = 'highpass';
     leakFilter.frequency.value = 2100;
@@ -544,11 +639,15 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     }
 
     const master = ctx.createGain();
-    master.gain.value = 0.0001;
+    master.gain.value = muted ? 0 : profile.masterGain;
 
-    combOsc.connect(shaper);
+    combOsc.connect(combBusGain);
     subOsc.connect(subGain);
-    subGain.connect(shaper);
+    subGain.connect(combBusGain);
+    highOsc.connect(highGain);
+    highGain.connect(combBusGain);
+
+    combBusGain.connect(shaper);
     shaper.connect(bodyPeak);
     bodyPeak.connect(lowpass);
     lowpass.connect(master);
@@ -566,15 +665,18 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     master.connect(ctx.destination);
     combOsc.start();
     subOsc.start();
+    highOsc.start();
     noiseSrc.start();
 
     nodes = {
-      combOsc, subOsc, subGain, shaper, bodyPeak, lowpass,
-      noiseSrc, noiseFilter, noiseGain, leakFilter, leakGain,
-      rattleOsc, rattleGain, master,
+      combOsc, subOsc, subGain, highOsc, highGain, combBusGain,
+      shaper, bodyPeak, lowpass, noiseSrc, noiseFilter, noiseGain,
+      leakFilter, leakGain, rattleOsc, rattleGain, master,
     };
 
-    triggerStarterSequence(profile);
+    triggerStarterAndCatch(profile);
+    startPhysicsLoop();
+    notify();
     return true;
   }
 
@@ -584,64 +686,89 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       if (bike && clamped > 0) start(bike, exhaustOverride);
       else return false;
     }
-    if (!activeProfile || !nodes) return false;
-    const prevRpm = currentRpm;
-    const nextRpm = activeProfile.idleRpm + (activeProfile.maxRpm - activeProfile.idleRpm) * clamped;
-    targetRpm = nextRpm;
-    updateRpmNodes(nextRpm, clamped > 0.05 ? 0.07 : 0.14);
-
-    if (prevRpm - nextRpm > activeProfile.idleRpm * 0.9) {
-      triggerOverrunPops(prevRpm);
+    const prevThrottle = throttle;
+    throttle = clamped;
+    if (prevThrottle - clamped > 0.30 && activeProfile && currentRpm > activeProfile.idleRpm * 1.8) {
+      triggerOverrunPops(currentRpm);
     }
+    notify();
     return true;
   }
 
-  function blip(bike = null, exhaustOverride = null, intensity = 0.78) {
+  function blip(bike = null, exhaustOverride = null, intensity = 0.80) {
     if (state === 'stopped' || state === 'stopping') {
       if (!bike) return false;
       start(bike, exhaustOverride);
     }
     clearTimeout(blipTimer);
-    clearTimeout(decelTimer);
-    const delayMs = state === 'starting' ? 280 : 0;
+    const clamped = Math.max(0.20, Math.min(1.0, Number(intensity) || 0.80));
+    const startDelayMs = state === 'starting' ? 420 : 0;
+    const holdMs = Math.round(240 + clamped * 220);
+
     blipTimer = setTimeout(() => {
       if (!activeProfile || state === 'stopped' || state === 'stopping') return;
-      const peakRpm = activeProfile.idleRpm + (activeProfile.maxRpm - activeProfile.idleRpm) * Math.max(0.25, Math.min(0.95, intensity));
-      updateRpmNodes(peakRpm, 0.065);
-      decelTimer = setTimeout(() => {
+      throttle = clamped;
+      notify();
+      blipTimer = setTimeout(() => {
         if (!activeProfile || state === 'stopped' || state === 'stopping') return;
         const fromRpm = currentRpm;
-        updateRpmNodes(activeProfile.idleRpm, 0.18);
-        triggerOverrunPops(fromRpm);
-      }, 380);
-    }, delayMs);
+        throttle = 0;
+        if (clamped >= 0.45) triggerOverrunPops(fromRpm);
+        notify();
+      }, holdMs);
+    }, startDelayMs);
     return true;
   }
 
   function stop({ immediate = false } = {}) {
     if (state === 'stopped') return;
-    clearTimeout(stopTimer);
-    clearTimeout(decelTimer);
-    clearTimeout(blipTimer);
+    clearTimers();
+    throttle = 0;
     if (!nodes || !ctx || immediate) {
       teardownNodes();
       state = 'stopped';
       currentRpm = 0;
-      targetRpm = 0;
       if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
       notify();
       return;
     }
+
     state = 'stopping';
     const t = ctx.currentTime;
-    // Ignition cut & mechanical spin-down
-    nodes.combOsc.frequency.setTargetAtTime(4, t, 0.11);
-    nodes.subOsc.frequency.setTargetAtTime(8, t, 0.11);
-    nodes.lowpass.frequency.setTargetAtTime(160, t, 0.09);
+    const spinStartRpm = Math.max(500, currentRpm);
+
+    // 1. Cut combustion abruptly-but-cleanly (no click)
+    nodes.combBusGain.gain.cancelScheduledValues(t);
+    nodes.combBusGain.gain.setValueAtTime(nodes.combBusGain.gain.value, t);
+    nodes.combBusGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+
+    // 2. Mechanical flywheel spin-down + un-fueled compression decay
+    nodes.combOsc.frequency.setTargetAtTime(2, t, 0.14);
+    nodes.noiseGain.gain.setTargetAtTime(0.0001, t, 0.12);
+    nodes.lowpass.frequency.setTargetAtTime(140, t, 0.12);
+
+    // Two diminishing un-fueled compression thumps as crankshaft stops
+    if (!muted) {
+      for (let i = 0; i < 2; i++) {
+        const st = t + 0.09 + i * 0.14;
+        const stopThump = ctx.createOscillator();
+        stopThump.type = 'triangle';
+        stopThump.frequency.setValueAtTime(Math.max(45, (spinStartRpm / 120) * 1.4), st);
+        stopThump.frequency.exponentialRampToValueAtTime(32, st + 0.09);
+        const sg = ctx.createGain();
+        sg.gain.setValueAtTime(0.0001, st);
+        sg.gain.exponentialRampToValueAtTime(0.09 / (i + 1), st + 0.015);
+        sg.gain.exponentialRampToValueAtTime(0.0001, st + 0.11);
+        stopThump.connect(sg);
+        sg.connect(nodes.master);
+        stopThump.start(st);
+        stopThump.stop(st + 0.12);
+      }
+    }
+
     nodes.master.gain.setValueAtTime(nodes.master.gain.value, t);
-    nodes.master.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+    nodes.master.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
     currentRpm = 0;
-    targetRpm = 0;
     notify();
 
     stopTimer = setTimeout(() => {
@@ -649,14 +776,17 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       state = 'stopped';
       if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
       notify();
-    }, 410);
+    }, 490);
   }
 
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
     if (nodes && ctx) {
+      const t = ctx.currentTime;
       const target = muted ? 0 : (activeProfile?.masterGain ?? 0.5);
-      nodes.master.gain.setTargetAtTime(target, ctx.currentTime, 0.03);
+      nodes.master.gain.cancelScheduledValues(t);
+      nodes.master.gain.setValueAtTime(nodes.master.gain.value, t);
+      nodes.master.gain.linearRampToValueAtTime(target, t + 0.03);
     }
     notify();
     return muted;
@@ -667,6 +797,7 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
       state,
       muted,
       rpm: Math.round(currentRpm),
+      throttle,
       profile: activeProfile,
     };
   }
@@ -676,6 +807,9 @@ export function createEngineAudioPlayer({ onStateChange } = {}) {
     start,
     stop,
     blip,
+    blipLight: (bike, ex) => blip(bike, ex, 0.28),
+    blipHalf: (bike, ex) => blip(bike, ex, 0.58),
+    blipFull: (bike, ex) => blip(bike, ex, 0.96),
     setThrottle,
     setMuted,
     getStatus,

@@ -6,6 +6,7 @@ import {
 } from '../engine-audio.mjs';
 
 const TEST_MODELS = [
+  { modelId: 'yamaha-mt25', year: 2024, label: 'Yamaha MT-25 (2024) · Referans · Paralel Çift 180°' },
   { modelId: 'honda-cbr250r', year: 2011, label: 'Honda CBR250R (2011) · Tek Silindir 720°' },
   { modelId: 'yamaha-r25', year: 2024, label: 'Yamaha YZF-R25 (2024) · Paralel Çift 180°' },
   { modelId: 'yamaha-mt07', year: 2024, label: 'Yamaha MT-07 (2024) · Paralel Çift 270°' },
@@ -26,6 +27,8 @@ const damageOut = document.getElementById('audio-damage-val');
 const throttleInput = document.getElementById('audio-throttle');
 const throttleOut = document.getElementById('audio-throttle-val');
 const startBtn = document.getElementById('audio-start');
+const blipLightBtn = document.getElementById('audio-blip-light');
+const blipHalfBtn = document.getElementById('audio-blip-half');
 const blipBtn = document.getElementById('audio-blip');
 const stopBtn = document.getElementById('audio-stop');
 const downloadBtn = document.getElementById('audio-download');
@@ -72,6 +75,8 @@ const player = createEngineAudioPlayer({
   onStateChange: ({ state, rpm }) => {
     const active = state === 'starting' || state === 'running';
     startBtn.disabled = active;
+    blipLightBtn.disabled = !active;
+    blipHalfBtn.disabled = !active;
     blipBtn.disabled = !active;
     stopBtn.disabled = !active;
     statusEl.textContent = active ? `Çalışıyor · ${rpm.toLocaleString('tr-TR')} d/d` : state === 'stopping' ? 'Duruyor...' : 'Motor Kapalı';
@@ -108,9 +113,17 @@ startBtn.addEventListener('click', () => {
   player.start(bike, exhaust);
 });
 
+blipLightBtn.addEventListener('click', () => {
+  const { bike, exhaust } = currentSetup();
+  player.blipLight(bike, exhaust);
+});
+blipHalfBtn.addEventListener('click', () => {
+  const { bike, exhaust } = currentSetup();
+  player.blipHalf(bike, exhaust);
+});
 blipBtn.addEventListener('click', () => {
   const { bike, exhaust } = currentSetup();
-  player.blip(bike, exhaust, 0.85);
+  player.blipFull(bike, exhaust);
 });
 
 stopBtn.addEventListener('click', () => player.stop());
