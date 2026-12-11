@@ -4,6 +4,7 @@ import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,
 export {generateMarket,purchaseForecast};
 import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { totalSalesRecords } from './save-archive.mjs';
+import { validBikeMods } from './modifications.mjs';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
@@ -1516,7 +1517,8 @@ export function validBike(bike) {
           && report.result.every(area=>area && Array.isArray(area.codes) && area.codes.every(knownPart)))))))
     && Array.isArray(bike.faults) && bike.faults.every(knownPart)
     && (bike.damageHistory === undefined || (Array.isArray(bike.damageHistory)
-      && bike.damageHistory.every(code=>knownPart(code) && PARTS[code].kind !== 'maintenance')));
+      && bike.damageHistory.every(code=>knownPart(code) && PARTS[code].kind !== 'maintenance')))
+    && validBikeMods(bike.mods);
 }
 
 function validGarageBike(bike, day, offset) {

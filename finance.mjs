@@ -5,6 +5,7 @@ export const FINANCE_CATEGORIES = Object.freeze({
   investment:'Şube ve garaj yatırımı',company_investment:'Şirket yatırımı',takeover_cash:'Devralınan kasa', loan:'Kredi kullanımı', principal:'Anapara ödemesi',
   insurance_premium:'Sigorta primi', insurance_payout:'Kasko ödemesi', traffic_payout:'Trafik sigortası ödemesi',
   accident:'Kaza masrafı', cosmetic:'Görsel bakım', complaint_repair:'Şikâyet onarımı', service:'Servis gideri', refund:'Satış iadesi', compensation:'Müşteri tazminatı',
+  mod_part_purchase:'Modifiye parça alımı', mod_labor:'Modifiye işçilik', mod_part_sale:'Modifiye parça satışı',
   advertising:'Reklam gideri', interest:'Faiz gideri', income:'Diğer gelir', expense:'Diğer gider',
 });
 
@@ -41,7 +42,7 @@ const cashSign = entry => entry.kind === 'income' || entry.kind === 'loan' ? 1 :
 export function dailyCashMovement(ledger,day) {
   return ledger.reduce((total,entry)=>total+(entry.day === day ? cashSign(entry)*cents(entry.amount) : 0),0)/100;
 }
-const stockExpenses = new Set(['purchase','repair','shipping','inspection','service','refund','cosmetic']);
+const stockExpenses = new Set(['purchase','repair','shipping','inspection','service','refund','cosmetic','mod_part_purchase','mod_labor']);
 const saleKey = (day,model,price) => JSON.stringify([day,model,cents(price)]);
 
 export function financeTransactions(state) {
