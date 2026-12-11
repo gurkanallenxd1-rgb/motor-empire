@@ -1,10 +1,17 @@
 import { modelOf, paintOptions } from '../bikes.mjs?v=0.16.1';
 import { EXHAUST_CATALOG, exhaustById } from '../exhaust-catalog.mjs';
 import { checkExhaustCompatibility, evaluateStreetLegality } from '../modifications.mjs';
-import { renderSprite } from '../sprite-display.mjs?v=0.24-stage4.4.3';
-import { resolveExhaustLayoutKey, supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4.3';
+import { renderSprite } from '../sprite-display.mjs?v=0.24-stage4.4.4';
+import { resolveExhaustLayoutKey, supportsDynamicExhaustVisual } from '../exhaust-visuals.mjs?v=0.24-stage4.4.4';
 
-import { exhaustFitments, exhaustInspectionRect } from '../exhaust-fitments.mjs?v=0.24-stage4.4.2';
+import { exhaustFitments, exhaustInspectionRect } from '../exhaust-fitments.mjs?v=0.24-stage4.4.4';
+
+import { pilotExhaustProducts } from '../exhaust-pilot-products.mjs';
+
+const referenceLink = document.getElementById('product-reference-link');
+const referenceLabel = document.getElementById('product-reference-label');
+const grandPrixReference = { code: 'E5.Y.211.1.GPAN.TO', label: 'GPR New Grand Prix Evo Titanium',
+  url: referenceLink.href };
 
 const PILOT_BIKES = [
   { id: 'yamaha-mt25', year: 2024, name: 'Yamaha MT-25', label: 'Yamaha MT-25 (2024)' },
@@ -131,6 +138,10 @@ function renderComparison() {
   const origBike = buildBaseBike(pilot);
   const modBike = buildBaseBike(pilot);
   const part = activePartId ? exhaustById(activePartId) : null;
+  const reference = part?.id==='gpr-e5-y-211-1-gpan-to' ? grandPrixReference : pilotExhaustProducts[part?.id];
+  referenceLink.hidden = !reference;
+  referenceLabel.textContent = reference ? `${reference.label} · ${reference.code}` : 'Bu görünüm için ürün referansı seçilmedi.';
+  if (reference) referenceLink.href = reference.url;
   const exDamage = Number(damageRange.value || 0);
   damageOut.textContent = `${exDamage}%`;
 

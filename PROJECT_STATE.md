@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Aşama 4.4.4
+
+MT-25 GPR onaylı çizimiyle piksel eşitliği korundu. Diğer beş kasa gerçek ürün referanslarıyla özel test paketinde karşılaştırılabilir. [Ürünler ve testler](docs/v024-stage444-pilot-egzozlar.md)
+
 ## v0.24 · Aşama 4.4.3
 
 4.4.2 tabanlı ayrı dalda MT-25 GPR pilotu hazır. Üretici fotoğrafları bağlantı olarak sunuluyor. [Pilot ve ürün kaynakları](docs/v024-stage443-gpr-mt25.md)

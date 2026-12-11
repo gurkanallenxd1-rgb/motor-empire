@@ -1,7 +1,8 @@
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { damageLayouts, damageYearAliases } from './damage-layouts.mjs';
-import { drawStockRemoval, exhaustFitments } from './exhaust-fitments.mjs?v=0.24-stage4.4.2';
+import { drawStockRemoval, exhaustFitments } from './exhaust-fitments.mjs?v=0.24-stage4.4.4';
 import { drawGrandPrixTitanium, drawMountedGrandPrix, grandPrixPartId, grandPrixStockOutline } from './exhaust-gpr-gpan.mjs';
+import { drawPilotProduct, drawPilotProductThumbnail } from './exhaust-pilot-products.mjs';
 
 const grandPrixFit = { ...exhaustFitments['yamaha-mt25:2024'], stock: grandPrixStockOutline };
 
@@ -103,6 +104,35 @@ function drawLink(ctx, start, angle, radius, [bendX, bendY, neckX, neckY, endX, 
   ctx.rotate(angle);
   ring(ctx, 0, radius + .2, 1.4, '#594f46', 2);
   ring(ctx, 1, radius, 1.4, '#c9b396', .7);
+  ctx.restore();
+}
+
+function drawR25Header(ctx,fit) {
+  ctx.save();
+  ctx.clip(new Path2D(fit.pipeMask));
+  ctx.lineCap = 'round';
+  for (const [index,data] of fit.pipes.entries()) {
+    const pipe = new Path2D(data);
+    const width = [10,7.5,7.2][index];
+    const heat = ctx.createLinearGradient(0,index===0?359:275,0,index===0?373:343);
+    heat.addColorStop(0,'#423b38');
+    heat.addColorStop(.24,index===2?'#63524b':'#726052');
+    heat.addColorStop(.52,index===2?'#a28d76':'#b49e82');
+    heat.addColorStop(.83,'#625248');
+    heat.addColorStop(1,'#332e30');
+    ctx.strokeStyle='#282529';
+    ctx.lineWidth=width+1;
+    ctx.stroke(pipe);
+    ctx.strokeStyle=heat;
+    ctx.lineWidth=width;
+    ctx.stroke(pipe);
+    ctx.save();
+    ctx.translate(index===0?0:.65,-.8);
+    ctx.lineWidth=width*.26;
+    ctx.strokeStyle='#e0c9a880';
+    ctx.stroke(pipe);
+    ctx.restore();
+  }
   ctx.restore();
 }
 
@@ -283,10 +313,13 @@ export function drawBikeExhaustMod(context, source, bike, image) {
     context.clip(visible, 'evenodd');
   }
   drawStockRemoval(context, image, fit);
-  if (ex.systemType === 'full_system') drawHeader(context, fit, ex.material);
+  if (ex.systemType === 'full_system') {
+    if (key === 'yamaha-r25:2024') drawR25Header(context,fit);
+    else drawHeader(context, fit, ex.material);
+  }
   if (isGrandPrix) {
     drawMountedGrandPrix(context,Number(ex.damage ?? 0));
-  } else {
+  } else if (!drawPilotProduct(context,key,ex,fit)) {
     drawSilencer(context, fit.mount, ex, fit.link, fit.hanger);
   }
   context.restore();
@@ -311,6 +344,10 @@ export function drawExhaustThumbnail(canvas, part) {
   const sys = part.systemType || 'slip_on';
 
   ctx.save();
+  if (drawPilotProductThumbnail(ctx,partId,Number(part.damage ?? 0))) {
+    ctx.restore();
+    return;
+  }
   if (partId === grandPrixPartId && sys === 'slip_on') {
     ctx.translate(w * .46,h * .50);
     ctx.rotate(.30);
