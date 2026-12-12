@@ -14,6 +14,7 @@ import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff
   firstWorkshopJob, hasManager, jobWork, makeEmployee, upgradeOption, validAutomation, workers, workshopRate } from './business.mjs?v=0.16.1';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.16.1';
+import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.25.0';
 import { RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, isRisky, rememberSale, reviewComplaint,
   setReputation } from './characters.mjs?v=0.18.4';
 import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.16.1';
@@ -24,6 +25,8 @@ import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.20';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
 import { normalizePaint } from './bikes.mjs?v=0.16.1';
 import { advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.20';
+import { BANKS, RESERVATION_CANCEL_REASONS, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.25.0';
+export { BANKS } from './trade-finance.mjs?v=0.25.0';
 
 import { PARTS, SELLER_URGENCY, completeRepair, historicalIssues,
   knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.16.1';
@@ -122,7 +125,7 @@ export function assets(state) {
   }
   for (const {bike} of state.waitingReturns ?? []) inventory += roadValue(bike);
   const total = state.cash + equipment + inventory;
-  return { equipment, inventory, total, net: total - state.debt };
+  return { equipment, inventory, total, net: total - state.debt - (state.depositLiabilities ?? 0) };
 }
 
 export function regionalPlayerValue(state,province) {
@@ -177,8 +180,12 @@ function cloneBike(bike) {
   if (bike.meetings) copy.meetings = bike.meetings.map(m => ({
     ...m,
     profile: m.profile ? { ...m.profile } : m.profile,
-    ...(m.dialogue ? { dialogue: { ...m.dialogue, answers: m.dialogue.answers ? m.dialogue.answers.map(a => ({ ...a })) : [] } } : {})
+    ...(m.dialogue ? { dialogue: { ...m.dialogue, answers: m.dialogue.answers ? m.dialogue.answers.map(a => ({ ...a })) : [] } } : {}),
+    ...(m.tradeIn ? { tradeIn: { ...m.tradeIn, bike: { ...m.tradeIn.bike, faults: (m.tradeIn.bike.faults ?? []).slice(), damageHistory: (m.tradeIn.bike.damageHistory ?? []).slice() }, log: (m.tradeIn.log ?? []).map(e => ({ ...e })), ...(m.tradeIn.appraisal ? { appraisal: { ...m.tradeIn.appraisal } } : {}) } } : {}),
+    ...(m.creditDecisions ? { creditDecisions: Object.fromEntries(Object.entries(m.creditDecisions).map(([k, v]) => [k, { ...v }])) } : {}),
+    ...(m.creditApplication ? { creditApplication: { ...m.creditApplication } } : {}),
   }));
+  if (bike.reservation) copy.reservation = { ...bike.reservation };
   if (bike.seller) copy.seller = {
     ...bike.seller,
     profile: bike.seller.profile ? { ...bike.seller.profile } : bike.seller.profile,
@@ -249,6 +256,7 @@ function cloneStateForMutation(state, { includeCompetition = false, includeEcono
     sales: state.sales.slice(),
     ledger: state.ledger.slice(),
     financeSnapshots: state.financeSnapshots ? state.financeSnapshots.slice() : [],
+    ...(state.pendingPayouts ? { pendingPayouts: state.pendingPayouts.map(p => ({ ...p })) } : {}),
     trade: {
       ...state.trade,
       history: state.trade.history.slice(),
@@ -415,6 +423,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
         sale.openComplaint = {...pending,openedDay:next.day};
         sale.complaintDay = next.day;
         reviewComplaint(next,sale,'open');
+        if (sale.customerId) {
+          updateCustomerOnComplaint(next.trade, sale.customerId, Math.min(next.trade.customers?.[sale.customerId]?.satisfaction ?? 65, 50), false);
+        }
         count++;
         continue;
       }
@@ -427,6 +438,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
         reputationLoss:reputation-next.trade.reputation,seen:false};
       const hIdx = next.trade.history.findIndex(row=>row.saleId===sale.id);
       if (hIdx !== -1) next.trade.history[hIdx] = { ...next.trade.history[hIdx], satisfaction: Math.min(next.trade.history[hIdx].satisfaction,refund ? 30 : 50) };
+      if (sale.customerId) {
+        updateCustomerOnComplaint(next.trade, sale.customerId, Math.min(next.trade.customers?.[sale.customerId]?.satisfaction ?? 65, refund ? 30 : 50), true);
+      }
       if (refund) {
         vehiclePay(item,'refund',sale.price,'Satış iadesi',office,true,{saleId:sale.id});
         sale.returnedDay = next.day;
@@ -469,9 +483,13 @@ function applyAction(next, action, id, amount, branchId, worker) {
     setReputation(next,effect[choice],'Müşteri şikâyeti');
     result.reputationLoss = reputation-next.trade.reputation;
     sale.complaintResult = result;
+    const satCap = {repair:78,compensation:60,refund:60,dismiss:20}[choice];
     const hIdx = next.trade.history.findIndex(row=>row.saleId===sale.id);
-    if (hIdx !== -1) next.trade.history[hIdx] = { ...next.trade.history[hIdx], satisfaction: Math.min(next.trade.history[hIdx].satisfaction,{repair:78,compensation:60,refund:60,dismiss:20}[choice]) };
+    if (hIdx !== -1) next.trade.history[hIdx] = { ...next.trade.history[hIdx], satisfaction: Math.min(next.trade.history[hIdx].satisfaction,satCap) };
     reviewComplaint(next,sale,choice);
+    if (sale.customerId) {
+      updateCustomerOnComplaint(next.trade, sale.customerId, Math.min(next.trade.customers?.[sale.customerId]?.satisfaction ?? 75, satCap), choice !== 'dismiss');
+    }
   }
 
   function considerEvidence(item) {
@@ -497,9 +515,27 @@ function applyAction(next, action, id, amount, branchId, worker) {
 
   function activeMeeting(meetingId) {
     const meeting = listing?.seller && listing.seller.id === meetingId ? listing.seller
-      : bike?.stage === 'listed' ? bike.meetings.find(item=>item.id === meetingId) : null;
+      : (bike?.stage === 'listed' || bike?.stage === 'reserved') ? bike.meetings.find(item=>item.id === meetingId) : null;
     if (!isActive(meeting)) throw new Error('Bu teklif artık geçerli değil.');
     return meeting;
+  }
+
+  function settlePendingPayouts(upToDay) {
+    if (!next.pendingPayouts?.length) return 0;
+    let settledCount = 0;
+    for (const payout of next.pendingPayouts) {
+      if (payout.settled || payout.dueDay > upToDay) continue;
+      payout.settled = true;
+      const office = next.branches.find(b => b.id === payout.branchId) ?? branch;
+      next.cash = decimal(next.cash + payout.amount);
+      record('income', payout.amount, `${payout.bankName} havalesi · ${payout.bikeName}`, office, {
+        category: 'bank_transfer',
+        model: payout.bikeName,
+        payoutId: payout.id,
+      });
+      settledCount += 1;
+    }
+    return settledCount;
   }
 
   let message;
@@ -652,17 +688,23 @@ function applyAction(next, action, id, amount, branchId, worker) {
       const from = meeting.price;
       answerBuyer(meeting,bike,amount.topic,amount.choice);
       if (meeting.price!==from) meeting.priceChange = {from,to:meeting.price};
-      if (meeting.status==='left') finishTrade(next,meeting,bike,'left');
+      if (meeting.status==='left') finishTrade(next,meeting,bike,'left',undefined,branch.id);
       message = meeting.speech;
       break;
     }
     case 'offer-purchase':
+    case 'offer-sale':
     case 'negotiate': {
-      const submitted = action==='offer-purchase';
+      const submittedPurchase = action==='offer-purchase';
+      const submittedSale = action==='offer-sale';
+      const submitted = submittedPurchase || submittedSale;
       const meeting = activeMeeting(submitted ? amount?.meetingId : amount);
       const offer = submitted ? amount.price : undefined;
-      if (submitted && (meeting.kind!=='purchase' || !validAmount(offer) || offer>meeting.price)) {
+      if (submittedPurchase && (meeting.kind!=='purchase' || !validAmount(offer) || offer>meeting.price)) {
         throw new Error('Teklif pozitif olmalı ve satıcının güncel fiyatını aşmamalı.');
+      }
+      if (submittedSale && (meeting.kind!=='sale' || !validAmount(offer) || offer>bike.ask*2.5)) {
+        throw new Error('Karşı teklif pozitif olmalı ve makul bir satış sınırını aşmamalı.');
       }
       if (meeting.kind==='purchase' && listing.inspections?.some(report=>!report.result)) {
         throw new Error('Ekspertiz raporu henüz hazır değil.');
@@ -674,7 +716,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
         observeBuyer(meeting,bike);
         if (meeting.price!==from) meeting.priceChange = {from,to:meeting.price};
       }
-      if (meeting.status === 'left') finishTrade(next,meeting,bike ?? listing,'left');
+      if (meeting.status === 'left') finishTrade(next,meeting,bike ?? listing,'left',undefined,branch.id);
       message = meeting.speech;
       break;
     }
@@ -786,32 +828,222 @@ function applyAction(next, action, id, amount, branchId, worker) {
       delete bike.nextVisit;
       message = 'Satış ilanı kaldırıldı.';
       break;
+    case 'appraise-trade-in': {
+      const meeting = activeMeeting(typeof amount === 'string' ? amount : amount?.meetingId);
+      if (meeting.kind !== 'sale' || !meeting.tradeIn) throw new Error('Bu görüşmede takas motosikleti yok.');
+      const appraisal = appraiseTradeIn(meeting.tradeIn, branch, next.day);
+      message = `Takas ekspertizi (${appraisal.staffName}): ${appraisal.appraisedValue.toLocaleString('tr-TR')} TL.`;
+      break;
+    }
+    case 'negotiate-trade-in': {
+      const meeting = activeMeeting(amount?.meetingId);
+      if (meeting.kind !== 'sale' || !meeting.tradeIn) throw new Error('Bu görüşmede takas motosikleti yok.');
+      negotiateTradeInOffer(meeting.tradeIn, amount?.offer);
+      message = meeting.tradeIn.log.at(-1)?.text ?? 'Takas teklifi işlendi.';
+      break;
+    }
+    case 'reserve-bike': {
+      if (bike?.stage !== 'listed') throw new Error('Yalnızca ilandaki motosikletler rezerve edilebilir.');
+      const meeting = activeMeeting(amount?.meetingId);
+      if (meeting.kind !== 'sale') throw new Error('Geçersiz satış görüşmesi.');
+      const deposit = round2(amount?.deposit);
+      const days = amount?.days === undefined ? 3 : amount.days;
+      if (!validAmount(deposit) || deposit > meeting.price || !Number.isInteger(days) || days < 1 || days > 7) {
+        throw new Error('Geçerli bir kapora tutarı ve 1-7 gün arası rezervasyon süresi seçin.');
+      }
+      earn(deposit, `${bike.name} kapora`, branch, { category: 'deposit_liability', model: bike.name });
+      next.depositLiabilities = decimal((next.depositLiabilities ?? 0) + deposit);
+      bike.stage = 'reserved';
+      bike.reservation = {
+        meetingId: meeting.id,
+        customerId: meeting.profile.id,
+        customerName: meeting.profile.name,
+        deposit,
+        agreedPrice: meeting.price,
+        createdDay: next.day,
+        expiresDay: next.day + days,
+      };
+      for (const other of bike.meetings.filter(isActive)) {
+        if (other.id !== meeting.id) finishTrade(next, other, bike, 'expired');
+      }
+      message = `${bike.name}, ${deposit.toLocaleString('tr-TR')} TL kapora ile ${days} günlüğüne rezerve edildi.`;
+      break;
+    }
+    case 'cancel-reservation': {
+      if (bike?.stage !== 'reserved' || !bike.reservation) throw new Error('Bu motosiklette aktif rezervasyon yok.');
+      const reason = typeof amount === 'string' ? amount : amount?.reason;
+      if (!RESERVATION_CANCEL_REASONS.includes(reason)) throw new Error('Geçersiz rezervasyon iptal nedeni.');
+      const { deposit } = bike.reservation;
+      next.depositLiabilities = decimal(Math.max(0, (next.depositLiabilities ?? 0) - deposit));
+      if (reason === 'gallery') {
+        pay(deposit, `${bike.name} kapora iadesi (galeri iptali)`, branch, true, { category: 'deposit_refund', model: bike.name });
+        setReputation(next, -2, 'Galeri rezervasyonu iptal etti');
+      } else if (reason === 'bank') {
+        pay(deposit, `${bike.name} kapora iadesi (banka kredi reddi)`, branch, true, { category: 'deposit_refund', model: bike.name });
+      }
+      delete bike.reservation;
+      bike.stage = 'listed';
+      bike.nextVisit = next.day + 1;
+      message = reason === 'customer'
+        ? 'Müşteri iptali nedeniyle rezervasyon sonlandırıldı, kapora galeride kaldı.'
+        : 'Rezervasyon iptal edildi ve kapora müşteriye iade edildi.';
+      break;
+    }
+    case 'apply-credit': {
+      const meeting = activeMeeting(amount?.meetingId);
+      if (meeting.kind !== 'sale' || !['listed', 'reserved'].includes(bike?.stage)) {
+        throw new Error('Kredi başvurusu yalnızca satış görüşmesinde yapılabilir.');
+      }
+      const decision = evaluateCreditApplication({
+        meeting,
+        bike,
+        bankId: amount?.bankId,
+        downPayment: amount?.downPayment,
+        termMonths: amount?.termMonths,
+        economy: next.economy,
+        day: next.day,
+      });
+      meeting.creditDecisions ??= {};
+      meeting.creditDecisions[decision.bankId] = { approved: decision.approved, sealKey: decision.sealKey };
+      meeting.creditApplication = decision;
+      message = decision.approved
+        ? `${decision.bankName} kredisi onaylandı (Aylık ${decision.monthlyPayment.toLocaleString('tr-TR')} TL).`
+        : `${decision.bankName} kredi başvurusunu reddetti.`;
+      break;
+    }
     case 'sell': {
-      const meeting = activeMeeting(amount);
-      if (meeting.kind !== 'sale' || bike?.stage !== 'listed') throw new Error('Bu teklif artık geçerli değil.');
-      branch.garage = branch.garage.filter(item=>item.id !== id);
-      earn(meeting.price,`${bike.name} satışı`);
+      const opts = amount && typeof amount === 'object' ? amount : { meetingId: amount };
+      const meeting = activeMeeting(opts.meetingId);
+      if (meeting.kind !== 'sale' || !['listed', 'reserved'].includes(bike?.stage)) {
+        throw new Error('Bu teklif artık geçerli değil.');
+      }
+      if (bike.stage === 'reserved' && bike.reservation?.meetingId !== meeting.id) {
+        throw new Error('Bu motosiklet başka bir müşteri adına rezerve edilmiş.');
+      }
+      const salePrice = bike.stage === 'reserved' ? bike.reservation.agreedPrice : meeting.price;
+      const depositUsed = bike.stage === 'reserved' ? bike.reservation.deposit : 0;
+      const useTradeIn = Boolean(opts.useTradeIn);
+      const useCredit = Boolean(opts.useCredit);
+      let tradeInCredit = 0;
+      let acquiredBike = null;
+      if (useTradeIn) {
+        const ti = meeting.tradeIn;
+        if (!ti || ti.settled || !['open', 'agreed'].includes(ti.status)) {
+          throw new Error('Geçerli bir takas teklifi bulunamadı.');
+        }
+        if (branch.garage.length > branchCapacity(branch)) {
+          throw new Error('Şube garaj kapasitesi aşılmış durumda.');
+        }
+        tradeInCredit = round2(ti.agreedValue ?? ti.offeredValue);
+        const existingIds = new Set([
+          ...next.listings.map(item => item.id),
+          ...next.branches.flatMap(office => office.garage.map(item => item.id)),
+        ]);
+        let tradeId = ti.bike.id;
+        if (existingIds.has(tradeId)) tradeId = `${ti.bike.id}:${next.day}:${branch.garage.length}`;
+        const faults = (ti.bike.faults ?? []).slice();
+        acquiredBike = {
+          ...ti.bike,
+          id: tradeId,
+          price: ti.marketValue,
+          spent: tradeInCredit,
+          slot: bike.slot,
+          province: branchProvince(branch),
+          stockDay: next.day,
+          stage: ti.appraisal ? (faults.length ? 'inspected' : 'ready') : 'unchecked',
+          faults,
+          damageHistory: (ti.bike.damageHistory ?? []).slice(),
+          noticeCosts: { purchase: tradeInCredit, shipping: 0, inspection: 0, repair: 0 },
+        };
+      }
+
+      let credit = null;
+      let bankPayout = 0;
+      let immediateCash = 0;
+      if (useCredit) {
+        credit = opts.bankId && meeting.creditApplication?.bankId !== opts.bankId
+          ? null
+          : meeting.creditApplication;
+        if (!credit?.approved) throw new Error('Onaylanmış banka kredisi bulunamadı.');
+        const remainingAfterTrade = round2(Math.max(0, salePrice - tradeInCredit));
+        const downCovered = Math.min(remainingAfterTrade, credit.downPayment);
+        immediateCash = round2(Math.max(0, downCovered - depositUsed));
+        const totalCoveredBeforeBank = round2(tradeInCredit + depositUsed + immediateCash);
+        bankPayout = round2(Math.max(0, salePrice - totalCoveredBeforeBank));
+      } else {
+        immediateCash = round2(salePrice - depositUsed - tradeInCredit);
+        if (immediateCash < 0 && next.cash < Math.abs(immediateCash)) {
+          throw new Error('Takas farkını ödemek için yeterli nakit yok.');
+        }
+      }
+
+      // Atomik garaj değişimi ve mükerrer satış koruması
+      branch.garage = branch.garage.filter(item => item.id !== id);
+      if (acquiredBike) {
+        branch.garage.push(acquiredBike);
+        meeting.tradeIn.settled = true;
+        meeting.tradeIn.status = 'agreed';
+      }
+      if (depositUsed > 0) {
+        next.depositLiabilities = decimal(Math.max(0, (next.depositLiabilities ?? 0) - depositUsed));
+      }
+
       const saleId = `${meeting.id}:settled`;
+      if (useTradeIn) {
+        const grossCashIn = round2(Math.max(0, salePrice - depositUsed - bankPayout));
+        if (grossCashIn > 0) earn(grossCashIn, `${bike.name} satışı`, branch, { category: 'sale', model: bike.name });
+        if (tradeInCredit > 0) pay(tradeInCredit, `${acquiredBike.name} takas alımı`, branch, false, { category: 'purchase', model: acquiredBike.name });
+      } else if (immediateCash > 0) {
+        earn(immediateCash, `${bike.name} satışı`, branch, { category: 'sale', model: bike.name });
+      }
+
+      if (bankPayout > 0) {
+        (next.pendingPayouts ??= []).push({
+          id: `payout:${saleId}`,
+          saleId,
+          branchId: branch.id,
+          bankId: credit.bankId,
+          bankName: credit.bankName,
+          bikeName: bike.name,
+          amount: bankPayout,
+          dueDay: next.day + (credit.settlementDays ?? 1),
+          settled: false,
+        });
+        if ((credit.settlementDays ?? 1) === 0) settlePendingPayouts(next.day);
+      }
+
       const complaint = meeting.dialogue?.disclosed ? null : buyerComplaint(bike,saleId);
-      const sale = {id:saleId,name:bike.name,day:next.day,handedOverDay:next.day,price:meeting.price,spent:bike.spent,branchId:branch.id,
+      const settlementSplit = depositUsed > 0 || bankPayout > 0 || useTradeIn;
+      const sale = {id:saleId,name:bike.name,day:next.day,handedOverDay:next.day,price:salePrice,spent:bike.spent,branchId:branch.id,
+        ...(settlementSplit ? {settlementSplit:true} : {}),
+        ...(depositUsed > 0 ? {depositUsed} : {}),
+        ...(bankPayout > 0 ? {creditBank:credit.bankId, bankPayout} : {}),
+        ...(useTradeIn ? {tradeInBikeId:acquiredBike.id, tradeInCredit} : {}),
         ...(bike.listedDay===undefined ? {} : {daysListed:next.day-bike.listedDay}),
         ...(meeting.campaignId ? {campaignId:meeting.campaignId} : {}),
         ...(meeting.promotion ? {promotion:meeting.promotion} : {}),
         damageRecords:legacyDamageRecords(bike),disclosureMode:bike.disclosureMode ?? 'disclose',
         ...(bike.tradeStrategy ? {strategy:meeting.dialogue?.disclosed && isRisky(bike.tradeStrategy) ? 'damaged' : bike.tradeStrategy,
-          customerId:meeting.profile.id,returning:meeting.returning ?? false} : {}),
+          customerId:meeting.profile.id,returning:meeting.returning ?? false,
+          ...(meeting.referredBy ? {referredBy:meeting.referredBy} : {}),
+          ...(meeting.tier ? {tier:meeting.tier} : {})} : {}),
         inspections:[...(bike.inspections ?? []),...(bike.garageInspection ? [bike.garageInspection] : [])]};
       if (complaint) {
-        const {meetings,ask,nextVisit,...item} = bike;
+        const {meetings,ask,nextVisit,reservation,...item} = bike;
         sale.complaint = {item,day:next.day+complaint.delay,
           due:now+complaint.delay*DAY_MS,refund:complaint.returnBike,requiresDecision:Boolean(bike.tradeStrategy)};
       }
       next.sales.unshift(sale);
-      notify(next,'sale',now,{title:bike.name,branch:branch.name,sale:saleSnapshot(bike,meeting.price,worker)});
+      notify(next,'sale',now,{title:bike.name,branch:branch.name,sale:saleSnapshot(bike,salePrice,worker)});
+      meeting.price = salePrice;
       finishTrade(next,meeting,bike,'sold',worker);
       next.trade.history[0].saleId = saleId;
       rememberSale(next,sale,meeting,bike,worker);
+      updateCustomerOnSale(next.trade, sale, meeting, bike, next.trade.history[0].satisfaction ?? 75);
+      if (next.trade.reviews?.length > 200) next.trade.reviews = next.trade.reviews.slice(0, 200);
+      if (next.trade.history.length > 300) next.trade.history = next.trade.history.slice(0, 300);
       for (const other of bike.meetings.filter(isActive)) finishTrade(next,other,bike,'expired');
+      delete bike.reservation;
       message = `${bike.name}, ${meeting.profile.name} adlı müşteriye satıldı.`;
       break;
     }
@@ -919,6 +1151,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
         bike.stage = 'shipping';
       }
       branch.garage = branch.garage.filter(item=>item!==bike);
+      if (next.trade?.followUps?.length) {
+        next.trade.followUps = next.trade.followUps.filter(item=>item.bikeId!==bike.id);
+      }
       markToMarket(bike,next.economy,destination);
       office.garage.push(bike);
       message = 'Transfer kaydedildi ve hedef bölme ayrıldı.';
@@ -1028,6 +1263,18 @@ function applyAction(next, action, id, amount, branchId, worker) {
       let returned = 0;
       let accidents = 0;
       const delivered = deliver(next,gameTime(tomorrow));
+      settlePendingPayouts(tomorrow);
+      for (const office of next.branches) {
+        for (const item of office.garage) {
+          if (item.stage === 'reserved' && item.reservation && tomorrow > item.reservation.expiresDay) {
+            next.depositLiabilities = decimal(Math.max(0, (next.depositLiabilities ?? 0) - item.reservation.deposit));
+            delete item.reservation;
+            item.stage = 'listed';
+            item.nextVisit = tomorrow + 1;
+            notify(next, 'sale', gameTime(tomorrow), { title: `${item.name} rezervasyon süresi doldu`, branch: office.name });
+          }
+        }
+      }
       let visits = 0;
       // Today's rentals are earned before any branch settles its mandatory expenses.
       for (const office of next.branches) {
@@ -1136,8 +1383,11 @@ function applyAction(next, action, id, amount, branchId, worker) {
           }
           item.meetings = item.meetings.filter(isActive);
           const accept=meeting=>acceptCustomer(office,item,meeting);
+          const arrivalContext = {branchId:office.id,province:branchProvince(office),
+            season:next.economy?.macro?.season,regime:next.economy?.macro?.regime,competition:next.competition};
           visits += arrive(item,tomorrow,next.trade.reputation,roadValue(item),next.trade,accept,
-            plans.length ? meeting=>applyPromotion(meeting,item,promotionFor(offers,item,tomorrow,meeting,branchProvince(office))) : undefined);
+            plans.length ? meeting=>applyPromotion(meeting,item,promotionFor(offers,item,tomorrow,meeting,branchProvince(office))) : undefined,
+            arrivalContext);
         }
         const dailyPlans=plans.filter(plan=>plan.kind==='ad' && plan.branchId===office.id && plan.status==='active');
         if (!dailyPlans.length) continue;
@@ -1159,11 +1409,13 @@ function applyAction(next, action, id, amount, branchId, worker) {
             if (branchLeads>=limit) break;
             used.add(placed.id);
             const item=byId.get(placed.id);
+            const adContext = {branchId:office.id,province:plan.city ?? branchProvince(office),
+              season:next.economy?.macro?.season,regime:next.economy?.macro?.regime,competition:next.competition,channel:plan.channel};
             const accepted=advertisedArrival(item,tomorrow,next.trade.reputation,placed.marketValue,next.trade,plan.id,
               meeting=>acceptCustomer(office,item,meeting,plan.city),meeting=>{
                 meeting.campaignId=plan.id;
                 applyPromotion(meeting,item,promotionFor(offers,item,tomorrow,meeting,plan.city));
-              });
+              },adContext);
             if (accepted) {funded.row[3]++;branchLeads++;visits++;}
           }
         }
@@ -1551,6 +1803,12 @@ function validGarageBike(bike, day, offset) {
     case 'listed':
       return validAmount(bike.ask) && Number.isSafeInteger(bike.nextVisit) && Array.isArray(bike.meetings)
         && bike.meetings.every(meeting => validMeeting(meeting,'sale'));
+    case 'reserved':
+      return validAmount(bike.ask) && Array.isArray(bike.meetings)
+        && bike.meetings.every(meeting => validMeeting(meeting,'sale'))
+        && bike.reservation && typeof bike.reservation.meetingId === 'string'
+        && validAmount(bike.reservation.deposit) && validAmount(bike.reservation.agreedPrice)
+        && Number.isSafeInteger(bike.reservation.expiresDay);
     case 'rented':
       return RENTAL_DAYS.includes(bike.rental?.days) && Number.isSafeInteger(bike.rental.endDay)
         && bike.rental.endDay > day && bike.rental.endDay <= day + bike.rental.days
@@ -1577,7 +1835,7 @@ function validSave(saved) {
         && ['sale','purchase'].includes(row.kind) && ['sold','bought','left','expired','rejected'].includes(row.outcome)
         && Number.isSafeInteger(row.day) && row.day >= 1 && row.day <= saved.day
         && typeof row.name === 'string' && typeof row.person === 'string' && validAmount(row.price)
-        && Number.isInteger(row.rounds) && row.rounds >= 0 && row.rounds <= 3
+        && Number.isInteger(row.rounds) && row.rounds >= 0 && row.rounds <= 5
         && (row.outcome === 'sold' ? Number.isInteger(row.satisfaction) && row.satisfaction >= 0 && row.satisfaction <= 100 : row.satisfaction === null))
       || !Array.isArray(saved.sales) || !Array.isArray(saved.ledger)
       || !Array.isArray(saved.financeSnapshots) || !saved.financeSnapshots.every((row,index,all)=>row
@@ -1623,9 +1881,9 @@ function validMeeting(meeting,kind) {
   return meeting && meeting.kind === kind && typeof meeting.id === 'string'
     && ['open','agreed','rejected','left'].includes(meeting.status)
     && Number.isSafeInteger(meeting.day) && meeting.day >= 1
-    && Number.isInteger(meeting.round) && meeting.round >= 0 && meeting.round <= 3
+    && Number.isInteger(meeting.round) && meeting.round >= 0 && meeting.round <= 5
     && Number.isInteger(meeting.patience) && meeting.patience >= 0
-    && (meeting.playerOffer === undefined || (kind==='purchase' && validAmount(meeting.playerOffer)))
+    && (meeting.playerOffer === undefined || validAmount(meeting.playerOffer))
     && validAmount(meeting.price) && validAmount(meeting.limit) && validAmount(meeting.anchor)
     && typeof meeting.speech === 'string' && typeof meeting.profile?.name === 'string'
     && Number.isInteger(meeting.profile.skill) && meeting.profile.skill >= 1 && meeting.profile.skill <= 5;

@@ -224,10 +224,22 @@
         <ul id="gallery-reviews"></ul><button type="button" id="gallery-more" hidden>Daha fazla yorum</button>
       </section>
       <section id="customer-panel" class="analysis-chart-panel" aria-label="Müşteriler" hidden>
-        <label class="customer-filter" id="customer-filter-label">Müşteri seçimi
-          <select id="customer-filter"><option value="">Tüm müşteriler</option>
-            <option value="returning">Tekrar gelenler</option></select>
-        </label>
+        <div id="customer-crm-stats" class="management-stats" aria-label="Müşteri istatistikleri"></div>
+        <div id="customer-controls" class="market-analysis-controls customer-controls">
+          <label class="customer-filter" id="customer-filter-label">Müşteri seçimi
+            <select id="customer-filter"><option value="">Tüm müşteriler</option>
+              <option value="vip">VIP müşteriler</option>
+              <option value="regular">Düzenli müşteriler</option>
+              <option value="returning">Tekrar gelenler</option>
+              <option value="referred">Tavsiye ile gelenler</option></select>
+          </label>
+          <label class="customer-filter" id="customer-branch-label">Şube
+            <select id="customer-branch-filter"><option value="">Tüm şubeler</option></select>
+          </label>
+          <label class="customer-filter" id="customer-search-label">Müşteri ara
+            <input id="customer-search" type="search" placeholder="Ad, model veya marka">
+          </label>
+        </div>
         <ul id="customer-list" class="management-list"></ul>
         <button type="button" id="customer-more" hidden>Daha fazla müşteri</button>
         <details id="customer-legacy" class="risk-panel" hidden>
@@ -494,8 +506,12 @@
     <div id="meeting-inspection-summary"></div>
     <section class="meeting-person" aria-label="Görüşme profili">
       <div class="meeting-profile"><span id="meeting-avatar" aria-hidden="true"></span>
-        <div><h3 id="meeting-name"></h3><p id="meeting-role" class="eyebrow"></p><p id="meeting-job" class="spec"></p></div>
+        <div><h3 id="meeting-name"></h3><p id="meeting-role" class="eyebrow"></p><p id="meeting-job" class="spec"></p>
+          <p id="meeting-returning-badge" class="badge returning-badge" hidden></p>
+          <p id="meeting-profile-tags" class="spec" hidden></p>
+        </div>
       </div>
+      <ul id="meeting-objections" class="parts objections-list" aria-label="Müşteri fiyat itirazları" hidden></ul>
       <p id="meeting-speech" class="speech" aria-live="polite"></p>
       <label class="meeting-meter" for="meeting-patience"><span id="meeting-round"></span>
         <progress id="meeting-patience" value="1" max="1"></progress>
@@ -525,7 +541,67 @@
       </dl>
       <div class="offer-profit"><span class="spec">Tahmini satış kârı / zararı</span><strong id="live-sale-profit">—</strong></div>
     </section>
+    <section id="sale-offer-panel" class="risk-panel sale-offer-panel" aria-label="Satış karşı teklifi" hidden>
+      <div class="offer-editor">
+        <label for="sale-counter-offer">Karşı teklifiniz (TL)</label>
+        <input id="sale-counter-offer" type="number" inputmode="decimal" min="50" step="50">
+        <div id="sale-offer-shortcuts" class="offer-shortcuts" role="group" aria-label="Hızlı karşı teklif">
+          <button type="button" data-step="5000">+5.000 TL</button>
+          <button type="button" data-step="10000">+10.000 TL</button>
+          <button type="button" data-ask="true">İlan Fiyatı</button>
+        </div>
+        <button id="meeting-submit-sale-offer" type="button">Karşı teklif ver</button>
+      </div>
+    </section>
     <dl id="buyer-price-change" class="price-summary-rows" aria-live="polite" hidden></dl>
+    <details id="tradein-panel" class="risk-panel" hidden>
+      <summary>Motosiklet Takası</summary>
+      <p id="tradein-summary" class="spec"></p>
+      <p id="tradein-appraisal" class="spec"></p>
+      <div class="offer-editor">
+        <button id="tradein-appraise-btn" type="button">Takas Ekspertizi Yap</button>
+        <label for="tradein-offer-input">Takas teklifiniz (TL)</label>
+        <input id="tradein-offer-input" type="number" inputmode="decimal" min="50" step="50">
+        <button id="tradein-negotiate-btn" type="button">Takas Teklifi Ver</button>
+        <label class="inline-check"><input id="tradein-use-check" type="checkbox"> Satışta takası kullan</label>
+        <p id="tradein-net-diff" class="spec"></p>
+      </div>
+    </details>
+    <details id="reservation-panel" class="risk-panel" hidden>
+      <summary>Kapora ve Rezervasyon</summary>
+      <p id="reservation-status" class="spec"></p>
+      <div id="reservation-create" class="offer-editor">
+        <label for="reservation-deposit-input">Kapora tutarı (TL)</label>
+        <input id="reservation-deposit-input" type="number" inputmode="decimal" min="100" step="100">
+        <label for="reservation-days-select">Rezervasyon süresi</label>
+        <select id="reservation-days-select"><option value="2">2 gün</option><option value="3" selected>3 gün</option><option value="5">5 gün</option><option value="7">7 gün</option></select>
+        <button id="reservation-create-btn" type="button">Kapora Al ve Rezerve Et</button>
+      </div>
+      <div id="reservation-cancel-actions" class="quick-actions" hidden>
+        <button type="button" data-cancel-reason="customer">Müşteri İptali</button>
+        <button type="button" data-cancel-reason="gallery">Galeri İptali (İade)</button>
+        <button type="button" data-cancel-reason="bank">Banka Reddi (İade)</button>
+      </div>
+    </details>
+    <details id="credit-panel" class="risk-panel" hidden>
+      <summary>Müşteri Kredisi</summary>
+      <div class="offer-editor">
+        <label for="credit-bank-select">Banka</label>
+        <select id="credit-bank-select"></select>
+        <label for="credit-down-input">Peşinat (TL)</label>
+        <input id="credit-down-input" type="number" inputmode="decimal" min="0" step="100">
+        <label for="credit-term-select">Vade</label>
+        <select id="credit-term-select"><option value="12">12 ay</option><option value="24" selected>24 ay</option><option value="36">36 ay</option></select>
+        <p id="credit-preview" class="spec"></p>
+        <button id="credit-apply-btn" type="button">Kredi Başvurusu Yap</button>
+        <p id="credit-result" class="spec"></p>
+        <label class="inline-check"><input id="credit-use-check" type="checkbox"> Onaylı kredi ile sat</label>
+      </div>
+    </details>
+    <details id="meeting-history-panel" class="risk-panel" hidden>
+      <summary>Pazarlık geçmişi</summary>
+      <ul id="meeting-history-list" class="parts"></ul>
+    </details>
     <div id="meeting-metrics" class="meeting-metrics"></div>
     <div id="meeting-bars" class="meeting-bars" role="img"></div>
     <p id="meeting-error" class="notice" role="status" data-error="true" hidden></p>

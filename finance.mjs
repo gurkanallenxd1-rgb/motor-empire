@@ -7,7 +7,7 @@ export const FINANCE_CATEGORIES = Object.freeze({
   investment:'Şube ve garaj yatırımı',company_investment:'Şirket yatırımı',takeover_cash:'Devralınan kasa', loan:'Kredi kullanımı', principal:'Anapara ödemesi',
   insurance_premium:'Sigorta primi', insurance_payout:'Kasko ödemesi', traffic_payout:'Trafik sigortası ödemesi',
   accident:'Kaza masrafı', cosmetic:'Görsel bakım', complaint_repair:'Şikâyet onarımı', service:'Servis gideri', refund:'Satış iadesi', compensation:'Müşteri tazminatı',
-  advertising:'Reklam gideri', interest:'Faiz gideri', income:'Diğer gelir', expense:'Diğer gider',
+  advertising:'Reklam gideri', interest:'Faiz gideri', deposit_liability:'Kapora yükümlülüğü', deposit_refund:'Kapora iadesi', bank_transfer:'Banka havalesi', income:'Diğer gelir', expense:'Diğer gider',
 });
 
 const vehicleLabels = [
@@ -58,6 +58,7 @@ export function financeTransactions(state) {
   });
   // The first save format recorded sales separately and had no cash ledger.
   for (const sale of state.sales) {
+    if (sale.settlementSplit) continue;
     const key = saleKey(sale.day,sale.name,sale.price);
     const count = matched.get(key) ?? 0;
     if (count) {

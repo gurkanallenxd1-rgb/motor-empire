@@ -29,7 +29,7 @@ const bikeOf=state=>state.branches[0].garage[0];
 
 test('persistent character pool varies job-independent traits and keeps informed seller market floor',()=>{
   const profiles=Array.from({length:240},(_,i)=>characterFor('profile-'+i));
-  assert.equal(new Set(profiles.map(item=>item.type)).size,8);
+  assert.equal(new Set(profiles.map(item=>item.type)).size,10);
   for (const group of new Set(profiles.map(item=>item.type))) {
     assert.ok(new Set(profiles.filter(item=>item.type===group).map(item=>item.mechanical)).size>2);
   }

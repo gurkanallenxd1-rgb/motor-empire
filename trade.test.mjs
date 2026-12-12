@@ -31,7 +31,7 @@ test('buyer arrivals respond to reputation, condition, price and mileage',()=>{
   assert.ok(comparison({},70)>comparison({km:100000,condition:62,ask:60000},70));
   assert.ok(createBuyer(a,2,0,95,32550).limit>createBuyer(a,2,0,10,32550).limit);
   const roles=new Set(Array.from({length:160},(_,index)=>createBuyer(a,7,index,50,32550).profile.type));
-  assert.equal(roles.size,8);
+  assert.equal(roles.size,10);
 });
 
 test('automatic buyer round persists through reload and does not credit cash before sale',()=>{

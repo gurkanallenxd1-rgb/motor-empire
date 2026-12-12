@@ -11,6 +11,7 @@ import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-25';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
+import { BANKS, bankMonthlyRate, calculateCreditPlan } from './trade-finance.mjs?v=0.25.0';
 import { financeReport } from './finance.mjs?v=0.20';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.18.4';
 import { purchasePreview } from './valuation.mjs?v=0.16.1';
@@ -62,7 +63,7 @@ const money = value => `${numeric.format(value)} TL`;
 const signed = value => value > 0 ? `+${money(value)}` : money(value);
 const stages = {
   unchecked: 'Ekspertiz bekliyor', inspected: 'Tamir bekliyor',
-  repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir',
+  repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', reserved: 'Rezerve', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir',
 };
 
 let state;
@@ -548,6 +549,13 @@ function garageCard(bike, slot) {
       card.append(row);
     }
     card.append(actionButton('Satış ilanını kaldır', 'unlist', bike.id));
+  } else if (bike.stage === 'reserved' && bike.reservation) {
+    const res = bike.reservation;
+    card.append(
+      element('p', `Rezerve: ${res.customerName} · Kapora: ${money(res.deposit)} · Son gün: ${res.expiresDay}`, 'spec'),
+      element('p', `Anlaşılan fiyat · ${money(res.agreedPrice)}`, 'spec'),
+      actionButton('Rezerve Müşteriyle Görüş', 'open-buyer', bike.id, false, res.meetingId),
+    );
   }
   if (!['unchecked','inspected'].includes(bike.stage) && historicalIssues(bike).length) {
     card.append(issueDetails(bike,{active:false}));
@@ -1377,7 +1385,28 @@ function updateMeeting() {
   renderQuestions(meeting,isSale);
   byId('meeting-name').textContent = profile.name;
   byId('meeting-job').textContent = profile.fictional ? `${profile.job} · ${profile.income}`
-    : `${profile.age} yaş · ${profile.job}${meeting.returning ? ' · Önceki müşteri' : ''}`;
+    : `${profile.age} yaş · ${profile.job}`;
+  const retBadge = byId('meeting-returning-badge');
+  if (retBadge) {
+    const label = meeting.returningOffer ? 'Yeniden teklif veren müşteri' : meeting.returning ? 'Tekrar gelen müşteri' : '';
+    retBadge.hidden = !label;
+    retBadge.textContent = label;
+  }
+  const tagsEl = byId('meeting-profile-tags');
+  if (tagsEl) {
+    const parts = [];
+    if (profile.goal) parts.push(`Amaç: ${profile.goal}`);
+    if (Number.isFinite(profile.experience)) parts.push(`${profile.experience} yıl deneyim`);
+    if (profile.personality) parts.push(`${profile.personality} · Pazarlık ${profile.skill}/5`);
+    tagsEl.hidden = !isSale || !parts.length;
+    tagsEl.textContent = parts.join(' · ');
+  }
+  const objEl = byId('meeting-objections');
+  if (objEl) {
+    const objs = isSale && meeting.objections?.length ? meeting.objections : [];
+    objEl.hidden = !objs.length;
+    objEl.replaceChildren(...objs.map(text => element('li', text)));
+  }
   byId('meeting-speech').textContent = meeting.speech;
   const evidence = byId('meeting-evidence');
   const concealed = isSale && bike.disclosureMode==='conceal';
@@ -1403,7 +1432,7 @@ function updateMeeting() {
     }
     evidence.append(details);
   }
-  const rights = Math.min(MAX_ROUNDS - meeting.round,meeting.patience);
+  const rights = Math.min((meeting.maxRounds ?? MAX_ROUNDS) - meeting.round,meeting.patience);
   byId('meeting-round').textContent = `Sabır ${meeting.patience}/${profile.patience} · Kalan hak ${meeting.status === 'open' ? rights : 0}`;
   byId('meeting-patience').max = profile.patience;
   byId('meeting-patience').value = meeting.patience;
@@ -1436,9 +1465,34 @@ function updateMeeting() {
   negotiateButton.hidden = !isSale && !canNegotiate;
   byId('meeting-actions').classList.toggle('without-negotiation',negotiateButton.hidden);
   if (!isSale) showOfferEditor(view,forecast,meeting,canNegotiate);
+  const salePanel = byId('sale-offer-panel');
+  if (salePanel) {
+    salePanel.hidden = !(isSale && canNegotiate);
+    if (isSale && canNegotiate) {
+      const input = byId('sale-counter-offer');
+      const suggested = Math.min(bike.ask, Math.max(meeting.price + 500, Math.round((meeting.price + bike.ask) / 2)));
+      if (!input.value || input.dataset.meetingId !== meeting.id) {
+        input.value = String(suggested);
+        input.dataset.meetingId = meeting.id;
+      }
+      input.dataset.ask = String(bike.ask);
+      input.dataset.currentPrice = String(meeting.price);
+    }
+  }
+  renderStage12MeetingPanels(bike, meeting, isSale, active);
+  const histPanel = byId('meeting-history-panel');
+  const histList = byId('meeting-history-list');
+  if (histPanel && histList) {
+    const log = isSale && meeting.negotiationLog?.length ? meeting.negotiationLog : [];
+    histPanel.hidden = !log.length;
+    histList.replaceChildren(...log.map(entry =>
+      element('li', `Tur ${entry.round} · ${entry.actor === 'player' ? 'Galeri' : profile.name}: ${money(entry.price)} — ${entry.text}`)
+    ));
+  }
   byId('meeting-reject').hidden = !active;
+  byId('meeting-reject').textContent = isSale ? 'Görüşmeyi bitir' : 'Reddet';
   byId('meeting-confirm').hidden = !active;
-  byId('meeting-confirm').textContent = `${isSale ? 'Sat' : 'Satın al'} · ${money(meeting.price+(forecast?.delivery.fee ?? 0))}`;
+  byId('meeting-confirm').textContent = `${isSale ? 'Kabul et ve sat' : 'Satın al'} · ${money(meeting.price+(forecast?.delivery.fee ?? 0))}`;
 }
 
 function renderSaleMetrics(bike,meeting,value) {
@@ -1493,8 +1547,31 @@ byId('meeting-submit-offer').addEventListener('click',()=>{
     meetingAction('offer-purchase',{meetingId:view.meetingId,price:view.draft});
   }
 });
+byId('sale-offer-shortcuts')?.addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  const input = byId('sale-counter-offer');
+  if (!button || !input) return;
+  if (button.dataset.ask) input.value = input.dataset.ask;
+  else if (button.dataset.step) {
+    const base = Number(input.value) || Number(input.dataset.currentPrice) || 0;
+    input.value = String(base + Number(button.dataset.step));
+  }
+});
+byId('meeting-submit-sale-offer')?.addEventListener('click',()=>{
+  const view = meetingView;
+  const input = byId('sale-counter-offer');
+  if (!view || !input) return;
+  const price = Number(input.value);
+  meetingAction('offer-sale',{meetingId:view.meetingId,price});
+});
 byId('meeting-reject').addEventListener('click',()=>meetingAction('reject',meetingView.meetingId));
-byId('meeting-confirm').addEventListener('click',()=>meetingAction(meetingView.kind === 'sale' ? 'sell' : 'buy-negotiated',meetingView.meetingId));
+byId('meeting-confirm').addEventListener('click',()=>{
+  if (meetingView.kind !== 'sale') return meetingAction('buy-negotiated', meetingView.meetingId);
+  const useTradeIn = Boolean(byId('tradein-use-check')?.checked);
+  const useCredit = Boolean(byId('credit-use-check')?.checked);
+  const bankId = byId('credit-bank-select')?.value;
+  return meetingAction('sell', { meetingId: meetingView.meetingId, useTradeIn, useCredit, bankId });
+});
 
 byId('meeting').addEventListener('close',()=>{
   const id = sellerReturn;
@@ -1606,3 +1683,115 @@ const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()
   if (currentPage==='garage') render();
 }});
 startGame();
+
+function renderStage12MeetingPanels(bike, meeting, isSale, active) {
+  const tradePanel = byId('tradein-panel');
+  if (tradePanel) {
+    const ti = isSale ? meeting.tradeIn : null;
+    tradePanel.hidden = !ti;
+    if (ti) {
+      byId('tradein-summary').textContent = `${ti.bike.name} (${ti.bike.year} · ${numeric.format(ti.bike.km)} km · Kondisyon %${ti.bike.condition}) · Müşteri beklentisi: ${money(ti.offeredValue)} (${ti.status === 'agreed' ? 'Anlaşıldı' : ti.status === 'rejected' ? 'Reddedildi' : `Tur ${ti.round}/${ti.maxRounds}`})`;
+      byId('tradein-appraisal').textContent = ti.appraisal
+        ? `Ekspertiz (${ti.appraisal.staffName}, Deneyim ${ti.appraisal.staffExperience}): ${money(ti.appraisal.appraisedValue)} (±%${ti.appraisal.errorMarginPct})`
+        : 'Henüz takas ekspertizi yapılmadı.';
+      byId('tradein-appraise-btn').disabled = Boolean(ti.appraisal) || !active;
+      const offerInput = byId('tradein-offer-input');
+      if (!offerInput.value || offerInput.dataset.meetingId !== meeting.id) {
+        offerInput.value = String(ti.appraisal?.appraisedValue ?? Math.round(ti.offeredValue * 0.9));
+        offerInput.dataset.meetingId = meeting.id;
+      }
+      byId('tradein-negotiate-btn').disabled = ti.status !== 'open' || ti.round >= ti.maxRounds || !active;
+      const useCheck = byId('tradein-use-check');
+      useCheck.disabled = !['open', 'agreed'].includes(ti.status) || Boolean(ti.settled);
+      if (ti.status === 'rejected') useCheck.checked = false;
+      const creditVal = ti.agreedValue ?? ti.offeredValue;
+      const diff = Math.round((meeting.price - creditVal) * 100) / 100;
+      byId('tradein-net-diff').textContent = diff >= 0
+        ? `Takas sonrası müşteriden alınacak fark: ${money(diff)}`
+        : `Takas sonrası müşteriye ödenecek fark: ${money(Math.abs(diff))}`;
+    }
+  }
+
+  const resPanel = byId('reservation-panel');
+  if (resPanel) {
+    resPanel.hidden = !(isSale && active);
+    if (isSale && active) {
+      const isReserved = bike.stage === 'reserved' && bike.reservation;
+      byId('reservation-create').hidden = isReserved;
+      byId('reservation-cancel-actions').hidden = !isReserved;
+      byId('reservation-status').textContent = isReserved
+        ? `Aktif rezervasyon: ${money(bike.reservation.deposit)} kapora (Son gün: ${bike.reservation.expiresDay}, Kalan: ${money(Math.max(0, bike.reservation.agreedPrice - bike.reservation.deposit))})`
+        : 'Müşteriden kapora alarak motosikleti geçici olarak rezerve edebilirsiniz.';
+      const depInput = byId('reservation-deposit-input');
+      if (!depInput.value || depInput.dataset.meetingId !== meeting.id) {
+        depInput.value = String(Math.round(meeting.price * 0.1));
+        depInput.dataset.meetingId = meeting.id;
+      }
+    }
+  }
+
+  const credPanel = byId('credit-panel');
+  if (credPanel) {
+    credPanel.hidden = !(isSale && active);
+    if (isSale && active) {
+      const bankSelect = byId('credit-bank-select');
+      if (!bankSelect.options.length) {
+        for (const bank of BANKS) {
+          const opt = document.createElement('option');
+          opt.value = bank.id;
+          opt.textContent = bank.name;
+          bankSelect.append(opt);
+        }
+      }
+      const selectedBank = BANKS.find(b => b.id === bankSelect.value) ?? BANKS[0];
+      const downInput = byId('credit-down-input');
+      if (!downInput.value || downInput.dataset.meetingId !== meeting.id) {
+        downInput.value = String(Math.round(meeting.price * selectedBank.minDownRatio));
+        downInput.dataset.meetingId = meeting.id;
+      }
+      const term = Number(byId('credit-term-select').value) || 24;
+      const down = Number(downInput.value) || 0;
+      const rate = bankMonthlyRate(selectedBank, state.economy);
+      try {
+        const plan = calculateCreditPlan(meeting.price, down, term, rate);
+        byId('credit-preview').textContent = `Aylık faiz %${(rate * 100).toFixed(2)} · Taksit ${money(plan.monthlyPayment)} · Toplam geri ödeme ${money(plan.totalRepayment)} (Faiz ${money(plan.totalInterest)})`;
+      } catch {
+        byId('credit-preview').textContent = 'Geçerli peşinat ve vade girin.';
+      }
+      const app = meeting.creditApplication;
+      byId('credit-result').textContent = app
+        ? (app.approved ? `${app.bankName}: KREDİ ONAYLANDI (Havale: ${app.settlementDays === 0 ? 'Aynı gün' : `${app.settlementDays} gün`})` : `${app.bankName}: KREDİ REDDEDİLDİ`)
+        : 'Henüz kredi başvurusu yapılmadı.';
+      const useCred = byId('credit-use-check');
+      useCred.disabled = !app?.approved;
+      if (!app?.approved) useCred.checked = false;
+    }
+  }
+}
+
+byId('tradein-appraise-btn')?.addEventListener('click', () => {
+  if (meetingView) meetingAction('appraise-trade-in', meetingView.meetingId);
+});
+byId('tradein-negotiate-btn')?.addEventListener('click', () => {
+  const offer = Number(byId('tradein-offer-input')?.value);
+  if (meetingView) meetingAction('negotiate-trade-in', { meetingId: meetingView.meetingId, offer });
+});
+byId('reservation-create-btn')?.addEventListener('click', () => {
+  const deposit = Number(byId('reservation-deposit-input')?.value);
+  const days = Number(byId('reservation-days-select')?.value) || 3;
+  if (meetingView) meetingAction('reserve-bike', { meetingId: meetingView.meetingId, deposit, days });
+});
+byId('reservation-cancel-actions')?.addEventListener('click', event => {
+  const btn = event.target.closest('button[data-cancel-reason]');
+  if (!btn || !meetingView) return;
+  meetingAction('cancel-reservation', { reason: btn.dataset.cancelReason });
+});
+byId('credit-apply-btn')?.addEventListener('click', () => {
+  if (!meetingView) return;
+  meetingAction('apply-credit', {
+    meetingId: meetingView.meetingId,
+    bankId: byId('credit-bank-select')?.value,
+    downPayment: Number(byId('credit-down-input')?.value),
+    termMonths: Number(byId('credit-term-select')?.value) || 24,
+  });
+});
