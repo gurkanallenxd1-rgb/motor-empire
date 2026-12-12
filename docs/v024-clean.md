@@ -41,4 +41,6 @@ Müşteri, teklif ve ticaret kuralları değiştirilmedi. Özellikle `game.mjs` 
 | 5.000 | 51827 | 2778033 | 21547216 |
 | 10.000 | 101903 | 3477077 | 39076039 |
 
-Fiziksel cihazda ilk açılış, arka plandan dönüş, 40 motosikletle yakınlaştırma, sarı RKS ve tekrar yükleme ayrıca kontrol edilecek. Ana dala birleştirme yapılmadı.
+## Fiziksel iPhone Safari ön testi
+
+12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi. Onay, kontrol edilen özelliklerle sınırlıdır. Ana dala birleştirme için nihai onay bekleniyor.

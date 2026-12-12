@@ -1,6 +1,8 @@
 # MOTOR EMPIRE proje durumu
 
-## v0.24 · Fiziksel cihaz testi bekleniyor
+## v0.24 · Fiziksel iPhone Safari ön testi onaylandı
+
+12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi. Gemini’nin v0.25 Aşama 1.4 entegrasyon sonucu bekleniyor.
 
 `feature/v0.24-clean` üzerinde 102 model, 520 model yılı ve 142 hasar düzeni var. RKS RZ 125 2024, orijinal sarı WebP ve boya maskesiyle aktarıldı. Önceki grafiklerin dosya içerikleri değişmedi. Aktif oyunda egzoz mağazası, modifiye ve motor sesi bulunmuyor.
 
@@ -8,7 +10,7 @@
 - `archive/v0.24-stage5.7-audio` → `c0e31741`
 - 5.8 kaynak commit’i kullanıcı beyanına göre `e3c5a47`. Patch mevcut olmadığı için arşivleme ertelendi ve tamamlanmadı.
 
-[Özel cihaz testi](https://motor-empire-024-test-gka.affablerosemary16.chatgpt.site) kendi tarayıcı depolama alanını kullanır. [Geçiş, testler ve Gemini ile ortak dosyalar](docs/v024-clean.md). Ana dala birleştirme için fiziksel iPhone testi ve ayrıca nihai onay gerekiyor.
+[Özel cihaz testi](https://motor-empire-024-test-gka.affablerosemary16.chatgpt.site) kendi tarayıcı depolama alanını kullanır. [Geçiş, testler ve Gemini ile ortak dosyalar](docs/v024-clean.md). Ana dala birleştirme için ayrıca nihai onay gerekiyor.
 
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 

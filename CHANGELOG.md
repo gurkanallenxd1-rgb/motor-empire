@@ -1,6 +1,8 @@
 # MOTOR EMPIRE sürüm geçmişi
 
-## v0.24 · Test adayı
+## v0.24 · Fiziksel ön test onaylandı
+
+12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi.
 
 RKS RZ 125 2024 ve orijinal neon sarı görseli eklendi. Eski deneysel kayıtlar için yedekleme, tek seferlik ödeme mutabakatı, kilitli motosikletleri kurtarma ve model sırasını koruma eklendi. Garaj önbellek sınırları düşürüldü. Egzoz ve ses deneyleri etkinleştirilmedi. [Teknik notlar](docs/v024-clean.md)
 

@@ -4,7 +4,7 @@
 
 Çalışma dalı `feature/v0.24-clean` temelini `e8276e1` sürümünden alır. Egzoz modifikasyonu ve motor sesi geliştirmeleri durduruldu. 4.5 ve 5.7 kendi arşiv dallarında korundu. Kullanıcının bildirdiği 5.8 kaynağı `e3c5a47` için arşivleme ertelendi ve henüz tamamlanmadı.
 
-Fiziksel iPhone testi ve proje sahibinin nihai onayı bekleniyor. Sonraki müşteri ve pazarlık çalışması Gemini'nin v0.25 dalında yürütülüyor. Müşteri, teklif, şube, ekspertiz, personel, reklam, finans ve piyasa çekirdekleri korunacak. Marka bayilikleri, sıfır satış, mekanik, kariyer, görevler ve prestij bu sistemleri genişletecek. Çevrim içi pazar ve gerçek zamanlı ihale için öncelikle sunucu tarafında hesap, ödeme ve mülkiyet doğrulaması gerekecek.
+Fiziksel iPhone Safari ön testinde onaylanan `814b66e` korunuyor. Gemini’nin v0.25 Aşama 1.4 entegrasyon sonucu bekleniyor. Yeni geliştirme ve `main` dalına birleştirme beklemede. Müşteri, teklif, şube, ekspertiz, personel, reklam, finans ve piyasa çekirdekleri korunacak. Marka bayilikleri, sıfır satış, mekanik, kariyer, görevler ve prestij bu sistemleri genişletecek. Çevrim içi pazar ve gerçek zamanlı ihale için öncelikle sunucu tarafında hesap, ödeme ve mülkiyet doğrulaması gerekecek.
 
 [Geçiş ve doğrulama raporu](docs/v024-clean.md)
 
