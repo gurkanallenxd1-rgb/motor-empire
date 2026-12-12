@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.25 · Test kapsamı
+
+Manuel kariyer aktarımı yalnızca özel test derlemesinde kullanılabilir. Standart yayın komutu ve oyun içi kayıt sıklığı korunur.
+
 ## v0.24 · Temizlik ve stabilizasyon
 
 Çalışma dalı `feature/v0.24-clean` temelini `e8276e1` sürümünden alır. Egzoz modifikasyonu ve motor sesi geliştirmeleri durduruldu. 4.5 ve 5.7 kendi arşiv dallarında korundu. Kullanıcının bildirdiği 5.8 kaynağı `e3c5a47` için arşivleme ertelendi ve henüz tamamlanmadı.

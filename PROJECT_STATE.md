@@ -1,5 +1,11 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.25 · Test sitesinde manuel kariyer aktarımı
+
+Ana sayfadaki Kariyer aktarımı bağlantısı ayrı bir sayfa açar. `.mec` dosyası etkin kaydı ve bağlı arşivleri içerir. Yükleme onaylandığında önceki kariyer için bir yedek saklanır. Yedeği aynı sayfadan indirip yeniden seçmek mümkündür. Yeni içe aktarma önceki güvenlik yedeğinin yerini alır. Eski tek dosyalı kayıtta arşiv eksikse aktarım reddedilir.
+
+Yalnızca test sitesini hazırlamak için `node tools/build-transfer-test.mjs /tmp/motor-test` ve ardından `node tests/transfer.browser.mjs /tmp/motor-test` kullanılır. Çıktı klasörü başlangıçta boş olmalıdır. Standart yayın paketi değişmedi. Mobil WebKit üzerinde dışa aktarma, eksik dosyayı reddetme, iptal, arşiv yükleme ve geri dönüş doğrulandı.
+
 ## v0.24 · Fiziksel iPhone Safari ön testi onaylandı
 
 12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi. Gemini’nin v0.25 Aşama 1.4 entegrasyon sonucu bekleniyor.

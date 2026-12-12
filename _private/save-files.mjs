@@ -30,10 +30,11 @@ export function decodeSaveFile(raw) {
   }
 }
 
-export function validateSaveFile(state) {
+export function validateSaveFile(state,{completeArchive=false}={}) {
   const keys = [null,LEGACY_STORAGE_KEY,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,MARKET_STORAGE_KEY,
     DAMAGE_STORAGE_KEY,TURKEY_STORAGE_KEY,FINANCE_STORAGE_KEY,CLOCK_STORAGE_KEY,STORAGE_KEY];
-  const key = Number.isInteger(state?.version) && keys[state.version];
+  const key = completeArchive && state?.version===10
+    ? STORAGE_KEY : Number.isInteger(state?.version) && keys[state.version];
   if (!key) throw new Error('Bu kayıt sürümü desteklenmiyor.');
   const migrated = loadGame({getItem:name=>name===key ? JSON.stringify(state) : null});
   const {inbox:box,competition,economy,waitingReturns,inspectionArchive} = migrated;

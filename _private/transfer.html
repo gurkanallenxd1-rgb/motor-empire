@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kariyer aktarımı · MOTOR EMPIRE</title>
+<style>
+body{background:#111415;color:#f6f5ef;font:16px/1.5 system-ui;margin:0 auto;padding:32px 20px;max-width:520px}
+a,b{color:#ffb569}section{margin:20px 0;background:#1e2325;border-radius:15px;padding:18px}
+h1,h2{line-height:1.2;margin:12px 0}h2{font-size:19px}p{color:#cad0d3}
+button{font:inherit;font-weight:650;background:#ffb569;color:#151718;border:0;border-radius:9px;padding:12px;width:100%;margin:5px 0}
+button:disabled{opacity:.55}#backup,#cancel{background:#343d40;color:white}
+</style></head><body>
+<a href="./">← Oyuna dön</a>
+<h1>Kariyer aktarımı</h1>
+<p>İşlemden önce oyunun diğer sekmelerini kapat. Dosyalar cihazında kalır.</p>
+<section><h2>Dışa aktar</h2>
+<p>Arşivlenmiş satışlar dahil tüm kariyerini tek dosyada sakla. iPhone’da indirmeyi Dosyalar’a kaydet.</p>
+<button id="export">Kariyeri dışa aktar</button>
+<button id="backup">Son içe aktarma öncesi yedeği indir</button>
+</section>
+<section><h2>İçe aktar</h2>
+<p>Yalnızca güvendiğin kayıtları seç. Dosyayı kontrol ettikten sonra onayını isteyeceğiz.</p>
+<input id="file" type="file" hidden>
+<button id="choose">Kayıt dosyası seç</button>
+<div id="preview" hidden><p id="summary"></p>
+<p>Onaylarsan mevcut kariyerin yerine bu kayıt açılır. Önceki kariyerin için tek bir güvenlik yedeği saklanır. Bu işlem eski güvenlik yedeğinin yerini alır.</p>
+<button id="confirm">Onayla ve kariyeri yükle</button><button id="cancel">Vazgeç</button></div>
+</section>
+<p id="status" role="status"></p>
+<script type="module" src="./_private/transfer.mjs"></script></body></html>

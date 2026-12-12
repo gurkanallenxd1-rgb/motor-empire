@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.25 · Test ortamı
+
+Arşivli kariyerler için isteğe bağlı dosya aktarımı ve onaylı içe aktarma öncesi tek güvenlik yedeği eklendi. Normal oyuna aktarım kodu eklenmedi.
+
 ## v0.24 · Fiziksel ön test onaylandı
 
 12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi.
