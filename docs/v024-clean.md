@@ -27,3 +27,18 @@ Müşteri, teklif ve ticaret kuralları değiştirilmedi. Özellikle `game.mjs` 
 - `node tests/economy-simulation.mjs` 30, 90 ve 365 günde sırasıyla 9, 32 ve 127 satış üretti. Üç noktada da kasa mutabakat farkı sıfırdı.
 - Yayın paketiyle 390×844 boyutunda orijinal sarı görsel, IndexedDB yedeği ve ikinci açılışta tek ödeme hem WebKit hem Chromium üzerinde geçti. Yüklü çalışma ortamında örnek açılış süreleri 2.475 ms ve 2.047 ms oldu. Karşılaştırmalı hızlanma veya fiziksel cihaz sonucu çıkarılamaz.
 - 40 araçlık garajda ilk ölçüm resimler gelmeden başladı. Test artık yükleme kuyruğunun boşalmasını bekliyor. 3D seçim testi sabit eski kamera konumu yerine kullanılan kamera ayarlarını okuyor. Her ikisi de iki tarayıcıda tekrar geçti.
+
+### Son test sonuçları
+
+`node --test --test-isolation=none` ile 193/193 test geçti. Yayın paketi 2/2 geçti. İlk tam tarayıcı koşusunda 107 senaryodan WebKit'te 100, Chromium'da 101 tanesi geçti. Katalog ve bölge sayıları, garajın yüklenme anı ve kamera konumu düzeltildikten sonra başarısız senaryoların tamamı iki tarayıcıda hedefli olarak yeniden çalıştırıldı ve geçti. 520 model yılı ve 1.071 renk seçeneği yüklendi. 1.528 model-parça eşleşmesinde hasar sınırı ve şiddeti kontrol edildi. İlk koşuya sonradan eklenen cihaz kayıt testi de iki tarayıcıda geçti. Nihai paketin dosyaları özel test sitesiyle birebir eşleşti.
+
+`node tests/save-v10-benchmark.mjs 0 10000` ile üç şube otomatik yönetildi. Test RKS eklenmiş temel sürümde başlatıldı. Nihai kodla 10.000 günlük disk kaydı ve 333 arşiv parçası tekrar okundu. 101.903 satış kimliği ve 86 stok motosikleti benzersizdi. Depolama tahmini aktif sıkıştırılmış kayıt, son sağlam kopya ve arşiv toplamıdır. Tarayıcı ek yükü ve varsa geçiş yedeği ayrıca yer kaplar.
+
+| Gün | Satış | Etkin kayıt (bayt) | Tahmini toplam (bayt) |
+|---|---:|---:|---:|
+| 100 | 773 | 888405 | 1782123 |
+| 1.000 | 10585 | 2111733 | 7156518 |
+| 5.000 | 51827 | 2778033 | 21547216 |
+| 10.000 | 101903 | 3477077 | 39076039 |
+
+Fiziksel cihazda ilk açılış, arka plandan dönüş, 40 motosikletle yakınlaştırma, sarı RKS ve tekrar yükleme ayrıca kontrol edilecek. Ana dala birleştirme yapılmadı.
