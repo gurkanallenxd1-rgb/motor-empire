@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.25 · Aşama 1.5-B
+
+Ayrı arayüz testinde fiziksel iPhone kontrolü ve Gemini entegrasyon onayı bekleniyor. Kişisel kredi limiti ve kesin dönüş günü için [veri sözleşmesi](docs/v025-stage15-ui.md) hazır.
+
 ## v0.25 · Test kapsamı
 
 Manuel kariyer aktarımı yalnızca özel test derlemesinde kullanılabilir. Standart yayın komutu ve oyun içi kayıt sıklığı korunur.

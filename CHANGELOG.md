@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.25 · Aşama 1.5-B
+
+Satışta otomatik pazarlık geri geldi. Araç, müşteri, pazarlık, takas, kapora, banka ve belge bilgileri açılır panellere taşındı. Finans ekranına vadeler, tahsilatlar, rezervasyonlar ve kapora hareketleri eklendi. Ekonomi, kayıt ve motosiklet görselleri korundu.
+
 ## v0.25 · Test ortamı
 
 Arşivli kariyerler için isteğe bağlı dosya aktarımı ve onaylı içe aktarma öncesi tek güvenlik yedeği eklendi. Normal oyuna aktarım kodu eklenmedi.

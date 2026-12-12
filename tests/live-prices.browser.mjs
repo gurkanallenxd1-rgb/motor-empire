@@ -258,6 +258,8 @@ test('mobile customer sales retain the offer and sale controls without showing t
   await ui.text('#meeting-price-label','Müşteri teklifi');
   await ui.text('#meeting-negotiate','Pazarlık yap');
   assert.equal(await ui.page.locator('#live-purchase-prices').isVisible(),false);
+  assert.equal(await ui.page.locator('#sale-counter-offer').count(),0);
+  await ui.tap('#sale-talk > summary');
   assert.ok(await ui.page.locator('#meeting-metrics').isVisible());
   await ui.tap('#meeting-confirm');
   await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).sales.length===1);
@@ -362,6 +364,7 @@ test('mobile documented trade saves a customer answer and shows reviews and repu
   const ui = await open(t,390,844,strategyFixture('documented'));
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.tap('[data-action=open-buyer]');
+  await ui.tap('#sale-person > summary');
   await ui.tap('#meeting-questions > summary');
   await ui.tap('#meeting-answer-actions button:text-is("Belgeyi göster")');
   await ui.page.waitForFunction(()=>document.querySelector('#meeting-answer-history').textContent.includes('Belgeyi göster'));
@@ -406,9 +409,11 @@ test('customer answer updates previous offer, live profit and saved price on mob
   const ui = await open(t,320,568,seed);
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.tap('[data-action=open-buyer]');
+  await ui.tap('#sale-person > summary');
   await ui.tap('#meeting-questions > summary');
   await ui.tap('#meeting-answer-actions button:text-is("Belgeyi göster")');
   await ui.page.waitForFunction(()=>document.querySelector('#buyer-price-change').textContent.includes('Önceki teklif'));
+  await ui.tap("#sale-talk > summary");
   const change = await ui.page.locator('#buyer-price-change').innerText();
   const buyer = (await ui.state()).branches[0].garage[0].meetings[0];
   assert.ok(buyer.price>meeting.price);
@@ -418,6 +423,7 @@ test('customer answer updates previous offer, live profit and saved price on mob
   assert.equal(buyer.round,0);
   await ui.page.reload(); await ui.ready();
   await ui.tap('.bottom-nav [data-page=garage]'); await ui.tap('[data-action=open-buyer]');
+  await ui.tap("#sale-talk > summary");
   await ui.page.locator("#buyer-price-change").waitFor({state:"visible"});
   assert.equal(await ui.page.locator('#buyer-price-change').innerText(),change);
 });
@@ -2869,4 +2875,92 @@ test('v0.24 public startup backs up the unmodified save, refunds once and preser
     const {image}=await loadSprite({name:'RKS RZ 125',year:2024,color:'#d8e624',paintAccent:'#292b2e'});
     return image instanceof HTMLImageElement && image.src.includes('rks-rz125-2024.webp') && image.naturalWidth===640;
   }));
+});
+
+for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale workspace '+w,async t=>{
+  const seed=strategyFixture('documented');
+  const bike=seed.branches[0].garage[0];
+  let buyer;
+  for(let i=0;i<200;i++){
+    buyer=createBuyer(bike,1,i,50,roadValue(bike));
+    if(buyer.tradeIn) break;
+  }
+  assert.ok(buyer.tradeIn);
+  buyer.price=55000;
+  buyer.limit=64000;
+  buyer.creditDecisions={anadolu:{approved:true}};
+  bike.meetings=[buyer];
+  const ui=await open(t,w,h,seed);
+  const {page,tap}=ui;
+  await tap('.bottom-nav [data-page=garage]');
+  await tap('[data-action=open-buyer]');
+  const fits=async()=>assert.ok(await page.locator('#meeting').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+  await fits();
+  if(process.env.SALE_CAPTURE) await page.screenshot({path:'/tmp/sale-'+w+'.png',scale:'css'});
+  await tap('#inspect-sale');
+  await page.locator('#sale-bike-info canvas').waitFor();
+  await tap('#sale-bike > summary');
+  await tap('#tradein-panel > summary');
+  await page.locator('#swap-bikes canvas').last().waitFor();
+  await tap('#swap-bikes button:last-child');
+  await page.locator('#sale-bike-info canvas').waitFor();
+  assert.ok((await page.innerText('#deal-specs')).includes(String(buyer.tradeIn.bike.year)));
+  await tap('#tradein-appraise-btn');
+  await page.waitForFunction(()=>document.querySelector('#tradein-appraise-btn').disabled);
+  await tap('#tradein-negotiate-btn');
+  await page.waitForFunction(()=>document.querySelector('#tradein-summary').textContent.includes('kabul'));
+  await tap('#tradein-use-check');
+  await tap('#tradein-panel > summary');
+  await tap('#tradein-panel > summary');
+  assert.ok(await page.isChecked('#tradein-use-check'));
+  await tap('#tradein-use-check');
+  await tap('#credit-panel > summary');
+  await tap('[data-bank=hizli]');
+  await page.selectOption('#credit-term-select','18');
+  await page.fill('#credit-down-input','20000');
+  await tap('#credit-panel > summary');
+  await tap('#credit-panel > summary');
+  assert.equal(await page.inputValue('#credit-down-input'),'20000');
+  assert.equal(await page.inputValue('#credit-term-select'),'18');
+  assert.match(await page.innerText('#credit-preview'),/Gün 1/);
+  await tap('[data-bank=anadolu]');
+  assert.match(await page.innerText('#credit-preview'),/Gün 2/);
+  await tap('#credit-apply-btn');
+  await page.waitForFunction(()=>!document.querySelector('#credit-use-check').disabled);
+  await tap('#credit-use-check');
+  await tap('#reservation-panel > summary');
+  await page.fill('#reservation-deposit-input','5000');
+  await tap('#reservation-create-btn');
+  await page.locator('#reservation-cancel-actions').waitFor();
+  assert.match(await page.innerText('#reservation-status'),/50.000 TL/);
+  await tap('#sale-docs > summary');
+  await fits();
+  assert.match(await page.innerText('#sale-terms'),/Anadolu/);
+  if(w===320){
+    page.once('dialog',d=>d.accept());
+    await tap('[data-cancel-reason=gallery]');
+    await page.locator('#reservation-create-btn').waitFor();
+    await tap('#meeting header form button');
+  }else{
+    await tap('#meeting-confirm');
+    await page.locator('#meeting').waitFor({state:'hidden'});
+  }
+  await tap('.bottom-nav [data-page=finance]');
+  if(w===320){
+    await tap('.sale-finance details:last-child summary');
+    assert.match(await page.innerText('#sale-ledger'),/kapora iadesi/);
+  }else{
+    await tap('.sale-finance details:first-of-type summary');
+    assert.match(await page.innerText('#payout-due'),/Gün 2.*Anadolu/);
+  }
+});
+
+test('v0.25 UI · automatic buyer negotiation consumes one round',async t=>{
+  const seed=strategyFixture('documented');
+  const ui=await open(t,390,844,seed);
+  await ui.tap('.bottom-nav [data-page=garage]');
+  await ui.tap('[data-action=open-buyer]');
+  await ui.tap('#meeting-negotiate');
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].meetings[0].round===1);
+  assert.equal(await ui.page.locator('#sale-offer-shortcuts').count(),0);
 });

@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
-  <link rel="stylesheet" href="./style.css?v=0.25">
+  <link rel="stylesheet" href="./style.css?v=0.25-ui15">
   <link rel="modulepreload" href="./game.mjs?v=0.21.1-release-split">
   <link rel="modulepreload" href="./time-store.mjs?v=0.21.1-release-split">
   <link rel="modulepreload" href="./bikes.mjs?v=0.16.1">
-  <script type="module" src="./app.mjs?v=0.25"></script>
+  <script type="module" src="./app.mjs?v=0.25-ui15"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <a href="./" class="brand" aria-label="Motor Empire, ana sayfa"><span aria-hidden="true" class="mark">M</span><span>MOTOR <b>EMPIRE</b></span></a>
-      <span class="version">SÜRÜM 0.25 TEST</span>
+      <span class="version">0.25 · 1.5-B</span>
       <span id="save" class="save">Kayıt hazırlanıyor</span>
       <button id="notification-bell" type="button" aria-label="Bildirim merkezi" aria-haspopup="dialog">
         <span aria-hidden="true">🔔</span><span id="notification-count" hidden>0</span>
@@ -343,6 +343,14 @@
     <section class="overview page" id="finance-page" aria-labelledby="finance-title" hidden>
       <header class="section-head"><div><p class="eyebrow">KASA</p><h2 id="finance-title">Finans merkezi</h2></div></header>
       <div id="finance-summary" class="metrics"></div>
+      <section class="sale-finance card" aria-label="Satış tahsilatları">
+        <p class="eyebrow">SATIŞLAR</p><h3>Tahsilat ve rezervasyonlar</h3>
+        <div id="sale-balances" class="metrics"></div>
+        <details><summary>Bekleyen banka ödemeleri · Takvim</summary><div id="payout-due"></div></details>
+        <details><summary>Tahsil edilen ödemeler</summary><div id="payout-paid"></div></details>
+        <details><summary>Aktif rezervasyonlar</summary><div id="held-bikes"></div></details>
+        <details><summary>İadeler ve işlem geçmişi</summary><div id="sale-ledger"></div></details>
+      </section>
       <section class="finance-analysis" aria-labelledby="finance-analysis-title">
         <div class="finance-toolbar">
           <h3 id="finance-analysis-title">Performans</h3>
@@ -492,6 +500,7 @@
   <dialog id="meeting" aria-labelledby="meeting-title">
     <header class="vehicle-heading">
       <div class="vehicle-art meeting-image">
+        <button type="button" id="inspect-sale" aria-label="Motosiklet detaylarını aç" hidden></button>
         <canvas id="meeting-image" role="img" hidden></canvas>
         <p id="meeting-image-missing" class="missing-image" hidden>Görsel yüklenemedi.</p>
         <span id="meeting-representative" class="representative-label" hidden>Temsili görsel</span>
@@ -502,6 +511,7 @@
     <div class="vehicle-price-pair">
       <div><span id="meeting-price-label" class="spec"></span><strong id="meeting-price" aria-live="polite"><span id="live-seller-price"></span></strong></div>
       <div><span class="spec">Piyasa değeri</span><strong id="live-after-value"></strong></div>
+      <div id="sale-ask" hidden><span class="spec">Satış fiyatı</span><strong></strong></div>
     </div>
     <div id="meeting-inspection-summary"></div>
     <section class="meeting-person" aria-label="Görüşme profili">
@@ -541,21 +551,30 @@
       </dl>
       <div class="offer-profit"><span class="spec">Tahmini satış kârı / zararı</span><strong id="live-sale-profit">—</strong></div>
     </section>
-    <section id="sale-offer-panel" class="risk-panel sale-offer-panel" aria-label="Satış karşı teklifi" hidden>
-      <div class="offer-editor">
-        <label for="sale-counter-offer">Karşı teklifiniz (TL)</label>
-        <input id="sale-counter-offer" type="number" inputmode="decimal" min="50" step="50">
-        <div id="sale-offer-shortcuts" class="offer-shortcuts" role="group" aria-label="Hızlı karşı teklif">
-          <button type="button" data-step="5000">+5.000 TL</button>
-          <button type="button" data-step="10000">+10.000 TL</button>
-          <button type="button" data-ask="true">İlan Fiyatı</button>
-        </div>
-        <button id="meeting-submit-sale-offer" type="button">Karşı teklif ver</button>
-      </div>
-    </section>
-    <dl id="buyer-price-change" class="price-summary-rows" aria-live="polite" hidden></dl>
+    <p id="meeting-error" class="notice" role="status" data-error="true" hidden></p>
+    <p id="deal-mode" class="eyebrow" hidden></p>
+    <div id="meeting-actions" class="meeting-actions">
+      <button id="meeting-negotiate" type="button">Pazarlık yap</button>
+      <button id="meeting-reject" type="button">Reddet</button>
+      <button id="meeting-confirm" type="button" class="primary">Sat</button>
+    </div>
+    <details id="meeting-analysis" class="risk-panel valuation-panel" hidden>
+      <summary>Detaylı fiyat analizi</summary><div id="meeting-analysis-content"></div>
+      <dl class="price-summary-rows"><div><dt>Teklif kabul edilirse toplam indirim</dt><dd id="live-potential-discount">—</dd></div></dl>
+    </details>
+
+    <div id="sale-panels" hidden>
+      <details id="sale-bike" class="risk-panel"><summary>Motosiklet detayları</summary><div id="sale-bike-info"></div></details>
+      <details id="sale-person" class="risk-panel"><summary>Müşteri bilgileri</summary><div id="person-info"></div></details>
+      <details id="sale-talk" class="risk-panel"><summary>Pazarlık</summary>
+        <dl id="buyer-price-change" class="price-summary-rows" aria-live="polite" hidden></dl>
+        <div id="meeting-metrics" class="meeting-metrics"></div>
+        <div id="meeting-bars" class="meeting-bars" role="img"></div>
+        <div id="meeting-history-panel"><h3>Görüşme geçmişi</h3><ul id="meeting-history-list" class="parts"></ul></div>
+      </details>
     <details id="tradein-panel" class="risk-panel" hidden>
-      <summary>Motosiklet Takası</summary>
+      <summary>Takas</summary>
+      <div id="swap-bikes" class="swap-bikes"></div>
       <p id="tradein-summary" class="spec"></p>
       <p id="tradein-appraisal" class="spec"></p>
       <div class="offer-editor">
@@ -564,12 +583,12 @@
         <input id="tradein-offer-input" type="number" inputmode="decimal" min="50" step="50">
         <button id="tradein-negotiate-btn" type="button">Takas Teklifi Ver</button>
         <label class="inline-check"><input id="tradein-use-check" type="checkbox"> Satışta takası kullan</label>
-        <p id="tradein-net-diff" class="spec"></p>
+        <div id="tradein-net-diff"></div>
       </div>
     </details>
     <details id="reservation-panel" class="risk-panel" hidden>
-      <summary>Kapora ve Rezervasyon</summary>
-      <p id="reservation-status" class="spec"></p>
+      <summary>Kapora ve rezervasyon</summary>
+      <div id="reservation-status"></div>
       <div id="reservation-create" class="offer-editor">
         <label for="reservation-deposit-input">Kapora tutarı (TL)</label>
         <input id="reservation-deposit-input" type="number" inputmode="decimal" min="100" step="100">
@@ -584,36 +603,24 @@
       </div>
     </details>
     <details id="credit-panel" class="risk-panel" hidden>
-      <summary>Müşteri Kredisi</summary>
+      <summary>Banka ve kredi</summary>
       <div class="offer-editor">
-        <label for="credit-bank-select">Banka</label>
+        <div id="bank-logos" aria-label="Banka seç"></div><label for="credit-bank-select">Banka</label>
         <select id="credit-bank-select"></select>
         <label for="credit-down-input">Peşinat (TL)</label>
         <input id="credit-down-input" type="number" inputmode="decimal" min="0" step="100">
         <label for="credit-term-select">Vade</label>
         <select id="credit-term-select"><option value="12">12 ay</option><option value="24" selected>24 ay</option><option value="36">36 ay</option></select>
-        <p id="credit-preview" class="spec"></p>
+        <div id="credit-preview"></div>
         <button id="credit-apply-btn" type="button">Kredi Başvurusu Yap</button>
         <p id="credit-result" class="spec"></p>
         <label class="inline-check"><input id="credit-use-check" type="checkbox"> Onaylı kredi ile sat</label>
       </div>
     </details>
-    <details id="meeting-history-panel" class="risk-panel" hidden>
-      <summary>Pazarlık geçmişi</summary>
-      <ul id="meeting-history-list" class="parts"></ul>
-    </details>
-    <div id="meeting-metrics" class="meeting-metrics"></div>
-    <div id="meeting-bars" class="meeting-bars" role="img"></div>
-    <p id="meeting-error" class="notice" role="status" data-error="true" hidden></p>
-    <div id="meeting-actions" class="meeting-actions">
-      <button id="meeting-negotiate" type="button">Pazarlık yap</button>
-      <button id="meeting-reject" type="button">Reddet</button>
-      <button id="meeting-confirm" type="button" class="primary">Sat</button>
+      <details id="sale-docs" class="risk-panel"><summary>İşlem belgeleri</summary>
+        <div id="sale-terms"></div><div id="sale-evidence"></div>
+      </details>
     </div>
-    <details id="meeting-analysis" class="risk-panel valuation-panel" hidden>
-      <summary>Detaylı fiyat analizi</summary><div id="meeting-analysis-content"></div>
-      <dl class="price-summary-rows"><div><dt>Teklif kabul edilirse toplam indirim</dt><dd id="live-potential-discount">—</dd></div></dl>
-    </details>
     <details id="meeting-questions" class="risk-panel" hidden><summary>Müşteri soruları</summary>
       <p id="meeting-question-text" class="spec"></p>
       <div id="meeting-answer-actions" class="quick-actions"></div>
