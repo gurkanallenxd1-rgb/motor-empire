@@ -206,6 +206,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
         if (started) return;
         started = true;
         loads--;
+        if (!loads && !queued.size) canvas.setAttribute("aria-busy","false");
         scheduleLoadQueued();
       };
       watchSprite(bike,sprite=>{
@@ -254,6 +255,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
       if (!sprites.has(key)) sprites.set(key,null);
       queued.set(key,bike);
     }
+    canvas.setAttribute("aria-busy",String(!!(queued.size || loads)));
     loadQueued();
   }
 

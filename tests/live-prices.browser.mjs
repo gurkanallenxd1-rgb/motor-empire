@@ -679,7 +679,10 @@ for (const [tier,bays,area,width,height] of [[0,2,80,320,568],[1,5,180,390,844],
           return draw(...args);
         };
       });
-      await page.waitForTimeout(550);
+      // The 40-bike loader fetches three sprites at a time, including masks.
+      // Measure idle redraws only after the last queued request has completed.
+      await page.waitForFunction(()=>document.querySelector('#garage-art').getAttribute('aria-busy')==='false');
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const idle = await canvas.evaluate(node=>node.scenePaints);
       await page.waitForTimeout(280);
       assert.equal(await canvas.evaluate(node=>node.scenePaints),idle);
@@ -952,12 +955,13 @@ test('graphics garage loads GLB, applies quality, moves camera and switches back
       const Three=await import('/graphics/vendor/three.module.min.js');
       const {width,height}=node.getBoundingClientRect();
       const camera=new Three.PerspectiveCamera(39,width/height,.07,110);
-      camera.position.set(15,17.2,21);
-      camera.lookAt(0,.2,0);
+      const {GARAGE_CAMERA}=await import('/graphics/camera.mjs');
+      camera.position.set(...GARAGE_CAMERA.defaultEye);
+      camera.lookAt(...GARAGE_CAMERA.defaultTarget);
       camera.updateMatrixWorld();
       const p=new Three.Vector3(x,y,z).project(camera);
       return {x:(p.x+1)*width/2,y:(1-p.y)*height/2};
-    },{x,z,y:(bay.index<3?.466:.109)+.58});
+    },{x,z,y:(bay.index<3?.456:.116)+.58});
     await canvas.tap({position:point});
     const detail=page.locator('#bike-detail');
     await detail.waitFor({state:'visible',timeout:4000});
@@ -2829,4 +2833,40 @@ test('v0.22 damage listing reveals a hidden visual fault only after the checked 
   await ui.jump(2*HOUR_MS);
   await ui.page.waitForFunction(()=>document.querySelector('#listing-image').getAttribute('aria-label').includes('Kırık ayna'));
   assert.notEqual(await pixels(),undisclosed);
+});
+
+test('v0.24 public startup backs up the unmodified save, refunds once and preserves RKS yellow pixels',async t=>{
+  const seed=initial();
+  seed.branches[0].partsInventory=[{uid:'B1',partId:'A',productName:'X',brand:'B',productCode:'A',
+    source:'new',boughtPrice:1000}];
+  seed.ledger.push({day:1,branchId:1,kind:'expense',category:'mod_part_purchase',amount:1200,
+    label:'B A parça siparişi',model:'X'});
+  const raw=JSON.stringify(seed);
+  const {page,ready}=await open(t,390,844,seed,raw,{release:'public'});
+  t.diagnostic('startup ms '+await page.evaluate(()=>Math.round(performance.now())));
+  const read=()=>page.evaluate(async()=>{
+    const {decodeSave}=await import('./save-codec.mjs');
+    const request=req=>new Promise((resolve,reject)=>{
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    const db=await request(indexedDB.open('motor-empire-clock'));
+    const store=db.transaction('lock').objectStore('lock');
+    const [saved,backup]=await Promise.all(['active-save','pre-v024'].map(k=>request(store.get(k))));
+    db.close();
+    const state=decodeSave(saved);
+    return {backup,cash:state.cash,credits:state.ledger.filter(row=>row.category==='cleanup_credit').length};
+  });
+  for(let i=0;i<2;i++){
+    if(i){await page.reload();await ready();}
+    const result=await read();
+    assert.ok(result.backup===raw);
+    assert.equal(result.cash,seed.cash+1200);
+    assert.equal(result.credits,1);
+  }
+  assert.ok(await page.evaluate(async()=>{
+    const {loadSprite}=await import('./sprite-display.mjs');
+    const {image}=await loadSprite({name:'RKS RZ 125',year:2024,color:'#d8e624',paintAccent:'#292b2e'});
+    return image instanceof HTMLImageElement && image.src.includes('rks-rz125-2024.webp') && image.naturalWidth===640;
+  }));
 });

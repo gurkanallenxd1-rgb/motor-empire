@@ -1,5 +1,15 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.24 · Fiziksel cihaz testi bekleniyor
+
+`feature/v0.24-clean` üzerinde 102 model, 520 model yılı ve 142 hasar düzeni var. RKS RZ 125 2024, orijinal sarı WebP ve boya maskesiyle aktarıldı. Önceki grafiklerin dosya içerikleri değişmedi. Aktif oyunda egzoz mağazası, modifiye ve motor sesi bulunmuyor.
+
+- `archive/v0.24-stage4.5-exhaust` → `3cd586fe`
+- `archive/v0.24-stage5.7-audio` → `c0e31741`
+- 5.8 kaynak commit’i kullanıcı beyanına göre `e3c5a47`. Patch mevcut olmadığı için arşivleme ertelendi ve tamamlanmadı.
+
+[Özel cihaz testi](https://motor-empire-024-test-gka.affablerosemary16.chatgpt.site) kendi tarayıcı depolama alanını kullanır. [Geçiş, testler ve Gemini ile ortak dosyalar](docs/v024-clean.md). Ana dala birleştirme için fiziksel iPhone testi ve ayrıca nihai onay gerekiyor.
+
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 
 Grup 6 fiziksel iPhone’da görsel olarak onaylandı. Grup 7 ile kalan **21 motosiklet** ve önceki 80 motosikletteki **224 eksik model yılı** (61 yeni kasa düzeni + 2 SHA-256 doğrulamalı birebir kasa) kapsama alındı. Görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni, 1.186 parça bölgesi, 1.068 fabrika rengi ve `_private/damage-preview.html` Grup 7 güncellemesi doğrulandı. Grup 7 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-7.md)

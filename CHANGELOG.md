@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.24 · Test adayı
+
+RKS RZ 125 2024 ve orijinal neon sarı görseli eklendi. Eski deneysel kayıtlar için yedekleme, tek seferlik ödeme mutabakatı, kilitli motosikletleri kurtarma ve model sırasını koruma eklendi. Garaj önbellek sınırları düşürüldü. Egzoz ve ses deneyleri etkinleştirilmedi. [Teknik notlar](docs/v024-clean.md)
+
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 
 - Kalan 21 motosiklet (33 gövde) ve önceki 80 motosikletin eksik 224 model yılı (28 yeni gövde + 2 SHA-256 doğrulamalı ortak gövde) eklenerek görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni ve 1.186 parça bölgesi doğrulandı, karşılaştırma ekranı Grup 7’ye güncellendi. [Grup 7](docs/v022-hasar-grup-7.md)

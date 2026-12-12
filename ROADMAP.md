@@ -1,5 +1,13 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.24 · Temizlik ve stabilizasyon
+
+Çalışma dalı `feature/v0.24-clean` temelini `e8276e1` sürümünden alır. Egzoz modifikasyonu ve motor sesi geliştirmeleri durduruldu. 4.5 ve 5.7 kendi arşiv dallarında korundu. Kullanıcının bildirdiği 5.8 kaynağı `e3c5a47` için arşivleme ertelendi ve henüz tamamlanmadı.
+
+Fiziksel iPhone testi ve proje sahibinin nihai onayı bekleniyor. Sonraki müşteri ve pazarlık çalışması Gemini'nin v0.25 dalında yürütülüyor. Müşteri, teklif, şube, ekspertiz, personel, reklam, finans ve piyasa çekirdekleri korunacak. Marka bayilikleri, sıfır satış, mekanik, kariyer, görevler ve prestij bu sistemleri genişletecek. Çevrim içi pazar ve gerçek zamanlı ihale için öncelikle sunucu tarafında hesap, ödeme ve mülkiyet doğrulaması gerekecek.
+
+[Geçiş ve doğrulama raporu](docs/v024-clean.md)
+
 ## v0.22 · Aşama 3 Grup 5
 
 Görsel hasar kapsamı 164 model yılına ulaştı. Grup 5 fiziksel iPhone görsel onayı bekleniyor. [Grup 5](docs/v022-hasar-grup-5.md)
