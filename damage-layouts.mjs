@@ -8,6 +8,7 @@ import { groupTwoLayouts } from './damage-group-two.mjs?v=0.22-stage3-g7';
 
 // Each footprint is clipped to a traced panel or component in the 640 × 480 source.
 const ktmTank = 'M247 149L267 115 287 111 321 130 360 145 310 152 320 178 281 193 258 186 274 177Z';
+const rz125Tank = 'M265 170L282 135 312 120 358 122 395 142 408 164 375 182 338 188 296 184Z';
 const r25Tank = 'M248 158L258 125 282 104 307 96 329 97 356 108 322 123 333 146 296 158 266 171Z';
 const mtTank = 'M251 166L269 130 289 119 334 119 367 134 378 155 346 157 326 150 317 177 275 192Z';
 const gsTank = 'M258 181L275 148 293 133 322 126 358 137 379 153 351 177 319 189 295 203 273 201Z';
@@ -19,6 +20,19 @@ const vstromTank = 'M261 207L273 179 292 158 318 147 346 145 369 153 348 170 352
 
 // [center x, center y, half-width, half-height, clockwise degrees, component path]
 const previousDamageLayouts = {
+  'rks-rz125:2024': {
+    base:'generations/rks-rz125-2024.webp',
+    character:[29,-1,.24],
+    tankScratch:[315,152,24,13,-24,rz125Tank],
+    tankDent:[345,146,30,18,12,rz125Tank],
+    mirror:[344,48,25,14,14,'M320 44Q326 30 350 32L370 42 368 58 342 62 322 52Z'],
+    signal:[408,138,11,4,8,'M396 136L418 134 420 142 408 144 396 141Z'],
+    lever:[352,108,14,4,-10,'M336 108L366 102 368 108 352 114 338 113Z'],
+    fairingScratch:[368,206,26,12,26,'M332 178L378 192 416 218 408 232 362 216 334 196Z'],
+    fairingCrack:[372,272,24,16,32,'M340 248L382 254 402 288 392 312 352 292 338 268Z'],
+    headlight:[464,166,12,20,-14,'M450 144L472 146 482 168 478 188 462 190 450 168Z'],
+    exhaust:[202,336,36,13,28,'M164 316Q175 304 195 314L244 342 238 362 182 346 162 330Z'],
+  },
   'ktm-super-duke1390:2024': {
     base:'generations/ktm-super-duke1390-2024.webp',
     character:[13,-1,.24],

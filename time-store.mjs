@@ -1,3 +1,4 @@
+import { needsCleanBackup } from './cleanup-v024.mjs';
 import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.21.1-release-split';
 import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs';
@@ -38,9 +39,32 @@ function idbLock(indexedDB) {
     let readyCount = 0;
     let result, failure, writeErr;
 
+    let archived;
+    function readReceipts(ids) {
+      archived = [];
+      const remaining = [...new Set(ids)];
+      // Read newest first, one chunk at a time. Never retain whole careers in RAM.
+      function next() {
+        if (!remaining.length) return runTask();
+        const id = remaining.pop();
+        const request = chunkStore.get(id);
+        request.onsuccess = () => {
+          try {
+            const chunk = decodeArchiveChunk(request.result);
+            if (chunk.id !== id) throw new Error('Arşiv kimliği uyuşmuyor.');
+            for (const row of chunk.ledger) {
+              if (row.category?.startsWith('mod_') || row.category==='cleanup_credit') archived.push(row);
+            }
+            next();
+          } catch (error) { failure = error; tx.abort(); }
+        };
+      }
+      next();
+    }
     const runTask = () => {
       try {
         result = task({
+          readReceipts: chunkStore && readReceipts, archived,
           raw: activeVal ?? null,
           backupRaw: backupVal ?? null,
           write: (raw, prevGoodRaw) => {
@@ -49,6 +73,7 @@ function idbLock(indexedDB) {
               writeErr = lockStore.put(raw, 'active-save');
             } catch (error) { throw new SaveWriteError(error); }
           },
+          backupClean: raw => lockStore.put(raw, 'pre-v024'),
           writeMigrationBackup: raw => {
             try {
               if (raw) lockStore.put(raw, 'migration-backup');
@@ -174,13 +199,29 @@ export function createTimeStore(storage, lock, now = Date.now) {
   let lastState;
   return (action, id, amount, branchId) => lock(overflow => {
     const loaded = (overflow?.raw ?? storage.getItem(STORAGE_KEY)) === lastRaw && lastRaw
-      ? { state: lastState, raw: lastRaw, recoveredFromBackup: false }
+      ? { cached: true, state: lastState, raw: lastRaw, recoveredFromBackup: false }
       : loadWithFallback(storage, overflow);
     const raw = loaded.raw;
-    const source = loaded.state;
+    let source = loaded.state;
 
+    const cleaning = !loaded.cached && needsCleanBackup(source);
+    if (cleaning) {
+      if (!raw) throw new Error('Eski kayıt okunamadı.');
+      if (source.cleanupV024 && source.archiveSummary?.chunkIds?.length && overflow?.readReceipts) {
+        if (!overflow.archived) return overflow.readReceipts(source.archiveSummary.chunkIds);
+        source = loadGame({getItem:()=>raw},overflow.archived);
+      }
+      if (overflow?.backupClean) {
+        // Keep both writes in the same transaction, even for localStorage imports.
+        overflow.backupClean(raw);
+        overflow = {...overflow, raw};
+      } else {
+        if (overflow?.raw != null) throw new Error('Kayıt yedeklenemedi.');
+        storage.setItem(STORAGE_KEY+'.pre-v024',raw);
+      }
+    }
     if (action === 'refresh') {
-      lastRaw = raw;
+      lastRaw = cleaning ? persistGame(storage,overflow,source,{prevRaw:raw}).raw : raw;
       lastState = source;
       return { state: source, recoveredFromBackup: loaded.recoveredFromBackup };
     }
@@ -201,7 +242,7 @@ export function createTimeStore(storage, lock, now = Date.now) {
       state = { ...state, clock: { ...state.clock, revision: (state.clock.revision ?? 0) + 1 } };
     }
     const needsV10Migration = Boolean(overflow?.writeChunk && state.version < 10 && state.day > ACTIVE_WINDOW_DAYS + 30);
-    const shouldWrite = !raw || state !== source || loaded.recoveredFromBackup || needsV10Migration;
+    const shouldWrite = cleaning || !raw || state !== source || loaded.recoveredFromBackup || needsV10Migration;
     const saved = shouldWrite
       ? persistGame(storage, overflow, state, { prevRaw: loaded.recoveredFromBackup ? null : raw })
       : { raw, state };

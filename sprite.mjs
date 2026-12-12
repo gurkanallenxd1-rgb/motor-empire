@@ -130,7 +130,7 @@ export function originalSpriteSources(bike) {
   const cell = atlasFor(model.id);
   return [
     entry && {...entry,kind:'verified',base:`verified/${entry.base}`,mask:`verified/${entry.mask}`,minWidth:960},
-    generation && {...generation,kind: model.eventOnly ? 'original' : 'generation',minWidth:generation.minWidth ?? 1080},
+    generation && {...generation,kind: model.eventOnly || model.id==='rks-rz125' ? 'original' : 'generation',minWidth:generation.minWidth ?? 1080},
     cell && {...cell,kind:'atlas',minWidth:960},
     legacySprite(model.id) && {kind:'legacy',base:`models/${model.id}.webp`,
       mask:`model-masks/${model.id}.webp`,minWidth:480},
@@ -154,7 +154,7 @@ export function loadSprite(bike, {maxWidth} = {}) {
     for (const source of originalSpriteSources(bike)) {
       const {kind,base,mask,minWidth,rect} = source;
       try {
-        const image = await compose(base,mask,color,minWidth,rect,
+        const image = await compose(base,mask,base==='generations/rks-rz125-2024.webp' && color==='#d8e624' ? null : color,minWidth,rect,
           kind==='generation' || kind==='original' ? accent : undefined, maxWidth);
         return {image,source,representative:kind!=='verified',retry};
       } catch {

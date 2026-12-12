@@ -144,7 +144,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     canvasEl.width = bw;
     canvasEl.height = bh;
     if (!cached) {
-      if (bgCache.size >= 4) {
+      if (bgCache.size >= 2) {
         const oldestKey = bgCache.keys().next().value;
         const oldest = bgCache.get(oldestKey);
         bgCache.delete(oldestKey);
@@ -158,7 +158,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     background = canvasEl;
     art = undefined;
     workshopArt(next).then(asset=>{
-      if (layout!==next || !asset) return;
+      if (layout!==next || background!==canvasEl || !asset) return;
       art = asset;
       const entry = bgCache.get(bgKey);
       if (entry) {

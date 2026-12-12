@@ -138,7 +138,7 @@ export function marketMovers(market,period=7) {
   const latest = market?.history.at(-1);
   const earliest = market?.history.find(row=>row.day>=market.day-period);
   if (!latest || latest.day===earliest?.day) return [];
-  return models.map((model,i)=>({name:model.name,change:latest.index[i]/earliest.index[i]-1}))
+  return models.flatMap((model,i)=>earliest.index[i] > 0 && latest.index[i] > 0 ? [{name:model.name,change:latest.index[i]/earliest.index[i]-1}] : [])
     .sort((a,b)=>b.change-a.change);
 }
 

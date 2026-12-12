@@ -7,6 +7,7 @@ const customArt = new Map();
 function loadArt(file) {
   return new Promise(resolve=>{
     const image = new Image();
+    image.decoding = 'async';
     image.onload = ()=>resolve(image);
     image.onerror = ()=>resolve(null);
     image.src = new URL(`./assets/${file}?v=0.16.1`,import.meta.url);
@@ -14,7 +15,17 @@ function loadArt(file) {
 }
 
 const platformArt = new Map();
-const loadCached = (cache, file) => cache.get(file) ?? cache.set(file, loadArt(file)).get(file);
+function loadCached(cache, file) {
+  const pending = cache.get(file) ?? loadArt(file).then(image => {
+    if (!image && cache.get(file) === pending) cache.delete(file);
+    return image;
+  });
+  cache.delete(file);
+  cache.set(file, pending);
+  const limit = cache === customArt ? 2 : 4;
+  if (cache.size > limit) cache.delete(cache.keys().next().value);
+  return pending;
+}
 
 export const workshopArt = plan=>plan.original
   ? (original ??= loadArt('workshop.webp'))

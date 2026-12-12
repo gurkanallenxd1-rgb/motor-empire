@@ -1678,7 +1678,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     return {id:`graphics-${model.id}-${year}`,name:model.name,modelId:model.id,year,eventOnly:model.eventOnly,
       color:paint.hex,paintAccent:paint.accent,colorName:paint.name};
   }));
-  assert.equal(allYears.length,519);
+  assert.equal(allYears.length,520);
   for (let offset=0;offset<allYears.length;offset+=40) {
     const batch = allYears.slice(offset,offset+40);
     const seed = garageFixture(4,0);
@@ -2104,8 +2104,8 @@ test('mobile graphics comparison filters without image requests and loads only v
     if (request.resourceType()==='image') images.push(new URL(request.url()).pathname);
   });
   await page.goto('https://motor.test/visual-audit.html?dev=1');
-  await page.getByText('519 model yılı listeleniyor').waitFor();
-  assert.equal(await page.locator('[data-model-year]').count(),519);
+  await page.getByText('520 model yılı listeleniyor').waitFor();
+  assert.equal(await page.locator('[data-model-year]').count(),520);
   await page.getByLabel('Marka',{exact:true}).selectOption('KTM');
   await page.getByLabel('Model ara').fill('Duke 390');
   await page.getByLabel('İlk yıl').selectOption('2023');
@@ -2571,7 +2571,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
   });
 }
 
-test('graphics final catalogue paints all 519 model years in every factory color',{timeout:300000},async t=>{
+test('graphics final catalogue paints all 520 model years in every factory color',{timeout:300000},async t=>{
   const {page} = await open(t,390,844,initial());
   const counts = await page.evaluate(async()=>{
     const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
@@ -2593,7 +2593,7 @@ test('graphics final catalogue paints all 519 model years in every factory color
     }
     return {years,colors,errors};
   });
-  assert.deepEqual(counts,{years:519,colors:1068,errors:[]});
+  assert.deepEqual(counts,{years:520,colors:1071,errors:[]});
 });
 
 test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its mask',async t=>{
@@ -2639,7 +2639,7 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         return hash>>>0;
       }));
     }
-    assert.equal(await page.locator('#model option').count(),519);
+    assert.equal(await page.locator('#model option').count(),520);
     const reviewed = width===390 ? [...pilots,'yamaha-r6:2020','ducati-monster:2024','kuba-bluebird125:2025','benelli-tnt125:2024','kawasaki-z1000:2020','honda-cbr600rr:2025','honda-cb125f:2021','mondial-drift-l:2016','vespa-primavera125:2024','harley-iron883:2017','cfmoto-675srr:2025','ktm-super-duke1390:2024'] : [pilots[0],'yamaha-r6:2020','benelli-tnt125:2024'];
     for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);

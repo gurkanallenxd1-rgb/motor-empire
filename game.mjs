@@ -1,3 +1,4 @@
+import { cleanModifications } from './cleanup-v024.mjs';
 import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.20';
 import { generateMarket } from './market-generation.mjs?v=0.18.4';
 import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.20';
@@ -6,7 +7,7 @@ import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-
 import { totalSalesRecords } from './save-archive.mjs';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
-import { createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.18';
 import { AUTO_STEPS, bestStaff, rankMarket, staffQuality, stepEnabled } from './automation.mjs?v=0.18.4';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
@@ -1640,13 +1641,13 @@ export function readStoredSave(storage) {
   return {raw:null,source:null};
 }
 
-export function loadGame(storage) {
+export function loadGame(storage, archived) {
   const {raw:stored,source} = readStoredSave(storage);
   if (stored===null) return newGame();
-  return migrateSave(decodeSave(stored),source);
+  return migrateSave(decodeSave(stored),source,archived);
 }
 
-function migrateSave(state,source) {
+function migrateSave(state,source,archived) {
   const legacy = source!==STORAGE_KEY;
   if (source === LEGACY_STORAGE_KEY && state?.version === 1 && Array.isArray(state.garage)) {
     const branch = createBranch(1);
@@ -1700,6 +1701,7 @@ function migrateSave(state,source) {
   }
   if (legacy && state?.version === 7) state.version = 8;
   if (legacy && state?.version === 8) state.version = 9;
+  cleanModifications(state, ECONOMY_MODELS, archived);
   if (!validSave(state)) throw new Error('Kayıt biçimi geçersiz.');
   const motorcycles = [...state.listings,...state.branches.flatMap(branch=>branch.garage),
     ...(state.inspectionArchive ?? []).map(entry=>entry.listing),

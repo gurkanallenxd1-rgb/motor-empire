@@ -7,7 +7,7 @@ export const ARCHIVE_CHUNK_DAYS = 250;
 
 const cents = value => Math.round((value ?? 0) * 100);
 const cashSign = entry => (entry.kind === 'income' || entry.kind === 'loan' ? 1 : -1);
-const stockExpenses = new Set(['purchase', 'repair', 'shipping', 'inspection', 'service', 'refund', 'cosmetic']);
+const stockExpenses = new Set(['purchase', 'repair', 'shipping', 'inspection', 'service', 'refund', 'cosmetic', 'mod_part_purchase', 'mod_labor']);
 const saleKey = (day, model, price) => `${day}\0${model}\0${cents(price)}`;
 
 export function createEmptyArchiveSummary() {
@@ -185,7 +185,7 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
       summary.rentalDays += 1;
       summary.rentalRevenue += amountCents;
     }
-    if (entry.kind === 'income' && !['sale', 'insurance_payout', 'takeover_cash'].includes(details.category)) {
+    if (entry.kind === 'income' && !['sale', 'insurance_payout', 'takeover_cash', 'cleanup_credit'].includes(details.category)) {
       dayRow[3] += amountCents;
       summary.revenue += amountCents;
     }

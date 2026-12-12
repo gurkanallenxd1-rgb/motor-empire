@@ -24,15 +24,15 @@ test('pilot part layouts point to existing catalogue years and their displayed s
       assert.ok(w>0 && h>0 && x-w>0 && x+w<640 && y-h>0 && y+h<480,type);
     }
   }
-  assert.equal(Object.keys(damageLayouts).length,141);
+  assert.equal(Object.keys(damageLayouts).length,142);
   assert.deepEqual([...classes].sort(),['adventure','commuter','cruiser','naked','scooter','sport','touring']);
   let years = 0, colors = 0;
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
     years++;
     colors += paintOptions(model,year).length;
   }
-  assert.equal(years,519);
-  assert.equal(colors,1068);
+  assert.equal(years,520);
+  assert.equal(colors,1071);
 });
 
 test('layers follow active faults and existing incident severity after individual and full repair', () => {
@@ -154,6 +154,7 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
     'harley-iron883':[2016,2017,2018,2019,2020,2021,2022],
     'harley-sportster-s':[2021,2022,2023,2024],
     'rks-freccia150':[2022,2023,2024,2025],
+    'rks-rz125':[2024],
     'mondial-uag125':[2015,2016,2017,2018,2019,2020,2021,2022],
     'kuba-bluebird125':[2022,2023,2024,2025],
     'benelli-tnt125':[2018,2019,2020,2021,2022,2023,2024],
@@ -161,7 +162,7 @@ test('only explicitly verified in-catalogue years inherit the correct pilot part
     'royal-enfield-himalayan450':[2024,2025],
     'vespa-primavera125':[2021,2022,2023,2024],
   };
-  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,519);
+  assert.equal(Object.keys(damageLayouts).length+Object.keys(damageYearAliases).length,520);
   for (const [id,years] of Object.entries(expected)) {
     const model = catalog.find(entry=>entry.id===id);
     for (let year=model.firstYear-1;year<=model.lastYear+1;year++) {
@@ -199,7 +200,7 @@ test('visual layers reveal only disclosed or verified faults and incident severi
   assert.deepEqual(bike.disclosure.hidden,['ayna','saseIslem']);
 });
 
-test('heavy structural faults map deterministically across all 519 model years and respect inspection disclosure', () => {
+test('heavy structural faults map deterministically across all 520 model years and respect inspection disclosure', () => {
   const africaTwin = {
     id:'at-2021',name:'Honda Africa Twin',year:2021,value:420000,condition:58,
     faults:['agir'],damageHistory:['agir'],
@@ -233,12 +234,12 @@ test('heavy structural faults map deterministically across all 519 model years a
   }
 });
 
-test('all 141 layouts have physical wheel, footpeg and signal regions; 7 target bikes and 30,600 listings verified', async () => {
+test('all 142 layouts have physical wheel, footpeg and signal regions; 7 target bikes and 30,600 listings verified', async () => {
   const { generateMarket } = await import('./game.mjs');
   const { PARTS } = await import('./damage.mjs');
 
-  // All 141 layouts must have wheel, footpeg, and signal.
-  assert.equal(Object.keys(damageLayouts).length, 141);
+  // All 142 layouts must have wheel, footpeg, and signal.
+  assert.equal(Object.keys(damageLayouts).length, 142);
   for (const [key, layout] of Object.entries(damageLayouts)) {
     assert.ok(layout.wheel, `${key} missing wheel`);
     assert.ok(layout.footpeg, `${key} missing footpeg`);

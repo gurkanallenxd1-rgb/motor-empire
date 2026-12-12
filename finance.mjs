@@ -1,5 +1,7 @@
 import { isRisky } from './characters.mjs?v=0.18.4';
 export const FINANCE_CATEGORIES = Object.freeze({
+  mod_part_purchase:'Eski parça alımı', mod_part_sale:'Eski parça satışı', mod_labor:'Eski işçilik',
+  cleanup_credit:'v0.24 iadesi',
   purchase:'Motosiklet alımı', sale:'Motosiklet satışı', repair:'Tamir', shipping:'Nakliye',
   inspection:'Ekspertiz', rental:'Kiralama', wages:'Personel maaşı', training:'Eğitim', staff_transfer:'Personel transferi', overhead:'Şube gideri',
   investment:'Şube ve garaj yatırımı',company_investment:'Şirket yatırımı',takeover_cash:'Devralınan kasa', loan:'Kredi kullanımı', principal:'Anapara ödemesi',
@@ -41,7 +43,7 @@ const cashSign = entry => entry.kind === 'income' || entry.kind === 'loan' ? 1 :
 export function dailyCashMovement(ledger,day) {
   return ledger.reduce((total,entry)=>total+(entry.day === day ? cashSign(entry)*cents(entry.amount) : 0),0)/100;
 }
-const stockExpenses = new Set(['purchase','repair','shipping','inspection','service','refund','cosmetic']);
+const stockExpenses = new Set(['purchase','repair','shipping','inspection','service','refund','cosmetic','mod_part_purchase','mod_labor']);
 const saleKey = (day,model,price) => JSON.stringify([day,model,cents(price)]);
 
 export function financeTransactions(state) {
@@ -137,7 +139,7 @@ export function financeReport(state,worth,period) {
       day.rentalDays += 1;
       day.rentalRevenue += cents(row.amount);
     }
-    if (row.kind === 'income' && !['sale','insurance_payout','takeover_cash'].includes(row.category)) day.revenue += cents(row.amount);
+    if (row.kind === 'income' && !['sale','insurance_payout','takeover_cash','cleanup_credit'].includes(row.category)) day.revenue += cents(row.amount);
     if (row.kind === 'expense' && !['investment','company_investment'].includes(row.category) && !stockExpenses.has(row.category)) {
       day.operatingCost += cents(row.amount);
     }
