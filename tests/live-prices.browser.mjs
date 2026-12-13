@@ -2878,6 +2878,7 @@ test('v0.24 public startup backs up the unmodified save, refunds once and preser
   }));
 });
 
+import {reservationEvent} from '../trade-finance.mjs';
 for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale workspace '+w,async t=>{
   const seed=strategyFixture('documented');
   const bike=seed.branches[0].garage[0];
@@ -2887,6 +2888,10 @@ for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale works
     if(buyer.tradeIn) break;
   }
   assert.ok(buyer.tradeIn);
+  buyer.creditRequest={bankId:'anadolu',termMonths:24,downPayment:20000};
+  buyer.profile.creditEligible=buyer.financingProfile.creditEligible=true;
+  buyer.profile.cashBudget=buyer.financingProfile.cashBudget=40000;
+  while(reservationEvent({meetingId:buyer.id,createdDay:1})!=='return') buyer.id+='a';
   buyer.price=55000;
   buyer.limit=64000;
   buyer.creditDecisions={anadolu:{approved:true}};
@@ -2937,12 +2942,16 @@ for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale works
   await tap('#sale-docs > summary');
   await fits();
   assert.match(await page.innerText('#sale-terms'),/Anadolu/);
+  assert.ok(await page.isDisabled('#meeting-confirm'));
   if(w===320){
     page.once('dialog',d=>d.accept());
     await tap('[data-cancel-reason=gallery]');
-    await page.locator('#reservation-create-btn').waitFor();
+    await page.locator('#reservation-cancel-actions').waitFor({state:'hidden'});
     await tap('#meeting header form button');
   }else{
+    const r=(await ui.state()).branches[0].garage[0].reservation;
+    await ui.jump((r.returnDay-r.createdDay)*DAY_MS);
+    await page.waitForFunction(()=>!document.querySelector('#meeting-confirm').disabled);
     await tap('#meeting-confirm');
     await page.locator('#meeting').waitFor({state:'hidden'});
   }
@@ -2952,7 +2961,7 @@ for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale works
     assert.match(await page.innerText('#sale-ledger'),/kapora iadesi/);
   }else{
     await tap('.sale-finance details:first-of-type summary');
-    assert.match(await page.innerText('#payout-due'),/Gün 2.*Anadolu/);
+    assert.match(await page.innerText('#payout-due'),new RegExp('Gün '+((await ui.state()).day+1)+'.*Anadolu'));
   }
 });
 

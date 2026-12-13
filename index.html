@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
   <link rel="stylesheet" href="./style.css?v=0.25-ui15">
-  <link rel="modulepreload" href="./game.mjs?v=0.21.1-release-split">
-  <link rel="modulepreload" href="./time-store.mjs?v=0.21.1-release-split">
+  <link rel="modulepreload" href="./game.mjs?v=0.25-171">
+  <link rel="modulepreload" href="./time-store.mjs?v=0.25-171">
   <link rel="modulepreload" href="./bikes.mjs?v=0.16.1">
-  <script type="module" src="./app.mjs?v=0.25-ui15"></script>
+  <script type="module" src="./app.mjs?v=0.25-171"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <a href="./" class="brand" aria-label="Motor Empire, ana sayfa"><span aria-hidden="true" class="mark">M</span><span>MOTOR <b>EMPIRE</b></span></a>
-      <span class="version">0.25 · 1.5-B</span>
+      <span class="version">0.25 · 1.7.1</span>
       <span id="save" class="save">Kayıt hazırlanıyor</span>
       <button id="notification-bell" type="button" aria-label="Bildirim merkezi" aria-haspopup="dialog">
         <span aria-hidden="true">🔔</span><span id="notification-count" hidden>0</span>
@@ -597,9 +597,9 @@
         <button id="reservation-create-btn" type="button">Kapora Al ve Rezerve Et</button>
       </div>
       <div id="reservation-cancel-actions" class="quick-actions" hidden>
-        <button type="button" data-cancel-reason="customer">Müşteri İptali</button>
+        <button type="button" id="reservation-extend" hidden>Ek süreyi kabul et · 2 gün</button>
         <button type="button" data-cancel-reason="gallery">Galeri İptali (İade)</button>
-        <button type="button" data-cancel-reason="bank">Banka Reddi (İade)</button>
+
       </div>
     </details>
     <details id="credit-panel" class="risk-panel" hidden>
@@ -607,7 +607,7 @@
       <div class="offer-editor">
         <div id="bank-logos" role="radiogroup" aria-label="Banka seç"></div>
         <input id="credit-bank-select" type="hidden" value="">
-        <label for="credit-down-input">Peşinat (TL)</label>
+        <label for="credit-down-input">Toplam peşinat · kapora dahil (TL)</label>
         <input id="credit-down-input" type="number" inputmode="decimal" min="0" step="100">
         <label for="credit-term-select">Vade</label>
         <select id="credit-term-select"><option value="12">12 ay</option><option value="24" selected>24 ay</option><option value="36">36 ay</option></select>

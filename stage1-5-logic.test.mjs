@@ -171,6 +171,8 @@ test('Stage 1.5-A: 3 banks enforce maxLoan, monthlyIncome installmentRatio, sing
 
   // Uygun gelirle Marmara (settlementDays: 1) onayı ve satışta nakdin erken yatmaması
   meeting.profile.monthlyIncome = 180_000;
+  meeting.profile.cashBudget = 350_000;
+  meeting.creditRequest={bankId:'marmara',termMonths:24};
   const resCredit = perform(state, 'apply-credit', bike.id, {
     meetingId: meeting.id,
     bankId: 'marmara',
@@ -226,6 +228,8 @@ test('Stage 1.5-A: reservation terms, extension, auto-expiry, and trade-in netCa
   assert.equal(reserved.depositLiabilities, 30_000);
 
   // Uzatma 1 kez çalışmalı, 2. kez reddedilmeli
+  assert.throws(()=>perform(reserved,'extend-reservation',bike.id,{days:2},branch.id),/istemedi/);
+  resObj.extensionRequested=true;
   const extended = perform(reserved, 'extend-reservation', bike.id, { days: 2 }, branch.id).state;
   assert.equal(extended.branches[0].garage[0].reservation.expiresDay, resObj.expiresDay + 2);
   assert.throws(() => perform(extended, 'extend-reservation', bike.id, { days: 1 }, branch.id), /uzatılamaz/);

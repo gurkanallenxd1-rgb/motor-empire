@@ -1,5 +1,5 @@
 import { needsCleanBackup } from './cleanup-v024.mjs';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.21.1-release-split';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.25-171';
 import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs';
 

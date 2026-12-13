@@ -5,7 +5,7 @@ import { createEconomy, macroFor } from './economy.mjs';
 import { encodeSave, decodeSave } from './save-codec.mjs';
 import { createCompetition } from './rivals.mjs';
 import { createBuyer } from './trade.mjs';
-import { BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan, createTradeInForMeeting } from './trade-finance.mjs';
+import { reservationEvent, BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan, createTradeInForMeeting } from './trade-finance.mjs';
 import { assets, branchCapacity, newGame, perform } from './game.mjs';
 
 const act = (state, type, id, amount, branchId = 1) => perform(state, type, id, amount, branchId).state;
@@ -25,6 +25,10 @@ function makeListedBikeState(ask = 120000) {
 function attachDeterministicBuyer(state, bikeId = 's12-bike-1', { withTradeIn = false, price = 115000 } = {}) {
   const bike = state.branches[0].garage.find(b => b.id === bikeId);
   const buyer = createBuyer(bike, state.day, 0, state.trade.reputation, 110000, undefined, state.trade);
+  buyer.creditRequest={bankId:'anadolu',termMonths:24,requestedBy:'buyer'};
+  buyer.profile.cashBudget=150000;
+  buyer.profile.creditEligible=true;
+  buyer.financingProfile.creditEligible=true;
   buyer.price = price;
   buyer.limit = Math.max(price, 125000);
   if (withTradeIn) {
@@ -114,6 +118,16 @@ test('Stage 1.2: trade-in paying difference to customer checks cash sufficiency 
   assert.equal(state.cash, 50000 - 12000);
 });
 
+function dueEvent(state,event) {
+  const copy=structuredClone(state);
+  const bike=copy.branches[0].garage[0],r=bike.reservation;
+  let id=0;
+  do { r.meetingId='event-'+id++; } while(reservationEvent(r)!==event);
+  bike.meetings[0].id=r.meetingId;
+  r.returnDay=copy.day+1;
+  return act(copy,'advance');
+}
+
 test('Stage 1.2: deposit liability accounting, reservation completion without double collection, and 3 cancel reasons', () => {
   let state = makeListedBikeState(120000);
   const buyer = attachDeterministicBuyer(state, 's12-bike-1', { price: 115000 });
@@ -129,7 +143,10 @@ test('Stage 1.2: deposit liability accounting, reservation completion without do
 
   // 1. Bank rejection cancel: refunds deposit, clears liability, 0 reputation penalty
   const repBeforeBank = state.trade.reputation;
-  const bankCancel = act(state, 'cancel-reservation', 's12-bike-1', { reason: 'bank' });
+  assert.throws(()=>act(state,'cancel-reservation','s12-bike-1',{reason:'bank'}));
+  const decline=structuredClone(state);
+  decline.branches[0].garage[0].meetings[0].profile.monthlyIncome=1;
+  const bankCancel=act(decline,'apply-credit','s12-bike-1',{meetingId:buyer.id,bankId:'anadolu',termMonths:12,downPayment:35000});
   assert.equal(bankCancel.cash, cashBefore);
   assert.equal(bankCancel.depositLiabilities, 0);
   assert.equal(bankCancel.trade.reputation, repBeforeBank);
@@ -142,13 +159,15 @@ test('Stage 1.2: deposit liability accounting, reservation completion without do
   assert.equal(galCancel.trade.reputation, repBeforeBank - 2);
 
   // 3. Customer cancel: deposit stays in cash, liability cleared
-  const custCancel = act(state, 'cancel-reservation', 's12-bike-1', { reason: 'customer' });
-  assert.equal(custCancel.cash, cashBefore + 15000);
+  const custCancel=dueEvent(state,'customer');
+  assert.equal(custCancel.cash, cashBefore + 15000 - 250);
   assert.equal(custCancel.depositLiabilities, 0);
 
   // 4. Completing reserved sale collects ONLY remaining 100,000 TL
-  const completed = act(state, 'sell', 's12-bike-1', { meetingId: buyer.id });
-  assert.equal(completed.cash, cashBefore + 115000);
+  assert.throws(()=>act(state,'sell','s12-bike-1',buyer.id),/bekleniyor/);
+  const arrived=dueEvent(state,'return');
+  const completed=act(arrived,'sell','s12-bike-1',arrived.branches[0].garage[0].reservation.meetingId);
+  assert.equal(completed.cash, arrived.cash + 100000);
   assert.equal(completed.depositLiabilities, 0);
   assert.equal(completed.sales[0].price, 115000);
 });
@@ -207,8 +226,10 @@ test('Stage 1.2: 3 banks, bounded monthly rates, deterministic credit seal, and 
   approvedState = act(approvedState, 'reserve-bike', 's12-bike-1', { meetingId: chosenBuyer.id, deposit: 15000, days: 3 });
   assert.equal(approvedState.cash, cashStart + 15000);
 
-  approvedState = act(approvedState, 'sell', 's12-bike-1', { meetingId: chosenBuyer.id, useCredit: true, bankId: 'anadolu' });
-  assert.equal(approvedState.cash, cashStart + 35000); // 15k deposit + 20k remaining down
+  approvedState=dueEvent(approvedState,'return');
+  const beforeSale=approvedState.cash;
+  approvedState = act(approvedState, 'sell', 's12-bike-1', { meetingId: approvedState.branches[0].garage[0].reservation.meetingId, useCredit: true, bankId: 'anadolu' });
+  assert.equal(approvedState.cash, beforeSale + 20000); // 15k deposit + 20k remaining down
   assert.equal(approvedState.depositLiabilities, 0);
   assert.equal(approvedState.pendingPayouts.length, 1);
   assert.equal(approvedState.pendingPayouts[0].amount, 80000);
@@ -257,9 +278,11 @@ test('Aşama 1.7: iptal sonrası aynı müşteriden tekrar kapora alınamaz',()=
   const state=makeListedBikeState();
   const {id:meetingId}=attachDeterministicBuyer(state);
   const reserve=s=>act(s,'reserve-bike','s12-bike-1',{meetingId,deposit:15000});
-  const cancelled=act(reserve(state),'cancel-reservation','s12-bike-1',{reason:'customer'});
+  const first=reserve(state);
+  assert.throws(()=>act(first,'cancel-reservation','s12-bike-1',{reason:'customer'}));
+  const cancelled=dueEvent(first,'customer');
   assert.throws(()=>reserve(cancelled),/geçerli değil/);
-  assert.equal(cancelled.cash,state.cash+15000);
+  assert.equal(cancelled.cash,state.cash+15000-250);
 });
 
 test('Aşama 1.7: takas ve kapora fiyatı aşınca kredi farkı gizlemez',()=>{
@@ -268,7 +291,9 @@ test('Aşama 1.7: takas ve kapora fiyatı aşınca kredi farkı gizlemez',()=>{
   buyer.creditApplication={approved:true,bankId:'anadolu',financedBase:buyer.price,downPayment:35000};
   const meetingId=buyer.id;
   const reserved=act(state,'reserve-bike',id,{meetingId,deposit:40000});
-  const sold=act(reserved,'sell',id,{meetingId,useTradeIn:true,useCredit:true});
+  reserved.branches[0].garage[0].reservation.returnedDay=reserved.day;
+  assert.throws(()=>act(reserved,'sell',id,{meetingId,useTradeIn:true,useCredit:true}),/kredi/);
+  const sold=act(reserved,'sell',id,{meetingId,useTradeIn:true});
   assert.equal(sold.sales[0].totalCollected,buyer.price);
   assert.equal(sold.cash,reserved.cash-7000);
   assert.equal(sold.branches[0].garage.length,1);
@@ -276,7 +301,7 @@ test('Aşama 1.7: takas ve kapora fiyatı aşınca kredi farkı gizlemez',()=>{
   assert.equal(sold.depositLiabilities,0);
   assert.throws(()=>act(sold,'sell',id,meetingId));
   reserved.cash=0;
-  assert.throws(()=>act(reserved,'sell',id,{meetingId,useTradeIn:true,useCredit:true}),/nakit/);
+  assert.throws(()=>act(reserved,'sell',id,{meetingId,useTradeIn:true,useCredit:false}),/nakit/);
 });
 
 test('Aşama 1.7: eski fiyat üzerinden onaylanmış kredi kullanılamaz',()=>{
@@ -292,18 +317,22 @@ test('Aşama 1.7: gerçek müşteri ve banka kararıyla birleşik ödeme, kayıt
   for(let i=0;i<600;i++){
     const buyer=createBuyer(bike,1,i,65,165000,undefined,initial.trade);
     assert.ok(buyer.price<=buyer.limit && buyer.limit<=Math.min(bike.ask,buyer.profile.totalBudget));
-    if(!buyer.tradeIn || !buyer.profile.creditEligible) continue;
+    if(!buyer.creditRequest || !buyer.tradeIn || !buyer.profile.creditEligible) continue;
     const meetingId=buyer.id;
     const downPayment=Math.ceil(buyer.price*.35);
     const deposit=Math.floor(buyer.price*.1);
     if(buyer.tradeIn.offeredValue+downPayment>=buyer.price || buyer.profile.cashBudget<downPayment) continue;
     bike.meetings=[buyer];
-    let state=act(initial,'apply-credit',bike.id,{meetingId,bankId:'anadolu',downPayment,termMonths:24});
+    let state=act(initial,'apply-credit',bike.id,{meetingId,useTradeIn:true,bankId:'anadolu',downPayment,termMonths:24});
     if(!state.branches[0].garage[0].meetings[0].creditApplication.approved) continue;
     state=act(state,'reserve-bike',bike.id,{meetingId,deposit});
     assert.throws(()=>act(state,'reject',bike.id,meetingId),/rezervasyonu/);
+    if(reservationEvent(state.branches[0].garage[0].reservation)!=='return') continue;
+    const returnDay=state.branches[0].garage[0].reservation.returnDay;
+    while(state.day<returnDay) state=act(state,'advance');
+    const before=state.cash;
     state=act(state,'sell',bike.id,{meetingId,useCredit:true,useTradeIn:true});
-    assert.equal(state.cash,initial.cash+downPayment);
+    assert.equal(state.cash,before+downPayment-deposit);
     assert.equal(state.depositLiabilities,0);
     assert.equal(state.branches[0].garage.length,1);
     assert.equal(state.trade.customers[buyer.profile.id].purchases,1);

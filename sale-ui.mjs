@@ -1,4 +1,4 @@
-import {BANKS,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.25.0';
+import {BANKS,hasReturned,paymentContext,paymentBlock,reservationRefund,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.25-171';
 
 const logos={
   anadolu:['Anadolu','M2 25 16 4l14 21H19l-3-6-4 6z'],
@@ -112,12 +112,15 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
     if(!current) return;
     const {meeting:m,bike,state,active}=current;
     const b=BANKS.find(item=>item.id===bank.value)??BANKS[0];
-    const app=m.creditApplication,base=m.price;
+    const ctx=paymentContext(m,bike.reservation,swap.checked);
+    const app=m.creditApplication,base=ctx.base;
+    $('credit-panel').hidden=!active || !ctx.requested;
     const min=roundPrice(base*b.minDownRatio),amount=down.valueAsNumber;
     const same=app?.bankId===b.id && app.financedBase===base &&
       app.termMonths===Number(term.value) && app.downPayment===amount;
     const rate=same?app.monthlyRate:bankMonthlyRate(b,state.economy);
-    const valid=Number.isFinite(amount) && amount>=min && amount<base;
+    const valid=ctx.requested && Number.isFinite(amount) && amount===round2(amount)
+      && amount>=Math.max(ctx.deposit,min) && amount<=ctx.budget && amount<base;
     const plan=same?app:valid?calculateCreditPlan(base,amount,Number(term.value),rate):null;
     const due=state.day+(same?app.settlementDays:b.settlementDays);
     for(const mark of $('bank-logos').children){
@@ -125,23 +128,24 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       mark.setAttribute('aria-pressed',String(selected));
       mark.setAttribute('aria-checked',String(selected));
     }
-    const fp=m.financingProfile??m.profile??{};
+    const fp={...m.financingProfile,...m.profile};
     const creditEligible=fp.creditEligible!==false;
     const creditCap=Number.isFinite(fp.creditCapacity)?fp.creditCapacity:0;
     const cashBudget=Number.isFinite(fp.cashBudget)?fp.cashBudget:null;
     const monthlyIncome=Number.isFinite(fp.monthlyIncome)?fp.monthlyIncome:null;
-    const approvalStatus=same
+    const approvalStatus=!ctx.requested?"Kredi talebi yok":same
       ?(app.approved?'Onaylandı':'Reddedildi'+(app.rejectionReason?' · '+app.rejectionReason:''))
       :(!creditEligible?'Krediye uygun değil':'Başvuru bekleniyor');
     rows('credit-preview',[
+      ['Ödeme biçimi',ctx.mode],['Nakit açığı',price(ctx.shortfall)],
       ['Aylık gelir',price(monthlyIncome)],
       ['Nakit bütçe',price(cashBudget)],
       ['Kredi kapasitesi',creditEligible?price(creditCap):'Uygun değil (0 TL)'],
       ['Kredi onay durumu',approvalStatus],
       ['Aylık faiz','%'+(rate*100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})],
-      ['Asgari peşinat',price(min)],['Azami kredi · Bu fiyatla',price(Math.min(b.maxLoan,base-min))],
+      ['Asgari peşinat',price(Math.max(min,ctx.deposit))],['Azami kredi · Bu fiyatla',price(Math.min(b.maxLoan,base-Math.max(min,ctx.deposit)))],
       ['Kredi tutarı',price(plan?.principal)],['Aylık taksit',price(plan?.monthlyPayment)],
-      ['Toplam kredi ödemesi',price(plan?.totalRepayment)],
+      ['Bankaya faiz',price(plan?.totalInterest)],['Bankaya toplam ödeme',price(plan?.totalRepayment)],
       ['Bugün satış olursa havale vadesi','Gün '+due+(due===state.day?' · Bugün':'')]
     ]);
     let personFinance=$('person-finance');
@@ -151,13 +155,14 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       $('person-info').append(personFinance);
     }
     rows(personFinance,[
+      ['Ödeme biçimi',ctx.mode],['Nakit açığı',price(ctx.shortfall)],
       ['Aylık gelir',price(monthlyIncome)],
       ['Nakit bütçe',price(cashBudget)],
       ['Kredi kapasitesi',creditEligible?price(creditCap):'Uygun değil (0 TL)'],
       ['Kredi onay durumu',approvalStatus]
     ]);
     $('credit-apply-btn').disabled=!valid || !active;
-    credit.disabled=!active || !same || !app.approved;
+    credit.disabled=!active || !valid || !same || !app.approved;
     if(credit.disabled) credit.checked=false;
     $('credit-result').textContent=!valid?'Peşinatı kontrol et.':same?
       (app.approved?'Kredi onaylandı.':'Kredi reddedildi.'+(app.rejectionReason?' · '+app.rejectionReason:'')):
@@ -169,6 +174,20 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
     const tradeInCredit=useTrade?round2(ti.agreedValue??ti.offeredValue):0;
     const useCred=credit.checked && same && Boolean(app?.approved);
     const {immediateCash,bankPayout}=settlementAmounts(salePrice,tradeInCredit,depositUsed,useCred?app:null);
+    const blocked=paymentBlock(m,res,state.day,ctx,useCred);
+    const confirm=$('meeting-confirm');
+    confirm.disabled=!active || Boolean(blocked);
+    confirm.textContent=blocked || (useCred?'Kredili sat':res?'Satışı tamamla':app?.approved===false?'Nakit sat':'Kabul et ve sat')+' · '+price(salePrice);
+    $('meeting-speech').textContent=m.speech;
+    if(active && res && !hasReturned(res,state.day)){
+      $('meeting-speech').textContent=res.extensionRequested?'İki gün daha süre verebilir misiniz?':
+        'Kapora alındı. Tahmini dönüş günüm '+(res.returnDay??res.expiresDay)+'.';
+    } else if(active && ctx.requested && !m.request && !plan){
+      $('meeting-speech').textContent='Nakit bütçem '+price(ctx.budget)+'. Geçerli bir peşinat belirleyelim.';
+    } else if(active && ctx.requested && !m.request && plan){
+      $('meeting-speech').textContent='Nakit bütçem '+price(ctx.budget)+'. '+(ctx.shortfall?'En az '+price(ctx.shortfall)+' eksiğim var. ':'Nakit de ödeyebilirim. ')+
+        (ctx.trade?'Takas '+price(ctx.trade)+'. ':'')+'Peşinat '+price(amount)+(ctx.deposit?' (kapora dahil)':'')+', kredi '+price(plan.principal)+' · '+term.value+' ay.';
+    }
     rows('sale-terms',[
       ['Motosiklet',bike.name],['Görüşme',m.profile.name],['Satış tutarı',price(salePrice)],
       ['Mahsup edilecek kapora',price(depositUsed)],
@@ -190,6 +209,7 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       return;
     }
     const fresh=current?.view!==view,ti=m.tradeIn,r=bike.reservation;
+    const newApproval=!fresh && m.creditApplication?.approved && !current.meeting.creditApplication?.approved;
     current={view,bike,meeting:m,active,state,detail:!fresh && current.detail.id===ti?.bike.id?ti.bike:bike,autoDown:current?.autoDown};
     $('sale-ask').querySelector('strong').textContent=price(bike.ask);
     const app=m.creditApplication,req=m.creditRequest,depOffer=m.depositOffer;
@@ -207,7 +227,7 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       current.autoDown=autoDown;
       deposit.value=depOffer?.deposit??Math.round(m.price*.1);
       const daysSel=$('reservation-days-select');
-      const offerDays=String(depOffer?.days??3);
+      const offerDays=String(depOffer?.days ? Math.min(7,depOffer.days+1) : 3);
       if(depOffer?.days && ![...daysSel.options].some(o=>o.value===offerDays)) daysSel.add(new Option(offerDays+' gün',offerDays));
       daysSel.value=offerDays;
       $('tradein-offer-input').value=ti?ti.appraisal?.appraisedValue??ti.offeredValue:'';
@@ -247,22 +267,16 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
     $('reservation-create').hidden=!!r;
     $('reservation-cancel-actions').hidden=!r;
     if(r){
-      const returnWindow=depOffer?.days && r.createdDay+depOffer.days<=r.expiresDay
-        ?'Tahmini gün '+(r.createdDay+depOffer.days)
-        :'Kesin tarih yok';
+      const result=reason=>reservationRefund(r.terms,reason)?'İade':'Galeride kalır';
       rows('reservation-status',[
         ['Alınan kapora',price(r.deposit)],['Kalan ödeme',price(r.agreedPrice-r.deposit)],
-        ['Süre',(r.expiresDay-r.createdDay)+' gün'],['Son gün','Gün '+r.expiresDay],
-        ['Müşterinin dönüşü',returnWindow]
+        ['Tahmini dönüş','Gün '+(r.returnDay??r.expiresDay)],['Son gün','Gün '+r.expiresDay],
+        ['Durum',hasReturned(r,state.day)?'Müşteri döndü · Gün '+(r.returnedDay??r.expiresDay):r.extensionRequested?'Ek süre istedi':'Bekleniyor'],
+        ['Müşteri iptali',result('customer')],['Banka reddi',result('bank')],['Süre dolumu',result('expired')]
       ]);
-      for(const btn of $('reservation-cancel-actions').children){
-        const reason=btn.dataset.cancelReason;
-        const terms=r.terms??{};
-        const refund=reason==='customer'?terms.forfeitOnCustomerCancel===false:
-          reason==='bank'?terms.refundOnBankReject!==false:terms.refundOnGalleryCancel!==false;
-        const label=reason==='customer'?'Müşteri iptali':reason==='bank'?'Banka reddi':'Galeri iptali';
-        btn.textContent=label+' · '+price(r.deposit)+(refund?' iade':' galeride kalır')+(reason==='gallery'?' · −2 itibar':'');
-      }
+      $('reservation-extend').hidden=!r.extensionRequested;
+      $('reservation-cancel-actions').querySelector('[data-cancel-reason]').textContent=
+        'Galeri iptali · '+price(r.deposit)+' · '+result('gallery')+' · −2 itibar';
     } else if(depOffer){
       rows('reservation-status',[
         ['Teklif edilen kapora',price(depOffer.deposit)],
@@ -271,6 +285,7 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       ]);
       $('reservation-status').append(el('p','Kapora, satış tutarından düşülür. Süre bitince rezervasyon kalkar.','spec'));
     } else $('reservation-status').textContent='Kapora, satış tutarından düşülür. Süre bitince rezervasyon kalkar.';
+    if(newApproval && req?.preference==='preferred') credit.checked=true;
     $('credit-panel').hidden=!active;
     $('credit-panel').classList.toggle('panel-requested',Boolean(req));
     preview();

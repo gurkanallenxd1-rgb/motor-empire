@@ -24,9 +24,9 @@ import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, st
 import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.20';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
 import { normalizePaint } from './bikes.mjs?v=0.16.1';
-import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.20';
-import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, RESERVATION_CANCEL_REASONS, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.25.0';
-export { BANKS } from './trade-finance.mjs?v=0.25.0';
+import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.25-171';
+import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.25-171';
+export { BANKS } from './trade-finance.mjs?v=0.25-171';
 
 import { PARTS, SELLER_URGENCY, completeRepair, historicalIssues,
   knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.16.1';
@@ -519,11 +519,30 @@ function applyAction(next, action, id, amount, branchId, worker) {
   function activeMeeting(meetingId) {
     const meeting = listing?.seller && listing.seller.id === meetingId ? listing.seller
       : (bike?.stage === 'listed' || bike?.stage === 'reserved') ? bike.meetings.find(item=>item.id === meetingId) : null;
+    if (bike?.reservation && bike.reservation.meetingId!==meetingId) throw new Error('Başka müşteriye rezerve.');
     if (bike?.stage==='reserved' && ['negotiate','reject','offer-sale','answer-buyer'].includes(action)) {
       throw new Error('Önce rezervasyonu tamamlayın veya iptal edin.');
     }
     if (!isActive(meeting)) throw new Error('Bu teklif artık geçerli değil.');
     return meeting;
+  }
+
+  function closeReservation(item,office,reason,day) {
+    const r=item.reservation;
+    const refund=reservationRefund(r.terms,reason);
+    const label={customer:'Müşteri iptali',gallery:'Galeri iptali',bank:'Banka kredi reddi',expired:'Rezervasyon süresi doldu'}[reason];
+    next.depositLiabilities=decimal(Math.max(0,(next.depositLiabilities??0)-r.deposit));
+    if(refund) pay(r.deposit,item.name+' kapora iadesi ('+label+')',office,true,
+      {category:'deposit_refund',day,model:item.name});
+    const owner=item.meetings.find(m=>m.id===r.meetingId);
+    if(owner && (reason!=='bank' || !refund) && isActive(owner)) finishTrade(next,owner,item,'expired');
+    const result=label+' · '+r.deposit.toLocaleString('tr-TR')+' TL '+(refund?'iade edildi':'galeride kaldı');
+    if(owner && (reason!=='bank' || !refund)) owner.speech=result;
+    delete item.reservation;
+    item.stage='listed';
+    item.nextVisit=day+1;
+    notify(next,'sale',day===next.day?now:gameTime(day),{title:item.name+' · '+result,branch:office.name});
+    return result;
   }
 
   function settlePendingPayouts(upToDay) {
@@ -866,6 +885,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       if (!validAmount(deposit) || deposit > meeting.price || !Number.isInteger(days) || days < 1 || days > 7) {
         throw new Error('Geçerli bir kapora tutarı ve 1-7 gün arası rezervasyon süresi seçin.');
       }
+      if(deposit>paymentContext(meeting).budget) throw new Error('Kapora nakit bütçeyi aşıyor.');
       const terms = { ...DEFAULT_RESERVATION_TERMS, ...(amount?.terms ?? {}) };
       earn(deposit, `${bike.name} kapora`, branch, { category: 'deposit_liability', model: bike.name });
       next.depositLiabilities = decimal((next.depositLiabilities ?? 0) + deposit);
@@ -879,6 +899,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
         remainingBalance: round2(Math.max(0, meeting.price - deposit)),
         createdDay: next.day,
         expiresDay: next.day + days,
+        returnDay: next.day + Math.max(1,Math.min(days,meeting.depositOffer?.days ?? days-1)),
         extensionCount: 0,
         terms,
       };
@@ -895,44 +916,24 @@ function applyAction(next, action, id, amount, branchId, worker) {
       if (extCount >= (terms.maxExtensions ?? 1)) {
         throw new Error('Bu rezervasyon daha fazla uzatılamaz.');
       }
+      if(!bike.reservation.extensionRequested) throw new Error('Müşteri ek süre istemedi.');
       const extraDays = amount?.days === undefined ? 2 : amount.days;
       if (!Number.isInteger(extraDays) || extraDays < 1 || extraDays > 3) {
         throw new Error('Rezervasyon süresi 1-3 gün arasında uzatılabilir.');
       }
       bike.reservation.expiresDay += extraDays;
       bike.reservation.extensionCount = extCount + 1;
+      bike.reservation.returnDay = next.day + extraDays;
+      delete bike.reservation.extensionRequested;
       message = `${bike.name} rezervasyonu ${extraDays} gün uzatıldı (Yeni bitiş: Gün ${bike.reservation.expiresDay}).`;
       break;
     }
     case 'cancel-reservation': {
       if (bike?.stage !== 'reserved' || !bike.reservation) throw new Error('Bu motosiklette aktif rezervasyon yok.');
       const reason = typeof amount === 'string' ? amount : amount?.reason;
-      if (!RESERVATION_CANCEL_REASONS.includes(reason)) throw new Error('Geçersiz rezervasyon iptal nedeni.');
-      const { deposit } = bike.reservation;
-      const terms = { ...DEFAULT_RESERVATION_TERMS, ...(bike.reservation.terms ?? {}) };
-      next.depositLiabilities = decimal(Math.max(0, (next.depositLiabilities ?? 0) - deposit));
-      let shouldRefund = false;
-      if (reason === 'gallery') shouldRefund = terms.refundOnGalleryCancel !== false;
-      else if (reason === 'bank') shouldRefund = terms.refundOnBankReject !== false;
-      else if (reason === 'customer') shouldRefund = !terms.forfeitOnCustomerCancel;
-      else if (reason === 'expired') shouldRefund = Boolean(terms.refundOnExpiry);
-      if (shouldRefund && deposit > 0) {
-        const reasonLabel = reason === 'gallery' ? 'galeri iptali' : reason === 'bank' ? 'banka kredi reddi' : reason === 'expired' ? 'süre dolumu' : 'müşteri iptali';
-        pay(deposit, `${bike.name} kapora iadesi (${reasonLabel})`, branch, true, { category: 'deposit_refund', model: bike.name });
-      }
-      if (reason === 'gallery') {
-        setReputation(next, -2, 'Galeri rezervasyonu iptal etti');
-      }
-      if (!shouldRefund) {
-        const owner = bike.meetings.find(m=>m.id===bike.reservation.meetingId);
-        if (isActive(owner)) finishTrade(next,owner,bike,'expired');
-      }
-      delete bike.reservation;
-      bike.stage = 'listed';
-      bike.nextVisit = next.day + 1;
-      message = shouldRefund
-        ? 'Rezervasyon iptal edildi ve kapora müşteriye iade edildi.'
-        : 'Rezervasyon sonlandırıldı, kapora koşulları gereği galeride kaldı.';
+      if (reason!=='gallery') throw new Error('Yalnızca galeri iptali yapılabilir.');
+      setReputation(next, -2, 'Galeri rezervasyonu iptal etti');
+      message = closeReservation(bike,branch,reason,next.day);
       break;
     }
     case 'apply-credit': {
@@ -940,8 +941,12 @@ function applyAction(next, action, id, amount, branchId, worker) {
       if (meeting.kind !== 'sale' || !['listed', 'reserved'].includes(bike?.stage)) {
         throw new Error('Kredi başvurusu yalnızca satış görüşmesinde yapılabilir.');
       }
+      const ctx=paymentContext(meeting,bike.reservation,amount.useTradeIn);
+      if(!ctx.requested) throw new Error('Müşteri kredi talep etmiyor.');
+      if(amount.downPayment>ctx.budget || amount.downPayment<ctx.deposit || round2(amount.downPayment)!==amount.downPayment)
+        throw new Error('Peşinat kaporadan düşük veya nakit bütçeden yüksek olamaz.');
       const decision = evaluateCreditApplication({
-        meeting,
+        meeting:{...meeting,price:ctx.base},
         bike,
         bankId: amount?.bankId,
         downPayment: amount?.downPayment,
@@ -952,6 +957,10 @@ function applyAction(next, action, id, amount, branchId, worker) {
       meeting.creditDecisions ??= {};
       meeting.creditDecisions[decision.bankId] = { approved: decision.approved, sealKey: decision.sealKey };
       meeting.creditApplication = decision;
+      if(!decision.approved && bike.reservation){
+        message=closeReservation(bike,branch,'bank',next.day);
+        break;
+      }
       message = decision.approved
         ? `${decision.bankName} kredisi onaylandı (Aylık ${decision.monthlyPayment.toLocaleString('tr-TR')} TL).`
         : `${decision.bankName} kredi başvurusunu reddetti.`;
@@ -970,6 +979,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
       const depositUsed = bike.stage === 'reserved' ? bike.reservation.deposit : 0;
       const useTradeIn = Boolean(opts.useTradeIn);
       const useCredit = Boolean(opts.useCredit);
+      const ctx=paymentContext(meeting,bike.reservation,useTradeIn);
+      const blocked=paymentBlock(meeting,bike.reservation,next.day,ctx,useCredit);
+      if(blocked) throw new Error(blocked);
       let tradeInCredit = 0;
       let acquiredBike = null;
       if (useTradeIn) {
@@ -981,6 +993,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
           throw new Error('Şube garaj kapasitesi aşılmış durumda.');
         }
         tradeInCredit = round2(ti.agreedValue ?? ti.offeredValue);
+        if(!validAmount(tradeInCredit)) throw new Error("Geçersiz takas bedeli.");
         const existingIds = new Set([
           ...next.listings.map(item => item.id),
           ...next.branches.flatMap(office => office.garage.map(item => item.id)),
@@ -1004,13 +1017,11 @@ function applyAction(next, action, id, amount, branchId, worker) {
       }
 
       let credit = null;
-
       if (useCredit) {
         credit = opts.bankId && meeting.creditApplication?.bankId !== opts.bankId
           ? null
           : meeting.creditApplication;
         if (!credit?.approved) throw new Error('Onaylanmış banka kredisi bulunamadı.');
-        if (credit.financedBase !== round2(salePrice)) throw new Error('Fiyat değişti. Yeniden kredi başvurusu yapın.');
       }
       const {immediateCash,bankPayout} = settlementAmounts(salePrice,tradeInCredit,depositUsed,credit);
       if (immediateCash < 0 && next.cash < -immediateCash) {
@@ -1310,19 +1321,22 @@ function applyAction(next, action, id, amount, branchId, worker) {
       settlePendingPayouts(tomorrow);
       for (const office of next.branches) {
         for (const item of office.garage) {
-          if (item.stage === 'reserved' && item.reservation && tomorrow > item.reservation.expiresDay) {
-            next.depositLiabilities = decimal(Math.max(0, (next.depositLiabilities ?? 0) - item.reservation.deposit));
-            const terms = { ...DEFAULT_RESERVATION_TERMS, ...(item.reservation.terms ?? {}) };
-            if (terms.refundOnExpiry && item.reservation.deposit > 0) {
-              pay(item.reservation.deposit, `${item.name} kapora iadesi (süre dolumu)`, office, true, { category: 'deposit_refund', day: tomorrow, model: item.name });
-            }
-            const owner = item.meetings.find(m=>m.id===item.reservation.meetingId);
-            if (isActive(owner)) finishTrade(next,owner,item,'expired');
-            delete item.reservation;
-            item.stage = 'listed';
-            item.nextVisit = tomorrow + 1;
-            notify(next, 'sale', gameTime(tomorrow), { title: `${item.name} rezervasyon süresi doldu`, branch: office.name });
+          const r=item.reservation;
+          if(item.stage!=='reserved' || !r) continue;
+          if(tomorrow>r.expiresDay){
+            closeReservation(item,office,'expired',tomorrow);
+            continue;
           }
+          if(r.returnedDay || r.extensionRequested || tomorrow<(r.returnDay??r.expiresDay)) continue;
+          const event=r.returnDay==null?'return':reservationEvent(r);
+          if(event==='customer'){
+            closeReservation(item,office,event,tomorrow);
+            continue;
+          }
+          if(event==='extension') r.extensionRequested=true;
+          else r.returnedDay=tomorrow;
+          const title=r.customerName+(r.extensionRequested?' ek süre istiyor':' satın almak için geri döndü');
+          notify(next,'sale',gameTime(tomorrow),{title:item.name+' · '+title,branch:office.name});
         }
       }
       let visits = 0;
@@ -1533,7 +1547,7 @@ function automate(state,{daily=true,refillBranch}={}) {
         bike.ask = managedAsking(bike,config.minProfit,state.day,true);
       }
       const target = bike.spent+config.minProfit;
-      const offer = managedOffer(bike.meetings,target);
+      const offer = managedOffer(bike.meetings.filter(m=>!paymentContext(m).shortfall),target);
       if (!offer) { statuses.add('Uygun müşteri bekleniyor'); continue; }
       const question = buyerQuestion(offer);
       if (stepEnabled(config,'negotiate') && question) {
@@ -1547,6 +1561,7 @@ function automate(state,{daily=true,refillBranch}={}) {
       }
       if (stepEnabled(config,'sell') && isActive(offer)) {
         if (bike.damageHistory?.length && question && !offer.dialogue?.disclosed) statuses.add('Hasar geçmişi açıklaması bekleniyor');
+        else if (paymentContext(offer).shortfall) statuses.add('Nakit yetersiz');
         else if (offer.price>=target) run('sell','sell',bike,advisor,offer.id);
         else statuses.add('Asgari satış kârına ulaşılmadı');
       }
@@ -1929,7 +1944,7 @@ function validSave(saved) {
 
 function validMeeting(meeting,kind) {
   return meeting && meeting.kind === kind && typeof meeting.id === 'string'
-    && ['open','agreed','rejected','left'].includes(meeting.status)
+    && ['open','agreed','rejected','left','expired'].includes(meeting.status)
     && Number.isSafeInteger(meeting.day) && meeting.day >= 1
     && Number.isInteger(meeting.round) && meeting.round >= 0 && meeting.round <= 5
     && Number.isInteger(meeting.patience) && meeting.patience >= 0

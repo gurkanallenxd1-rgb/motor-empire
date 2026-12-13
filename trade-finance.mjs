@@ -338,3 +338,61 @@ export function settlementAmounts(price, trade, deposit, credit) {
   const bankPayout = credit ? round2(Math.max(0, price - trade - Math.max(deposit, credit.downPayment))) : 0;
   return { immediateCash: round2(remaining - bankPayout), bankPayout };
 }
+
+// Kapora müşterinin toplam nakdinden çıkar. Peşinat kaporayı içerir.
+export function paymentContext(meeting, reservation, useTradeIn=false) {
+  const salePrice=reservation?.agreedPrice ?? meeting.price;
+  const deposit=reservation?.deposit ?? 0;
+  const ti=meeting.tradeIn;
+  const trade=useTradeIn && ti && !ti.settled && ['open','agreed'].includes(ti.status)
+    ? round2(ti.agreedValue ?? ti.offeredValue) : 0;
+  const base=round2(salePrice-trade);
+  const cash=meeting.profile.cashBudget ?? meeting.financingProfile?.cashBudget ?? meeting.profile.budget;
+  // Older price-only offers have no financing profile.
+  const budget=Number.isFinite(cash)?cash:salePrice;
+  const shortfall=round2(Math.max(0,base-Math.max(deposit,budget)));
+  const requested=Boolean(meeting.creditRequest) && meeting.profile.creditEligible!==false
+    && meeting.financingProfile?.creditEligible!==false && base>deposit;
+  const mode=!requested?'Nakit':shortfall?'Zorunlu kredi':
+    meeting.creditRequest.preference==='flexible'?'Esnek':'Tercihen kredi';
+  return {salePrice,deposit,trade,base,budget,shortfall,requested,mode};
+}
+
+// Legacy reservations only have a deadline. Use that day as their return day.
+export function hasReturned(r,day){
+  return r.returnedDay!=null ? r.returnedDay<=day : r.returnDay==null && day===r.expiresDay;
+}
+
+export function paymentBlock(m,r,day,context,credit) {
+  const {base,deposit,budget,requested,shortfall}=context;
+  if(r){
+    if(r.meetingId!==m.id) return 'Başka müşteriye rezerve';
+    if(day>r.expiresDay) return 'Rezervasyon sona erdi';
+    if(r.extensionRequested) return 'Ek süre talebi bekliyor';
+    if(!hasReturned(r,day)) return 'Müşteri bekleniyor · Gün '+(r.returnDay??r.expiresDay);
+  }
+  if(credit){
+    const app=m.creditApplication;
+    if(!requested || !app?.approved || app.financedBase!==base ||
+       !(app.downPayment>=deposit && app.downPayment<=budget && app.downPayment<base) ||
+       app.principal!==round2(base-app.downPayment)) return 'Geçerli kredi onayı gerekli';
+  } else if(shortfall>0){
+    if(m.creditApplication?.approved===false) return 'Kredi reddedildi · Nakit yetersiz';
+    return requested ? (m.creditApplication?.approved?'Onaylı krediyi seçin':'Kredi onayı bekleniyor') : 'Nakit yetersiz';
+  }
+  return '';
+}
+
+export function reservationRefund(terms,reason){
+  const policy={...DEFAULT_RESERVATION_TERMS,...terms};
+  return {customer:!policy.forfeitOnCustomerCancel,gallery:policy.refundOnGalleryCancel,
+    bank:policy.refundOnBankReject,expired:policy.refundOnExpiry}[reason];
+}
+
+// Same result after reload, including when several offline days are processed.
+export function reservationEvent(r) {
+  const roll=chance(r.meetingId+':'+r.createdDay,'reservation');
+  if(!r.extensionCount && roll<0.1) return 'customer';
+  if(!r.extensionCount && roll<0.25 && (r.terms?.maxExtensions??1)>0) return 'extension';
+  return 'return';
+}

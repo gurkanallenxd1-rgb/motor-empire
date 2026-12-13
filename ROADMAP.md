@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.25 · Aşama 1.7.1
+
+Sonraki kontrol fiziksel iPhone Safari kabulüdür. Ana dal ve v0.26 için işlem yapılmadı. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)
+
 ## v0.25 · Aşama 1.7
 
 Sonraki adım fiziksel iPhone Safari kabulüdür. Ana dala birleştirme ve v0.26 çalışması başlatılmadı. [Denetim ve testler](docs/v025-stage17-audit.md)

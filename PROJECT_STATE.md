@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.25 · Aşama 1.7.1
+
+Taban 17d23dd. Kayıt ve mobil regresyonlar geçti. Mevcut final adresinde fiziksel iPhone tekrar testi bekleniyor. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)
+
 ## v0.25 · Aşama 1.7
 
 Ayrı final dalı `feature/v0.25-stage1.7-final-test`. 224 Node testi, satış entegrasyonu ve manuel .mec kontrolleri geçti. Mevcut siteler korunuyor. Fiziksel iPhone onayı bekleniyor. [Denetim ve testler](docs/v025-stage17-audit.md)

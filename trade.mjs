@@ -5,7 +5,7 @@ import { ANSWERS, CUSTOMER_ARCHETYPES, QUESTIONS, characterFor, chance, clamp, h
 export { stableNumber } from './characters.mjs?v=0.18.4';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { shippingQuote } from './provinces.mjs?v=0.16.1';
-import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.25.0';
+import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.25-171';
 import { pickReferralCandidate, updateCustomerOnVisit } from './customer-crm.mjs?v=0.25.0';
 
 export const MAX_ROUNDS = 3;
@@ -68,21 +68,11 @@ function formatCreditClause(meeting, seed) {
   const req = meeting?.creditRequest;
   if (!req) return '';
   const cash = Math.round(meeting.profile?.cashBudget ?? meeting.profile?.budget ?? 0);
-  const price = Math.round(meeting.price ?? 0);
-  const shortfall = Math.max(0, price - cash);
-  const financed = Math.round(req.financedAmount ?? Math.max(0, price - (req.downPayment ?? 0)));
+  const shortfall = req.shortfall;
+  const financed = req.financedAmount;
   const term = req.termMonths;
-  const templates = shortfall > 0
-    ? [
-        `Şu an ${tl(cash)} TL nakdim var; eksik kalan ${tl(shortfall)} TL için ${term} ay vadeyle ${tl(financed)} TL kredi kullanmak istiyorum.`,
-        `Elimde ${tl(cash)} TL nakit bulunuyor, aradaki ${tl(shortfall)} TL farkı ${tl(financed)} TL tutarında ${term} ay vadeli krediyle tamamlamayı planlıyorum.`,
-        `Nakit olarak ${tl(cash)} TL çıkarabiliyorum; kalan ${tl(shortfall)} TL için ${term} ay vadede ${tl(financed)} TL kredi çekmem gerekecek.`,
-      ]
-    : [
-        `Şu an ${tl(cash)} TL nakdim var ancak bütçemi rahat tutmak için ${term} ay vadeyle ${tl(financed)} TL kredi kullanmak istiyorum.`,
-        `Elimde ${tl(cash)} TL nakit bulunuyor; nakitimi korumak adına ${tl(financed)} TL tutarında ${term} ay vadeli krediyle ilerlemek isterim.`,
-      ];
-  const line = templates[(seed + (meeting.round ?? 0)) % templates.length];
+  const need=shortfall>0 ? 'En az '+tl(shortfall)+' TL eksiğim var.' : 'Nakit de ödeyebilirim.';
+  const line=financed>0 ? 'Nakit bütçem '+tl(cash)+' TL. '+need+' '+tl(req.downPayment)+' TL peşinat ve '+term+' ay vadeli '+tl(financed)+' TL kredi düşünüyorum.' : 'Takasla birlikte krediye gerek kalmadı.';
   req.shortfall = shortfall;
   req.reason = line;
   return line;
@@ -260,12 +250,15 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade,context
 
   let creditRequest = null;
   let depositOffer = null;
-  if (enhanced && profile.creditEligible && bike.ask > (profile.cashBudget ?? profile.budget) && profileMaxBudget >= bike.ask * 0.85) {
+  const needsLoan=price>(profile.cashBudget??profile.budget);
+  const preference=chance(id,'payment-preference');
+  if (enhanced && profile.creditEligible && (needsLoan || preference<0.2)) {
     const reqBank = BANKS[seed % BANKS.length];
     const minDown = roundPrice(bike.ask * reqBank.minDownRatio);
     const initDown = Math.max(minDown, Math.min(roundPrice((profile.cashBudget ?? profile.budget) * 0.85), roundPrice(bike.ask * 0.35)));
     creditRequest = {
       requestedBy: 'buyer',
+      preference: needsLoan || preference<0.1 ? 'flexible' : 'preferred',
       bankId: reqBank.id,
       downPayment: initDown,
       financedAmount: Math.max(0, roundPrice(price - initDown)),
@@ -572,9 +565,9 @@ function syncCreditRequest(meeting) {
   const minDown = roundPrice(price * bank.minDownRatio);
   const cashCap = roundPrice(cashBudget * 0.85);
   const targetDown = Math.max(minDown, Math.min(cashCap, roundPrice(price * 0.35)));
-  const downPayment = price > 1000
+  const downPayment = Math.min(cashBudget,price > 1000
     ? Math.min(price - 1000, targetDown)
-    : Math.max(0, roundPrice(price * bank.minDownRatio));
+    : Math.max(0, roundPrice(price * bank.minDownRatio)));
   req.downPayment = downPayment;
   req.financedAmount = Math.max(0, Math.round((price - downPayment) * 100) / 100);
   req.shortfall = Math.max(0, Math.round(price - cashBudget));

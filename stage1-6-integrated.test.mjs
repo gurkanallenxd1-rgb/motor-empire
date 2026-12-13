@@ -87,7 +87,7 @@ test('Stage 1.6: combined deposit + trade-in + credit sale prevents double-colle
   const downPayment = Math.max(minDown, dep);
   res = perform(state, 'apply-credit', bike.id, {
     meetingId: buyer.id,
-    bankId,
+    useTradeIn:true,bankId,
     downPayment,
     termMonths: 24,
   }, 1);
@@ -95,6 +95,8 @@ test('Stage 1.6: combined deposit + trade-in + credit sale prevents double-colle
   const app = state.branches[0].garage[0].meetings[0].creditApplication;
   assert.ok(app && app.approved, `Credit should be approved: ${app?.rejectionReason}`);
 
+  assert.throws(()=>perform(state,'sell',bike.id,{meetingId:buyer.id}),/bekleniyor/);
+  state.branches[0].garage[0].reservation.returnedDay=state.day;
   // 4. Complete combined sale
   res = perform(state, 'sell', bike.id, {
     meetingId: buyer.id,

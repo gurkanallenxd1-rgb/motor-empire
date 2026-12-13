@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.25 · Aşama 1.7.1
+
+Rezervasyon sahibi dönmeden satış engellendi. Kapora iptal kararları, ek süre, bütçe ve yeni kredi onayı doğrulandı. Nakit ve kredi tutarları ayrıldı. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)
+
 ## v0.25 · Aşama 1.7
 
 Kapora tekrarı, takas farkı, kredi onay fiyatı, banka tahsilat tarihi ve müşteri alım sayısı düzeltildi. Kayıt şeması ve grafikler korundu. [Denetim ve testler](docs/v025-stage17-audit.md)

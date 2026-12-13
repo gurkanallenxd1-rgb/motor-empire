@@ -11,14 +11,15 @@ import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-25';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
-import { createSaleUI } from './sale-ui.mjs';
+import { hasReturned } from './trade-finance.mjs?v=0.25-171';
+import { createSaleUI } from './sale-ui.mjs?v=0.25-171';
 import { financeReport } from './finance.mjs?v=0.20';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.18.4';
 import { purchasePreview } from './valuation.mjs?v=0.16.1';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.21.1-release-split';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.25-171';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -45,11 +46,11 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.21.1-release-split';
+} from './game.mjs?v=0.25-171';
 import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.25-171';
 import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22.1';
 import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22.1';
 
@@ -552,7 +553,7 @@ function garageCard(bike, slot) {
   } else if (bike.stage === 'reserved' && bike.reservation) {
     const res = bike.reservation;
     card.append(
-      element('p', `Rezerve: ${res.customerName} · Kapora: ${money(res.deposit)} · Son gün: ${res.expiresDay}`, 'spec'),
+      element('p', `Rezerve: ${res.customerName} · ${hasReturned(res,state.day)?'Müşteri döndü':res.extensionRequested?'Ek süre istiyor':'Tahmini dönüş: Gün '+(res.returnDay??res.expiresDay)} · Kapora: ${money(res.deposit)} · Son gün: ${res.expiresDay}`, 'spec'),
       element('p', `Anlaşılan fiyat · ${money(res.agreedPrice)}`, 'spec'),
       actionButton('Rezerve Müşteriyle Görüş', 'open-buyer', bike.id, false, res.meetingId),
     );
@@ -1481,7 +1482,10 @@ function updateMeeting() {
   byId('meeting-reject').hidden = !active || Boolean(isSale && bike.reservation);
   byId('meeting-reject').textContent = isSale ? 'Görüşmeyi bitir' : 'Reddet';
   byId('meeting-confirm').hidden = !active;
-  byId('meeting-confirm').textContent = `${isSale ? 'Kabul et ve sat' : 'Satın al'} · ${money((bike.reservation?.agreedPrice ?? meeting.price)+(forecast?.delivery.fee ?? 0))}`;
+  if(!isSale){
+    byId('meeting-confirm').disabled=false;
+    byId('meeting-confirm').textContent='Satın al · '+money(meeting.price+(forecast?.delivery.fee??0));
+  }
 }
 
 function renderSaleMetrics(bike,meeting,value) {
@@ -1669,6 +1673,7 @@ byId('reservation-create-btn')?.addEventListener('click', () => {
   const days = Number(byId('reservation-days-select')?.value) || 3;
   if (meetingView) meetingAction('reserve-bike', { meetingId: meetingView.meetingId, deposit, days });
 });
+byId('reservation-extend').onclick=()=>meetingAction('extend-reservation',{days:2});
 byId('reservation-cancel-actions')?.addEventListener('click', event => {
   const btn = event.target.closest('button[data-cancel-reason]');
   if (!btn || !meetingView) return;
@@ -1678,6 +1683,7 @@ byId('credit-apply-btn')?.addEventListener('click', () => {
   if (!meetingView) return;
   meetingAction('apply-credit', {
     meetingId: meetingView.meetingId,
+    useTradeIn: byId('tradein-use-check').checked,
     bankId: byId('credit-bank-select')?.value,
     downPayment: Number(byId('credit-down-input')?.value),
     termMonths: Number(byId('credit-term-select')?.value) || 24,

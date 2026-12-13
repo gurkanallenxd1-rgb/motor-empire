@@ -5,7 +5,7 @@ import {newGame,STORAGE_KEY} from '../game.mjs';
 import {createEmptyArchiveSummary} from '../save-archive.mjs';
 import {encodeArchiveChunk,decodeSave} from '../save-codec.mjs';
 
-const root=process.argv[2];
+let root=process.argv[3]??process.argv[2];
 const {webkit,devices}=createRequire(import.meta.url)('playwright');
 const browser=await webkit.launch();
 try {
@@ -40,6 +40,7 @@ try {
     return readFile(await d.path());
   }
   const data=await download('export');
+  if(process.argv[3]) { root=process.argv[2]; await visit(); }
   // Remove the fixture archive so a restore cannot pass by reusing the source DB.
   await page.evaluate(()=>new Promise((resolve,reject)=>{
     const r=indexedDB.deleteDatabase('motor-empire-clock');

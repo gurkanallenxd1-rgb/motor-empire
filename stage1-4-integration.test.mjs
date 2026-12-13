@@ -5,7 +5,7 @@ import { newGame, perform, roadValue, synchronize } from './game.mjs';
 import { createEconomy, macroFor } from './economy.mjs';
 import { encodeSave, decodeSave } from './save-codec.mjs';
 import { createBuyer } from './trade.mjs';
-import { BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan, createTradeInForMeeting } from './trade-finance.mjs';
+import { BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan } from './trade-finance.mjs';
 import { CUSTOMER_TIERS, MAX_CUSTOMER_RECORDS, MAX_PURCHASE_HISTORY, customerCrmStats, updateCustomerOnSale, updateCustomerOnVisit } from './customer-crm.mjs';
 import { customerDirectory } from './customer-view.mjs';
 import { modelOf } from './bikes.mjs';
@@ -59,9 +59,10 @@ test('Stage 1.4: full integrated flow (counter-offer + trade-in + deposit + bank
   });
   buyer.limit = Math.max(buyer.limit, fairVal);
   buyer.price = Math.min(fairVal, Math.round(fairVal * 0.92));
-  buyer.tradeIn = createTradeInForMeeting(buyer, bike, state.day) ?? {
+  buyer.tradeIn = {
     bike: { id: 'ti-int-1', name: 'Honda CB125F', year: 2021, km: 14000, condition: 88, faults: [], damageHistory: [] },
     marketValue: Math.round(fairVal * 0.4),
+    customerAsk: Math.round(fairVal*0.35), customerFloor: Math.round(fairVal*0.3),
     offeredValue: Math.round(fairVal * 0.35),
     ceilingValue: Math.round(fairVal * 0.39),
     round: 0,
@@ -69,6 +70,9 @@ test('Stage 1.4: full integrated flow (counter-offer + trade-in + deposit + bank
     status: 'open',
     appraisal: null,
   };
+  buyer.profile.cashBudget=buyer.price;
+  buyer.profile.creditEligible=buyer.financingProfile.creditEligible=true;
+  buyer.creditRequest={bankId:'anadolu',termMonths:12};
   bike.meetings.push(buyer);
 
   // 1) Oyuncu karşı teklifi (Stage 1.1)
@@ -77,12 +81,13 @@ test('Stage 1.4: full integrated flow (counter-offer + trade-in + deposit + bank
   state = act(state, 'appraise-trade-in', bike.id, buyer.id, 1);
   state = act(state, 'negotiate-trade-in', bike.id, { meetingId: buyer.id, offer: buyer.tradeIn.offeredValue }, 1);
   // 3) Banka kredisi başvurusu (Stage 1.2)
-  state = act(state, 'apply-credit', bike.id, { meetingId: buyer.id, bankId: BANKS[0].id, downPayment: Math.round(buyer.price * 0.25), termMonths: 12 }, 1);
+  state = act(state, 'apply-credit', bike.id, { meetingId: buyer.id, useTradeIn:true, bankId: BANKS[0].id, downPayment: Math.round(buyer.price * 0.25), termMonths: 12 }, 1);
   // 4) Kapora rezervasyonu (Stage 1.2)
   const deposit = Math.max(1000, Math.round(buyer.price * 0.1));
   state = act(state, 'reserve-bike', bike.id, { meetingId: buyer.id, deposit }, 1);
   assert.equal(state.depositLiabilities, deposit);
 
+  state.branches[0].garage.find(x=>x.id===bike.id).reservation.returnedDay=state.day;
   // 5) Satış tamamlama: Takas + Kapora + Kredi tek seferde
   const meetingAfter = state.branches[0].garage[0].meetings.find(m => m.id === buyer.id);
   const useCredit = Boolean(meetingAfter.creditApplication?.approved);
