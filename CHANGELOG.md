@@ -1,5 +1,11 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · Aşama 5.4 bağımsız servis çekirdeği
+
+- Deterministik şube talepleri, müşteri tercihleri, üç teklif sınırı, satış stoğundan ayrı servis kayıtları, garanti ve ödeme kuralları.
+- Mevcut ekip ve lift kurallarını kullanan karma atölye planı, iş bazında servis maliyeti ve finans toplamları.
+- Çekirdek, mobil katalog ve 30/90/365 günlük denge testleri. Kalıcı oyun bağlantıları sonraki aşamada.
+
 ## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
 
 Beş seviyeli atölye, paralel lift ataması ve parça kalitesi birleştirildi. Personel kimlikleri, süre tahminleri, eğitim ve transfer dönüşü, sigortalı iş maliyeti ve yükseltme ödemeleri düzeltildi. Görsel kaynakların yaşam süresi servis görünümüyle sınırlandı.
