@@ -19,6 +19,16 @@ Taban ce0ec57. Değişiklikler arayüzle sınırlı. Yerel koşularda 288 motor 
 - A5.4 entegrasyonunda şube garajına dayalı iş listesi ve service-workshop-stage.mjs içindeki viewModel.lifts[].bikeId eşlemesi gözden geçirilmeli. Dış siparişleri garaj stoku olarak saymayın. Kamera ve dokunma dönüşümünü koruyun.
 - index.html, app.mjs, style.css, service-workshop-stage.mjs ve belgeler ortak değişiklik noktalarıdır. Değişen giriş ve servis dosyaları 0.26-522 anahtarı kullanır. Değişmeyen motor modülleri 0.26-521 anahtarında kaldı. Birleşimde aynı modül için farklı URL oluşturmadan sürümleri eşitleyin.
 
+## v0.26 · Aşama 5.4 bağımsız servis çekirdeği
+
+Servis talepleri, teklif kararları, müşteri ve garanti kayıtları ile karma atölye planı `customer-service.mjs` içinde. Plan, mevcut lift ve personel kurallarını geçici iş kayıtlarında çalıştırıyor. Müşteri motosikletleri stok dizisine eklenmiyor. 520 model-yılı grafiği ile 37 atölye görseline dokunulmadı.
+
+Taban commit’te 288 Node regresyonu geçti. Beş yeni çekirdek testi ve üç Chromium mobil görünüm kontrolü geçti. WebKit ortamında sistem kütüphaneleri eksik. Mobil test, servis çekirdeği ile katalog görselini yerel test sayfasında doğruladı. Gerçek atölye ekranı entegrasyon aşamasında test edilecek.
+
+Üç tohumun 365 günlük ortalamasıyla 1–5. seviyelerin yıllık net servisi sırasıyla ₺144.611, ₺175.287, ₺394.465, ₺551.275 ve ₺765.495. İşçilik mevcut maaş üzerinden çalışma payı olarak dağıtıldı. Simülasyon sekiz saatlik mesai ve seviyeye göre asgari kadroyu kullandı. Stok hazırlığı farkı sırasıyla −2,3, −7,0, −0,3, −0,3 ve −0,3 araç. Gerçek satış etkisi ve ek şube yatırımı bu ölçüme dahil değildir. A5.2.1 karşılaştırmasındaki satış −%9,55 ve kasa −%11,10 değerleri korunuyor.
+
+Entegrasyonda atölye planı mevcut işlem kilidi içinde her iki iş türünü aynı zaman diliminde ilerletmeli. Olay zamanı, iç işlerin kuyruğa giriş günü ve çalışan değişiklikleri mevcut oyun saatinden alınmalı. Çekirdek defter hareketleri mevcut defter kategorilerine bağlanmalı, arşive uygun servis işleri mevcut kariyer arşivi içinde atomik olarak taşınmalı ve CRM kimlikleri eşleştirilmeli. Bağımsız modül arşive uygun kayıtları seçiyor ve arşiv kodlayıcısı ile gidiş dönüş testi var. Oyunun gerçek kariyer aktarımı henüz bu kayıtları kapsamıyor.
+
 ## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
 
 053ba4e tabanındaki geliştirme dalında 288 motor ve regresyon, 2 paketleme ve her tarayıcıda 128 arayüz testi geçti. Üç şubenin 1/3/5 atölye seviyeleri doğrulanarak tam motorda 10.000 gün ve 36.931 satış işlendi. WebKit ve Chromium boş profillerine 338 arşiv parçalı .mec aktarıldı. Önceki denetimde 1/3/5 olarak bildirilen 5.1 koşusunun kayıtları 1/1/1 çıktı. Kontrol bu dağılımla tekrarlandı.
