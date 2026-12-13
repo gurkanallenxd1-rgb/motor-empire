@@ -871,3 +871,16 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
   margin: 0.15rem 0;
   line-height: 1.35;
 }
+
+#service-desk, #service-desk .order-detail {display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+#service-desk .order-detail {padding:12px;border:1px solid #534332;border-radius:12px;background:#1c1b19}
+#service-desk :is(h3,p) {margin:0;overflow-wrap:anywhere}
+#service-desk :is(button,summary,select), #service-page button {min-height:44px;min-width:44px;white-space:normal}
+#service-desk summary {padding:12px 0;cursor:pointer}
+#service-desk :is(select,progress) {width:100%;accent-color:var(--accent)}
+#service-desk select {font-size:16px}
+#service-desk .part-select-row {grid-template-columns:minmax(0,1fr)}
+#service-desk [aria-pressed=true] {border-color:var(--accent)}
+@media (orientation:landscape) {
+  #service-scene {max-height:none;width:min(100%,110vh);margin-inline:auto}
+}

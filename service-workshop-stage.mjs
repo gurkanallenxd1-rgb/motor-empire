@@ -284,6 +284,11 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
     lastFrameTime = now;
     let animating = false;
 
+    // Keep the entire inverse viewport inside the 1920 × 1080 scene.
+    cam.targetZoom = clamp(cam.targetZoom,1,2.4);
+    const halfW=960/cam.targetZoom, halfH=540/cam.targetZoom;
+    cam.targetX=clamp(cam.targetX,halfW,1920-halfW);
+    cam.targetY=clamp(cam.targetY,halfH,1080-halfH);
     const camEase = 1 - Math.exp(-12 * dt);
     if (Math.abs(cam.targetX - cam.x) > 0.25 || Math.abs(cam.targetY - cam.y) > 0.25 || Math.abs(cam.targetZoom - cam.zoom) > 0.002) {
       cam.x += (cam.targetX - cam.x) * camEase;
@@ -845,10 +850,10 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
   }
 
   function resetCamera() {
-    const isPortrait = canvas.clientHeight > canvas.clientWidth && canvas.clientWidth > 0;
+
     cam.targetX = 960;
     cam.targetY = 540;
-    cam.targetZoom = isPortrait && activeLevel >= 4 ? 1.25 : 1.0;
+    cam.targetZoom = 1;
     scheduleRender();
   }
 
@@ -1212,9 +1217,18 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
     }
 
     let bestIdx = -1;
-    let bestDist = 180;
+    const radius=22*1920/Math.max(1,canvas.getBoundingClientRect().width)/cam.zoom;
+    let bestDist = Infinity;
     lvlData.lifts.forEach((lift, idx) => {
-      const d = Math.hypot(pt.x - lift.base_anchor[0], pt.y - lift.base_anchor[1]);
+      const low=lift.states.lowered;
+      const height=getBayRuntimeState(activeLevel,idx).progress;
+      const y=low.bike_anchor[1]+height*(lift.states.raised.bike_anchor[1]-low.bike_anchor[1]);
+      const dx=pt.x-low.bike_anchor[0], dy=pt.y-y;
+      const base=Math.hypot(pt.x-lift.base_anchor[0],pt.y-lift.base_anchor[1]);
+      const bike=Math.hypot(dx,dy);
+      if (base>Math.max(radius,140) && bike>radius &&
+          (Math.abs(dx)>320*low.bike_scale || Math.abs(dy)>240*low.bike_scale)) return;
+      const d=Math.min(bike,base);
       if (d < bestDist) {
         bestDist = d;
         bestIdx = idx;
@@ -1234,7 +1248,7 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
       dragStart = { x: e.clientX, y: e.clientY, camX: cam.targetX, camY: cam.targetY, moved: false };
     } else if (pointers.size === 2) {
       const [a, b] = [...pointers.values()];
-      pinchStartDist = Math.hypot(a.x - b.x, a.y - b.y);
+      pinchStartDist = Math.max(1,Math.hypot(a.x - b.x, a.y - b.y));
       pinchStartZoom = cam.targetZoom;
       dragStart = null;
     }
@@ -1257,8 +1271,8 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
       const rect = canvas.getBoundingClientRect();
       const scaleX = 1920 / Math.max(1, rect.width) / cam.zoom;
       const scaleY = 1080 / Math.max(1, rect.height) / cam.zoom;
-      cam.targetX = clamp(dragStart.camX - dx * scaleX, 90, 1830);
-      cam.targetY = clamp(dragStart.camY - dy * scaleY, 45, 1035);
+      cam.targetX = dragStart.camX - dx * scaleX;
+      cam.targetY = dragStart.camY - dy * scaleY;
       scheduleRender();
     }
   });

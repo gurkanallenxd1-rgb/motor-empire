@@ -1,5 +1,6 @@
 import { createMarketingView } from './marketing-view.mjs?v=0.26-521';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-521';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-522';
+import { createServiceDesk } from './service-desk.mjs?v=0.26-522';
 import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { personnelSummary } from './personnel-view.mjs?v=0.26-521';
 import { createGalleryView } from './gallery-view.mjs?v=0.26-521';
@@ -167,6 +168,7 @@ function clockDisplay(now = Date.now()) {
     node.textContent = `Sonraki otomatik kontrol · ${gameDuration(live)}`;
   }
   if (currentPage==='staff') updatePersonnelClock(now);
+  if (currentPage==='service') serviceDesk.refresh(activeBranch(),offset-state.clock.offset);
   const inspection = byId('listing-inspections').querySelector('[data-due]');
   if (inspection) inspection.textContent = countdownText(Number(inspection.dataset.due));
   if (currentPage === 'garage') for (const node of byId('garage').querySelectorAll('[data-timed-bike]')) {
@@ -458,6 +460,63 @@ function saleOptions(bike) {
   return panel;
 }
 
+function repairControls(bike,estimate,initial={},onQuote) {
+  const partSel = {};
+  for (const code of activeIssues(bike)) partSel[code] = initial[code] ?? 'oem';
+  const partWrap = element('div','','part-tier-box');
+  const bulkRow = element('div','','part-bulk-row');
+  const selects = new Map();
+  const summaryEl = element('p','','spec part-tier-summary');
+  const repBtn = actionButton('','internal-repair',bike.id);
+  const syncPartUI = () => {
+    const q = repairQuote(bike, partSel);
+    const updated=repairComparison(repairForecast(bike,partSel),'Şirket içi tamir tahmini');
+    estimate.replaceChildren(...updated.childNodes);
+    summaryEl.textContent = `Parça: ${money(q.partsCost)} · İç işçilik: ${money(q.laborValue)} (maaşa dahil) · Süre: ${q.hours} sa · Arıza riski: %${(q.failureRisk*100).toFixed(1)} · Garanti: ${q.warrantyDays}g / Dayanım: ${q.durabilityDays}g`;
+    repBtn.textContent = `Şirket içi tamir · ${money(q.partsCost)}`;
+    repBtn.disabled = state.cash < q.partsCost || !q.hours;
+    if (state.cash < q.partsCost) summaryEl.textContent += ' · Yetersiz bakiye';
+    onQuote?.(q);
+    repBtn.dataset.partSelections = JSON.stringify(q.partSelections);
+  };
+  for (const [tid, tlabel] of [['oem','Tümü: Orijinal'],['aftermarket','Tümü: Yan Sanayi'],['used','Tümü: Çıkma']]) {
+    const b = element('button', tlabel, 'ghost part-bulk-btn');
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      for (const code of Object.keys(partSel)) {
+        const allowed = allowedPartTiers(code);
+        const nextTier = allowed.includes(tid) ? tid : (tid === 'used' && allowed.includes('aftermarket') ? 'aftermarket' : 'oem');
+        partSel[code] = nextTier;
+        const sel = selects.get(code);
+        if (sel) sel.value = nextTier;
+      }
+      syncPartUI();
+    });
+    bulkRow.append(b);
+  }
+  partWrap.append(bulkRow);
+  for (const code of activeIssues(bike)) {
+    const allowed = allowedPartTiers(code);
+    const sel = element('select','','part-select');
+    sel.setAttribute('aria-label', `${PARTS[code].name} parça kalitesi`);
+    for (const tid of allowed) {
+      sel.append(new Option(`${PART_TIERS[tid].label} · ${money(repairPartCost(bike, code, tid))}`, tid));
+    }
+    sel.value = partSel[code];
+    sel.addEventListener('change', () => {
+      partSel[code] = sel.value;
+      syncPartUI();
+    });
+    selects.set(code, sel);
+    const row = element('label', PARTS[code].name, 'part-select-row');
+    row.append(sel);
+    partWrap.append(row);
+  }
+  syncPartUI();
+  partWrap.append(summaryEl, repBtn);
+  return partWrap;
+}
+
 function garageCard(bike, slot) {
   const card = element('article', '', bike ? 'card' : 'empty');
   card.append(element('p', `BÖLME ${String(slot + 1).padStart(2, '0')}`, 'slot'));
@@ -526,59 +585,7 @@ function garageCard(bike, slot) {
           ? ` · 4 sa onay · ${money(service.payout)} ödeme · Net ${money(service.cost-service.payout)}` : ''}`,'spec'));
     }
     if (workshopRate(activeBranch(),'internalRepair')) {
-      const partSel = {};
-      for (const code of activeIssues(bike)) partSel[code] = 'oem';
-      const partWrap = element('div','','part-tier-box');
-      const bulkRow = element('div','','part-bulk-row');
-      const selects = new Map();
-      const summaryEl = element('p','','spec part-tier-summary');
-      const repBtn = actionButton('','internal-repair',bike.id);
-      const syncPartUI = () => {
-        const q = repairQuote(bike, partSel);
-        const updated=repairComparison(repairForecast(bike,partSel),'Şirket içi tamir tahmini');
-        estimate.replaceWith(updated);
-        estimate=updated;
-        summaryEl.textContent = `Parça: ${money(q.partsCost)} · İç işçilik: ${money(q.laborValue)} (maaşa dahil) · Süre: ${q.hours} sa · Arıza riski: %${(q.failureRisk*100).toFixed(1)} · Garanti: ${q.warrantyDays}g / Dayanım: ${q.durabilityDays}g`;
-        repBtn.textContent = `Şirket içi tamir · ${money(q.partsCost)}`;
-        repBtn.disabled = state.cash < q.partsCost;
-        repBtn.dataset.partSelections = JSON.stringify(q.partSelections);
-      };
-      for (const [tid, tlabel] of [['oem','Tümü: Orijinal'],['aftermarket','Tümü: Yan Sanayi'],['used','Tümü: Çıkma']]) {
-        const b = element('button', tlabel, 'ghost part-bulk-btn');
-        b.type = 'button';
-        b.addEventListener('click', () => {
-          for (const code of Object.keys(partSel)) {
-            const allowed = allowedPartTiers(code);
-            const nextTier = allowed.includes(tid) ? tid : (tid === 'used' && allowed.includes('aftermarket') ? 'aftermarket' : 'oem');
-            partSel[code] = nextTier;
-            const sel = selects.get(code);
-            if (sel) sel.value = nextTier;
-          }
-          syncPartUI();
-        });
-        bulkRow.append(b);
-      }
-      partWrap.append(bulkRow);
-      for (const code of activeIssues(bike)) {
-        const allowed = allowedPartTiers(code);
-        const sel = element('select','','part-select');
-        sel.setAttribute('aria-label', `${PARTS[code].name} parça kalitesi`);
-        for (const tid of allowed) {
-          sel.append(new Option(`${PART_TIERS[tid].label} · ${money(repairPartCost(bike, code, tid))}`, tid));
-        }
-        sel.value = partSel[code];
-        sel.addEventListener('change', () => {
-          partSel[code] = sel.value;
-          syncPartUI();
-        });
-        selects.set(code, sel);
-        const row = element('label', PARTS[code].name, 'part-select-row');
-        row.append(sel);
-        partWrap.append(row);
-      }
-      syncPartUI();
-      partWrap.append(summaryEl, repBtn);
-      options.append(partWrap);
+      options.append(repairControls(bike,estimate));
     }
     card.append(issueDetails(bike),estimate,options);
     card.append(saleOptions(bike));
@@ -1816,6 +1823,9 @@ if (isServiceDevMode) {
   document.querySelectorAll('[data-svc-dev-only]').forEach(el => { el.hidden = false; });
 }
 
+const serviceDesk=createServiceDesk(byId('service-desk'),{
+  element,actionButton,repairControls,timedText,money,activeBranch,elapsed:()=>projectedOffset(state.clock,Date.now())-state.clock.offset
+});
 const serviceCanvas = document.getElementById('service-workshop-canvas');
 const serviceStage = serviceCanvas ? createServiceWorkshopStage({
   canvas: serviceCanvas,
@@ -1823,6 +1833,7 @@ const serviceStage = serviceCanvas ? createServiceWorkshopStage({
   onSelectBay: (idx, st) => {
     const snap = serviceStage?.getSnapshot();
     const vmLift = snap?.viewModel?.lifts?.[idx];
+    if (vmLift?.bikeId) serviceDesk.select(vmLift.bikeId);
     const opLabel = snap?.operations?.[st.operation]?.label ?? st.operation;
     const warn = vmLift?.authWarning ? ` · ${vmLift.authWarning}` : '';
     const staff = vmLift?.leadWorkerName ? ` · Sorumlu: ${vmLift.leadWorkerName}` : '';
@@ -1855,6 +1866,7 @@ async function loadWorkshop(branch) {
 
 async function renderServicePage(branch) {
   if (!serviceStage) return;
+  serviceDesk.render(branch);
   if (!await loadWorkshop(branch)) return;
   serviceStage.setBranch(branch);
   const snap = serviceStage.getSnapshot();
@@ -1872,7 +1884,7 @@ async function renderServicePage(branch) {
 document.getElementById('service-page')?.addEventListener('click', async e => {
   if (!serviceStage) return;
   const btn = e.target.closest('button');
-  if (!btn) return;
+  if (!btn || btn.closest("#service-desk")) return;
   if (!await loadWorkshop()) return;
   if (btn.dataset.svcLevel) {
     document.querySelectorAll('#service-level-btns button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.26 · Aşama 5.2.2 mobil servis
+
+A5.2.1 fiziksel iPhone testinde iç tamir, görev dağılımı, lift, tamamlama ve geçmiş doğrulandı. A5.2.2 kamera ve servis akışı fiziksel tekrar testi bekliyor. A5.3 gelişmiş ekspertiz ve A5.4 dış müşteri servisi ayrı dallarda kalıyor.
+
 ## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
 
 Aşama 5.2.1 bağımsız testleri tamamlandı. Fiziksel iPhone üzerinde uzun kariyer depolama kotası, servis geçişleri ve sekiz liftin akıcılığı kontrol bekliyor. Yayın ve birleştirme için ayrı onay gerekiyor.

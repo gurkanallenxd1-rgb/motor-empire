@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · Aşama 5.2.2 mobil servis
+
+Kamera sahne sınırlarında kalıyor. Genel düğmesi tüm sahneyi ortalıyor. Serviste motosiklet seçimi, mevcut iç ekspertiz ve parça kalitesiyle tamir başlatma, lift ayrıntıları ve ekip listesi eklendi. Garaj ve servis aynı parça formunu kullanıyor.
+
 ## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
 
 Beş seviyeli atölye, paralel lift ataması ve parça kalitesi birleştirildi. Personel kimlikleri, süre tahminleri, eğitim ve transfer dönüşü, sigortalı iş maliyeti ve yükseltme ödemeleri düzeltildi. Görsel kaynakların yaşam süresi servis görünümüyle sınırlandı.

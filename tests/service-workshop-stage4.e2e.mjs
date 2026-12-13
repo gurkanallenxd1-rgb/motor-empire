@@ -69,6 +69,7 @@ const report = {
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
 
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelector('#save').innerText.includes('açık'));
   const t0 = await page.evaluate(() => performance.now());
   await page.locator('.bottom-nav button[data-page="service"]').click();
   await page.waitForFunction(() => (window.__motorEmpireServiceStage?.getSnapshot()?.loadedAssetCount ?? 0) > 0 && window.__motorEmpireServiceStage?.getSnapshot()?.staticCacheActive === true);
@@ -233,6 +234,7 @@ const report = {
 
   // 3. Gerçek Oyun Arayüzü Üzerinden Başlatılan Servis İşlemleri E2E Akışı
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => document.querySelector('#save').innerText.includes('açık'));
   // İşletmeler -> Personellerim sekmesinden Ekspertiz uzmanı ve Usta işe al
   await page.locator('.bottom-nav button[data-page="business"]').click();
   await page.locator('#business-page button[data-page="staff"]').click();
@@ -397,6 +399,7 @@ for (const [bName, bType] of [['chromium', chromium], ['webkit', webkit]]) {
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
 
     await page.goto(`${BASE_URL}?dev=1`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => document.querySelector('#save').innerText.includes('açık'));
     await page.locator('.bottom-nav button[data-page="service"]').click();
     await page.waitForFunction(() => (window.__motorEmpireServiceStage?.getSnapshot()?.loadedAssetCount ?? 0) > 0 && window.__motorEmpireServiceStage?.getSnapshot()?.staticCacheActive === true);
 
