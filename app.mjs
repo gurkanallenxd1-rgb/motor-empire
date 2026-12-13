@@ -1,4 +1,5 @@
 import { createMarketingView } from './marketing-view.mjs?v=0.26-521';
+import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-530';
 import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-521';
 import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { personnelSummary } from './personnel-view.mjs?v=0.26-521';
@@ -363,24 +364,8 @@ function repairComparison(report,label) {
   return section;
 }
 
-function reportCard(report) {
-  const details = element('details','','risk-panel');
-  details.append(element('summary',`${report.title ?? PACKAGES[report.package].label+' ekspertiz'} · ${report.result ? 'Rapor hazır' : 'İnceleniyor'}`));
-  if (!report.result) {
-    details.open = true;
-    const due = element('p',countdownText(report.due),'spec');
-    due.dataset.due = report.due;
-    details.append(due);
-    return details;
-  }
-  const list = element('ul','','parts');
-  for (const area of report.result) {
-    const result = !area.checked ? 'Paket kapsamı dışında' : area.codes.length
-      ? area.codes.map(code=>PARTS[code].name).join(', ') : 'Bulgu yok';
-    list.append(element('li',`${SYSTEMS[area.area]} · ${result}`));
-  }
-  details.append(list);
-  return details;
+function reportCard(report, bike) {
+  return renderInspectionReportCard(report, bike, { countdownText, money });
 }
 
 function inspectionControls(bike) {
@@ -398,7 +383,7 @@ function inspectionControls(bike) {
     panel.append(button,element('p',coverage,'spec'));
   }
   const rendered = reports.map(report=>{
-    const card = reportCard(report);
+    const card = reportCard(report, bike);
     card.dataset.report = report.id;
     card.open = !report.result || expanded.has(report.id) || report===reports.at(-1);
     return card;
@@ -430,7 +415,7 @@ function insuranceControls(bike) {
 }
 
 function appendCondition(card,bike) {
-  const scores = conditionBreakdown(bike);
+  const scores = conditionBreakdown(visibleDamageBike(bike));
   card.append(element('p',`Görsel %${scores.visual} · Mekanik %${scores.mechanical} · Yapısal %${scores.structural}`,'spec'));
 }
 
@@ -496,8 +481,12 @@ function garageCard(bike, slot) {
     renderSprite(canvas,missing,bike,undefined,{damage:true});
     card.append(media);
   }
-  for (const report of bike.inspections ?? []) if (report.result) card.append(reportCard(report));
-  if (bike.garageInspection) card.append(reportCard(bike.garageInspection));
+  for (const report of bike.inspections ?? []) if (report.result) card.append(reportCard(report, bike));
+  if (bike.garageInspection) {
+    card.append(reportCard(bike.garageInspection, bike));
+  }
+  const inspHistPanel = renderInspectionHistoryPanel(bike, { countdownText, money });
+  if (inspHistPanel) card.append(inspHistPanel);
   if (Array.isArray(bike.serviceHistory) && bike.serviceHistory.length) {
     const sh = element('details','','risk-panel');
     sh.append(element('summary',`Servis geçmişi (${bike.serviceHistory.length})`));
@@ -508,18 +497,21 @@ function garageCard(bike, slot) {
     card.append(sh);
   }
   if (bike.lastRepair) card.append(repairComparison(bike.lastRepair,`Tamir sonucu · Gün ${bike.lastRepair.day}`));
+  if (['unchecked', 'inspected', 'ready'].includes(bike.stage)) {
+    const inspControls = renderGarageInspectionControls(bike, activeBranch(), state.cash, { actionButton, money });
+    if (inspControls) card.append(inspControls);
+  }
   if (bike.stage === 'unchecked') {
     const visible = visibleDamageBike(bike);
     if (historicalIssues(visible).length) card.append(issueDetails(visible,{active:false}));
-    card.append(actionButton(`Ekspertiz · ${money(INSPECTION_FEE)}`, 'inspect', bike.id, state.cash < INSPECTION_FEE));
-    if (workshopRate(activeBranch(),'internalInspection')) card.append(actionButton('Şirket içi ekspertiz','internal-inspect',bike.id));
   } else if (bike.stage === 'inspected') {
-    let estimate = repairComparison(repairForecast(bike),'Tamir tahmini');
+    const knownBike = visibleDamageBike(bike);
+    let estimate = repairComparison(repairForecast(knownBike),'Tamir tahmini');
     const options = element('details','','risk-panel');
     options.open = true;
     options.append(element('summary','Onarım seçenekleri'));
     for (const [id,method] of Object.entries(METHODS)) {
-      const service = serviceQuote(bike,id);
+      const service = serviceQuote(bike,id,{knownOnly:true});
       if (id==='insured' && !service.eligible) continue;
       options.append(actionButton(`${method.label} · ${money(service.cost)}`,'repair',bike.id,state.cash<service.cost,id),
         element('p',`${service.hours} sa işçilik${id==='private' ? '' : ' · Daha az kalıcı değer kaybı'}${service.payout
@@ -527,15 +519,15 @@ function garageCard(bike, slot) {
     }
     if (workshopRate(activeBranch(),'internalRepair')) {
       const partSel = {};
-      for (const code of activeIssues(bike)) partSel[code] = 'oem';
+      for (const code of activeIssues(knownBike)) partSel[code] = 'oem';
       const partWrap = element('div','','part-tier-box');
       const bulkRow = element('div','','part-bulk-row');
       const selects = new Map();
       const summaryEl = element('p','','spec part-tier-summary');
       const repBtn = actionButton('','internal-repair',bike.id);
       const syncPartUI = () => {
-        const q = repairQuote(bike, partSel);
-        const updated=repairComparison(repairForecast(bike,partSel),'Şirket içi tamir tahmini');
+        const q = repairQuote(knownBike, partSel);
+        const updated=repairComparison(repairForecast(knownBike,partSel),'Şirket içi tamir tahmini');
         estimate.replaceWith(updated);
         estimate=updated;
         summaryEl.textContent = `Parça: ${money(q.partsCost)} · İç işçilik: ${money(q.laborValue)} (maaşa dahil) · Süre: ${q.hours} sa · Arıza riski: %${(q.failureRisk*100).toFixed(1)} · Garanti: ${q.warrantyDays}g / Dayanım: ${q.durabilityDays}g`;
@@ -559,12 +551,12 @@ function garageCard(bike, slot) {
         bulkRow.append(b);
       }
       partWrap.append(bulkRow);
-      for (const code of activeIssues(bike)) {
+      for (const code of activeIssues(knownBike)) {
         const allowed = allowedPartTiers(code);
         const sel = element('select','','part-select');
         sel.setAttribute('aria-label', `${PARTS[code].name} parça kalitesi`);
         for (const tid of allowed) {
-          sel.append(new Option(`${PART_TIERS[tid].label} · ${money(repairPartCost(bike, code, tid))}`, tid));
+          sel.append(new Option(`${PART_TIERS[tid].label} · ${money(repairPartCost(knownBike, code, tid))}`, tid));
         }
         sel.value = partSel[code];
         sel.addEventListener('change', () => {
@@ -1535,7 +1527,7 @@ function updateMeeting() {
     else {
       details.append(issueDetails(bike,{active:false}));
       for (const report of bike.inspections ?? []) if (report.result) details.append(reportCard(report));
-      if (bike.garageInspection) details.append(reportCard(bike.garageInspection));
+      if (bike.garageInspection) details.append(reportCard(bike.garageInspection, bike));
       if (bike.lastRepair) details.append(repairComparison(bike.lastRepair,'Son onarım'));
     }
     details.open=!!wasOpen;

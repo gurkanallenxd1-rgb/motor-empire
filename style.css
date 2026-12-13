@@ -871,3 +871,27 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
   margin: 0.15rem 0;
   line-height: 1.35;
 }
+
+/* A5.3 Gelişmiş Ekspertiz Raporu ve Paket Seçimi */
+.inspection-report-card summary,
+.inspection-controls summary,
+.inspection-history-panel summary { min-height: 44px; display: flex; align-items: center; }
+.inspection-action-btn { min-height: 44px; width: 100%; text-align: left; }
+.inspection-package-group { display: grid; gap: 4px; margin-top: 8px; }
+.inspection-system-list { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 5px; }
+.insp-system-row { display: grid; grid-template-columns: minmax(92px, auto) minmax(0, 1fr); align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 6px; border: 1px solid var(--line); border-left-width: 4px; font-size: 12px; }
+.insp-system-name { font-weight: 700; }
+.insp-system-detail { overflow-wrap: anywhere; color: var(--text); }
+.insp-status--gray { border-left-color: #7c8581; background: rgba(124, 133, 129, 0.12); }
+.insp-status--green { border-left-color: #4caf50; background: rgba(76, 175, 80, 0.12); }
+.insp-status--yellow { border-left-color: #e0b341; background: rgba(224, 179, 65, 0.14); }
+.insp-status--orange { border-left-color: #e87a24; background: rgba(232, 122, 36, 0.15); }
+.insp-status--red { border-left-color: #d94848; background: rgba(217, 72, 72, 0.16); }
+.inspection-stale-note { color: #e87a24; font-weight: 700; }
+.inspection-permanent-note { color: #d94848; font-weight: 600; }
+.inspection-disclaimer { color: var(--muted); font-size: 11px; }
+.inspection-archive-list { margin: 4px 0; padding-left: 16px; font-size: 12px; }
+@media (max-width: 420px) {
+  .insp-system-row { grid-template-columns: 1fr; gap: 2px; }
+}

@@ -255,3 +255,66 @@ export function repairSchedule(branch) {
   }
   return result;
 }
+
+export function availableInspectors(branch) {
+  return availableStaff(branch).filter(w => w.role === 'inspector');
+}
+
+export function reconcileInspectionAssignments(branch) {
+  if (!branch || !Array.isArray(branch.garage)) return;
+  const jobs = branch.garage
+    .filter(item => item?.stage === 'internalInspection' && item.internalJob && item.internalJob.remaining > 0);
+  if (!jobs.length) return;
+  jobs.sort((a, b) => (a.internalJob.order ?? 0) - (b.internalJob.order ?? 0));
+
+  const inspectors = availableInspectors(branch);
+  const byId = new Map(inspectors.map(w => [w.id, w]));
+  const used = new Set();
+
+  for (const bike of jobs) {
+    const iid = bike.internalJob.inspectorId;
+    if (iid && byId.has(iid) && !used.has(iid)) {
+      used.add(iid);
+    } else {
+      delete bike.internalJob.inspectorId;
+    }
+  }
+
+  for (const bike of jobs) {
+    if (bike.internalJob.inspectorId) continue;
+    const free = inspectors.find(w => !used.has(w.id));
+    if (free) {
+      bike.internalJob.inspectorId = free.id;
+      used.add(free.id);
+    }
+  }
+}
+
+export function inspectionSchedule(branch) {
+  const garage = (branch?.garage ?? [])
+    .filter(b => b.stage === 'internalInspection' && b.internalJob && b.internalJob.remaining > 0)
+    .map(b => ({ ...b, internalJob: { ...b.internalJob } }));
+  const result = new Map();
+  if (!garage.length) return result;
+  const projected = { ...branch, garage };
+  const inspectorsById = new Map(availableInspectors(branch).map(w => [w.id, w]));
+  let time = 0;
+  while (garage.length) {
+    reconcileInspectionAssignments(projected);
+    const speeds = garage.map(b => {
+      const w = b.internalJob.inspectorId ? inspectorsById.get(b.internalJob.inspectorId) : null;
+      return w ? workerRate(w) : 0;
+    });
+    const step = Math.min(...garage.map((b, i) => speeds[i] ? Math.ceil(b.internalJob.remaining / speeds[i]) : Infinity));
+    if (!Number.isFinite(step)) break;
+    time += step;
+    for (let i = garage.length - 1; i >= 0; i--) {
+      const job = garage[i].internalJob;
+      job.remaining -= step * speeds[i];
+      if (job.remaining > 0) continue;
+      result.set(garage[i].id, { time, inspectorId: job.inspectorId ?? null });
+      garage.splice(i, 1);
+    }
+  }
+  return result;
+}
