@@ -330,3 +330,11 @@ export const DEFAULT_RESERVATION_TERMS = Object.freeze({
   refundOnExpiry: false,
   maxExtensions: 1,
 });
+
+
+// A negative balance is owed by the gallery, even when credit was selected.
+export function settlementAmounts(price, trade, deposit, credit) {
+  const remaining = round2(price - trade - deposit);
+  const bankPayout = credit ? round2(Math.max(0, price - trade - Math.max(deposit, credit.downPayment))) : 0;
+  return { immediateCash: round2(remaining - bankPayout), bankPayout };
+}

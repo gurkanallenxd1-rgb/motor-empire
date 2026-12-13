@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.25 · Aşama 1.7
+
+Sonraki adım fiziksel iPhone Safari kabulüdür. Ana dala birleştirme ve v0.26 çalışması başlatılmadı. [Denetim ve testler](docs/v025-stage17-audit.md)
+
 ## v0.25 · Aşama 1.5-B
 
 Ayrı arayüz testinde fiziksel iPhone kontrolü ve Gemini entegrasyon onayı bekleniyor. Kişisel kredi limiti ve kesin dönüş günü için [veri sözleşmesi](docs/v025-stage15-ui.md) hazır.

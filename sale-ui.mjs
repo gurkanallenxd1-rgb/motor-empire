@@ -1,4 +1,4 @@
-import {BANKS,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.25.0';
+import {BANKS,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.25.0';
 
 const logos={
   anadolu:['Anadolu','M2 25 16 4l14 21H19l-3-6-4 6z'],
@@ -139,7 +139,7 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       ['Kredi kapasitesi',creditEligible?price(creditCap):'Uygun değil (0 TL)'],
       ['Kredi onay durumu',approvalStatus],
       ['Aylık faiz','%'+(rate*100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})],
-      ['Asgari peşinat',price(min)],['Azami kredi · Bu fiyatla',price(base-min)],
+      ['Asgari peşinat',price(min)],['Azami kredi · Bu fiyatla',price(Math.min(b.maxLoan,base-min))],
       ['Kredi tutarı',price(plan?.principal)],['Aylık taksit',price(plan?.monthlyPayment)],
       ['Toplam kredi ödemesi',price(plan?.totalRepayment)],
       ['Bugün satış olursa havale vadesi','Gün '+due+(due===state.day?' · Bugün':'')]
@@ -168,26 +168,17 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
     const useTrade=swap.checked && Boolean(ti);
     const tradeInCredit=useTrade?round2(ti.agreedValue??ti.offeredValue):0;
     const useCred=credit.checked && same && Boolean(app?.approved);
-    let immediateCash=0,bankPayout=0;
-    if(useCred){
-      const remainingAfterTrade=round2(Math.max(0,salePrice-tradeInCredit));
-      const downCovered=Math.min(remainingAfterTrade,app.downPayment);
-      immediateCash=round2(Math.max(0,downCovered-depositUsed));
-      const totalCoveredBeforeBank=round2(tradeInCredit+depositUsed+immediateCash);
-      bankPayout=round2(Math.max(0,salePrice-totalCoveredBeforeBank));
-    } else {
-      immediateCash=round2(salePrice-depositUsed-tradeInCredit);
-    }
+    const {immediateCash,bankPayout}=settlementAmounts(salePrice,tradeInCredit,depositUsed,useCred?app:null);
     rows('sale-terms',[
       ['Motosiklet',bike.name],['Görüşme',m.profile.name],['Satış tutarı',price(salePrice)],
       ['Mahsup edilecek kapora',price(depositUsed)],
       ['Takas bedeli',useTrade?price(tradeInCredit):'Seçilmedi'],
-      ['Kredi peşinatı',useCred?price(round2(immediateCash+depositUsed)):'—'],
-      ['Banka havalesi',useCred?app.bankName+' · '+price(bankPayout):'Seçilmedi'],
+      ['Kredi peşinatı',bankPayout>0?price(round2(immediateCash+depositUsed)):'—'],
+      ['Banka havalesi',bankPayout>0?app.bankName+' · '+price(bankPayout):'Seçilmedi'],
       [immediateCash<0?'Anlık nakit (Galeri öder)':'Anlık nakit tahsilat',price(Math.abs(immediateCash))]
     ]);
     $('sale-terms').append(el('p','Satış öncesi özet. Satış tamamlanana kadar resmî işlem belgesi oluşturulmaz.','spec'));
-    $('deal-mode').textContent=[useTrade?'Takas':'',useCred?app.bankName:'',res?'Kaporalı':''].filter(Boolean).join(' · ');
+    $('deal-mode').textContent=[useTrade?'Takas':'',bankPayout>0?app.bankName:'',res?'Kaporalı':''].filter(Boolean).join(' · ');
   }
   function show(view,bike,m,isSale,active,state){
     dialog.classList.toggle('selling',isSale);
@@ -256,9 +247,9 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
     $('reservation-create').hidden=!!r;
     $('reservation-cancel-actions').hidden=!r;
     if(r){
-      const returnWindow=depOffer?.days
-        ?'Gün '+(r.createdDay+depOffer.days)+' ('+depOffer.days+' gün içinde)'
-        :'En geç Gün '+r.expiresDay+' (Gün '+r.createdDay+'–'+r.expiresDay+')';
+      const returnWindow=depOffer?.days && r.createdDay+depOffer.days<=r.expiresDay
+        ?'Tahmini gün '+(r.createdDay+depOffer.days)
+        :'Kesin tarih yok';
       rows('reservation-status',[
         ['Alınan kapora',price(r.deposit)],['Kalan ödeme',price(r.agreedPrice-r.deposit)],
         ['Süre',(r.expiresDay-r.createdDay)+' gün'],['Son gün','Gün '+r.expiresDay],
@@ -266,8 +257,11 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       ]);
       for(const btn of $('reservation-cancel-actions').children){
         const reason=btn.dataset.cancelReason;
-        btn.textContent=reason==='customer'?'Müşteri iptali · '+price(r.deposit)+' galeride kalır':
-          (reason==='bank'?'Banka reddi':'Galeri iptali')+' · '+price(r.deposit)+' iade'+(reason==='gallery'?' · −2 itibar':'');
+        const terms=r.terms??{};
+        const refund=reason==='customer'?terms.forfeitOnCustomerCancel===false:
+          reason==='bank'?terms.refundOnBankReject!==false:terms.refundOnGalleryCancel!==false;
+        const label=reason==='customer'?'Müşteri iptali':reason==='bank'?'Banka reddi':'Galeri iptali';
+        btn.textContent=label+' · '+price(r.deposit)+(refund?' iade':' galeride kalır')+(reason==='gallery'?' · −2 itibar':'');
       }
     } else if(depOffer){
       rows('reservation-status',[

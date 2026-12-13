@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.25 · Aşama 1.7
+
+Ayrı final dalı `feature/v0.25-stage1.7-final-test`. 224 Node testi, satış entegrasyonu ve manuel .mec kontrolleri geçti. Mevcut siteler korunuyor. Fiziksel iPhone onayı bekleniyor. [Denetim ve testler](docs/v025-stage17-audit.md)
+
 ## v0.25 · Aşama 1.5-B
 
 Taban `d937561`, dal `feature/v0.25-stage1.5-ui`. [Ayrı test sitesi](https://motor-empire-025-ui15b-gka.affablerosemary16.chatgpt.site) manuel kariyer aktarımını içerir. Önceki site kendi kaydını korur. 73 odaklı Node testi, WebKit ve Chromium üzerinde 10’ar tarayıcı senaryosu ve WebKit aktarım kontrolü geçti. Satış paneli 320×568, 390×844 ve 844×390 boyutlarında sınandı. Fiziksel cihaz testi bekleniyor. Uzun simülasyonlar tekrarlanmadı.

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.25 · Aşama 1.7
+
+Kapora tekrarı, takas farkı, kredi onay fiyatı, banka tahsilat tarihi ve müşteri alım sayısı düzeltildi. Kayıt şeması ve grafikler korundu. [Denetim ve testler](docs/v025-stage17-audit.md)
+
 ## v0.25 · Aşama 1.5-B
 
 Satışta otomatik pazarlık geri geldi. Araç, müşteri, pazarlık, takas, kapora, banka ve belge bilgileri açılır panellere taşındı. Finans ekranına vadeler, tahsilatlar, rezervasyonlar ve kapora hareketleri eklendi. Ekonomi, kayıt ve motosiklet görselleri korundu.

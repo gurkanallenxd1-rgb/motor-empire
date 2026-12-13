@@ -194,7 +194,6 @@ export function recordCustomerPurchase(trade,sale,meeting,satisfaction) {
 export function rememberSale(state,sale,meeting,bike,worker) {
   const profile=meeting.profile;
   const satisfaction=state.trade.history[0].satisfaction;
-  recordCustomerPurchase(state.trade,sale,meeting,satisfaction);
   const text=saleReview(bike,meeting,sale,satisfaction,worker,stableNumber(sale.id));
   (state.trade.reviews??=[]).unshift({saleId:sale.id,...(profile.id?{customerId:profile.id}:{}),person:profile.name,
     day:sale.day,branchId:sale.branchId,stars:starsFor(satisfaction),text});

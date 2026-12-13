@@ -101,7 +101,7 @@ test('Stage 1.4: full integrated flow (counter-offer + trade-in + deposit + bank
   const custId = state.sales[0].customerId;
   const cust = state.trade.customers[custId];
   assert.ok(cust);
-  assert.ok(cust.purchases >= 1);
+  assert.equal(cust.purchases,1);
   assert.ok(cust.branchScores['1'].purchases >= 1);
   assert.ok(CUSTOMER_TIERS[cust.tier]);
 

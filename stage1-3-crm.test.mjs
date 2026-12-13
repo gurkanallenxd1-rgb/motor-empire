@@ -241,8 +241,9 @@ test('Stage 1.3: branch-specific recall preference, CRM stats, directory, and fu
   const custId = afterSale.sales[0].customerId;
   assert.ok(custId);
   assert.ok(afterSale.trade.customers[custId]);
-  assert.ok(afterSale.trade.customers[custId].purchases >= 1);
-  assert.ok(afterSale.trade.customers[custId].purchaseHistory.length >= 1);
+  assert.equal(afterSale.trade.customers[custId].purchases,1);
+  assert.equal(afterSale.trade.customers[custId].totalSpent,fairVal);
+  assert.equal(afterSale.trade.customers[custId].purchaseHistory.length,1);
 
   const stats = customerCrmStats(afterSale);
   assert.equal(stats.totalCustomers, 1);

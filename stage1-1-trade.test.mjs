@@ -136,6 +136,7 @@ test('Stage 1.1.1: deterministic 15-25% follow-up rate, strict budget cap, nextV
   assert.ok(ret.price <= tightLimit, `Returning price ${ret.price} must not exceed tightLimit ${tightLimit}`);
   assert.equal(ret.limit, tightLimit);
   assert.equal(ret.profile.id, buyer.profile.id);
+  assert.deepEqual(ret.financingProfile,buyer.financingProfile);
   assert.equal(ret.patience, buyer.profile.patience);
   assert.ok(ret.dialogue.answers.some(a => a.topic === 'price'));
   assert.ok(ret.negotiationLog.length >= 2);

@@ -1447,7 +1447,8 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await page.selectOption('#customer-filter','returning');
     assert.equal(await page.locator('#customer-list [data-customer-id]').count(),1);
     await ui.tap('#customer-list [data-customer-id]');
-    assert.equal(await page.locator('#customer-title').innerText(),meeting.profile.name);
+    assert.equal(await page.locator('#customer-title').evaluate(n=>n.firstChild.textContent),meeting.profile.name);
+    assert.equal(await page.locator('#customer-title .crm-tier-badge').innerText(),'Yeni');
     assert.match(await page.locator('#customer-detail').innerText(),/3 ziyaret · 1 tekrar ziyaret · 1 alım/);
     assert.ok((await page.locator('#customer-detail').innerText()).includes(bike.name));
     assert.match(await page.locator('#customer-detail').innerText(),/★/);

@@ -224,6 +224,13 @@ test('Stage 1.2: 3 banks, bounded monthly rates, deterministic credit seal, and 
   assert.ok(day2.ledger.filter(e => e.category === 'bank_transfer').length === 1);
   assert.equal(day2.ledger.find(e => e.category === 'bank_transfer').amount, 80000);
 
+  assert.equal(day2.ledger.find(e=>e.category==='bank_transfer').day,day2.day);
+  const duplicate=structuredClone(reloaded);
+  duplicate.pendingPayouts.push({...duplicate.pendingPayouts[0]});
+  const once=act(duplicate,'advance');
+  assert.equal(once.cash,day2.cash);
+  assert.equal(once.ledger.filter(e=>e.category==='bank_transfer').length,1);
+
   // Advancing another day does NOT re-credit bank transfer
   const day3 = act(day2, 'advance');
   assert.equal(day3.ledger.filter(e => e.category === 'bank_transfer').length, 1);
@@ -244,4 +251,68 @@ test('Stage 1.2: 100, 1000, and 10000-day stress test keeps bank rates bounded a
     }
     assert.ok(minRate >= MIN_MONTHLY_RATE && maxRate <= MAX_MONTHLY_RATE);
   }
+});
+
+test('Aşama 1.7: iptal sonrası aynı müşteriden tekrar kapora alınamaz',()=>{
+  const state=makeListedBikeState();
+  const {id:meetingId}=attachDeterministicBuyer(state);
+  const reserve=s=>act(s,'reserve-bike','s12-bike-1',{meetingId,deposit:15000});
+  const cancelled=act(reserve(state),'cancel-reservation','s12-bike-1',{reason:'customer'});
+  assert.throws(()=>reserve(cancelled),/geçerli değil/);
+  assert.equal(cancelled.cash,state.cash+15000);
+});
+
+test('Aşama 1.7: takas ve kapora fiyatı aşınca kredi farkı gizlemez',()=>{
+  const state=makeListedBikeState(), id='s12-bike-1';
+  const buyer=attachDeterministicBuyer(state,id,{withTradeIn:true});
+  buyer.creditApplication={approved:true,bankId:'anadolu',financedBase:buyer.price,downPayment:35000};
+  const meetingId=buyer.id;
+  const reserved=act(state,'reserve-bike',id,{meetingId,deposit:40000});
+  const sold=act(reserved,'sell',id,{meetingId,useTradeIn:true,useCredit:true});
+  assert.equal(sold.sales[0].totalCollected,buyer.price);
+  assert.equal(sold.cash,reserved.cash-7000);
+  assert.equal(sold.branches[0].garage.length,1);
+  assert.equal(sold.pendingPayouts?.length??0,0);
+  assert.equal(sold.depositLiabilities,0);
+  assert.throws(()=>act(sold,'sell',id,meetingId));
+  reserved.cash=0;
+  assert.throws(()=>act(reserved,'sell',id,{meetingId,useTradeIn:true,useCredit:true}),/nakit/);
+});
+
+test('Aşama 1.7: eski fiyat üzerinden onaylanmış kredi kullanılamaz',()=>{
+  const state=makeListedBikeState(),id='s12-bike-1';
+  const buyer=attachDeterministicBuyer(state);
+  buyer.creditApplication={approved:true,bankId:'anadolu',financedBase:buyer.price-5000,downPayment:35000};
+  assert.throws(()=>act(state,'sell',id,{meetingId:buyer.id,useCredit:true}),/kredi/i);
+});
+
+test('Aşama 1.7: gerçek müşteri ve banka kararıyla birleşik ödeme, kayıt ve tek tahsilat',()=>{
+  const initial=makeListedBikeState(165000);
+  const bike=initial.branches[0].garage[0];
+  for(let i=0;i<600;i++){
+    const buyer=createBuyer(bike,1,i,65,165000,undefined,initial.trade);
+    assert.ok(buyer.price<=buyer.limit && buyer.limit<=Math.min(bike.ask,buyer.profile.totalBudget));
+    if(!buyer.tradeIn || !buyer.profile.creditEligible) continue;
+    const meetingId=buyer.id;
+    const downPayment=Math.ceil(buyer.price*.35);
+    const deposit=Math.floor(buyer.price*.1);
+    if(buyer.tradeIn.offeredValue+downPayment>=buyer.price || buyer.profile.cashBudget<downPayment) continue;
+    bike.meetings=[buyer];
+    let state=act(initial,'apply-credit',bike.id,{meetingId,bankId:'anadolu',downPayment,termMonths:24});
+    if(!state.branches[0].garage[0].meetings[0].creditApplication.approved) continue;
+    state=act(state,'reserve-bike',bike.id,{meetingId,deposit});
+    assert.throws(()=>act(state,'reject',bike.id,meetingId),/rezervasyonu/);
+    state=act(state,'sell',bike.id,{meetingId,useCredit:true,useTradeIn:true});
+    assert.equal(state.cash,initial.cash+downPayment);
+    assert.equal(state.depositLiabilities,0);
+    assert.equal(state.branches[0].garage.length,1);
+    assert.equal(state.trade.customers[buyer.profile.id].purchases,1);
+    const saved=decodeSave(encodeSave(state));
+    assert.equal(saved.pendingPayouts[0].amount,buyer.price-downPayment-buyer.tradeIn.offeredValue);
+    const paid=act(saved,'advance');
+    assert.equal(paid.ledger.filter(r=>r.category==='bank_transfer').length,1);
+    assert.equal(paid.ledger.find(r=>r.category==='bank_transfer').day,paid.day);
+    return;
+  }
+  assert.fail('Uygun takas ve banka onayı bulunamadı');
 });

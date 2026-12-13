@@ -220,6 +220,7 @@ async function runStage16UICheck(browser, engineName, w, h) {
       return m ? { usedMB: Math.round((m.usedJSHeapSize / 1048576) * 10) / 10 } : null;
     });
     assert.deepEqual(errors, [], `${engineName} ${w}x${h} had console/page errors: ${errors.join('; ')}`);
+    console.log({engineName,w,h,loadMs,mem});
     return { loadMs, mem };
   } finally {
     await page.close();
@@ -234,7 +235,7 @@ for (const [w, h] of [[320, 568], [390, 844], [844, 390]]) {
   test(`Stage 1.6 Chromium ${w}x${h}: full UI + combined trade-in/credit/deposit sale + RAM check`, async () => {
     const res = await runStage16UICheck(chromiumBrowser, 'Chromium', w, h);
     if (res.mem) {
-      assert.ok(res.mem.usedMB < 128, `JS heap too high for mobile Safari: ${res.mem.usedMB} MB`);
+      assert.ok(res.mem.usedMB < 128, `Chromium JS heap too high: ${res.mem.usedMB} MB`);
     }
   });
 }

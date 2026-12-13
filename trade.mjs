@@ -190,12 +190,12 @@ export function findRivalBenchmark(world, bike, province = 34) {
 export function createBuyer(bike,day,index,reputation,value,legacy,trade,context = null) {
   const id = `buyer:${bike.id}:${day}:${index}`;
   const seed = stableNumber(id);
-  const memory = bike.tradeStrategy ? recallCustomer(trade,bike,day,index) : null;
+  const memory = context?.followProfile ? trade?.customers?.[context.followProfile.id] : bike.tradeStrategy ? recallCustomer(trade,bike,day,index) : null;
   const enhanced = bike.tradeStrategy && !legacy;
   const model = modelOf(bike);
   const category = model?.category;
   const profileContext = enhanced && context ? { ...context, category, cc: model?.cc } : null;
-  const profile = enhanced ? characterFor(memory?.id ?? `buyer-${stableNumber(id)%12000}`, profileContext) : profileFor(id);
+  const profile = context?.followProfile ?? (enhanced ? characterFor(memory?.id ?? `buyer-${stableNumber(id)%12000}`, profileContext) : profileFor(id));
   if (legacy) profile.name = legacy.name;
   const fit = (profile.category === category ? .07 : -.035)
     +(profile.model===model?.id && profile.id ? .06 : profile.brand===model?.brand && profile.id ? .025 : 0);
@@ -221,8 +221,9 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade,context
   const valuationMultiplier = clamp(rawMultiplier, .72, 1.12);
   const calculatedBudget = roundPrice(value * (bike.marketTerms?.budget ?? 1) * valuationMultiplier);
   const profileMaxBudget = profile.creditEligible ? (profile.totalBudget ?? profile.budget) : (profile.cashBudget ?? profile.budget);
-  const budget = enhanced ? Math.min(roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1)),calculatedBudget) : calculatedBudget;
-  const price = legacy?.price ?? Math.min(bike.ask > 0 ? bike.ask : Infinity, roundPrice(budget * (.76 + (seed % 14) / 100)));
+  const profileCap = enhanced ? Math.min(profileMaxBudget,roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1))) : Infinity;
+  const budget = Math.min(profileCap,calculatedBudget);
+  const price = legacy?.price ?? Math.min(bike.ask > 0 ? bike.ask : Infinity, budget, roundPrice(budget * (.76 + (seed % 14) / 100)));
   const limitCapByAsk = bike.ask > 0 ? Math.min(bike.ask, Math.max(price, budget)) : Math.max(price, budget);
   const maxRounds = enhanced ? (profile.maxRounds ?? MAX_ROUNDS) : MAX_ROUNDS;
   const objections = enhanced ? buildBuyerObjections(bike, value, rivalBenchmark) : [];
@@ -298,7 +299,7 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade,context
         totalBudget: profileMaxBudget,
         creditEligible: Boolean(profile.creditEligible),
       },
-      budgetCap: bike.ask > 0 ? Math.min(bike.ask, roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1))) : roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1)),
+      budgetCap: Math.min(bike.ask > 0 ? bike.ask : Infinity,profileCap),
       bikeMeta: { km: bike.km ?? 0, condition: bike.condition ?? 90, hasDamage: Boolean(bike.faults?.length || bike.damageHistory?.length) },
       dialogue:{answers:[],suspicion:0, ...(memoryTrust !== undefined ? {memoryTrust} : {})},
       returning:Boolean(memory), negotiationLog:[{round:0, actor:'buyer', price, text:speech}]
@@ -372,7 +373,7 @@ export function arrive(bike,day,reputation,value,trade,accept,prepare,context = 
       if (dueIndex !== -1) {
         const follow = trade.followUps[dueIndex];
         const profile = follow.previousProfile ?? characterFor(follow.customerId);
-        const returningMeeting = createBuyer(bike, day, 'followup', reputation, value, undefined, trade, context);
+        const returningMeeting = createBuyer(bike, day, 'followup', reputation, value, undefined, trade, {...context,followProfile:profile,referral:false});
         returningMeeting.profile = profile;
         returningMeeting.maxRounds = follow.maxRounds ?? profile.maxRounds ?? MAX_ROUNDS;
         returningMeeting.patience = profile.patience;
@@ -387,6 +388,7 @@ export function arrive(bike,day,reputation,value,trade,accept,prepare,context = 
         returningMeeting.limit = limitCap;
         returningMeeting.budgetCap = limitCap;
         returningMeeting.returningOffer = true;
+        syncBuyerRequests(returningMeeting);
         returningMeeting.previousOffer = follow.previousPrice;
         returningMeeting.speech = `Daha önce ${follow.previousPrice.toLocaleString('tr-TR')} TL konuşmuştuk. Teklifimi ${returningMeeting.price.toLocaleString('tr-TR')} TL olarak yeniledim.`;
         returningMeeting.dialogue = {
@@ -535,8 +537,7 @@ export function answerBuyer(meeting,bike,topic,choice) {
     meeting.speech = speech+(price>meeting.price ? ' Teklifimi artırabilirim.' : '');
     meeting.price = price;
   } else meeting.speech = speech;
-  syncCreditRequest(meeting);
-  syncDepositOffer(meeting);
+  syncBuyerRequests(meeting);
   updateRequestClausesAfterRound(meeting);
   meeting.request = buyerQuestion(meeting);
   if (meeting.negotiationLog) {
@@ -548,6 +549,11 @@ function logRound(meeting, actor, price, text) {
   if (!meeting.negotiationLog) return;
   meeting.negotiationLog.push({ round: meeting.round, actor, price, text });
   if (meeting.negotiationLog.length > 16) meeting.negotiationLog = meeting.negotiationLog.slice(-16);
+}
+
+export function syncBuyerRequests(meeting) {
+  syncCreditRequest(meeting);
+  syncDepositOffer(meeting);
 }
 
 function syncCreditRequest(meeting) {
@@ -600,11 +606,7 @@ function updateRequestClausesAfterRound(meeting) {
 
 export function negotiate(meeting,offer) {
   const result = negotiateInner(meeting, offer);
-  syncCreditRequest(meeting);
-  syncDepositOffer(meeting);
-  if (meeting?.kind === 'sale' && !meeting.creditRequest && !meeting.depositOffer) {
-    // Pazarlık sonrası fiyat ve kondisyon vurgusunu konuşmaya yansıt
-  }
+  syncBuyerRequests(meeting);
   updateRequestClausesAfterRound(meeting);
   return result;
 }
@@ -665,10 +667,10 @@ function negotiateInner(meeting,offer) {
     return;
   }
   // Satışta karşı teklif alıcının gizli limitinin içindeyse ve direnç geçilirse kabul edilebilir
-  if (buyer && offer !== undefined && offer <= meeting.limit) {
+  if (buyer && offer !== undefined && offer <= effectiveLimit) {
     const acceptChance = clamp(72 - meeting.profile.skill * 7 - ((offer - meeting.price) / Math.max(1, meeting.limit - meeting.price + 1)) * 28, 18, 92);
     if (roll < acceptChance) {
-      meeting.price = roundPrice(offer);
+      meeting.price = offer;
       meeting.status = 'agreed';
       meeting.speech = 'Karşı teklifiniz bütçeme uyuyor, kabul ediyorum.';
       logRound(meeting, 'buyer', meeting.price, meeting.speech);
