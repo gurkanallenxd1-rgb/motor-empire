@@ -59,16 +59,8 @@ test('Stage 1.6: combined deposit + trade-in + credit sale prevents double-colle
 
   bike.meetings = [buyer];
 
-  // 1. Reserve bike using customer's depositOffer
-  const dep = Math.min(buyer.depositOffer.deposit, Math.floor(buyer.price * 0.5));
-  const days = Number(buyer.depositOffer.days);
-  let res = perform(state, 'reserve-bike', bike.id, { meetingId: buyer.id, deposit: dep, days }, 1);
-  state = res.state;
-  assert.equal(state.cash, 500000 + dep);
-  assert.equal(state.depositLiabilities, dep);
-
-  // 2. Appraise and negotiate trade-in
-  res = perform(state, 'appraise-trade-in', bike.id, { meetingId: buyer.id }, 1);
+  // 1. Appraise and negotiate trade-in before reserving bike
+  let res = perform(state, 'appraise-trade-in', bike.id, { meetingId: buyer.id }, 1);
   state = res.state;
   const currentMeeting = state.branches[0].garage[0].meetings[0];
   assert.ok(currentMeeting.tradeIn.appraisal);
@@ -79,6 +71,14 @@ test('Stage 1.6: combined deposit + trade-in + credit sale prevents double-colle
   }, 1);
   state = res.state;
   const tiAgreed = state.branches[0].garage[0].meetings[0].tradeIn.agreedValue ?? state.branches[0].garage[0].meetings[0].tradeIn.offeredValue;
+
+  // 2. Reserve bike using customer's depositOffer
+  const dep = Math.min(buyer.depositOffer.deposit, Math.floor(buyer.price * 0.5));
+  const days = Number(buyer.depositOffer.days);
+  res = perform(state, 'reserve-bike', bike.id, { meetingId: buyer.id, deposit: dep, days }, 1);
+  state = res.state;
+  assert.equal(state.cash, 500000 + dep);
+  assert.equal(state.depositLiabilities, dep);
 
   // 3. Apply credit with bank matching capacity
   const bankId = 'hizli';

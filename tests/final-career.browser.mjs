@@ -1,0 +1,155 @@
+// Run against the opt-in build-transfer-test directory, never a player's profile.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import {newGame,perform,synchronize,assets,loadGame,STORAGE_KEY} from '../game.mjs';
+import {createBuyer} from '../trade.mjs';
+import {financeReport} from '../finance.mjs';
+import {compactState} from '../save-archive.mjs';
+import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs';
+
+const root=process.argv[2], previous=process.argv[3], wall=1800000000000;
+const {webkit,chromium,devices}=createRequire(import.meta.url)('playwright');
+function career(){
+  let s=synchronize({...newGame(),cash:1200000,debt:50000,listings:[]},wall).state;
+  s.branches[0].garage=[{id:'held',name:'Yamaha R25',year:2021,km:22000,price:65000,value:110000,
+    province:34,stage:'ready',slot:0,spent:65000,condition:100,faults:[],damageHistory:[],color:'#3560ab',colorName:'Mavi'}];
+  s=perform(s,'list-strategy','held',{strategy:'repaired',price:120000}).state;
+  s.day=400;
+  const bike=s.branches[0].garage[0];
+  const m=createBuyer(bike,400,0,65,110000);
+  m.price=100000;
+  m.profile.cashBudget=100000;
+  m.depositOffer={deposit:10000,days:2};
+  bike.meetings=[m];
+  s=perform(s,'reserve-bike','held',{meetingId:m.id,deposit:10000,days:4}).state;
+  s.clock.paused=true;
+  s.financeSnapshots=Array.from({length:399},(_,i)=>({day:i+1,cash:500000+i,netWorth:700000+i}));
+  s.trade.customers={client:{id:'client',name:'Ece',purchases:1,visits:2,totalSpent:100000}};
+  s.trade.history=[{kind:'sale',outcome:'sold',day:2,name:'Arşiv modeli',person:'Ece',price:100000,rounds:1,satisfaction:85}];
+  s.pendingPayouts=[];
+  for(let day=1;day<=400;day++){
+    const name=day===2?'Arşiv modeli':'Motor '+day;
+    const split=day===2 || day===400;
+    const id='sale-'+day;
+    s.sales.unshift({day,id,name,price:100000,spent:80000,branchId:1,settlementSplit:split});
+    s.ledger.push({day,branchId:1,category:'sale',kind:'income',label:name+' satışı',model:name,amount:split?30000:100000});
+    if(split){
+      s.pendingPayouts.push({id:'p'+id,saleId:id,bankName:'Anadolu',bikeName:name,branchId:1,dueDay:day+1,amount:70000,settled:day===2});
+      if(day===2) s.ledger.push({day:3,branchId:1,kind:'income',category:'bank_transfer',payoutId:'p'+id,label:'Anadolu havalesi',amount:70000});
+    }
+  }
+  return s;
+}
+const source=career();
+const periods=[1,30,365,0];
+function verify(s){
+  for(const key of ['cash','debt','depositLiabilities','day']) assert.equal(s[key],source[key]);
+  assert.equal(s.trade.reputation,source.trade.reputation);
+  assert.deepEqual(s.trade.customers,source.trade.customers);
+  assert.equal(s.branches[0].garage.length,1);
+  assert.deepEqual(s.branches[0].garage[0].reservation,source.branches[0].garage[0].reservation);
+  assert.deepEqual(s.pendingPayouts.filter(p=>!p.settled),source.pendingPayouts.filter(p=>!p.settled));
+  for(const period of periods){
+    const report=financeReport(s,assets(s),period);
+    assert.deepEqual(report.periodTotals,financeReport(source,assets(source),period).periodTotals);
+    assert.equal(report.periodTotals.profit,(period||400)*20000);
+    assert.equal(report.series.length,period||400);
+    assert.ok(report.series.every(row=>Number.isFinite(row.netWorth)));
+  }
+}
+const pack=previous?(await import(previous+'/save-archive.mjs')).compactState:compactState;
+const first=pack({...source,day:190});
+const second=pack({...first.activeState,day:400});
+const state={...second.activeState,version:10};
+const records=[...first.chunks,...second.chunks].map(encodeArchiveChunk);
+assert.equal(records.length,2);
+assert.equal(pack(state).changed,false);
+if (!previous) verify(loadGame({getItem:k=>k===STORAGE_KEY?encodeSave(state,{force:true}):null}));
+for(const engine of ['WebKit','Chromium']){
+  const browser=engine==='WebKit'?await webkit.launch():await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+  const errors=[];
+  async function fresh(build=root){
+    const context=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true});
+    const page=await context.newPage();
+    page.setDefaultTimeout(15000);
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://motor.test/**',async route=>{
+      const path=new URL(route.request().url()).pathname;
+      const body=await readFile(build+(path==='/'?'/index.html':path)).catch(()=>null);
+      await route.fulfill({status:body?200:404,body:body??'',contentType:path.endsWith('.mjs')?'text/javascript':path.endsWith('.css')?'text/css':'text/html'});
+    });
+    await page.goto('https://motor.test/transfer.html');
+    return page;
+  }
+  try {
+    const original=await fresh(previous);
+    await original.evaluate(({raw,records})=>new Promise((resolve,reject)=>{
+      const req=indexedDB.open('motor-empire-clock',2);
+      req.onupgradeneeded=()=>{
+        req.result.createObjectStore('lock').put(raw,'active-save');
+        const store=req.result.createObjectStore('archive_chunks',{keyPath:'id'});
+        for(const r of records) store.put(r);
+      };
+      req.onsuccess=()=>{req.result.close();resolve();};
+      req.onerror=()=>reject(req.error);
+    }),{raw:encodeSave(state,{force:true}),records});
+    const [download]=await Promise.all([original.waitForEvent('download'),original.click('#export')]);
+    const buffer=await readFile(await download.path());
+    if (previous) {
+      // Open the legacy IndexedDB career directly in the new build, without a transfer.
+      const direct=await original.context().newPage();
+      await direct.route('https://motor.test/**',async route=>{
+        const path=new URL(route.request().url()).pathname;
+        const body=await readFile(root+(path==='/'?'/index.html':path)).catch(()=>null);
+        await route.fulfill({status:body?200:404,body:body??'',contentType:path.endsWith('.mjs')?'text/javascript':path.endsWith('.css')?'text/css':'text/html'});
+      });
+      await direct.goto('https://motor.test/');
+      await direct.tap('.bottom-nav [data-page=finance]');
+      await direct.getByText('+8.000.000 TL',{exact:true}).first().waitFor();
+      await direct.close();
+    }
+    await original.context().close();
+    const page=await fresh();
+    assert.equal(await page.evaluate(()=>localStorage.length),0);
+    assert.equal(await page.evaluate(async()=> (await indexedDB.databases()).length),0);
+    await page.setInputFiles('#file',{name:'test.mec',mimeType:'application/octet-stream',buffer});
+    await page.waitForFunction(()=>!document.querySelector('#preview').hidden || document.querySelector('#status').textContent.includes('korunuyor'));
+    assert.ok(await page.isVisible('#confirm'),await page.textContent('#status'));
+    await page.click('#confirm');
+    await page.waitForURL('https://motor.test/');
+    await page.waitForFunction(()=>document.querySelector('#save').innerText.includes('açık'));
+    const restored=await page.evaluate(()=>new Promise((resolve,reject)=>{
+      const req=indexedDB.open('motor-empire-clock',2);
+      req.onsuccess=()=>{
+        const tx=req.result.transaction(['lock','archive_chunks']);
+        const active=tx.objectStore('lock').get('active-save');
+        const all=tx.objectStore('archive_chunks').getAll();
+        tx.oncomplete=()=>{req.result.close();resolve([active.result,all.result]);};
+        tx.onabort=()=>reject(tx.error);
+      };
+    }));
+    verify(decodeSave(restored[0]));
+    assert.equal(restored[1].length,records.length);
+    for(const rec of records) assert.deepEqual(decodeArchiveChunk(restored[1].find(r=>r.id===rec.id)),decodeArchiveChunk(rec));
+    await page.tap('.bottom-nav [data-page=finance]');
+    await page.tap('.sale-finance details:nth-of-type(2) summary');
+    await page.getByText(/Gün 3 · Anadolu · Arşiv modeli/).waitFor();
+    await page.tap('.sale-finance details:first-of-type summary');
+    assert.match(await page.innerText('#payout-due'),/Gün 401/);
+    await page.selectOption('#finance-period','0');
+    assert.match(await page.innerText('#finance-summary'),/8\.000\.000 TL/);
+    assert.match(await page.innerText('#finance-period-summary'),/39\.940\.000 TL/);
+    await page.tap('#chart-panel summary');
+    const chart=page.locator('.finance-chart').filter({hasText:'Net servet gelişimi'});
+    await chart.locator('input').evaluate(el=>{el.value='99';el.dispatchEvent(new Event('input'));});
+    assert.match(await chart.locator('output').innerText(),/Gün 100.*700.099 TL/);
+    await page.tap('details:has(#sales) > summary');
+    for(let i=0;i<14 && await page.isVisible('#more-finance-archives');i++) await page.click('#more-finance-archives');
+    assert.equal(await page.locator('#sales > *').count(),400);
+    assert.match(await page.innerText('#sales'),/Arşiv modeli/);
+    assert.match(await page.innerText('#trade-history'),/Ece/);
+    assert.deepEqual(errors,[]);
+    console.log(engine,'fresh .mec OK',buffer.length,'bytes / 2 chunks / 400 sales / 399 snapshots / pending+paid / reservation / 1,30,365,all');
+  } finally {await browser.close();}
+}

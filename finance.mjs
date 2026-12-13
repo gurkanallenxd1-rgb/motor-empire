@@ -118,7 +118,7 @@ export function reputationFinance(state) {
   };
 }
 
-export function financeReport(state,worth,period) {
+export function financeReport(state,worth,period,{archivedSnapshots = []} = {}) {
   const entries = financeTransactions(state);
   const rows = new Map();
   const onDay = day => {
@@ -140,8 +140,8 @@ export function financeReport(state,worth,period) {
       day.rentalDays += 1;
       day.rentalRevenue += cents(row.amount);
     }
-    if (row.kind === 'income' && !['sale','insurance_payout','takeover_cash','cleanup_credit'].includes(row.category)) day.revenue += cents(row.amount);
-    if (row.kind === 'expense' && !['investment','company_investment'].includes(row.category) && !stockExpenses.has(row.category)) {
+    if (row.kind === 'income' && !['sale','bank_transfer','deposit_liability','insurance_payout','takeover_cash','cleanup_credit'].includes(row.category)) day.revenue += cents(row.amount);
+    if (row.kind === 'expense' && !['investment','company_investment','deposit_refund'].includes(row.category) && !stockExpenses.has(row.category)) {
       day.operatingCost += cents(row.amount);
     }
     if (row.category==='inspection' && row.allocation==='operating') {
@@ -183,7 +183,23 @@ export function financeReport(state,worth,period) {
   const normalize = row => Object.fromEntries(Object.entries(row)
     .map(([key,value])=>[key,['day','rentalDays','salesCount'].includes(key) ? value : value/100]));
 
-  const snapshots = new Map((state.financeSnapshots ?? []).map(snapshot=>[snapshot.day,snapshot]));
+  const snapshots = new Map();
+  for (const row of state.archiveSummary?.dailyNetWorth ?? []) {
+    if (Array.isArray(row) && Number.isSafeInteger(row[0]) && Number.isFinite(row[1])) {
+      snapshots.set(row[0], {day: row[0], netWorth: row[1] / 100});
+    }
+  }
+  for (const snapshot of archivedSnapshots ?? []) {
+    if (snapshot && Number.isSafeInteger(snapshot.day)) {
+      const prev = snapshots.get(snapshot.day);
+      snapshots.set(snapshot.day, prev ? {...prev, ...snapshot} : snapshot);
+    }
+  }
+  for (const snapshot of state.financeSnapshots ?? []) {
+    if (snapshot && Number.isSafeInteger(snapshot.day)) {
+      snapshots.set(snapshot.day, snapshot);
+    }
+  }
   const openingCash = cents(state.cash)-totals.cashIn+totals.cashOut;
   const canReconcileCash = openingCash === 7_500_000 && !entries.some(entry=>entry.archived) && !state.archiveSummary?.hasLegacyArchivedSale;
   const points = new Map();

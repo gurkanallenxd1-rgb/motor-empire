@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.25 · Aşama 1.8 final testi
+
+Aynı final test adresinde fiziksel iPhone Safari doğrulaması bekleniyor. Kayıt yeniden açılışı, arşivli finans, banka vadesi, rezervasyon ve birleşik satış kontrolünden sonra ana dala birleştirme için ayrıca onay alınacak.
+
 ## v0.25 · Aşama 1.7.4 mobil UX
 
 1.7.2 ve 1.7.3 sonuçlarıyla birleştirmeden önce satış ve finans görünümlerini karşılaştır. Fiziksel iPhone’da kapora önizlemesini, kredi sonrası dönüşü ve dolu garajda kaydırmayı doğrula. Entegrasyon ve yayın için onay bekleniyor.

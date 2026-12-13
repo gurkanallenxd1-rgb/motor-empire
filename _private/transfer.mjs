@@ -1,6 +1,7 @@
-import {readStoredSave,saveGame} from '../game.mjs';
+import {legacyFinanceReader} from '../save-archive.mjs?v=0.25-18';
+import {readStoredSave,saveGame} from '../game.mjs?v=0.25-18';
 import {checksumString,encodeSave} from '../save-codec.mjs';
-import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs';
+import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.25-18';
 
 const magic='ME-CAREER-1\n';
 const backupKey='manual-before-import';
@@ -31,14 +32,35 @@ async function inspect(file) {
   const state=validateSaveFile(input,{completeArchive:packed});
   const ids=idsOf(state), records=[];
   check((packed || !ids.length) && new Set(ids).size===ids.length);
-  let sales=0;
+  const reader=legacyFinanceReader(state.archiveSummary);
+  let sales=0,snapshots=0,paidCents=0;
+  const paid=new Set();
+  const live=new Set((state.pendingPayouts??[]).map(p=>p.saleId??p.id));
   for(const id of ids){
     const payload=await next(),chunk=decodeSaveFile(payload);
     check(typeof id==='string' && chunk.id===id && ['sales','ledger','reviews','tradeHistory'].every(k=>Array.isArray(chunk[k])));
+    reader?.read(chunk);
     sales+=chunk.sales.length;
+    check(Array.isArray(chunk.settledPayouts??[]) && Array.isArray(chunk.financeSnapshots??[]));
+    for(const payout of chunk.settledPayouts??[]){
+      const key=payout?.saleId??payout?.id;
+      check(typeof key==='string' && !live.has(key) && !paid.has(key) && payout.settled===true &&
+        Number.isFinite(payout.amount) && payout.amount>0 && Number.isSafeInteger(payout.dueDay));
+      paid.add(key);
+      paidCents+=Math.round(payout.amount*100);
+    }
+    for(const point of chunk.financeSnapshots??[]){
+      check(Number.isSafeInteger(point?.day) && point.day>0 && point.day<state.day && Number.isFinite(point.netWorth));
+      snapshots++;
+    }
     records.push({id,minDay:chunk.minDay,maxDay:chunk.maxDay,payload,checksum:checksumString(payload)});
   }
   check((!packed || offset===file.size) && sales===(state.archiveSummary?.salesRecords??0));
+  const summary=state.archiveSummary;
+  check((summary?.settledPayoutsCount??paid.size)===paid.size &&
+    (summary?.settledPayoutsAmountCents??paidCents)===paidCents &&
+    (summary?.archivedSnapshotsCount??snapshots)===snapshots);
+  if (reader) state.archiveSummary=reader.finish();
   return {state,records};
 }
 

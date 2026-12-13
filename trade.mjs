@@ -5,7 +5,7 @@ import { ANSWERS, CUSTOMER_ARCHETYPES, QUESTIONS, characterFor, chance, clamp, h
 export { stableNumber } from './characters.mjs?v=0.18.4';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { shippingQuote } from './provinces.mjs?v=0.16.1';
-import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.25-171';
+import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.25-18';
 import { pickReferralCandidate, updateCustomerOnVisit } from './customer-crm.mjs?v=0.25.0';
 
 export const MAX_ROUNDS = 3;

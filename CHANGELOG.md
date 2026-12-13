@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.25 · Aşama 1.8 final testi
+
+Mobil satış ve finans ekranları, ödeme kapasitesi, banka değerlendirmesi ve rezervasyon kilitleriyle birleştirildi. Arşivli havale tarihleri ve net servet günleri korundu. Eski bölünmüş satışlarda banka havalesini tekrar gelir sayan özetler kaynak işlemlerinden hesaplanıyor. Manuel aktarım test paketine özel kaldı.
+
 ## v0.25 · Aşama 1.7.4 mobil UX
 
 Satıştan önce tahmini net sonuç, tek satış alanına kredi dönüşü ve canlı kapora önizlemesi eklendi. Takas özeti toplam satış bedelini kullanıyor. Finans takvimi öne alındı, grafikler panel açıldığında çiziliyor. Garaj dönüş konumu geçici bellekte tutuluyor.

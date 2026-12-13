@@ -104,30 +104,52 @@ export function evaluateCreditApplication({ meeting, bike, bankId, downPayment, 
     ?? Math.max(30_000, Math.round((meeting.profile?.cashBudget ?? meeting.profile?.budget ?? 150_000) * 0.25));
   const installmentRatio = round2(plan.monthlyPayment / Math.max(1, monthlyIncome));
 
-  // Kredi kararı müşteri + motosiklet + banka bazında deterministik olarak mühürlenir; tekrar başvuru ile manipüle edilemez.
-  const sealKey = `${meeting.profile?.id ?? meeting.id}:${bike.id}:${bank.id}`;
+  // Kredi kararı müşteri + motosiklet + banka + vade + peşinat bandı bazında deterministik olarak mühürlenir.
+  // Risk çekilişi (riskSeed) müşteri+motosiklet+banka bazında sabittir; küçük şart değişiklikleriyle yeniden zar atılamaz.
+  const downRatio = round2(downPayment / Math.max(1, financedBase));
+  const downBucket = Math.floor((downPayment / Math.max(1, financedBase)) * 20);
+  const sealKey = `${meeting.profile?.id ?? meeting.id}:${bike.id}:${bank.id}:${termMonths}:d${downBucket}`;
+  const riskSeed = `${meeting.profile?.id ?? meeting.id}:${bike.id}:${bank.id}`;
   const existing = meeting.creditDecisions?.[bank.id];
+  const canReevaluateRejection = () => {
+    if (!existing || existing.approved !== false) return false;
+    if (existing.rejectionCode === 'eligibility') return false;
+    if (existing.rejectionCode === 'limit' || existing.rejectionCode === 'capacity') return true;
+    const prevDown = existing.downPayment ?? 0;
+    const prevDownRatio = existing.downRatio ?? 0;
+    const prevInstRatio = existing.installmentRatio ?? 1;
+    if (downPayment < prevDown || installmentRatio > prevInstRatio) return false;
+    return downRatio >= prevDownRatio + 0.10 || installmentRatio <= prevInstRatio - 0.05;
+  };
   let approved;
+  let rejectionCode = null;
   let rejectionReason = null;
   if (meeting.profile?.creditEligible === false) {
     approved = false;
+    rejectionCode = 'eligibility';
     rejectionReason = 'Müşteri profili banka kredisi için uygun değil.';
   } else if (plan.principal > bank.maxLoan) {
     approved = false;
+    rejectionCode = 'limit';
     rejectionReason = 'Talep edilen kredi tutarı banka limitini aşıyor.';
   } else if (installmentRatio > bank.maxInstallmentRatio) {
     approved = false;
+    rejectionCode = 'capacity';
     rejectionReason = 'Aylık taksit tutarı müşterinin gelir kapasitesini aşıyor.';
-  } else if (existing && typeof existing.approved === 'boolean') {
+  } else if (existing && typeof existing.approved === 'boolean' && (existing.sealKey === sealKey || (!existing.sealKey && existing.approved === true) || (existing.approved === false && !canReevaluateRejection()))) {
     approved = existing.approved;
+    rejectionCode = existing.rejectionCode ?? (approved ? null : 'risk');
     rejectionReason = existing.rejectionReason ?? (approved ? null : 'Banka risk değerlendirmesi olumsuz sonuçlandı.');
   } else {
     const downBonus = clamp((downPayment / financedBase - bank.minDownRatio) * 0.35, 0, 0.12);
     const trustBonus = clamp(((meeting.profile?.trust ?? 50) - 50) * 0.002, -0.08, 0.08);
     const incomeHeadroom = clamp((bank.maxInstallmentRatio - installmentRatio) * 0.25, -0.10, 0.10);
     const prob = clamp(bank.baseApproval + downBonus + trustBonus + incomeHeadroom, 0.20, 0.96);
-    approved = chance(sealKey, 'credit-approval') < prob;
-    if (!approved) rejectionReason = 'Banka risk değerlendirmesi olumsuz sonuçlandı.';
+    approved = chance(riskSeed, 'credit-approval') < prob;
+    if (!approved) {
+      rejectionCode = 'risk';
+      rejectionReason = 'Banka risk değerlendirmesi olumsuz sonuçlandı.';
+    }
   }
 
   return {
@@ -138,8 +160,10 @@ export function evaluateCreditApplication({ meeting, bike, bankId, downPayment, 
     settlementDay: day + bank.settlementDays,
     appliedDay: day,
     monthlyIncome,
+    downRatio,
     installmentRatio,
     approved,
+    ...(rejectionCode ? { rejectionCode } : {}),
     ...(rejectionReason ? { rejectionReason } : {}),
     sealKey,
     ...plan,

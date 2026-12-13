@@ -152,6 +152,8 @@ test('Otomatik satış reddedilen ve yetersiz nakitli teklifi atlar',()=>{
     maxPrice:150000,minProfit:0,budget:150000,reserve:20000,brand:'',minCc:0,maxCc:3000}).state;
   assert.equal(jump(s,1).sales.length,0);
   person(s).profile.cashBudget=110000;
+  person(s).depositOffer=null;
+  person(s).creditRequest.preference='flexible';
   assert.equal(jump(s,1).sales.length,1);
 });
 

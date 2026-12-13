@@ -1,4 +1,4 @@
-import { entryDetails } from './finance.mjs?v=0.20';
+import { entryDetails } from './finance.mjs?v=0.25-18';
 import { isRisky } from './characters.mjs?v=0.18.4';
 
 export const ACTIVE_WINDOW_DAYS = 90;
@@ -40,9 +40,13 @@ export function createEmptyArchiveSummary() {
     tradeBuyers: 0,
     tradeSold: 0,
     tradeSatisfactionSum: 0,
+    settledPayoutsCount: 0,
+    settledPayoutsAmountCents: 0,
+    archivedSnapshotsCount: 0,
     hasLegacyArchivedSale: false,
     chunkIds: [],
     dailyRollups: [],
+    dailyNetWorth: [],
     oldestSatisfactions: [],
   };
 }
@@ -56,6 +60,7 @@ function cloneSummary(summary) {
   base.reviewStarCounts = [...(base.reviewStarCounts ?? [0, 0, 0, 0, 0])];
   base.chunkIds = [...(base.chunkIds ?? [])];
   base.dailyRollups = (base.dailyRollups ?? []).map(row => row.slice());
+  base.dailyNetWorth = (base.dailyNetWorth ?? []).map(row => row.slice());
   return base;
 }
 
@@ -146,11 +151,40 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
     }
   }
 
+  const activePendingPayouts = [];
+  const archivedSettledPayouts = [];
+  // Keep the same settled-first identity as settlePendingPayouts. Otherwise moving
+  // the paid copy to cold storage could make a stale pending copy payable again.
+  const payouts = new Map();
+  for (const payout of state.pendingPayouts ?? []) {
+    const key = payout.saleId ?? payout.id;
+    if (!payouts.has(key) || payout.settled) payouts.set(key,payout);
+  }
+  for (const payout of payouts.values()) {
+    if (payout.settled === true && (payout.dueDay ?? 0) <= cutoffDay) {
+      archivedSettledPayouts.push(payout);
+    } else {
+      activePendingPayouts.push(payout);
+    }
+  }
+
+  const activeSnapshots = [];
+  const archivedSnapshots = [];
+  for (const snap of state.financeSnapshots ?? []) {
+    if ((snap.day ?? 0) > 1 && (snap.day ?? 0) <= cutoffDay) {
+      archivedSnapshots.push(snap);
+    } else {
+      activeSnapshots.push(snap);
+    }
+  }
+
   if (
     !archivedSales.length &&
     !archivedLedger.length &&
     !archivedTradeHistory.length &&
-    !archivedReviews.length
+    !archivedReviews.length &&
+    !archivedSettledPayouts.length &&
+    !archivedSnapshots.length
   ) {
     return { activeState: state, chunks: [], changed: false };
   }
@@ -159,6 +193,119 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
   summary.cutoffDay = Math.max(summary.cutoffDay, cutoffDay);
   const rollupMap = new Map(summary.dailyRollups.map(row => [row[0], row]));
 
+  accumulateFinance(summary,rollupMap,archivedLedger,archivedSales);
+
+  const prevOldest = summary.oldestSatisfactions ?? [];
+  if (prevOldest.length < 10 && archivedTradeHistory.length) {
+    const newlyArchivedSat = archivedTradeHistory
+      .filter(row => row.satisfaction !== null && row.satisfaction !== undefined)
+      .map(row => row.satisfaction);
+    summary.oldestSatisfactions = [...newlyArchivedSat, ...prevOldest].slice(-10);
+  }
+
+  for (const row of archivedTradeHistory) {
+    if (row.kind === 'sale' && row.outcome !== 'expired') {
+      summary.tradeBuyers += 1;
+      if (row.outcome === 'sold') {
+        summary.tradeSold += 1;
+        summary.tradeSatisfactionSum += row.satisfaction ?? 0;
+      }
+    }
+  }
+
+  for (const review of archivedReviews) {
+    summary.reviewCount += 1;
+    summary.reviewStarSum += review.stars ?? 0;
+    const idx = (review.stars ?? 1) - 1;
+    if (idx >= 0 && idx < 5) summary.reviewStarCounts[idx] += 1;
+  }
+
+  summary.dailyRollups = [...rollupMap.values()].sort((a, b) => a[0] - b[0]);
+
+  const chunkIndex = (summary.chunkIds.length) + 1;
+  const chunkId = `chunk:${chunkIndex}`;
+  const days = [
+    ...archivedSales.map(s => s.day),
+    ...archivedLedger.map(e => e.day),
+    ...archivedTradeHistory.map(h => h.day),
+    ...archivedReviews.map(r => r.day),
+    ...archivedSnapshots.map(s => s.day),
+    ...archivedSettledPayouts.map(p => p.dueDay),
+  ];
+  const minDay = days.length ? Math.min(...days) : cutoffDay;
+  const maxDay = days.length ? Math.max(...days) : cutoffDay;
+
+  for (const payout of archivedSettledPayouts) {
+    summary.settledPayoutsCount = (summary.settledPayoutsCount ?? 0) + 1;
+    summary.settledPayoutsAmountCents = (summary.settledPayoutsAmountCents ?? 0) + cents(payout.amount);
+  }
+  summary.archivedSnapshotsCount = (summary.archivedSnapshotsCount ?? 0) + archivedSnapshots.length;
+  if (archivedSnapshots.length) {
+    const nwMap = new Map((summary.dailyNetWorth ?? []).map(row => [row[0], row[1]]));
+    for (const snap of archivedSnapshots) {
+      if (Number.isSafeInteger(snap?.day) && Number.isFinite(snap?.netWorth)) {
+        nwMap.set(snap.day, cents(snap.netWorth));
+      }
+    }
+    summary.dailyNetWorth = [...nwMap.entries()].sort((a, b) => a[0] - b[0]);
+  }
+
+  const chunk = {
+    id: chunkId,
+    minDay,
+    maxDay,
+    sales: archivedSales,
+    ledger: archivedLedger,
+    tradeHistory: archivedTradeHistory,
+    reviews: archivedReviews,
+    ...(archivedSettledPayouts.length ? { settledPayouts: archivedSettledPayouts } : {}),
+    ...(archivedSnapshots.length ? { financeSnapshots: archivedSnapshots } : {}),
+  };
+  summary.chunkIds.push(chunkId);
+
+  const activeState = {
+    ...state,
+    sales: activeSales,
+    ledger: activeLedger,
+    ...(state.financeSnapshots !== undefined ? { financeSnapshots: activeSnapshots } : {}),
+    ...(state.pendingPayouts !== undefined ? { pendingPayouts: activePendingPayouts } : {}),
+    trade: {
+      ...state.trade,
+      history: activeTradeHistory,
+      reviews: activeReviews,
+    },
+    archiveSummary: summary,
+  };
+
+  return { activeState, chunks: [chunk], changed: true };
+}
+
+// Keep the original ledger and archive chunks immutable. Older rollups counted
+// financed receipts as extra revenue and split sales as missing cash receipts.
+export function legacyFinanceReader(summary) {
+  if (!summary?.chunkIds?.length || summary.archivedSnapshotsCount!=null ||
+      !summary.dailyRollups?.length) return null;
+  const totals=createEmptyArchiveSummary();
+  const days=new Map();
+  let count=0;
+  return {
+    read(chunk) {
+      accumulateFinance(totals,days,chunk.ledger,chunk.sales);
+      count++;
+    },
+    finish() {
+      if (count!==summary.chunkIds.length || totals.salesRecords!==summary.salesRecords)
+        throw new Error('Eksik finans arşivi.');
+      const result={...summary,archivedSnapshotsCount:0};
+      for (const key of ['cashIn','cashOut','revenue','operatingCost','hasLegacyArchivedSale'])
+        result[key]=totals[key];
+      result.dailyRollups=[...days.values()].sort((a,b)=>a[0]-b[0]);
+      return result;
+    }
+  };
+}
+
+function accumulateFinance(summary,rollupMap,archivedLedger,archivedSales) {
   // Match archived sales against archived sale ledger entries for legacy v1 parity.
   const matchedSaleEntries = new Map();
   for (const entry of archivedLedger) {
@@ -185,11 +332,11 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
       summary.rentalDays += 1;
       summary.rentalRevenue += amountCents;
     }
-    if (entry.kind === 'income' && !['sale', 'insurance_payout', 'takeover_cash', 'cleanup_credit'].includes(details.category)) {
+    if (entry.kind === 'income' && !['sale', 'bank_transfer', 'deposit_liability', 'insurance_payout', 'takeover_cash', 'cleanup_credit'].includes(details.category)) {
       dayRow[3] += amountCents;
       summary.revenue += amountCents;
     }
-    if (entry.kind === 'expense' && !['investment', 'company_investment'].includes(details.category) && !stockExpenses.has(details.category)) {
+    if (entry.kind === 'expense' && !['investment', 'company_investment', 'deposit_refund'].includes(details.category) && !stockExpenses.has(details.category)) {
       dayRow[4] += amountCents;
       summary.operatingCost += amountCents;
     }
@@ -222,9 +369,9 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
     const matchedCount = matchedSaleEntries.get(key) ?? 0;
     const priceCents = cents(sale.price);
     const spentCents = cents(sale.spent);
-    if (matchedCount > 0) {
+    if (!sale.settlementSplit && matchedCount > 0) {
       matchedSaleEntries.set(key, matchedCount - 1);
-    } else {
+    } else if (!sale.settlementSplit) {
       // Legacy v1 sale without ledger entry
       const d = getDailyBucket(rollupMap, sale.day);
       d[1] += priceCents;
@@ -275,67 +422,4 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
   summary._returnedDiffCents = (summary._returnedDiffCents ?? 0) +
     archivedSales.filter(s => s.returnedDay !== undefined).reduce((sum, s) => sum + cents(s.price) - cents(s.spent), 0);
   summary.complaintLoss = summary.compensation + summary.complaintRepair + summary._returnedDiffCents;
-
-  const prevOldest = summary.oldestSatisfactions ?? [];
-  if (prevOldest.length < 10 && archivedTradeHistory.length) {
-    const newlyArchivedSat = archivedTradeHistory
-      .filter(row => row.satisfaction !== null && row.satisfaction !== undefined)
-      .map(row => row.satisfaction);
-    summary.oldestSatisfactions = [...newlyArchivedSat, ...prevOldest].slice(-10);
-  }
-
-  for (const row of archivedTradeHistory) {
-    if (row.kind === 'sale' && row.outcome !== 'expired') {
-      summary.tradeBuyers += 1;
-      if (row.outcome === 'sold') {
-        summary.tradeSold += 1;
-        summary.tradeSatisfactionSum += row.satisfaction ?? 0;
-      }
-    }
-  }
-
-  for (const review of archivedReviews) {
-    summary.reviewCount += 1;
-    summary.reviewStarSum += review.stars ?? 0;
-    const idx = (review.stars ?? 1) - 1;
-    if (idx >= 0 && idx < 5) summary.reviewStarCounts[idx] += 1;
-  }
-
-  summary.dailyRollups = [...rollupMap.values()].sort((a, b) => a[0] - b[0]);
-
-  const chunkIndex = (summary.chunkIds.length) + 1;
-  const chunkId = `chunk:${chunkIndex}`;
-  const days = [
-    ...archivedSales.map(s => s.day),
-    ...archivedLedger.map(e => e.day),
-    ...archivedTradeHistory.map(h => h.day),
-    ...archivedReviews.map(r => r.day),
-  ];
-  const minDay = days.length ? Math.min(...days) : cutoffDay;
-  const maxDay = days.length ? Math.max(...days) : cutoffDay;
-
-  const chunk = {
-    id: chunkId,
-    minDay,
-    maxDay,
-    sales: archivedSales,
-    ledger: archivedLedger,
-    tradeHistory: archivedTradeHistory,
-    reviews: archivedReviews,
-  };
-  summary.chunkIds.push(chunkId);
-
-  const activeState = {
-    ...state,
-    sales: activeSales,
-    ledger: activeLedger,
-    trade: {
-      ...state.trade,
-      history: activeTradeHistory,
-      reviews: activeReviews,
-    },
-    archiveSummary: summary,
-  };
-
-  return { activeState, chunks: [chunk], changed: true };
 }

@@ -1,5 +1,13 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.25 · Aşama 1.8 final testi
+
+df244a8 tabanında 71b7c71 mobil arayüzüne, bildirilen 9c98486 revizyonunun birleşik yaması uygulandı. SHA-256 `6763cc18b831dead1350010db2cd7ef94a05b1399181c53161bcac3c01ca7222`. Finans ekranında arşiv okuma ve panel açılışında çizim birlikte korundu.
+
+İlk 255 Node testi ve ek mükerrer ödeme testi geçti. Son turda dört uzun kapsamı tekrar etmeden 252 test, ayrıca iki paket kontrolü geçti. WebKit ve Chromium’da 128’er regresyon, toplam 13 mobil entegrasyon senaryosu geçti. tests/final-career.browser.mjs ile 400 günlük iki parçalı eski ve yeni .mec dosyaları temiz profillere aktarıldı. 399 geçmiş gün, dönem toplamları, banka geçmişi ve rezervasyon doğrulandı.
+
+Tek üç şubeli nakit simülasyonunda 100, 1.000 ve 10.000 gün sonunda 559, 7.776 ve 38.635 satış gerçekleşti. Son kayıtta 333 parça ve 9.999 geçmiş gün yeniden okundu. Aktif kayıt 5.910.973 bayt, arşiv 9.615.337 bayt. Uzun kariyerde IndexedDB kotası ve eski arşivin ilk açılış maliyeti cihazda kontrol edilmeli. Chromium emülasyonunda açılış ve JS bellek ölçümleri yükseldi. Fiziksel iPhone testi ve son birleştirme onayı bekleniyor.
+
 ## v0.25 · Aşama 1.7.4 mobil UX
 
 Taban df244a8. Hedefli 51 Node ve 27 tarayıcı testi geçti. WebKit ve Chromium mobil emülasyonunda 320×568, 390×844, 844×390 kontrol edildi. Ek WebKit .mec arşiv ve geri yükleme senaryosu geçti. Fiziksel iPhone doğrulaması yapılmadı. Kayıt, oyun kuralları ve yayın değişmedi.

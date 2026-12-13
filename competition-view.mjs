@@ -1,7 +1,7 @@
-import { regionalPlayerValue } from './game.mjs?v=0.20';
+import { regionalPlayerValue } from './game.mjs?v=0.25-18';
 import { ECONOMY_MODELS } from './economy.mjs?v=0.16.1';
-import { financeReport } from './finance.mjs?v=0.20';
-import { totalSalesRecords } from './save-archive.mjs';
+import { financeReport } from './finance.mjs?v=0.25-18';
+import { totalSalesRecords } from './save-archive.mjs?v=0.25-18';
 import { BRANCH_TIERS,branchProvince } from './business.mjs?v=0.16.1';
 import { provinceName,PROVINCES } from './provinces.mjs?v=0.16.1';
 import { regionalRivalValue,rivalOffer,rivalManagement,SIZES,STRATEGIES } from './rivals.mjs?v=0.20';

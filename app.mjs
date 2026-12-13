@@ -2,7 +2,7 @@ import { createMarketingView } from './marketing-view.mjs?v=0.20';
 import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
 import { personnelSummary } from './personnel-view.mjs?v=0.19';
 import { createGalleryView } from './gallery-view.mjs?v=0.19.0-review2';
-import { createCompetitionView } from './competition-view.mjs?v=0.20';
+import { createCompetitionView } from './competition-view.mjs?v=0.25-18';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-25';
 import { createMarketAnalysis } from './market-view.mjs?v=0.21.1-tr-25';
 import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
@@ -11,15 +11,15 @@ import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-25';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
-import { hasReturned } from './trade-finance.mjs?v=0.25-171';
-import { createSaleUI } from './sale-ui.mjs?v=0.25-174';
-import { financeReport } from './finance.mjs?v=0.20';
+import { hasReturned } from './trade-finance.mjs?v=0.25-18';
+import { createSaleUI } from './sale-ui.mjs?v=0.25-18';
+import { financeReport } from './finance.mjs?v=0.25-18';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.18.4';
 import { purchasePreview } from './valuation.mjs?v=0.16.1';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.25-171';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.25-18';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -28,29 +28,31 @@ async function loadArchiveHistory() {
     const chunks = await readArchiveChunks(window.indexedDB, missing);
     for (const chunk of chunks) archiveCache.set(chunk.id, chunk);
   }
-  const sales = [], ledger = [], tradeHistory = [], reviews = [];
+  const sales = [], ledger = [], tradeHistory = [], reviews = [], settledPayouts = [], financeSnapshots = [];
   for (let i = ids.length - 1; i >= 0; i--) {
     const chunk = archiveCache.get(ids[i]);
-    if (!chunk) continue;
+    if (!chunk) throw new Error('Kariyer arşiv parçası bulunamadı.');
     if (chunk.sales?.length) sales.push(...chunk.sales);
     if (chunk.ledger?.length) ledger.push(...chunk.ledger);
     if (chunk.tradeHistory?.length) tradeHistory.push(...chunk.tradeHistory);
     if (chunk.reviews?.length) reviews.push(...chunk.reviews);
+    if (chunk.settledPayouts?.length) settledPayouts.push(...chunk.settledPayouts);
+    if (chunk.financeSnapshots?.length) financeSnapshots.push(...chunk.financeSnapshots);
   }
-  return { sales, ledger, tradeHistory, reviews };
+  return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.25-174';
-import { dailyCashMovement } from './finance.mjs?v=0.20';
+import { createFinanceView } from './finance-view.mjs?v=0.25-18';
+import { dailyCashMovement } from './finance.mjs?v=0.25-18';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.25-171';
+} from './game.mjs?v=0.25-18';
 import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.25-171';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.25-18';
 import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22.1';
 import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22.1';
 
@@ -1672,7 +1674,7 @@ const competitionView=createCompetitionView({byId,element,money,signed,assets,ge
 const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()=>{
   if (currentPage==='garage') render();
 }});
-const saleUI = createSaleUI({byId,element,metric,money,modelOf,issueDetails,renderSprite,roadValue});
+const saleUI = createSaleUI({loadArchive:loadArchiveHistory,byId,element,metric,money,modelOf,issueDetails,renderSprite,roadValue});
 startGame();
 
 byId('tradein-appraise-btn')?.addEventListener('click', () => {

@@ -4,7 +4,7 @@ import { generateMarket } from './market-generation.mjs?v=0.18.4';
 import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.20';
 export {generateMarket,purchaseForecast};
 import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { totalSalesRecords } from './save-archive.mjs';
+import { totalSalesRecords } from './save-archive.mjs?v=0.25-18';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.20';
 import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.16.1';
@@ -21,12 +21,12 @@ import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.16.1'
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
   policyEnd, policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
 import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.16.1';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.20';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.25-18';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
 import { normalizePaint } from './bikes.mjs?v=0.16.1';
-import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.25-171';
-import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.25-171';
-export { BANKS } from './trade-finance.mjs?v=0.25-171';
+import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.25-18';
+import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.25-18';
+export { BANKS } from './trade-finance.mjs?v=0.25-18';
 
 import { PARTS, SELLER_URGENCY, completeRepair, historicalIssues,
   knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.16.1';
@@ -266,6 +266,7 @@ function cloneStateForMutation(state, { includeCompetition = false, includeEcono
       ...(state.trade.reviews ? { reviews: state.trade.reviews.slice() } : {}),
       ...(state.trade.reputationHistory ? { reputationHistory: state.trade.reputationHistory.slice() } : {}),
       ...(state.trade.customers ? { customers: { ...state.trade.customers } } : {}),
+      ...(state.trade.followUps ? { followUps: state.trade.followUps.map(item => ({ ...item })) } : {}),
     },
   };
   if (state.inbox) {
@@ -520,7 +521,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
     const meeting = listing?.seller && listing.seller.id === meetingId ? listing.seller
       : (bike?.stage === 'listed' || bike?.stage === 'reserved') ? bike.meetings.find(item=>item.id === meetingId) : null;
     if (bike?.reservation && bike.reservation.meetingId!==meetingId) throw new Error('Başka müşteriye rezerve.');
-    if (bike?.stage==='reserved' && ['negotiate','reject','offer-sale','answer-buyer'].includes(action)) {
+    if (bike?.stage==='reserved' && ['negotiate','reject','offer-sale','answer-buyer','appraise-trade-in','negotiate-trade-in'].includes(action)) {
       throw new Error('Önce rezervasyonu tamamlayın veya iptal edin.');
     }
     if (!isActive(meeting)) throw new Error('Bu teklif artık geçerli değil.');
@@ -955,7 +956,16 @@ function applyAction(next, action, id, amount, branchId, worker) {
         day: next.day,
       });
       meeting.creditDecisions ??= {};
-      meeting.creditDecisions[decision.bankId] = { approved: decision.approved, sealKey: decision.sealKey };
+      meeting.creditDecisions[decision.bankId] = {
+        approved: decision.approved,
+        sealKey: decision.sealKey,
+        rejectionCode: decision.rejectionCode ?? null,
+        rejectionReason: decision.rejectionReason ?? null,
+        downPayment: decision.downPayment,
+        downRatio: decision.downRatio,
+        termMonths: decision.termMonths,
+        installmentRatio: decision.installmentRatio,
+      };
       meeting.creditApplication = decision;
       if(!decision.approved && bike.reservation){
         message=closeReservation(bike,branch,'bank',next.day);
@@ -1547,7 +1557,8 @@ function automate(state,{daily=true,refillBranch}={}) {
         bike.ask = managedAsking(bike,config.minProfit,state.day,true);
       }
       const target = bike.spent+config.minProfit;
-      const offer = managedOffer(bike.meetings.filter(m=>!paymentContext(m).shortfall),target);
+      const canAutoCashSell = m => !paymentContext(m).shortfall && m.creditRequest?.preference !== 'preferred' && !m.depositOffer;
+      const offer = managedOffer(bike.meetings.filter(canAutoCashSell),target);
       if (!offer) { statuses.add('Uygun müşteri bekleniyor'); continue; }
       const question = buyerQuestion(offer);
       if (stepEnabled(config,'negotiate') && question) {
@@ -1561,7 +1572,7 @@ function automate(state,{daily=true,refillBranch}={}) {
       }
       if (stepEnabled(config,'sell') && isActive(offer)) {
         if (bike.damageHistory?.length && question && !offer.dialogue?.disclosed) statuses.add('Hasar geçmişi açıklaması bekleniyor');
-        else if (paymentContext(offer).shortfall) statuses.add('Nakit yetersiz');
+        else if (!canAutoCashSell(offer)) statuses.add(paymentContext(offer).shortfall ? 'Nakit yetersiz' : 'Müşteri ödeme tercihi bekliyor');
         else if (offer.price>=target) run('sell','sell',bike,advisor,offer.id);
         else statuses.add('Asgari satış kârına ulaşılmadı');
       }
@@ -1887,7 +1898,10 @@ function validSave(saved) {
       || (saved.archiveSummary !== undefined && (!saved.archiveSummary || typeof saved.archiveSummary !== 'object'
         || !Number.isSafeInteger(saved.archiveSummary.cutoffDay) || saved.archiveSummary.cutoffDay < 0
         || !Number.isSafeInteger(saved.archiveSummary.salesRecords) || saved.archiveSummary.salesRecords < 0
-        || !Array.isArray(saved.archiveSummary.chunkIds) || !Array.isArray(saved.archiveSummary.dailyRollups)))
+        || !Array.isArray(saved.archiveSummary.chunkIds) || !Array.isArray(saved.archiveSummary.dailyRollups)
+        || (saved.archiveSummary.settledPayoutsCount !== undefined && (!Number.isSafeInteger(saved.archiveSummary.settledPayoutsCount) || saved.archiveSummary.settledPayoutsCount < 0))
+        || (saved.archiveSummary.settledPayoutsAmountCents !== undefined && (!Number.isSafeInteger(saved.archiveSummary.settledPayoutsAmountCents) || saved.archiveSummary.settledPayoutsAmountCents < 0))
+        || (saved.archiveSummary.archivedSnapshotsCount !== undefined && (!Number.isSafeInteger(saved.archiveSummary.archivedSnapshotsCount) || saved.archiveSummary.archivedSnapshotsCount < 0))))
       || !Number.isSafeInteger(saved.day) || saved.day < 1
       || (saved.clock !== undefined && (!saved.clock || !Number.isSafeInteger(saved.clock.wall) || saved.clock.wall < 0
         || !Number.isSafeInteger(saved.clock.offset) || saved.clock.offset < 0 || saved.clock.offset >= DAY_MS
@@ -1907,6 +1921,16 @@ function validSave(saved) {
         && Number.isSafeInteger(row.day) && row.day > (all[index-1]?.day ?? 0) && row.day < saved.day
         && validMoney(row.cash) && Number.isFinite(row.netWorth))
       || !Array.isArray(saved.branches) || !saved.branches.length
+      || (saved.depositLiabilities !== undefined && !validMoney(saved.depositLiabilities))
+      || (saved.pendingPayouts !== undefined && (!Array.isArray(saved.pendingPayouts) || !saved.pendingPayouts.every(p => p
+        && typeof p.id === 'string' && typeof p.settled === 'boolean' && validAmount(p.amount)
+        && Number.isSafeInteger(p.dueDay) && p.dueDay >= 1
+        && (p.branchId == null || (Array.isArray(saved.branches) && saved.branches.some(b => b.id === p.branchId))))))
+      || (saved.trade.customers !== undefined && (!saved.trade.customers || typeof saved.trade.customers !== 'object'
+        || Array.isArray(saved.trade.customers) || !Object.values(saved.trade.customers).every(c => c
+          && typeof c.id === 'string' && Number.isSafeInteger(c.purchases ?? 0) && (c.purchases ?? 0) >= 0
+          && Number.isSafeInteger(c.visits ?? 0) && (c.visits ?? 0) >= 0
+          && (c.totalSpent === undefined || validMoney(c.totalSpent)))))
       || (saved.repairOrder !== undefined && (!Number.isSafeInteger(saved.repairOrder) || saved.repairOrder < 0))) return false;
   if (!validMarketing(saved.marketing,saved.branches,saved.day)) return false;
   const ids = [...saved.listings.map(item => item.id)];

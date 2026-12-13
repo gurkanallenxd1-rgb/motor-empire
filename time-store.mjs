@@ -1,7 +1,7 @@
 import { needsCleanBackup } from './cleanup-v024.mjs';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.25-171';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.25-18';
 import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs';
+import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.25-18';
 
 const DB_NAME = 'motor-empire-clock';
 const DB_VERSION = 2;
@@ -39,19 +39,23 @@ function idbLock(indexedDB) {
     let readyCount = 0;
     let result, failure, writeErr;
 
-    let archived;
-    function readReceipts(ids) {
+    let archived, reconciled;
+    function readReceipts(ids, reader) {
       archived = [];
       const remaining = [...new Set(ids)];
       // Read newest first, one chunk at a time. Never retain whole careers in RAM.
       function next() {
-        if (!remaining.length) return runTask();
+        if (!remaining.length) {
+          if (reader) reconciled=reader.finish();
+          return runTask();
+        }
         const id = remaining.pop();
         const request = chunkStore.get(id);
         request.onsuccess = () => {
           try {
             const chunk = decodeArchiveChunk(request.result);
             if (chunk.id !== id) throw new Error('Arşiv kimliği uyuşmuyor.');
+            reader?.read(chunk);
             for (const row of chunk.ledger) {
               if (row.category?.startsWith('mod_') || row.category==='cleanup_credit') archived.push(row);
             }
@@ -64,7 +68,7 @@ function idbLock(indexedDB) {
     const runTask = () => {
       try {
         result = task({
-          readReceipts: chunkStore && readReceipts, archived,
+          readReceipts: chunkStore && readReceipts, archived, reconciled,
           raw: activeVal ?? null,
           backupRaw: backupVal ?? null,
           write: (raw, prevGoodRaw) => {
@@ -204,6 +208,12 @@ export function createTimeStore(storage, lock, now = Date.now) {
     const raw = loaded.raw;
     let source = loaded.state;
 
+    // Reuse the locked, sequential archive reader. No extra save or backup.
+    if (!loaded.cached && overflow?.readReceipts && !overflow.reconciled) {
+      const reader=legacyFinanceReader(source.archiveSummary);
+      if (reader) return overflow.readReceipts(source.archiveSummary.chunkIds,reader);
+    }
+    if (overflow?.reconciled) source={...source,archiveSummary:overflow.reconciled};
     const cleaning = !loaded.cached && needsCleanBackup(source);
     if (cleaning) {
       if (!raw) throw new Error('Eski kayıt okunamadı.');

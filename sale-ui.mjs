@@ -1,4 +1,4 @@
-import {BANKS,round2,hasReturned,paymentContext,paymentBlock,reservationRefund,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.25-171';
+import {BANKS,round2,hasReturned,paymentContext,paymentBlock,reservationRefund,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.25-18';
 
 const logos={
   anadolu:['Anadolu','M2 25 16 4l14 21H19l-3-6-4 6z'],
@@ -8,7 +8,7 @@ const logos={
 
 
 
-export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetails,renderSprite,roadValue}){
+export function createSaleUI({loadArchive,byId:$,element:el,metric,money,modelOf,issueDetails,renderSprite,roadValue}){
   const dialog=$('meeting'), panels=$('sale-panels'), bank=$('credit-bank-select');
   const term=$('credit-term-select'), down=$('credit-down-input'), credit=$('credit-use-check');
   const swap=$('tradein-use-check'), deposit=$('reservation-deposit-input');
@@ -301,8 +301,9 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
       $('tradein-summary').textContent=ti.status==='rejected'?'Takas reddedildi.':
         ti.status==='agreed'?'Takas kabul edildi.':'Tur '+ti.round+'/'+ti.maxRounds+' · Beklenti '+price(ti.offeredValue);
       $('tradein-appraisal').textContent=ti.appraisal?'Ekspertiz · '+ti.appraisal.staffName+' · '+price(ti.appraisal.appraisedValue)+' (±%'+ti.appraisal.errorMarginPct+')':'Ekspertiz yapılmadı.';
-      $('tradein-appraise-btn').disabled=!!ti.appraisal || !active;
-      $('tradein-negotiate-btn').disabled=ti.status!=='open'||ti.round>=ti.maxRounds||!active;
+      $('tradein-appraise-btn').disabled=!!ti.appraisal || !active || !!r;
+      $('tradein-negotiate-btn').disabled=ti.status!=='open'||ti.round>=ti.maxRounds||!active||!!r;
+      if($('tradein-offer-input')) $('tradein-offer-input').disabled=ti.status!=='open'||ti.round>=ti.maxRounds||!active||!!r;
       swap.disabled=!active||!['open','agreed'].includes(ti.status)||!!ti.settled;
       if(swap.disabled) swap.checked=false;
       const agreed=ti.status==='agreed' && ti.agreedValue!=null;
@@ -370,10 +371,28 @@ export function createSaleUI({byId:$,element:el,metric,money,modelOf,issueDetail
     const payout=p=>['Gün '+p.dueDay+' · '+p.bankName+' · '+p.bikeName,price(p.amount)];
     list('payout-due',pending,payout);
     const received=new Map(state.ledger.filter(r=>r.payoutId).map(r=>[r.payoutId,r.day]));
-    list('payout-paid',paid,p=>{
+    const paidRow=p=>{
       const day=received.get(p.id);
       return [(day==null?'Vade '+p.dueDay:'Gün '+day)+' · '+p.bankName+' · '+p.bikeName,price(p.amount)];
-    });
+    };
+    list('payout-paid',paid,paidRow);
+    const paymentPanel=$('payout-paid').closest('details');
+    const archived=state.archiveSummary?.settledPayoutsCount ||
+      (state.archiveSummary?.chunkIds?.length && paid.some(p=>!received.has(p.id)));
+    async function showHistory(){
+      if (!paymentPanel.open || !archived || !loadArchive) return;
+      try {
+        const data=await loadArchive();
+        if (paymentPanel.ontoggle!==showHistory) return;
+        for (const row of data.ledger) if (row.payoutId) received.set(row.payoutId,row.day);
+        const history=new Map([...paid,...(data.settledPayouts??[])].map(p=>[p.id,p]));
+        list('payout-paid',[...history.values()].sort((a,b)=>b.dueDay-a.dueDay),paidRow);
+      } catch {
+        if (paymentPanel.ontoggle===showHistory) $('payout-paid').append(el('p','Arşiv yüklenemedi. Paneli yeniden açın.','negative'));
+      }
+    }
+    paymentPanel.ontoggle=showHistory;
+    if (paymentPanel.open) showHistory();
     list('held-bikes',held,b=>{
       const r=b.reservation;
       const visit=r.returnedDay!=null?'Döndü · Gün '+r.returnedDay:
