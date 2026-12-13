@@ -44,6 +44,7 @@ function getPreviewBike(slotIndex) {
         { area: 'frame', checked: true, codes: [] },
         { area: 'fork', checked: true, codes: [] },
         { area: 'electric', checked: true, codes: [] },
+        { area: 'cooling', checked: true, codes: [] },
         { area: 'brakes', checked: true, codes: [] },
         { area: 'tires', checked: true, codes: [] },
         { area: 'body', checked: true, codes: [] },
@@ -167,7 +168,7 @@ export function getCheckedAreasForBike(bike) {
 }
 
 const ZONE_SYSTEM_MAP = Object.freeze({
-  engine_compression: { areas: ['engine'], label: 'Motor Mekanik Kontrolü' },
+  engine_compression: { areas: ['engine', 'cooling'], label: 'Motor & Soğutma Kontrolü' },
   chassis_geometry: { areas: ['frame'], label: 'Şasi Geometrisi' },
   suspension: { areas: ['fork'], label: 'Ön Maşa & Süspansiyon' },
   brake_system: { areas: ['brakes', 'tires'], label: 'Fren & Lastik Sistemi' },

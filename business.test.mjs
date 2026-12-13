@@ -80,9 +80,9 @@ test('internal specialist uses a serial inspection queue and workshop repair pay
   let state = synchronize(seed(),start).state;
   state = hire(hire(state,'master'),'inspector');
   for (const id of ['a','b']) state = act(act(state,'buy',id),'internal-inspect',id);
-  state = advance(reload(state),5*HOUR_MS);
+  state = advance(reload(state),3*HOUR_MS);
   assert.equal(state.branches[0].garage[1].stage,'internalInspection');
-  state = advance(state,10*HOUR_MS);
+  state = advance(state,12*HOUR_MS);
   const [bike,clean] = state.branches[0].garage;
   assert.equal(bike.stage,'inspected');
   assert.equal(clean.stage,'ready');

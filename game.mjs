@@ -11,7 +11,7 @@ import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, 
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.18';
 import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.26-521';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
-  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-521';
+  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-521';
 import { modelOf } from './bikes.mjs?v=0.26-521';
 import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-521';
 import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.26-521';
@@ -19,7 +19,8 @@ import { RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, isRisky, remember
   setReputation } from './characters.mjs?v=0.26-521';
 import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.26-521';
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
-  policyEnd, policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-521';
+  markNewDamageOnBike, markRepairedInArchive, policyEnd, policyQuote, recordInspectionArchive,
+  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-521';
 import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.16.1';
 import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.26-521';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
@@ -174,8 +175,18 @@ function cloneBike(bike) {
   }));
   if (bike.garageInspection) copy.garageInspection = {
     ...bike.garageInspection,
-    ...(bike.garageInspection.result ? { result: bike.garageInspection.result.map(a => ({ ...a, codes: a.codes ? a.codes.slice() : a.codes })) } : {})
+    ...(bike.garageInspection.inspectorIds ? { inspectorIds: bike.garageInspection.inspectorIds.slice() } : {}),
+    ...(bike.garageInspection.faultGeneration ? { faultGeneration: { ...bike.garageInspection.faultGeneration } } : {}),
+    ...(bike.garageInspection.result ? { result: bike.garageInspection.result.map(a => ({ ...a, codes: a.codes ? a.codes.slice() : a.codes, ...(a.activeCodes ? { activeCodes: a.activeCodes.slice() } : {}), ...(a.historyCodes ? { historyCodes: a.historyCodes.slice() } : {}) })) } : {})
   };
+  if (bike.inspectionHistory) copy.inspectionHistory = bike.inspectionHistory.map(r => ({
+    ...r,
+    ...(r.inspectorIds ? { inspectorIds: r.inspectorIds.slice() } : {}),
+    ...(r.faultGeneration ? { faultGeneration: { ...r.faultGeneration } } : {}),
+    ...(r.result ? { result: r.result.map(a => ({ ...a, codes: a.codes ? a.codes.slice() : a.codes, ...(a.activeCodes ? { activeCodes: a.activeCodes.slice() } : {}), ...(a.historyCodes ? { historyCodes: a.historyCodes.slice() } : {}) })) } : {})
+  }));
+  if (bike.verifiedFindingsArchive) copy.verifiedFindingsArchive = bike.verifiedFindingsArchive.map(e => ({ ...e }));
+  if (bike.faultGeneration) copy.faultGeneration = { ...bike.faultGeneration };
   if (bike.policies) copy.policies = bike.policies.map(p => ({ ...p }));
   if (bike.meetings) copy.meetings = bike.meetings.map(m => ({
     ...m,
@@ -191,6 +202,7 @@ function cloneBike(bike) {
   if (bike.internalJob) copy.internalJob = {
     ...bike.internalJob,
     ...(bike.internalJob.helperIds ? { helperIds: bike.internalJob.helperIds.slice() } : {}),
+    ...(bike.internalJob.inspectorIds ? { inspectorIds: bike.internalJob.inspectorIds.slice() } : {}),
     ...(bike.internalJob.partSelections ? { partSelections: { ...bike.internalJob.partSelections } } : {}),
   };
   if (Array.isArray(bike.serviceHistory)) copy.serviceHistory = bike.serviceHistory.map(e => ({
@@ -369,8 +381,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
     if(reportIds.size) for (let i = 0; i < next.ledger.length; i++) {
       if (reportIds.has(next.ledger[i].inspectionId)) next.ledger[i] = { ...next.ledger[i], allocation: 'stock' };
     }
-    const inspected = listing.inspections?.some(report=>report.package==='full');
-    const acquiredStage = inspected ? (listing.faults.length ? 'inspected' : 'ready') : 'unchecked';
+    const inspected = listing.inspections?.some(report=>report.package==='full' && report.result);
+    const knownPurchaseFaults = visibleListing(listing).faults;
+    const acquiredStage = inspected ? (knownPurchaseFaults.length ? 'inspected' : 'ready') : 'unchecked';
     const inspectionCost = listing.inspections?.reduce((sum,report)=>sum+report.cost,0) ?? 0;
     branch.garage.push({...vehicle,stockDay:next.day,noticeCosts:{purchase:price,shipping:delivery.fee,inspection:inspectionCost,repair:0},slot,stage:delivery.days ? 'shipping' : acquiredStage,spent:decimal(spent+inspectionCost),
       ...(delivery.days ? {shipping:{...delivery,arrivalDay:next.day+delivery.days,acquiredStage,destination:branchProvince(branch),
@@ -405,6 +418,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
     item.faults = [...new Set([...item.faults,...incident.codes])];
     item.damageHistory = historicalIssues(item);
     item.condition = Math.max(25,item.condition-incident.codes.reduce((sum,code)=>sum+PARTS[code].gain,0));
+    markNewDamageOnBike(item);
     item.stage = 'inspected';
     delete item.rental;
     vehicleEarn(item,'traffic_payout',incident.trafficPayout,'Trafik sigortası ödemesi',office);
@@ -675,7 +689,12 @@ function applyAction(next, action, id, amount, branchId, worker) {
         for (const report of item.inspections ?? []) {
           if (report.result || report.due>now) continue;
           item.inspectionBaseline ??= inspectionBaseline(item);
-          report.result = examine(item,report.package);
+          report.source = 'external';
+          report.result = examine(item, report.package, {
+            source: 'external',
+            baseAccuracy: PACKAGES[report.package].externalBase,
+            priorVerified: verifiedFindings(item),
+          });
           report.completedDay = next.day;
           considerEvidence(item);
           const office = next.branches.find(branch=>branch.id===report.branchId
@@ -776,20 +795,42 @@ function applyAction(next, action, id, amount, branchId, worker) {
       message = purchase(meeting.price);
       break;
     }
-    case 'inspect':
-      if (bike?.stage !== 'unchecked') throw new Error('Ekspertiz şu anda yapılamıyor.');
-      pay(INSPECTION_FEE, `${bike.name} ekspertizi`);
-      bike.spent += INSPECTION_FEE;
-      appendBikeCost(bike,'inspection',INSPECTION_FEE);
-      notify(next,'inspection',now,{title:bike.name,branch:branch.name});
-      bike.garageInspection = {package:'full',title:'Garaj ekspertizi',result:examine(bike,'full'),completedDay:next.day};
-      bike.stage = bike.faults.length ? 'inspected' : 'ready';
-      message = bike.faults.length ? 'Ekspertiz tamamlandı. Parça ve işçilik dökümü hazır.' : 'Ekspertiz tamamlandı. Motosiklet satışa hazır.';
+    case 'inspect': {
+      const pkgId = typeof amount === 'string' ? amount : 'full';
+      const plan = Object.prototype.hasOwnProperty.call(PACKAGES, pkgId) ? PACKAGES[pkgId] : null;
+      const canReinspect = typeof amount === 'string' && ['inspected', 'ready'].includes(bike?.stage);
+      if (!plan || (bike?.stage !== 'unchecked' && !canReinspect)) throw new Error('Ekspertiz şu anda yapılamıyor.');
+      const fee = typeof amount === 'string' ? plan.cost : INSPECTION_FEE;
+      pay(fee, `${bike.name} ${plan.label.toLowerCase()} ekspertizi`);
+      bike.spent = decimal(bike.spent + fee);
+      appendBikeCost(bike, 'inspection', fee);
+      notify(next, 'inspection', now, { title: bike.name, branch: branch.name });
+      const result = examine(bike, pkgId, {
+        source: 'external',
+        baseAccuracy: plan.externalBase,
+        priorVerified: verifiedFindings(bike),
+      });
+      const report = {
+        id: `${bike.id}:ext:${next.day}:${(bike.inspectionHistory?.length ?? 0) + 1}`,
+        package: pkgId,
+        title: `${plan.label} harici ekspertiz`,
+        source: 'external',
+        result,
+        completedDay: next.day,
+        effectiveAccuracy: plan.externalBase,
+        faultRevision: bike.faultRevision ?? 0,
+        ...(bike.faultGeneration ? { faultGeneration: { ...bike.faultGeneration } } : {}),
+      };
+      recordInspectionArchive(bike, report, next.day);
+      const knownFaults = visibleListing(bike).faults;
+      bike.stage = knownFaults.length ? 'inspected' : 'ready';
+      message = knownFaults.length ? 'Ekspertiz tamamlandı. Parça ve işçilik dökümü hazır.' : 'Ekspertiz tamamlandı. Motosiklet satışa hazır.';
       break;
+    }
     case 'repair': {
       if (bike?.stage !== 'inspected') throw new Error('Önce ekspertiz yaptırın.');
       const method = amount ?? 'private';
-      const quote = Object.prototype.hasOwnProperty.call(METHODS,method) && serviceQuote(bike,method);
+      const quote = Object.prototype.hasOwnProperty.call(METHODS,method) && serviceQuote(bike,method,{knownOnly:true});
       if (!quote || (method==='insured' && !quote.eligible)) throw new Error('Bu hasar için kasko onarımı kullanılamıyor.');
       if (!quote.hours) {
         bike.stage = 'ready';
@@ -1189,6 +1230,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       } while (assignedIds.has('P'+next.employeeSequence));
       (branch.workers ??= []).push(makeEmployee(`P${next.employeeSequence}`,amount));
       reconcileWorkshopAssignments(branch);
+      reconcileInspectionAssignments(branch);
       message = 'Personel işe alındı.';
       break;
     }
@@ -1212,9 +1254,10 @@ function applyAction(next, action, id, amount, branchId, worker) {
         (office.workers ??= []).push(worker);
       }
       reconcileWorkshopAssignments(branch);
+      reconcileInspectionAssignments(branch);
       if (action === 'transfer-worker') {
         const office = next.branches.find(item => item.id === amount && item.id !== branch.id);
-        if (office) reconcileWorkshopAssignments(office);
+        if (office) { reconcileWorkshopAssignments(office); reconcileInspectionAssignments(office); }
       }
       message = action==='fire-worker' ? 'Personel işten çıkarıldı.' : action==='train-worker' ? 'Eğitim başladı.' : 'Personel transferi kaydedildi.';
       break;
@@ -1257,34 +1300,68 @@ function applyAction(next, action, id, amount, branchId, worker) {
       message = 'Transfer kaydedildi ve hedef bölme ayrıldı.';
       break;
     }
-    case 'internal-inspect':
-    case 'internal-repair': {
-      const kind = action==='internal-inspect' ? 'internalInspection' : 'internalRepair';
-      if (bike?.stage!==(kind==='internalInspection' ? 'unchecked' : 'inspected') || !workshopRate(branch,kind)) {
+    case 'internal-inspect': {
+      if (!bike || !['unchecked', 'inspected', 'ready'].includes(bike.stage)) {
+        throw new Error('Motosiklet ekspertiz için uygun durumda değil.');
+      }
+      const lvl = workshopLevel(branch);
+      const defaultPkg = lvl >= 3 ? 'full' : lvl >= 2 ? 'detailed' : 'basic';
+      const pkgId = typeof amount === 'string' ? amount : defaultPkg;
+      const plan = Object.prototype.hasOwnProperty.call(PACKAGES, pkgId) ? PACKAGES[pkgId] : null;
+      if (!plan) throw new Error('Geçersiz ekspertiz paketi.');
+      if (lvl < plan.minWorkshopLevel) {
+        throw new Error(`${plan.label} şirket içi ekspertiz için en az Seviye ${plan.minWorkshopLevel} atölye gerekiyor.`);
+      }
+      if (!availableInspectors(branch).length) {
         throw new Error('Motosiklet ve uygun şirket içi personel gerekiyor.');
       }
-      const quote = kind === 'internalRepair' ? repairQuote(bike, amount ?? 'oem') : repairQuote(bike);
-      if (kind==='internalRepair' && !quote.hours) throw new Error('Onarılacak parça yok.');
-      const cost = kind==='internalRepair' ? quote.partsCost : 0;
+      const cost = plan.internalCost ?? 0;
+      if (cost) vehiclePay(bike, 'inspection', cost, `${plan.label} şirket içi ekspertiz`);
+      bike.spent = decimal(bike.spent + cost);
+      if (cost) appendBikeCost(bike, 'inspection', cost);
+      next.repairOrder = (next.repairOrder ?? 0) + 1;
+      const totalWork = jobWork(plan.hours);
+      bike.internalJob = {
+        package: pkgId,
+        remaining: totalWork,
+        totalWork,
+        order: next.repairOrder,
+        cost,
+        weightedAccuracySum: 0,
+        totalWorkDone: 0,
+        inspectorIds: [],
+      };
+      bike.stage = 'internalInspection';
+      reconcileInspectionAssignments(branch);
+      message = `${plan.label} şirket içi ekspertiz iş sırasına alındı.`;
+      break;
+    }
+    case 'internal-repair': {
+      const kind = 'internalRepair';
+      if (bike?.stage!=='inspected' || !workshopRate(branch,kind)) {
+        throw new Error('Motosiklet ve uygun şirket içi personel gerekiyor.');
+      }
+      const knownBike = visibleListing(bike);
+      const quote = repairQuote(knownBike, amount ?? 'oem');
+      if (!quote.hours) throw new Error('Onarılacak parça yok.');
+      const cost = quote.partsCost;
       if (cost) vehiclePay(bike,'repair',cost,'Şirket içi tamir parçaları');
-      bike.spent += cost;
+      bike.spent = decimal(bike.spent + cost);
       appendBikeCost(bike,'repair',cost);
       next.repairOrder = (next.repairOrder ?? 0)+1;
-      bike.internalJob = kind === 'internalRepair'
-        ? {
-            remaining: jobWork(quote.hours),
-            order: next.repairOrder,
-            cost,
-            partsCost: quote.partsCost,
-            laborValue: quote.laborValue,
-            partSelections: quote.partSelections,
-            failureRisk: quote.failureRisk,
-            warrantyDays: quote.warrantyDays,
-            durabilityDays: quote.durabilityDays,
-          }
-        : { remaining: jobWork(4), order: next.repairOrder, cost: 0 };
+      bike.internalJob = {
+        remaining: jobWork(quote.hours),
+        order: next.repairOrder,
+        cost,
+        partsCost: quote.partsCost,
+        laborValue: quote.laborValue,
+        partSelections: quote.partSelections,
+        failureRisk: quote.failureRisk,
+        warrantyDays: quote.warrantyDays,
+        durabilityDays: quote.durabilityDays,
+      };
       bike.stage = kind;
-      if (kind === 'internalRepair') reconcileWorkshopAssignments(branch);
+      reconcileWorkshopAssignments(branch);
       message = 'Motosiklet iş sırasına alındı.';
       break;
     }
@@ -1585,19 +1662,20 @@ function automate(state,{daily=true,refillBranch}={}) {
         if (inspector) run('inspect','internal-inspect',bike,inspector);
         else statuses.add('Ekspertiz uzmanı bekleniyor');
       }
-      if (bike.stage==='inspected' && bike.faults.length && stepEnabled(config,'repair')) {
+      const knownBikeFaults = visibleListing(bike).faults;
+      if (bike.stage==='inspected' && knownBikeFaults.length && stepEnabled(config,'repair')) {
         const partSel = resolveAutomationPartTier(config, bike, state.cash, reserve);
         const q = repairQuote(bike, partSel);
         if (!master) statuses.add('Usta bekleniyor');
         else if (state.cash - q.partsCost < reserve) statuses.add('Tamir için nakit rezervi korunuyor');
         else run('repair','internal-repair',bike,master,partSel);
       }
-      if (bike.stage==='ready' && !bike.faults.length && stepEnabled(config,'list')) {
+      if (bike.stage==='ready' && !knownBikeFaults.length && stepEnabled(config,'list')) {
         if (!advisor) statuses.add('Satış danışmanı bekleniyor');
         else run('list','list-strategy',bike,advisor,{strategy:hasDocuments(bike) ? 'documented' : 'repaired',
           price:managedAsking(bike,config.minProfit,state.day)});
       }
-      if (!daily || bike.stage!=='listed' || bike.faults.length || bike.disclosureMode!=='disclose' || isRisky(bike.tradeStrategy)) continue;
+      if (!daily || bike.stage!=='listed' || knownBikeFaults.length || bike.disclosureMode!=='disclose' || isRisky(bike.tradeStrategy)) continue;
       if (!stepEnabled(config,'negotiate') && !stepEnabled(config,'sell')) continue;
       if (!advisor) { statuses.add('Satış danışmanı bekleniyor'); continue; }
       const age = state.day-(bike.listedDay ?? state.day);
@@ -1672,20 +1750,78 @@ function workInternal(state,branch,elapsed,day,time) {
   if (!branch.garage.some(item => item.stage === 'internalInspection' || item.stage === 'internalRepair')) {
     return results;
   }
-  // 1. Ayrı ekspertiz kuyruğu (liftleri bloke etmez)
-  let inspWork = Math.max(0,elapsed*workshopRate(branch,'internalInspection'));
-  while (inspWork>0) {
-    const item = firstWorkshopJob(branch,'internalInspection');
-    if (!item) break;
-    const spent = Math.min(inspWork,item.internalJob.remaining);
-    item.internalJob.remaining -= spent;
-    inspWork -= spent;
-    if (item.internalJob.remaining>0) break;
-    item.garageInspection = {package:'full',title:'Şirket içi ekspertiz',result:examine(item,'full'),completedDay:day};
-    item.stage = item.faults.length ? 'inspected' : 'ready';
-    results.inspected++;
-    notify(state,'inspection',time,{title:item.name,branch:branch.name});
-    delete item.internalJob;
+  // 1. Paralel ekspertiz kuyruğu (liftleri bloke etmez, N ekspertiz personeli = en fazla N paralel iş)
+  reconcileInspectionAssignments(branch);
+  let inspLeft = Math.max(0, elapsed);
+  while (inspLeft > 0) {
+    const inspectorsById = new Map(availableInspectors(branch).map(w => [w.id, w]));
+    const activeInsp = branch.garage
+      .filter(item => item.stage === 'internalInspection' && item.internalJob?.inspectorId && item.internalJob.remaining > 0)
+      .map(item => {
+        const inspector = inspectorsById.get(item.internalJob.inspectorId);
+        return { item, inspector, rate: inspector ? workerRate(inspector) : 0 };
+      })
+      .filter(entry => entry.rate > 0)
+      .sort((a, b) => (a.item.internalJob.order ?? 0) - (b.item.internalJob.order ?? 0));
+    if (!activeInsp.length) break;
+
+    let minFinish = Infinity;
+    for (const entry of activeInsp) {
+      minFinish = Math.min(minFinish, Math.ceil(entry.item.internalJob.remaining / entry.rate));
+    }
+    const dt = Math.min(inspLeft, Math.max(1, minFinish));
+    inspLeft -= dt;
+
+    const finishedInsp = [];
+    for (const entry of activeInsp) {
+      const job = entry.item.internalJob;
+      const workDone = Math.min(job.remaining, dt * entry.rate);
+      const acc = staffInspectionBase(entry.inspector);
+      job.weightedAccuracySum = (job.weightedAccuracySum ?? 0) + workDone * acc;
+      job.totalWorkDone = (job.totalWorkDone ?? 0) + workDone;
+      if (!Array.isArray(job.inspectorIds)) job.inspectorIds = [];
+      if (!job.inspectorIds.includes(entry.inspector.id)) job.inspectorIds.push(entry.inspector.id);
+      job.lastInspectorName = entry.inspector.name;
+      job.remaining = Math.max(0, job.remaining - workDone);
+      if (job.remaining <= 0) finishedInsp.push(entry);
+    }
+    if (!finishedInsp.length) continue;
+
+    finishedInsp.sort((a, b) => (a.item.internalJob.order ?? 0) - (b.item.internalJob.order ?? 0));
+    for (const { item, inspector } of finishedInsp) {
+      if (item.stage !== 'internalInspection' || !item.internalJob) continue;
+      const job = item.internalJob;
+      const pkgId = job.package ?? 'full';
+      const baseAccuracy = job.totalWorkDone > 0
+        ? job.weightedAccuracySum / job.totalWorkDone
+        : staffInspectionBase(inspector);
+      const result = examine(item, pkgId, {
+        source: 'internal',
+        baseAccuracy,
+        priorVerified: verifiedFindings(item),
+      });
+      const report = {
+        id: `${item.id}:int:${day}:${job.order}`,
+        package: pkgId,
+        title: `${PACKAGES[pkgId].label} şirket içi ekspertiz`,
+        source: 'internal',
+        result,
+        completedDay: day,
+        inspectorId: inspector?.id ?? job.inspectorId ?? null,
+        inspectorName: inspector?.name ?? job.lastInspectorName ?? null,
+        inspectorIds: job.inspectorIds?.length ? job.inspectorIds : (inspector ? [inspector.id] : []),
+        effectiveAccuracy: Math.round(baseAccuracy * 1000) / 1000,
+        faultRevision: item.faultRevision ?? 0,
+        ...(item.faultGeneration ? { faultGeneration: { ...item.faultGeneration } } : {}),
+      };
+      recordInspectionArchive(item, report, day);
+      const knownFaults = visibleListing(item).faults;
+      item.stage = knownFaults.length ? 'inspected' : 'ready';
+      results.inspected++;
+      notify(state, 'inspection', time, { title: item.name, branch: branch.name });
+      delete item.internalJob;
+    }
+    reconcileInspectionAssignments(branch);
   }
 
   // 2. Paralel lift onarımları (her lift yalnızca kendi atanan ekibinin hızıyla ilerler)
@@ -1739,8 +1875,14 @@ function workInternal(state,branch,elapsed,day,time) {
             : Number((1 - quality * 0.002).toFixed(4));
         }
       }
-      const repairedCodes = [...item.faults];
+      const knownForRepair = visibleListing(item);
+      const repairedCodes = item.internalJob.partSelections
+        ? Object.keys(item.internalJob.partSelections)
+        : [...knownForRepair.faults];
+      const undetectedHidden = item.faults.filter(c => !repairedCodes.includes(c));
       completeRepair(item, day, { partSelections });
+      if (undetectedHidden.length) item.faults = undetectedHidden;
+      markRepairedInArchive(item, repairedCodes, day);
       item.lastRepair.cost = item.internalJob.cost;
       item.lastRepair.partsCost = item.internalJob.partsCost ?? item.internalJob.cost;
       item.lastRepair.laborCost = 0;
@@ -1775,6 +1917,7 @@ function workInternal(state,branch,elapsed,day,time) {
       delete item.internalJob;
     }
     reconcileWorkshopAssignments(branch);
+    reconcileInspectionAssignments(branch);
   }
   return results;
 }
@@ -1821,8 +1964,12 @@ function workRepairs(state,branch,day,availableMs,time) {
       if (method==='insured' && record.claimed) record.source = 'insured';
       else if (['unknown','unrepaired'].includes(record.source)) record.source = method;
     }
-    const extCodes = [...bike.faults];
+    const knownExt = visibleListing(bike);
+    const extCodes = [...knownExt.faults];
+    const hiddenExt = bike.faults.filter(c => !extCodes.includes(c));
     completeRepair(bike,day);
+    if (hiddenExt.length) bike.faults = hiddenExt;
+    markRepairedInArchive(bike, extCodes, day);
     bike.lastRepair.beforeValue = beforeValue;
     bike.lastRepair.cost = (bike.repairCost ?? bike.lastRepair.cost)-(bike.repairPayout ?? 0);
     bike.lastRepair.partsCost = bike.repairPartsCost ?? bike.lastRepair.cost;
@@ -1919,6 +2066,7 @@ export function synchronize(state, now) {
   for (const branch of next.branches) {
     if (branch.workshopLevel === undefined) branch.workshopLevel = 1;
     reconcileWorkshopAssignments(branch);
+    reconcileInspectionAssignments(branch);
   }
   let stalled = false;
   while (remaining > 0) {
@@ -1961,7 +2109,7 @@ export function synchronize(state, now) {
           worker.motivation = Math.min(100,worker.motivation+3);
         }
       }
-      if (staffChanged) reconcileWorkshopAssignments(branch);
+      if (staffChanged) { reconcileWorkshopAssignments(branch); reconcileInspectionAssignments(branch); }
       branch.workMs ??= 0;
       const capacity = Math.max(0,repairCapacity(branch)*HOUR_MS-branch.workMs);
       const externalDone = workRepairs(next,branch,next.day,Math.min(step*(1+branch.staff),capacity),current+step);
@@ -2005,6 +2153,9 @@ export function validBike(bike) {
         && Number.isSafeInteger(report.due) && report.due>=0
         && (report.result===undefined || (Array.isArray(report.result) && Number.isSafeInteger(report.completedDay)
           && report.result.every(area=>area && Array.isArray(area.codes) && area.codes.every(knownPart)))))))
+    && (bike.inspectionHistory === undefined || (Array.isArray(bike.inspectionHistory) && bike.inspectionHistory.length <= 3))
+    && (bike.verifiedFindingsArchive === undefined || (Array.isArray(bike.verifiedFindingsArchive) && bike.verifiedFindingsArchive.length <= 30
+      && bike.verifiedFindingsArchive.every(e => e && knownPart(e.code) && Number.isSafeInteger(e.detectedDay))))
     && Array.isArray(bike.faults) && bike.faults.every(knownPart)
     && (bike.damageHistory === undefined || (Array.isArray(bike.damageHistory)
       && bike.damageHistory.every(code=>knownPart(code) && PARTS[code].kind !== 'maintenance')));
@@ -2022,10 +2173,11 @@ function validService(bike) {
   // Older prepaid jobs have no tier metadata. Never reprice them at today's market.
   if (job.partSelections===undefined) return job.failureRisk===undefined;
   const tiers=job.partSelections;
+  const knownFaults = visibleListing(bike).faults;
   if (!tiers || typeof tiers!=='object' || Array.isArray(tiers)
-      || Object.keys(tiers).length!==new Set(bike.faults).size
-      || !bike.faults.every(code=>allowedPartTiers(code).includes(tiers[code]))) return false;
-  const quote=repairQuote(bike,tiers);
+      || Object.keys(tiers).length!==new Set(knownFaults).size
+      || !knownFaults.every(code=>allowedPartTiers(code).includes(tiers[code]))) return false;
+  const quote=repairQuote(visibleListing(bike),tiers);
   return job.partsCost===job.cost && job.failureRisk===quote.failureRisk &&
     job.warrantyDays===quote.warrantyDays && job.durabilityDays===quote.durabilityDays;
 }
@@ -2042,6 +2194,10 @@ function validGarageBike(bike, day, offset) {
     case 'internalInspection': case 'internalRepair':
       return Number.isSafeInteger(bike.internalJob?.remaining) && bike.internalJob.remaining>0
         && Number.isSafeInteger(bike.internalJob.order) && validMoney(bike.internalJob.cost)
+        && (bike.internalJob.package === undefined || Object.prototype.hasOwnProperty.call(PACKAGES, bike.internalJob.package))
+        && (bike.internalJob.inspectorId === undefined || typeof bike.internalJob.inspectorId === 'string')
+        && (bike.internalJob.weightedAccuracySum === undefined || Number.isFinite(bike.internalJob.weightedAccuracySum))
+        && (bike.internalJob.totalWorkDone === undefined || Number.isFinite(bike.internalJob.totalWorkDone))
         && (bike.internalJob.liftNo === undefined || (Number.isInteger(bike.internalJob.liftNo) && bike.internalJob.liftNo >= 1 && bike.internalJob.liftNo <= 8))
         && (bike.internalJob.leadWorkerId === undefined || typeof bike.internalJob.leadWorkerId === 'string')
         && (bike.internalJob.helperIds === undefined || (Array.isArray(bike.internalJob.helperIds) && bike.internalJob.helperIds.every(h => typeof h === 'string')))
@@ -2251,6 +2407,7 @@ function migrateSave(state,source,archived) {
   for (const branch of state.branches) {
     if (branch.workshopLevel === undefined) branch.workshopLevel = 1;
     reconcileWorkshopAssignments(branch);
+    reconcileInspectionAssignments(branch);
   }
   return state;
 }

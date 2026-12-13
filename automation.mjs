@@ -68,9 +68,13 @@ export function nextOfficeAction(branch,state) {
   const now = gameTime(state.day,state.clock?.offset);
   const deadlines = [gameTime(state.day+1)];
   for (const bike of branch.garage) if (bike.stage==='shipping' && !bike.autoPaused) deadlines.push(bike.shipping.arrivalMs ?? gameTime(bike.shipping.arrivalDay));
-  const inspection=firstWorkshopJob(branch,'internalInspection');
-  const rate=inspection && workshopRate(branch,'internalInspection');
-  if (rate) deadlines.push(now+Math.ceil(inspection.internalJob.remaining/rate));
+  const inspectorsById = new Map(availableInspectors(branch).map(w => [w.id, w]));
+  for (const bike of branch.garage) {
+    if (bike.stage !== 'internalInspection' || !bike.internalJob?.remaining) continue;
+    const insp = bike.internalJob.inspectorId ? inspectorsById.get(bike.internalJob.inspectorId) : null;
+    const speed = insp ? workerRate(insp) : 0;
+    if (speed) deadlines.push(now + Math.ceil(bike.internalJob.remaining / speed));
+  }
   for (const bike of branch.garage) {
     const speed=repairTeamRate(branch,bike);
     if (speed) deadlines.push(now+Math.ceil(bike.internalJob.remaining/speed));
@@ -81,8 +85,12 @@ export function nextOfficeAction(branch,state) {
 export function workerAssignment(branch,person) {
   if (person.travel || person.training) return person.travel ? 'Transferde' : 'Eğitimde';
   if (person.role==='inspector') {
-    const job = firstWorkshopJob(branch,'internalInspection');
-    if (job && workshopRate(branch,'internalInspection')) return `${job.name} · Ekspertiz`;
+    const assigned = (branch.garage ?? []).find(item=>item.stage==='internalInspection' && item.internalJob?.inspectorId===person.id);
+    if (assigned) return `${assigned.name} · Ekspertiz`;
+    const first = firstWorkshopJob(branch,'internalInspection');
+    if (first && !first.internalJob?.inspectorId && availableInspectors(branch)[0]?.id===person.id) {
+      return `${first.name} · Ekspertiz`;
+    }
   } else if (['master','technician','apprentice'].includes(person.role)) {
     const assigned = (branch.garage ?? []).find(item=>item.stage==='internalRepair' && item.internalJob?.liftNo
       && (item.internalJob.leadWorkerId===person.id || (item.internalJob.helperIds ?? []).includes(person.id)));

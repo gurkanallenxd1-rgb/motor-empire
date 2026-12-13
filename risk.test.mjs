@@ -9,7 +9,7 @@ import { accidentAt,activePolicy,buyerComplaint,examine,legacyDamageRecords,PACK
 import { createBuyer } from './trade.mjs';
 
 const START = 1_800_000_000_000;
-const stock = {id:'audit',name:'Yamaha R25',year:2021,km:22000,price:28000,value:99000,
+const stock = {id:'audit1',name:'Yamaha R25',year:2021,km:22000,price:28000,value:99000,
   condition:92,faults:[],color:'#3564ba',colorName:'Mavi'};
 const owned = (overrides = {})=>({...stock,stage:'ready',slot:0,spent:30000,...overrides});
 const market = (overrides = {})=>({...newGame(),cash:180000,listings:[],...overrides});
@@ -46,7 +46,7 @@ test('packages complete in game hours and only reveal checks in scope; agreed pu
   state = advance(state,1).state;
   assert.deepEqual(visibleListing(state.listings[0]).faults,['lastik']);
   assert.equal(examine(listing,'detailed').find(area=>area.area==='frame').checked,false);
-  assert.equal(examine(listing,'full').length,8);
+  assert.equal(examine(listing,'full').length,9);
   state = run(state,'pre-inspect',listing.id,'full');
   state = advance(state,6*HOUR_MS).state;
   assert.deepEqual(visibleListing(state.listings[0]).faults,listing.faults);
