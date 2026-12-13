@@ -268,7 +268,7 @@ test('Stage 1.3: branch-specific recall preference, CRM stats, directory, and fu
       id: `b-next-${i}`,
       name: testBike.name,
       branch: branch1.id,
-    }, 10, i);
+    }, 35, i);
   }
   assert.ok(recalled, 'VIP müşteri sonraki günlerde şubeye geri çağrılabilmeli');
   assert.equal(recalled.id, custId);

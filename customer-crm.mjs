@@ -81,6 +81,7 @@ export function updateCustomerOnVisit(trade, meeting, bike, day) {
   const member = {
     ...prev,
     visits: (prev.visits ?? 0) + 1,
+    lastVisitDay: day,
     ...(meeting.profile.archetypeId ? { archetypeId: meeting.profile.archetypeId } : {}),
     ...(meeting.referredBy && !prev.referredBy ? { referredBy: meeting.referredBy } : {}),
   };
@@ -131,6 +132,13 @@ export function updateCustomerOnSale(trade, sale, meeting, bike, satisfaction) {
     price: sale.price,
     branchId: sale.branchId ?? 1,
     satisfaction,
+    ...(bike?.year ? { year: bike.year } : {}),
+    ...(Number.isFinite(bike?.km) ? { km: bike.km } : {}),
+    ...(Number.isFinite(bike?.condition) ? { condition: bike.condition } : {}),
+    ...(bike?.color ? { color: bike.color } : {}),
+    ...(bike?.colorName ? { colorName: bike.colorName } : {}),
+    ...(bike?.faults?.length ? { faults: bike.faults.slice() } : {}),
+    ...(bike?.damageHistory?.length ? { damageHistory: bike.damageHistory.slice() } : {}),
   };
   const purchaseHistory = [summary, ...prevHistory.filter(h => h.saleId !== sale.id)].slice(0, MAX_PURCHASE_HISTORY);
 

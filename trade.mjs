@@ -5,7 +5,7 @@ import { ANSWERS, CUSTOMER_ARCHETYPES, QUESTIONS, characterFor, chance, clamp, h
 export { stableNumber } from './characters.mjs?v=0.18.4';
 import { modelOf } from './bikes.mjs?v=0.16.1';
 import { shippingQuote } from './provinces.mjs?v=0.16.1';
-import { createTradeInForMeeting } from './trade-finance.mjs?v=0.25.0';
+import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.25.0';
 import { pickReferralCandidate, updateCustomerOnVisit } from './customer-crm.mjs?v=0.25.0';
 
 export const MAX_ROUNDS = 3;
@@ -49,15 +49,120 @@ function buildBuyerObjections(bike, value, rivalBenchmark) {
   return objections;
 }
 
+const ARCHETYPE_OPENERS = Object.freeze({
+  student: ['Öğrenci bütçesiyle bakıyorum,', 'Okul ve şehir içi ulaşım için düşünüyorum,', 'Bütçemi zorlamadan bir motor arıyorum,'],
+  courier: ['Kurye olarak günde saatlerce bineceğim,', 'Teslimatta kullanacağım için maliyet önemli,', 'İş motoru olarak değerlendiriyorum,'],
+  new_rider: ['İlk motosikletim olacak,', 'Yeni başlayacağım için temiz ve güvenli bir motor istiyorum,', 'Acemiliği atacağım bir model arıyorum,'],
+  daily_commuter: ['İşe gidip gelirken kullanacağım,', 'Her gün trafikte bineceğim için sorunsuz olması şart,', 'Günlük kullanım için mantıklı bir seçenek arıyorum,'],
+  performance: ['Hafta sonu sürüşleri için performans arıyorum,', 'Gaz tepkisi ve kondisyonu benim için kritik,', 'Bu sınıfta diri bir makine bakıyorum,'],
+  tourer: ['Uzun yolda yormayacak bir motor istiyorum,', 'Şehirler arası turlar için güvenilirlik önceliğim,', 'Uzun yol kondisyonu sağlam bir model arıyorum,'],
+  collector: ['Koleksiyonluk temizlikte bir örnek arıyorum,', 'Orijinalliği ve kondisyonu benim için belirleyici,', 'Özel bir model olduğu için detaylara dikkat ediyorum,'],
+  investor: ['Değerini koruyacak temiz bir motor bakıyorum,', 'Piyasa karşılığı ve hasar kaydı benim için önemli,', 'Alım-satım değerini gözeterek teklif veriyorum,'],
+  trader: ['Piyasa gerçeklerine göre hesap yapıyorum,', 'Ticari olarak kurtaracak rakamdan almak durumundayım,', 'Emsallerine göre net bir rakam konuşalım,'],
+  premium: ['Üst segment konfor ve kusursuz kondisyon bekliyorum,', 'Bakımlı ve eksiksiz bir motosiklet tercihim,', 'Kalite ve kondisyon uyuşuyorsa hızlı karar veririm,'],
+});
+
+const tl = n => Math.round(n).toLocaleString('tr-TR');
+
+function formatCreditClause(meeting, seed) {
+  const req = meeting?.creditRequest;
+  if (!req) return '';
+  const cash = Math.round(meeting.profile?.cashBudget ?? meeting.profile?.budget ?? 0);
+  const price = Math.round(meeting.price ?? 0);
+  const shortfall = Math.max(0, price - cash);
+  const financed = Math.round(req.financedAmount ?? Math.max(0, price - (req.downPayment ?? 0)));
+  const term = req.termMonths;
+  const templates = shortfall > 0
+    ? [
+        `Şu an ${tl(cash)} TL nakdim var; eksik kalan ${tl(shortfall)} TL için ${term} ay vadeyle ${tl(financed)} TL kredi kullanmak istiyorum.`,
+        `Elimde ${tl(cash)} TL nakit bulunuyor, aradaki ${tl(shortfall)} TL farkı ${tl(financed)} TL tutarında ${term} ay vadeli krediyle tamamlamayı planlıyorum.`,
+        `Nakit olarak ${tl(cash)} TL çıkarabiliyorum; kalan ${tl(shortfall)} TL için ${term} ay vadede ${tl(financed)} TL kredi çekmem gerekecek.`,
+      ]
+    : [
+        `Şu an ${tl(cash)} TL nakdim var ancak bütçemi rahat tutmak için ${term} ay vadeyle ${tl(financed)} TL kredi kullanmak istiyorum.`,
+        `Elimde ${tl(cash)} TL nakit bulunuyor; nakitimi korumak adına ${tl(financed)} TL tutarında ${term} ay vadeli krediyle ilerlemek isterim.`,
+      ];
+  const line = templates[(seed + (meeting.round ?? 0)) % templates.length];
+  req.shortfall = shortfall;
+  req.reason = line;
+  return line;
+}
+
+function formatTradeInClause(meeting, seed) {
+  const ti = meeting?.tradeIn;
+  if (!ti?.bike) return '';
+  const b = ti.bike;
+  const brand = b.brand ?? b.name?.split(' ')[0] ?? 'Motosiklet';
+  const model = b.name ?? brand;
+  const year = b.year ?? '';
+  const ask = Math.round(ti.agreedValue ?? ti.offeredValue ?? ti.customerAsk ?? 0);
+  const label = model.toLowerCase().startsWith(brand.toLowerCase()) ? model : `${brand} ${model}`;
+  const templates = [
+    `Elimde ${year} model ${label} var, takasta ${tl(ask)} TL bekliyorum.`,
+    `Takas için ${year} ${label} motorumu getirdim; beklentim ${tl(ask)} TL.`,
+    `${year} model ${label} motosikletimi ${tl(ask)} TL değerle takasa saydırmak istiyorum.`,
+  ];
+  return templates[(seed + (meeting.round ?? 0)) % templates.length];
+}
+
+function formatDepositClause(meeting, seed) {
+  const dep = meeting?.depositOffer;
+  if (!dep) return '';
+  const deposit = Math.round(dep.deposit ?? 0);
+  const remaining = Math.round(dep.remainingBalance ?? Math.max(0, (meeting.price ?? 0) - deposit));
+  const days = dep.days ?? 3;
+  const templates = [
+    `Şimdi ${tl(deposit)} TL kapora bırakıp kalan ${tl(remaining)} TL ödemeyi ${days} gün sonra tamamlayabilirim.`,
+    `Bugün ${tl(deposit)} TL kapora verebilirim; kalan ${tl(remaining)} TL için ${days} gün içinde geri döneceğim.`,
+    `Motosikleti ayırmak için ${tl(deposit)} TL kapora bırakayım, kalan ${tl(remaining)} TL bakiyeyi ${days} gün sonra getiririm.`,
+  ];
+  const line = templates[(seed + (meeting.round ?? 0)) % templates.length];
+  dep.remainingBalance = remaining;
+  dep.reason = line;
+  return line;
+}
+
+function formatConditionFactor(bikeMeta, seed) {
+  if (!bikeMeta) return '';
+  const factors = [];
+  if (bikeMeta.km > 35000) factors.push(`${tl(bikeMeta.km)} km olması`);
+  else if (bikeMeta.km > 0 && bikeMeta.km <= 10000) factors.push(`${tl(bikeMeta.km)} km gibi düşük kilometresi`);
+  if (bikeMeta.hasDamage) factors.push('hasar geçmişi');
+  else if (bikeMeta.condition < 86) factors.push(`%${bikeMeta.condition} kondisyonu`);
+  else if (bikeMeta.condition >= 92) factors.push(`%${bikeMeta.condition} temiz kondisyonu`);
+  if (!factors.length) return '';
+  const joined = factors.join(' ve ');
+  const variants = [
+    `${joined} teklifimi doğrudan etkiliyor.`,
+    `${joined} nedeniyle bütçemi buna göre ayarladım.`,
+  ];
+  return variants[seed % variants.length];
+}
+
 function buyerSpeech(bike, profile, category, seed, objections) {
-  let lines;
+  const openers = ARCHETYPE_OPENERS[profile.archetypeId] ?? ['İlanı inceledim,'];
+  const opener = openers[seed % openers.length];
+  const meta = {
+    km: bike.km ?? 0,
+    condition: bike.condition ?? 90,
+    hasDamage: Boolean(bike.faults?.length || bike.damageHistory?.length),
+  };
+  const factor = formatConditionFactor(meta, seed);
   if (objections?.length && seed % 2 === 0) {
-    lines = [`${objections[0]} nedeniyle fiyat konusunda daha temkinliyim.`, 'Aracı beğendim ama fiyat değerlendirmemi piyasa ve durumuna göre yaptım.'];
-  } else if (bike.km > 40000) lines = ['Motor güzel ama kilometresi biraz yüksek.','Bu kilometrede bakımların düzenli yapılmış olması önemli.'];
-  else if (bike.condition < 86) lines = ['Kondisyonu görünce teklifimi onun üzerinden değerlendirdim.','Biraz yıpranmış. Yine de ilgileniyorum.'];
-  else if (profile.type === 'Kurye') lines = ['Kurye olarak kullanacağım, yakıt tüketimi nasıl?','Teslimatlarda her gün bineceğim. Bakım masrafları nasıl?'];
-  else if (profile.category === category) lines = ['Bu model uzun zamandır aradığım motor.','Aradığım sınıfta bir motosiklet. Fiyatta anlaşabiliriz.'];
-  else lines = ['Nakit alacağım, son fiyatınız nedir?','Rengi hoşuma gitti. Fiyat konusunda ne düşünürsünüz?','İlanı gördüm. Bugün bir teklif vermek istiyorum.'];
+    return `${opener} ${objections[0]} nedeniyle fiyat konusunda temkinliyim.`;
+  }
+  if (factor) return `${opener} ${factor}`;
+  if (profile.category === category) {
+    const lines = [
+      `${opener} aradığım sınıfta bir model, fiyatta anlaşabiliriz.`,
+      `${opener} tam istediğim tarzda bir motosiklet.`,
+    ];
+    return lines[seed % lines.length];
+  }
+  const lines = [
+    `${opener} son fiyatınızı duymak isterim.`,
+    `${opener} bugün ciddi bir teklif vermek istiyorum.`,
+  ];
   return lines[seed % lines.length];
 }
 
@@ -90,7 +195,7 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade,context
   const model = modelOf(bike);
   const category = model?.category;
   const profileContext = enhanced && context ? { ...context, category, cc: model?.cc } : null;
-  const profile = enhanced ? characterFor(memory?.id ?? `buyer-${stableNumber(id)%2400}`, profileContext) : profileFor(id);
+  const profile = enhanced ? characterFor(memory?.id ?? `buyer-${stableNumber(id)%12000}`, profileContext) : profileFor(id);
   if (legacy) profile.name = legacy.name;
   const fit = (profile.category === category ? .07 : -.035)
     +(profile.model===model?.id && profile.id ? .06 : profile.brand===model?.brand && profile.id ? .025 : 0);
@@ -106,14 +211,19 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade,context
   const topics = Object.keys(QUESTIONS);
   const request = enhanced ? (chance(id,'ask') < requestChance ? topics[seed%topics.length] : null) : bike.disclosureMode && seed%3!==0 ? (seed%2 ? 'history' : 'inspection') : null;
   const trust = bike.disclosureMode==='disclose' && bike.damageHistory?.length ? .018 : request && bike.disclosureMode==='conceal' ? -.025 : 0;
+  const damagePenalty = Math.min(.18, (bike.damageHistory?.length ?? 0) * .04 + (bike.faults?.length ?? 0) * .035);
   const riskyPremium = enhanced && isRisky(bike.tradeStrategy)
-    ? (1-(profile.knowledge+profile.mechanical)/200)*(bike.cosmeticPresentation ? .20 : .11) : 0;
+    ? (1-(profile.knowledge+profile.mechanical)/200)*(bike.cosmeticPresentation ? .06 : .03) : 0;
   const rivalBenchmark = enhanced && context?.competition ? findRivalBenchmark(context.competition, bike, context.province) : null;
   const rivalDrag = rivalBenchmark && rivalBenchmark.totalPrice < bike.ask
     ? clamp((bike.ask - rivalBenchmark.totalPrice) / Math.max(1, bike.ask) * .35, 0, .08) : 0;
-  const calculatedBudget = roundPrice(value * (bike.marketTerms?.budget ?? 1) * ((enhanced ? .89+profile.wealth*.0025 : profile.premium) + fit + condition - mileage + docBonus + maintenanceBonus + trust + riskyPremium - rivalDrag + (reputation - 50) * .0018));
-  const budget = enhanced ? Math.min(roundPrice(profile.budget*(bike.marketTerms?.budget ?? 1)),calculatedBudget) : calculatedBudget;
-  const price = legacy?.price ?? Math.min(bike.ask,roundPrice(budget * (.76 + (seed % 14) / 100)));
+  const rawMultiplier = (enhanced ? .88+profile.wealth*.002 : profile.premium) + fit + condition - mileage + docBonus + maintenanceBonus + trust + riskyPremium - rivalDrag - damagePenalty + (reputation - 50) * .0014;
+  const valuationMultiplier = clamp(rawMultiplier, .72, 1.12);
+  const calculatedBudget = roundPrice(value * (bike.marketTerms?.budget ?? 1) * valuationMultiplier);
+  const profileMaxBudget = profile.creditEligible ? (profile.totalBudget ?? profile.budget) : (profile.cashBudget ?? profile.budget);
+  const budget = enhanced ? Math.min(roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1)),calculatedBudget) : calculatedBudget;
+  const price = legacy?.price ?? Math.min(bike.ask > 0 ? bike.ask : Infinity, roundPrice(budget * (.76 + (seed % 14) / 100)));
+  const limitCapByAsk = bike.ask > 0 ? Math.min(bike.ask, Math.max(price, budget)) : Math.max(price, budget);
   const maxRounds = enhanced ? (profile.maxRounds ?? MAX_ROUNDS) : MAX_ROUNDS;
   const objections = enhanced ? buildBuyerObjections(bike, value, rivalBenchmark) : [];
 
@@ -142,23 +252,77 @@ export function createBuyer(bike,day,index,reputation,value,legacy,trade,context
       : request==='inspection' ? 'Ekspertiz ve servis bilgilerini paylaşır mısınız?' : buyerSpeech(bike,profile,category,seed,objections);
   }
 
-  const memoryTrust = memory
-    ? Math.round((memory.satisfaction-50)*.2) + (rememberedProof ? 5 : 0) + (memory.tier === 'vip' ? 6 : memory.tier === 'regular' ? 3 : 0)
+  const rawMemoryTrust = memory
+    ? Math.round((memory.satisfaction-50)*.16) + (rememberedProof ? 4 : 0) + (memory.tier === 'vip' ? 4 : memory.tier === 'regular' ? 2 : 0)
     : referral ? 8 : undefined;
+  const memoryTrust = rawMemoryTrust !== undefined ? clamp(rawMemoryTrust, -10, 10) : undefined;
 
-  const resultMeeting = { id, kind:'sale', profile, day, price, anchor:bike.ask, limit:Math.max(price,budget), round:0, maxRounds,
+  let creditRequest = null;
+  let depositOffer = null;
+  if (enhanced && profile.creditEligible && bike.ask > (profile.cashBudget ?? profile.budget) && profileMaxBudget >= bike.ask * 0.85) {
+    const reqBank = BANKS[seed % BANKS.length];
+    const minDown = roundPrice(bike.ask * reqBank.minDownRatio);
+    const initDown = Math.max(minDown, Math.min(roundPrice((profile.cashBudget ?? profile.budget) * 0.85), roundPrice(bike.ask * 0.35)));
+    creditRequest = {
+      requestedBy: 'buyer',
+      bankId: reqBank.id,
+      downPayment: initDown,
+      financedAmount: Math.max(0, roundPrice(price - initDown)),
+      termMonths: reqBank.terms[0],
+      reason: 'Nakit bütçem tamamına yetmiyor, banka kredisiyle tamamlamak istiyorum.',
+    };
+  } else if (enhanced && !memory && chance(id, 'deposit-offer') < 0.20) {
+    const depAmount = Math.max(1000, roundPrice(Math.min((profile.cashBudget ?? profile.budget) * 0.25, price * 0.15)));
+    depositOffer = {
+      requestedBy: 'buyer',
+      deposit: depAmount,
+      remainingBalance: Math.max(0, roundPrice(price - depAmount)),
+      days: 2 + (seed % 3),
+      reason: '',
+    };
+  }
+
+  const resultMeeting = { id, kind:'sale', profile, day, price, anchor:bike.ask, limit:limitCapByAsk, round:0, maxRounds,
     patience:profile.patience, status:'open', ...(request ? {request} : {}),
     ...(objections.length ? {objections} : {}),
     ...(rivalBenchmark ? {rivalBenchmark} : {}),
     ...(memory?.tier ? {tier:memory.tier} : {}),
     ...(referral ? {referredBy:referral.referrerId, referrerName:referral.referrerName} : {}),
-    ...(enhanced ? {budgetCap:roundPrice(profile.budget*(bike.marketTerms?.budget ?? 1)),dialogue:{answers:[],suspicion:0,
-      ...(memoryTrust !== undefined ? {memoryTrust} : {})},
-      returning:Boolean(memory), negotiationLog:[{round:0, actor:'buyer', price, text:speech}]} : {}),
+    ...(creditRequest ? {creditRequest} : {}),
+    ...(depositOffer ? {depositOffer} : {}),
+    ...(enhanced ? {
+      financingProfile: {
+        cashBudget: profile.cashBudget ?? profile.budget,
+        monthlyIncome: profile.monthlyIncome ?? 0,
+        creditCapacity: profile.creditCapacity ?? 0,
+        totalBudget: profileMaxBudget,
+        creditEligible: Boolean(profile.creditEligible),
+      },
+      budgetCap: bike.ask > 0 ? Math.min(bike.ask, roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1))) : roundPrice(profileMaxBudget*(bike.marketTerms?.budget ?? 1)),
+      bikeMeta: { km: bike.km ?? 0, condition: bike.condition ?? 90, hasDamage: Boolean(bike.faults?.length || bike.damageHistory?.length) },
+      dialogue:{answers:[],suspicion:0, ...(memoryTrust !== undefined ? {memoryTrust} : {})},
+      returning:Boolean(memory), negotiationLog:[{round:0, actor:'buyer', price, text:speech}]
+    } : {}),
     speech };
   if (enhanced) {
-    const tradeIn = createTradeInForMeeting({ id, kind: 'sale', profile }, bike, day);
+    const tradeIn = createTradeInForMeeting({ id, kind: 'sale', profile }, bike, day, memory);
     if (tradeIn) resultMeeting.tradeIn = tradeIn;
+  }
+  syncCreditRequest(resultMeeting);
+  syncDepositOffer(resultMeeting);
+  if (enhanced && !request) {
+    const clauses = [
+      formatTradeInClause(resultMeeting, seed),
+      formatCreditClause(resultMeeting, seed),
+      formatDepositClause(resultMeeting, seed),
+    ].filter(Boolean);
+    if (clauses.length) {
+      resultMeeting.speech = `${resultMeeting.speech} ${clauses.join(' ')}`.trim();
+      if (resultMeeting.negotiationLog?.[0]) resultMeeting.negotiationLog[0].text = resultMeeting.speech;
+    }
+  } else if (enhanced) {
+    formatCreditClause(resultMeeting, seed);
+    formatDepositClause(resultMeeting, seed);
   }
   return resultMeeting;
 }
@@ -213,6 +377,7 @@ export function arrive(bike,day,reputation,value,trade,accept,prepare,context = 
         returningMeeting.maxRounds = follow.maxRounds ?? profile.maxRounds ?? MAX_ROUNDS;
         returningMeeting.patience = profile.patience;
         const rawCap = Math.min(
+          bike.ask > 0 ? bike.ask : Infinity,
           Number.isFinite(follow.previousLimit) ? follow.previousLimit : Infinity,
           Number.isFinite(follow.previousBudgetCap) ? follow.previousBudgetCap : Infinity,
         );
@@ -370,6 +535,9 @@ export function answerBuyer(meeting,bike,topic,choice) {
     meeting.speech = speech+(price>meeting.price ? ' Teklifimi artırabilirim.' : '');
     meeting.price = price;
   } else meeting.speech = speech;
+  syncCreditRequest(meeting);
+  syncDepositOffer(meeting);
+  updateRequestClausesAfterRound(meeting);
   meeting.request = buyerQuestion(meeting);
   if (meeting.negotiationLog) {
     meeting.negotiationLog.push({ round: meeting.round, actor: 'buyer', price: meeting.price, text: meeting.speech });
@@ -382,7 +550,66 @@ function logRound(meeting, actor, price, text) {
   if (meeting.negotiationLog.length > 16) meeting.negotiationLog = meeting.negotiationLog.slice(-16);
 }
 
+function syncCreditRequest(meeting) {
+  if (!meeting?.creditRequest || meeting.kind !== 'sale') return;
+  const req = meeting.creditRequest;
+  const bank = BANKS.find(b => b.id === req.bankId) ?? BANKS[0];
+  const cashBudget = meeting.profile?.cashBudget ?? meeting.profile?.budget ?? 0;
+  const tradeCredit = meeting.tradeIn?.status === 'agreed' ? (meeting.tradeIn.agreedValue ?? 0) : 0;
+  const price = Math.max(0, (meeting.price ?? 0) - tradeCredit);
+  if (price <= 0) {
+    req.downPayment = 0;
+    req.financedAmount = 0;
+    req.shortfall = 0;
+    return;
+  }
+  const minDown = roundPrice(price * bank.minDownRatio);
+  const cashCap = roundPrice(cashBudget * 0.85);
+  const targetDown = Math.max(minDown, Math.min(cashCap, roundPrice(price * 0.35)));
+  const downPayment = price > 1000
+    ? Math.min(price - 1000, targetDown)
+    : Math.max(0, roundPrice(price * bank.minDownRatio));
+  req.downPayment = downPayment;
+  req.financedAmount = Math.max(0, Math.round((price - downPayment) * 100) / 100);
+  req.shortfall = Math.max(0, Math.round(price - cashBudget));
+}
+
+function syncDepositOffer(meeting) {
+  if (!meeting?.depositOffer || meeting.kind !== 'sale') return;
+  const dep = meeting.depositOffer;
+  const tradeCredit = meeting.tradeIn?.status === 'agreed' ? (meeting.tradeIn.agreedValue ?? 0) : 0;
+  const netPrice = Math.max(0, (meeting.price ?? 0) - tradeCredit);
+  dep.remainingBalance = Math.max(0, Math.round((netPrice - (dep.deposit ?? 0)) * 100) / 100);
+}
+
+function updateRequestClausesAfterRound(meeting) {
+  if (meeting?.kind !== 'sale') return;
+  const seed = stableNumber(`${meeting.id}:${meeting.round}`);
+  const creditLine = formatCreditClause(meeting, seed);
+  const depositLine = formatDepositClause(meeting, seed);
+  if (meeting.status === 'open' || meeting.status === 'agreed') {
+    const extra = [creditLine, depositLine].filter(Boolean).join(' ');
+    if (extra && !meeting.speech?.includes(extra)) {
+      meeting.speech = `${meeting.speech} ${extra}`.trim();
+      if (meeting.negotiationLog?.length) {
+        meeting.negotiationLog[meeting.negotiationLog.length - 1].text = meeting.speech;
+      }
+    }
+  }
+}
+
 export function negotiate(meeting,offer) {
+  const result = negotiateInner(meeting, offer);
+  syncCreditRequest(meeting);
+  syncDepositOffer(meeting);
+  if (meeting?.kind === 'sale' && !meeting.creditRequest && !meeting.depositOffer) {
+    // Pazarlık sonrası fiyat ve kondisyon vurgusunu konuşmaya yansıt
+  }
+  updateRequestClausesAfterRound(meeting);
+  return result;
+}
+
+function negotiateInner(meeting,offer) {
   const maxRounds = meeting.maxRounds ?? MAX_ROUNDS;
   if (meeting.status !== 'open' || meeting.round >= maxRounds || meeting.patience <= 0) {
     throw new Error('Bu görüşmede pazarlık hakkı kalmadı.');
@@ -408,7 +635,8 @@ export function negotiate(meeting,offer) {
     return;
   }
 
-  const gap = Math.abs(meeting.limit - meeting.price);
+  const effectiveLimit = buyer && meeting.anchor > 0 ? Math.min(meeting.anchor, meeting.limit) : meeting.limit;
+  const gap = Math.abs(effectiveLimit - meeting.price);
   const roll = stableNumber(`${meeting.id}:${meeting.round}:automatic`) % 100;
   const urgencyResistance = buyer ? 0 : meeting.urgency==='urgent' ? -7 : meeting.urgency==='patient' ? 9 : 0;
   const intelligence = meeting.profile.id && Number.isFinite(meeting.profile.skepticism)
@@ -447,6 +675,12 @@ export function negotiate(meeting,offer) {
       return;
     }
   }
+  if (buyer && !gap && offer === undefined && roll >= resistance) {
+    meeting.status = 'agreed';
+    meeting.speech = 'Bu fiyatta anlaşabiliriz, satışı tamamlayabiliriz.';
+    logRound(meeting, 'buyer', meeting.price, meeting.speech);
+    return;
+  }
   if (!gap || roll < resistance) {
     meeting.speech = buyer ? 'Bu turda teklifimi artıramam. Önceki teklifim geçerli.' : 'Bu turda indirim yapamam. Önceki fiyatım geçerli.';
     logRound(meeting, 'buyer', meeting.price, meeting.speech);
@@ -461,19 +695,25 @@ export function negotiate(meeting,offer) {
     return;
   }
   if (buyer && offer !== undefined) {
-    // Oyuncu karşı teklif verdiyse alıcı limitini aşmadan yeni bir orta fiyat sunar
-    const target = Math.min(meeting.limit, offer);
+    // Oyuncu karşı teklif verdiyse alıcı limitini ve ilan fiyatını aşmadan yeni bir orta fiyat sunar
+    const target = Math.min(effectiveLimit, offer);
     const nextPrice = Math.max(meeting.price, Math.min(target, roundPrice(meeting.price + Math.max(step, (target - meeting.price) * 0.45))));
     meeting.price = Math.round(nextPrice * 100) / 100;
-    meeting.speech = offer > meeting.limit
+    meeting.speech = offer > effectiveLimit
       ? `İstediğiniz tutar bütçemi aşıyor, en fazla ${Math.round(meeting.price).toLocaleString('tr-TR')} TL verebilirim.`
       : `Orta yolu bulalım, yeni teklifim ${Math.round(meeting.price).toLocaleString('tr-TR')} TL.`;
     logRound(meeting, 'buyer', meeting.price, meeting.speech);
     return;
   }
-  meeting.price = Math.round((meeting.price + (buyer ? step : -step)) * 100) / 100;
+  const rawNext = Math.round((meeting.price + (buyer ? step : -step)) * 100) / 100;
+  meeting.price = buyer ? Math.min(effectiveLimit, rawNext) : rawNext;
+  const condHint = buyer ? formatConditionFactor(meeting.bikeMeta, roll + meeting.round) : '';
   meeting.speech = buyer
-    ? ['Teklifimi biraz yükseltebilirim.','Bu fiyat benim için daha zor ama yapabilirim.','Yeni teklifimi değerlendirin.'][roll % 3]
+    ? [
+        `Bütçemi zorlayarak teklifimi ${tl(meeting.price)} TL seviyesine çıkarıyorum.${condHint ? ' ' + condHint : ''}`,
+        `Bu fiyat benim için sınırda ama ${tl(meeting.price)} TL yapabilirim.`,
+        `${meeting.profile?.job ? meeting.profile.job + ' bütçemle ' : ''}yeni teklifim ${tl(meeting.price)} TL, değerlendirin.`,
+      ][roll % 3]
     : ['Sizin için fiyatı biraz düşürdüm.','Bu indirimle anlaşabiliriz.','Bundan biraz daha aşağı inebilirim.'][roll % 3];
   logRound(meeting, 'buyer', meeting.price, meeting.speech);
 }

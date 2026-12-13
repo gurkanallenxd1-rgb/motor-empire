@@ -17,27 +17,36 @@ export const BANKS = Object.freeze([
     name: 'Anadolu Taşıt Bankası',
     spread: -0.008,
     minDownRatio: 0.25,
-    baseApproval: 0.62,
+    maxLoan: 900_000,
+    maxInstallmentRatio: 0.40,
+    baseApproval: 0.60,
     settlementDays: 1,
     terms: [12, 24, 36],
+    riskPolicy: 'Muhafazakâr',
   },
   {
     id: 'marmara',
     name: 'Marmara Finans',
     spread: 0.004,
     minDownRatio: 0.20,
+    maxLoan: 1_400_000,
+    maxInstallmentRatio: 0.48,
     baseApproval: 0.74,
     settlementDays: 1,
     terms: [12, 24, 36],
+    riskPolicy: 'Dengeli',
   },
   {
     id: 'hizli',
     name: 'Hızlı Motor Kredi',
     spread: 0.016,
     minDownRatio: 0.15,
-    baseApproval: 0.85,
+    maxLoan: 1_800_000,
+    maxInstallmentRatio: 0.56,
+    baseApproval: 0.84,
     settlementDays: 0,
     terms: [12, 18, 24, 36],
+    riskPolicy: 'Esnek',
   },
 ]);
 
@@ -91,25 +100,47 @@ export function evaluateCreditApplication({ meeting, bike, bankId, downPayment, 
   const monthlyRate = bankMonthlyRate(bank, economy);
   const plan = calculateCreditPlan(financedBase, downPayment, termMonths, monthlyRate);
 
+  const monthlyIncome = meeting.profile?.monthlyIncome
+    ?? Math.max(30_000, Math.round((meeting.profile?.cashBudget ?? meeting.profile?.budget ?? 150_000) * 0.25));
+  const installmentRatio = round2(plan.monthlyPayment / Math.max(1, monthlyIncome));
+
   // Kredi kararı müşteri + motosiklet + banka bazında deterministik olarak mühürlenir; tekrar başvuru ile manipüle edilemez.
   const sealKey = `${meeting.profile?.id ?? meeting.id}:${bike.id}:${bank.id}`;
   const existing = meeting.creditDecisions?.[bank.id];
   let approved;
-  if (existing && typeof existing.approved === 'boolean') {
+  let rejectionReason = null;
+  if (meeting.profile?.creditEligible === false) {
+    approved = false;
+    rejectionReason = 'Müşteri profili banka kredisi için uygun değil.';
+  } else if (plan.principal > bank.maxLoan) {
+    approved = false;
+    rejectionReason = 'Talep edilen kredi tutarı banka limitini aşıyor.';
+  } else if (installmentRatio > bank.maxInstallmentRatio) {
+    approved = false;
+    rejectionReason = 'Aylık taksit tutarı müşterinin gelir kapasitesini aşıyor.';
+  } else if (existing && typeof existing.approved === 'boolean') {
     approved = existing.approved;
+    rejectionReason = existing.rejectionReason ?? (approved ? null : 'Banka risk değerlendirmesi olumsuz sonuçlandı.');
   } else {
     const downBonus = clamp((downPayment / financedBase - bank.minDownRatio) * 0.35, 0, 0.12);
     const trustBonus = clamp(((meeting.profile?.trust ?? 50) - 50) * 0.002, -0.08, 0.08);
-    const prob = clamp(bank.baseApproval + downBonus + trustBonus, 0.20, 0.96);
+    const incomeHeadroom = clamp((bank.maxInstallmentRatio - installmentRatio) * 0.25, -0.10, 0.10);
+    const prob = clamp(bank.baseApproval + downBonus + trustBonus + incomeHeadroom, 0.20, 0.96);
     approved = chance(sealKey, 'credit-approval') < prob;
+    if (!approved) rejectionReason = 'Banka risk değerlendirmesi olumsuz sonuçlandı.';
   }
 
   return {
     bankId: bank.id,
     bankName: bank.name,
+    riskPolicy: bank.riskPolicy,
     settlementDays: bank.settlementDays,
+    settlementDay: day + bank.settlementDays,
     appliedDay: day,
+    monthlyIncome,
+    installmentRatio,
     approved,
+    ...(rejectionReason ? { rejectionReason } : {}),
     sealKey,
     ...plan,
   };
@@ -119,33 +150,59 @@ const TRADE_IN_ARCHETYPES = new Set([
   'commuter', 'tourer', 'performance', 'collector', 'trader', 'premium', 'courier',
 ]);
 
-export function createTradeInForMeeting(meeting, targetBike, day) {
+const TRADEIN_COLORS = Object.freeze([
+  { color: '#1f2937', colorName: 'Siyah' },
+  { color: '#f3f4f6', colorName: 'Beyaz' },
+  { color: '#b91c1c', colorName: 'Kırmızı' },
+  { color: '#1d4ed8', colorName: 'Mavi' },
+  { color: '#6b7280', colorName: 'Gri' },
+  { color: '#ea580c', colorName: 'Turuncu' },
+]);
+
+export function createTradeInForMeeting(meeting, targetBike, day, memory = null) {
   if (!meeting || meeting.kind !== 'sale' || meeting.tradeIn) return null;
   const archetypeId = meeting.profile?.archetypeId ?? '';
   if (!TRADE_IN_ARCHETYPES.has(archetypeId)) return null;
-  if (chance(meeting.id, 'trade-in-eligible') >= 0.42) return null;
+  const prevPurchase = memory?.purchaseHistory?.[0];
+  const prevModel = prevPurchase ? modelOf({ name: prevPurchase.model }) : (memory?.lastModel ? modelOf({ name: memory.lastModel }) : null);
+  const usePrevBike = Boolean(prevModel && prevModel.id !== modelOf(targetBike)?.id && chance(meeting.id, 'trade-in-prev') < 0.72);
+  if (!usePrevBike && chance(meeting.id, 'trade-in-eligible') >= 0.42) return null;
 
   const pool = catalog.filter(m => !m.eventOnly && m.id !== modelOf(targetBike)?.id);
   const seed = stableNumber(`${meeting.id}:tradein:${day}`);
-  const model = pool[seed % pool.length];
+  const model = usePrevBike ? prevModel : pool[seed % pool.length];
   const span = Math.max(1, model.lastYear - model.firstYear + 1);
-  const year = model.firstYear + (seed % span);
-  const km = 6000 + ((seed >>> 5) % 45) * 1000;
-  const condition = 68 + ((seed >>> 11) % 28);
-  const faults = condition < 80 ? ['fren'] : [];
+  const year = usePrevBike && prevPurchase?.year ? prevPurchase.year : model.firstYear + (seed % span);
+  const elapsedDays = usePrevBike && prevPurchase?.day ? Math.max(1, day - prevPurchase.day) : 0;
+  const km = usePrevBike && Number.isFinite(prevPurchase?.km)
+    ? prevPurchase.km + elapsedDays * 25
+    : 6000 + ((seed >>> 5) % 45) * 1000;
+  const condition = usePrevBike && Number.isFinite(prevPurchase?.condition)
+    ? clamp(prevPurchase.condition - Math.min(8, Math.floor(elapsedDays / 30)), 62, 98)
+    : 68 + ((seed >>> 11) % 28);
+  const faults = usePrevBike && Array.isArray(prevPurchase?.faults)
+    ? prevPurchase.faults.slice()
+    : (condition < 80 ? ['fren'] : []);
+  const damageHistory = usePrevBike && Array.isArray(prevPurchase?.damageHistory)
+    ? prevPurchase.damageHistory.slice()
+    : [];
+  const colorEntry = TRADEIN_COLORS[seed % TRADEIN_COLORS.length];
   const yearRatio = (year - model.firstYear + 1) / span;
   const cleanBase = Math.round((model.value ?? model.price ?? 50000) * (0.84 + 0.16 * yearRatio));
   const tradeBike = {
     id: `tradein:${meeting.id}`,
     name: model.name,
+    brand: model.brand,
     year,
     km,
     condition,
+    color: usePrevBike && prevPurchase?.color ? prevPurchase.color : colorEntry.color,
+    colorName: usePrevBike && prevPurchase?.colorName ? prevPurchase.colorName : colorEntry.colorName,
     cleanBase,
     value: cleanBase,
     price: 0,
     faults,
-    damageHistory: [],
+    damageHistory,
     province: targetBike.province ?? 34,
   };
   const marketValue = roadValue(tradeBike);
@@ -158,8 +215,12 @@ export function createTradeInForMeeting(meeting, targetBike, day) {
     marketValue,
     customerAsk,
     customerFloor,
+    requestedBy: 'buyer',
+    fromPreviousPurchase: usePrevBike,
+    targetAsk: targetBike.ask ?? marketValue,
     offeredValue: customerAsk,
     agreedValue: null,
+    netCashDifference: tradeInNetCash(targetBike.ask ?? marketValue, customerAsk),
     round: 0,
     maxRounds: 3,
     status: 'open',
@@ -215,6 +276,7 @@ export function negotiateTradeInOffer(tradeIn, offer) {
     tradeIn.offeredValue = roundedOffer;
     tradeIn.agreedValue = roundedOffer;
     tradeIn.status = 'agreed';
+    tradeIn.netCashDifference = tradeInNetCash(tradeIn.targetAsk ?? 0, tradeIn.agreedValue);
     const text = 'Takas teklifinizi kabul ediyorum.';
     tradeIn.log.push({ round: tradeIn.round, actor: 'customer', price: roundedOffer, text });
     return tradeIn;
@@ -232,6 +294,7 @@ export function negotiateTradeInOffer(tradeIn, offer) {
     tradeIn.offeredValue = roundedOffer;
     tradeIn.agreedValue = roundedOffer;
     tradeIn.status = 'agreed';
+    tradeIn.netCashDifference = tradeInNetCash(tradeIn.targetAsk ?? 0, tradeIn.agreedValue);
     const text = 'Bu takas tutarı benim için uygun, kabul ediyorum.';
     tradeIn.log.push({ round: tradeIn.round, actor: 'customer', price: roundedOffer, text });
     return tradeIn;
@@ -251,6 +314,7 @@ export function negotiateTradeInOffer(tradeIn, offer) {
   tradeIn.offeredValue = nextAsk;
   const text = `Takas için en az ${nextAsk.toLocaleString('tr-TR')} TL isterim.`;
   tradeIn.log.push({ round: tradeIn.round, actor: 'customer', price: nextAsk, text });
+  tradeIn.netCashDifference = tradeInNetCash(tradeIn.targetAsk ?? 0, tradeIn.agreedValue ?? tradeIn.offeredValue);
   return tradeIn;
 }
 
@@ -258,4 +322,11 @@ export function tradeInNetCash(salePrice, tradeInCredit) {
   return round2(salePrice - (tradeInCredit ?? 0));
 }
 
-export const RESERVATION_CANCEL_REASONS = Object.freeze(['customer', 'gallery', 'bank']);
+export const RESERVATION_CANCEL_REASONS = Object.freeze(['customer', 'gallery', 'bank', 'expired']);
+export const DEFAULT_RESERVATION_TERMS = Object.freeze({
+  forfeitOnCustomerCancel: true,
+  refundOnGalleryCancel: true,
+  refundOnBankReject: true,
+  refundOnExpiry: false,
+  maxExtensions: 1,
+});

@@ -593,7 +593,7 @@
         <label for="reservation-deposit-input">Kapora tutarı (TL)</label>
         <input id="reservation-deposit-input" type="number" inputmode="decimal" min="100" step="100">
         <label for="reservation-days-select">Rezervasyon süresi</label>
-        <select id="reservation-days-select"><option value="2">2 gün</option><option value="3" selected>3 gün</option><option value="5">5 gün</option><option value="7">7 gün</option></select>
+        <select id="reservation-days-select"><option value="2">2 gün</option><option value="3" selected>3 gün</option><option value="4">4 gün</option><option value="5">5 gün</option><option value="7">7 gün</option></select>
         <button id="reservation-create-btn" type="button">Kapora Al ve Rezerve Et</button>
       </div>
       <div id="reservation-cancel-actions" class="quick-actions" hidden>
@@ -605,8 +605,8 @@
     <details id="credit-panel" class="risk-panel" hidden>
       <summary>Banka ve kredi</summary>
       <div class="offer-editor">
-        <div id="bank-logos" aria-label="Banka seç"></div><label for="credit-bank-select">Banka</label>
-        <select id="credit-bank-select"></select>
+        <div id="bank-logos" role="radiogroup" aria-label="Banka seç"></div>
+        <input id="credit-bank-select" type="hidden" value="">
         <label for="credit-down-input">Peşinat (TL)</label>
         <input id="credit-down-input" type="number" inputmode="decimal" min="0" step="100">
         <label for="credit-term-select">Vade</label>
@@ -617,7 +617,7 @@
         <label class="inline-check"><input id="credit-use-check" type="checkbox"> Onaylı kredi ile sat</label>
       </div>
     </details>
-      <details id="sale-docs" class="risk-panel"><summary>İşlem belgeleri</summary>
+      <details id="sale-docs" class="risk-panel"><summary>Satış öncesi özet</summary>
         <div id="sale-terms"></div><div id="sale-evidence"></div>
       </details>
     </div>

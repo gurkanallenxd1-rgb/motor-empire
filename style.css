@@ -743,6 +743,9 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 #sale-panels>.risk-panel[open]>summary:after,.sale-finance details[open]>summary:after {content:'−'}
 #sale-panels>.risk-panel[open] {background:#212525;border-radius:10px;padding:0 10px 12px;border-color:#8b5736}
 #sale-panels>.risk-panel[open]>summary {color:var(--accent)}
+#sale-panels>.risk-panel.panel-requested {border-left:3px solid var(--accent);background:linear-gradient(90deg,#2e231c,#1c2020 55%)}
+#sale-panels>.risk-panel.panel-requested>summary {color:var(--accent)}
+#sale-panels>.risk-panel.panel-requested>summary:before {content:'Müşteri talebi · ';font-size:11px;letter-spacing:.03em;text-transform:uppercase;opacity:.9}
 #sale-panels .offer-editor {display:flex;flex-direction:column;align-items:stretch;gap:6px}
 #sale-panels .offer-editor :is(input:not([type=checkbox]),select) {width:100%;min-width:0;font-size:16px;
   border:1px solid #555d59;border-radius:8px;background:#151818;color:var(--text);min-height:44px;padding:8px}
