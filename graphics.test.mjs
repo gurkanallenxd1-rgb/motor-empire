@@ -176,7 +176,7 @@ test('original 2D catalogue and every previously tracked graphic asset match the
   const manifest=JSON.parse(await readFile(new URL('./docs/graphics-catalog-baseline.json',import.meta.url),'utf8'));
   async function entries(prefix) {
     const files=await readdir(new URL('./'+prefix,import.meta.url),{withFileTypes:true});
-    const nested=await Promise.all(files.filter(file=>file.name!=='3d').map(file=>
+    const nested=await Promise.all(files.filter(file=>file.name!=='3d' && file.name!=='service-workshop').map(file=>
       file.isDirectory() ? entries(prefix+'/'+file.name) : [prefix+'/'+file.name]));
     return nested.flat();
   }

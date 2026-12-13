@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
+
+Beş seviyeli atölye, paralel lift ataması ve parça kalitesi birleştirildi. Personel kimlikleri, süre tahminleri, eğitim ve transfer dönüşü, sigortalı iş maliyeti ve yükseltme ödemeleri düzeltildi. Görsel kaynakların yaşam süresi servis görünümüyle sınırlandı.
+
 ## v0.25 · Aşama 1.8 final testi
 
 Mobil satış ve finans ekranları, ödeme kapasitesi, banka değerlendirmesi ve rezervasyon kilitleriyle birleştirildi. Arşivli havale tarihleri ve net servet günleri korundu. Eski bölünmüş satışlarda banka havalesini tekrar gelir sayan özetler kaynak işlemlerinden hesaplanıyor. Manuel aktarım test paketine özel kaldı.

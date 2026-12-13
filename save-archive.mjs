@@ -1,5 +1,5 @@
-import { entryDetails } from './finance.mjs?v=0.25-18';
-import { isRisky } from './characters.mjs?v=0.18.4';
+import { entryDetails } from './finance.mjs?v=0.26-521';
+import { isRisky } from './characters.mjs?v=0.26-521';
 
 export const ACTIVE_WINDOW_DAYS = 90;
 export const ECONOMY_MIN_SALES = 250;

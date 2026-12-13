@@ -10,8 +10,11 @@ import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../sa
 
 const root=process.argv[2], previous=process.argv[3], wall=1800000000000;
 const {webkit,chromium,devices}=createRequire(import.meta.url)('playwright');
+import {makeEmployee} from '../business.mjs';
+const workshop=process.env.WORKSHOP_JOBS==='1';
+const sourceEngine=previous && workshop ? await import(previous+'/game.mjs') : {perform,newGame,synchronize};
 function career(){
-  let s=synchronize({...newGame(),cash:1200000,debt:50000,listings:[]},wall).state;
+  let s=sourceEngine.synchronize({...sourceEngine.newGame(),cash:1200000,debt:50000,listings:[]},wall).state;
   s.branches[0].garage=[{id:'held',name:'Yamaha R25',year:2021,km:22000,price:65000,value:110000,
     province:34,stage:'ready',slot:0,spent:65000,condition:100,faults:[],damageHistory:[],color:'#3560ab',colorName:'Mavi'}];
   s=perform(s,'list-strategy','held',{strategy:'repaired',price:120000}).state;
@@ -22,7 +25,21 @@ function career(){
   m.profile.cashBudget=100000;
   m.depositOffer={deposit:10000,days:2};
   bike.meetings=[m];
-  s=perform(s,'reserve-bike','held',{meetingId:m.id,deposit:10000,days:4}).state;
+  s=sourceEngine.perform(s,'reserve-bike','held',{meetingId:m.id,deposit:10000,days:4}).state;
+  if (workshop) {
+    const b=s.branches[0];
+    b.level=4;
+    if (!previous) b.workshopLevel=5;
+    b.workers=['master','master','technician','apprentice','inspector'].map((role,i)=>makeEmployee('P'+(i+1),role));
+    s.employeeSequence=5;
+    for(let i=1;i<=4;i++) b.garage.push({
+      id:'j'+i,name:'Yamaha MT-07',year:2022,color:'#2b4c7e',km:12000,price:180000,value:210000,
+      spent:180000,condition:75,slot:i,stage:i===4?'unchecked':'inspected',
+      faults:['yag','motor','grenaj'],damageHistory:[],costs:{purchase:180000}
+    });
+    for(let i=1;i<=4;i++)s=sourceEngine.perform(s,i===4?'internal-inspect':'internal-repair','j'+i,
+      previous ? undefined : {motor:'aftermarket',grenaj:'used',yag:'oem'}).state;
+  }
   s.clock.paused=true;
   s.financeSnapshots=Array.from({length:399},(_,i)=>({day:i+1,cash:500000+i,netWorth:700000+i}));
   s.trade.customers={client:{id:'client',name:'Ece',purchases:1,visits:2,totalSpent:100000}};
@@ -47,7 +64,17 @@ function verify(s){
   for(const key of ['cash','debt','depositLiabilities','day']) assert.equal(s[key],source[key]);
   assert.equal(s.trade.reputation,source.trade.reputation);
   assert.deepEqual(s.trade.customers,source.trade.customers);
-  assert.equal(s.branches[0].garage.length,1);
+  assert.equal(s.branches[0].garage.length,workshop?5:1);
+  if (workshop) {
+    const jobs=a=>a.branches[0].garage.slice(1).map(b=>[b.id,b.stage,b.internalJob.remaining,
+      b.internalJob.order,b.internalJob.cost,b.spent,b.internalJob.partSelections,b.internalJob.failureRisk]);
+    assert.deepEqual(jobs(s),jobs(source));
+    const loaded=loadGame({getItem:k=>k===STORAGE_KEY?encodeSave(s,{force:true}):null});
+    assert.equal(loaded.branches[0].workshopLevel,previous?1:5);
+    assert.equal(loaded.branches[0].garage.filter(b=>b.internalJob?.leadWorkerId).length,previous?1:2);
+    assert.deepEqual(jobs(loaded),jobs(source));
+    if (!previous) assert.deepEqual(jobs(s)[0][6],{motor:'aftermarket',grenaj:'used',yag:'oem'});
+  }
   assert.deepEqual(s.branches[0].garage[0].reservation,source.branches[0].garage[0].reservation);
   assert.deepEqual(s.pendingPayouts.filter(p=>!p.settled),source.pendingPayouts.filter(p=>!p.settled));
   for(const period of periods){
@@ -132,6 +159,14 @@ for(const engine of ['WebKit','Chromium']){
     verify(decodeSave(restored[0]));
     assert.equal(restored[1].length,records.length);
     for(const rec of records) assert.deepEqual(decodeArchiveChunk(restored[1].find(r=>r.id===rec.id)),decodeArchiveChunk(rec));
+    if (workshop) {
+      await page.tap('.bottom-nav [data-page=service]');
+      await page.waitForFunction(()=>window.__motorEmpireServiceStage?.getSnapshot()?.staticCacheActive);
+      const snap=await page.evaluate(()=>window.__motorEmpireServiceStage.getSnapshot());
+      assert.equal(snap.activeLevel,previous?1:5);
+      assert.equal(snap.liveAllocation.workingCount,previous?1:2);
+      console.log(engine,snap.activeLevel,snap.liveAllocation);
+    }
     await page.tap('.bottom-nav [data-page=finance]');
     await page.tap('.sale-finance details:nth-of-type(2) summary');
     await page.getByText(/Gün 3 · Anadolu · Arşiv modeli/).waitFor();

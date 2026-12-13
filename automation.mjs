@@ -1,8 +1,9 @@
-import { modelOf } from './bikes.mjs?v=0.16.1';
-import { availableStaff, firstWorkshopJob, hasManager, workshopRate } from './business.mjs?v=0.16.1';
+import { modelOf } from './bikes.mjs?v=0.26-521';
+import { availableStaff, repairTeamRate, firstWorkshopJob, hasManager, workshopRate } from './business.mjs?v=0.26-521';
 import { DAY_MS, gameTime } from './clock.mjs?v=0.16.1';
-import { isYusufListing } from './easter-eggs.mjs?v=0.16.1';
-import { visibleListing } from './risk.mjs?v=0.20';
+import { normalizePartSelections, repairQuote, roadValue } from './damage.mjs?v=0.26-521';
+import { isYusufListing } from './easter-eggs.mjs?v=0.26-521';
+import { visibleListing } from './risk.mjs?v=0.26-521';
 
 export const AUTO_STEPS = {
   buy:'Alım',inspect:'Ekspertiz',repair:'Tamir',list:'İlan açma',negotiate:'Müşteri görüşmesi',sell:'Satış',
@@ -67,19 +68,29 @@ export function nextOfficeAction(branch,state) {
   const now = gameTime(state.day,state.clock?.offset);
   const deadlines = [gameTime(state.day+1)];
   for (const bike of branch.garage) if (bike.stage==='shipping' && !bike.autoPaused) deadlines.push(bike.shipping.arrivalMs ?? gameTime(bike.shipping.arrivalDay));
-  for (const kind of ['internalInspection','internalRepair']) {
-    const job = firstWorkshopJob(branch,kind);
-    const rate = workshopRate(branch,kind);
-    if (job && rate) deadlines.push(now+Math.ceil(job.internalJob.remaining/rate));
+  const inspection=firstWorkshopJob(branch,'internalInspection');
+  const rate=inspection && workshopRate(branch,'internalInspection');
+  if (rate) deadlines.push(now+Math.ceil(inspection.internalJob.remaining/rate));
+  for (const bike of branch.garage) {
+    const speed=repairTeamRate(branch,bike);
+    if (speed) deadlines.push(now+Math.ceil(bike.internalJob.remaining/speed));
   }
   return Math.max(0,Math.min(...deadlines)-now);
 }
 
 export function workerAssignment(branch,person) {
   if (person.travel || person.training) return person.travel ? 'Transferde' : 'Eğitimde';
-  const job = person.role==='inspector' ? firstWorkshopJob(branch,'internalInspection')
-    : ['master','technician','apprentice'].includes(person.role) ? firstWorkshopJob(branch,'internalRepair') : null;
-  if (job && workshopRate(branch,job.stage)) return job.name+' · '+(job.stage==='internalInspection' ? 'Ekspertiz' : 'Tamir');
+  if (person.role==='inspector') {
+    const job = firstWorkshopJob(branch,'internalInspection');
+    if (job && workshopRate(branch,'internalInspection')) return `${job.name} · Ekspertiz`;
+  } else if (['master','technician','apprentice'].includes(person.role)) {
+    const assigned = (branch.garage ?? []).find(item=>item.stage==='internalRepair' && item.internalJob?.liftNo
+      && (item.internalJob.leadWorkerId===person.id || (item.internalJob.helperIds ?? []).includes(person.id)));
+    if (assigned) {
+      const roleTag = assigned.internalJob.leadWorkerId===person.id ? 'Sorumlu' : 'Yardımcı';
+      return `${assigned.name} · Lift #${assigned.internalJob.liftNo} (${roleTag})`;
+    }
+  }
   if (person.role==='manager' && Object.keys(AUTO_STEPS).some(step=>stepEnabled(branch.automation,step))) return 'Otomasyon yönetimi';
   const last = branch.autoReport?.history.find(entry=>entry.worker===person.name);
   return last ? `Son görev: ${AUTO_STEPS[last.step]} · ${last.name}` : 'Görev bekliyor';
@@ -89,4 +100,14 @@ export function gameDuration(ms) {
   if (ms===null) return '—';
   const hours = Math.ceil(ms/(DAY_MS/24));
   return hours>=24 ? `${Math.floor(hours/24)} gün ${hours%24} sa.` : `${hours} sa.`;
+}
+
+export function resolveAutomationPartTier(config, bike, cash = 0, reserve = 0) {
+  const pref = config?.partTier ?? 'oem';
+  let chosen = pref;
+  if (pref === 'balanced') {
+    const oemCost = repairQuote(bike, 'oem').cost;
+    chosen = (cash - oemCost < reserve * 1.25 || roadValue(bike) < 250000) ? 'aftermarket' : 'oem';
+  }
+  return normalizePartSelections(bike, chosen);
 }

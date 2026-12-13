@@ -1,6 +1,6 @@
-import { modelOf } from './bikes.mjs?v=0.16.1';
-import { activeIssues, PARTS } from './damage.mjs?v=0.16.1';
-import { visibleListing } from './risk.mjs?v=0.20';
+import { modelOf } from './bikes.mjs?v=0.26-521';
+import { activeIssues, PARTS } from './damage.mjs?v=0.26-521';
+import { visibleListing } from './risk.mjs?v=0.26-521';
 import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.22-stage3-g7';
 
 export const visualDamageTypes = {

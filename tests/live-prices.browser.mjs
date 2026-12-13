@@ -1288,6 +1288,7 @@ test('320px compact sale tray keeps nine chronological sales available and close
   initialBranch.branches=Array.from({length:9},(_,index)=>{
     const branch=structuredClone(initialBranch.branches[0]);
     branch.id=index+1;branch.name=`Şube ${index+1}`;
+    for(const worker of branch.workers)worker.id += "-"+branch.id;
     branch.garage[0].id='parallel-sale-'+index;
     branch.garage[0].meetings[0].id='parallel-buyer-'+index;
     return branch;

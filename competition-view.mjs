@@ -1,10 +1,10 @@
-import { regionalPlayerValue } from './game.mjs?v=0.25-18';
-import { ECONOMY_MODELS } from './economy.mjs?v=0.16.1';
-import { financeReport } from './finance.mjs?v=0.25-18';
-import { totalSalesRecords } from './save-archive.mjs?v=0.25-18';
-import { BRANCH_TIERS,branchProvince } from './business.mjs?v=0.16.1';
+import { regionalPlayerValue } from './game.mjs?v=0.26-521';
+import { ECONOMY_MODELS } from './economy.mjs?v=0.26-521';
+import { financeReport } from './finance.mjs?v=0.26-521';
+import { totalSalesRecords } from './save-archive.mjs?v=0.26-521';
+import { BRANCH_TIERS,branchProvince } from './business.mjs?v=0.26-521';
 import { provinceName,PROVINCES } from './provinces.mjs?v=0.16.1';
-import { regionalRivalValue,rivalOffer,rivalManagement,SIZES,STRATEGIES } from './rivals.mjs?v=0.20';
+import { regionalRivalValue,rivalOffer,rivalManagement,SIZES,STRATEGIES } from './rivals.mjs?v=0.26-521';
 
 const sum=(rows,index)=>rows.reduce((total,row)=>total+row[index],0);
 const cityName=province=>provinceName(province)||'Türkiye';

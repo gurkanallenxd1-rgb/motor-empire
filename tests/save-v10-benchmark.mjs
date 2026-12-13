@@ -7,15 +7,20 @@ import { financeReport, reputationFinance } from '../finance.mjs';
 import { encodeArchiveChunk, decodeArchiveChunk, encodeSave, decodeSave } from '../save-codec.mjs';
 import { compactState, totalSalesRecords } from '../save-archive.mjs';
 
-const CHECKPOINT_FILE = '/tmp/v10-bench-checkpoint.json';
-const CHUNKS_FILE = '/tmp/v10-bench-chunks.json';
+// Opt in to the full three-workshop run, e.g. WORKSHOP_BENCH_DIR=/tmp/run node tests/save-v10-benchmark.mjs 0 10000
+const dir=process.env.WORKSHOP_BENCH_DIR;
+if (dir) fs.mkdirSync(dir,{recursive:true});
+const levels=process.env.WORKSHOP_CONTROL ? [1,1,1] : [1,3,5];
+const maxWorking=[0,0,0];
+const CHECKPOINT_FILE = (dir || '/tmp')+'/v10-bench-checkpoint.json';
+const CHUNKS_FILE = (dir || '/tmp')+'/v10-bench-chunks.json';
 const wall = 1_800_000_000_000;
 
 const startPhase = Number(process.argv[2] ?? 0);
 const endPhase = Number(process.argv[3] ?? 2000);
-const reportSet = new Set([100, 365, 1000, 2000, 5000, 10000]);
-const targets = [...new Set([...[100, 365, 1000, 2000, 5000, 10000].filter(d => d > startPhase && d <= endPhase), endPhase])].sort((a,b)=>a-b);
-
+const reportSet = new Set([100,365,1000,2000,5000,10000]);
+if (dir) for (const day of [2100,3000,4000,6000,7000,8000,9000]) reportSet.add(day);
+const targets = [...new Set([...reportSet,endPhase])].filter(d=>d>startPhase && d<=endPhase).sort((a,b)=>a-b);
 let state;
 let chunkStore = {};
 
@@ -28,12 +33,16 @@ if (startPhase === 0) {
     while (true) {
       try { act('upgrade-office', null, null, b.id); } catch { break; }
     }
-    for (const role of ['manager', 'inspector', 'master', 'sales']) act('hire-worker', null, role, b.id);
+    const roles=['manager','inspector','master','sales'];
+    if (dir) roles.push('master','technician','apprentice');
+    for (const role of roles) act('hire-worker', null, role, b.id);
     act('set-automation', null, {
       buy: true, inspect: true, repair: true, list: true, negotiate: true, sell: true,
       maxPrice: 300000, budget: 600000, reserve: 150000, minProfit: 0, brand: '', minCc: 0, maxCc: 3000
     }, b.id);
   }
+  // perform() clones the branches. Seed the current instances after hiring.
+  if (dir) state.branches.forEach((b,i)=>{b.workshopLevel=levels[i]});
   act('marketing-create', null, {
     name: 'Sürekli İlan', kind: 'ad', channel: 'instagram', budget: 2000, days: 30,
     branchId: 1, city: 34, category: '', minPrice: 0, maxPrice: 1_000_000
@@ -66,6 +75,28 @@ for (const target of targets) {
     const step = Math.min(30, target - state.day);
     const t0 = performance.now();
     state = synchronize(state, wall + (state.day + step - 1) * DAY_MS).state;
+    if (dir) {
+      assert.deepEqual(state.branches.map(b=>b.workshopLevel),levels);
+      const ids=new Set();
+      for(const [i,b] of state.branches.entries()){
+        const slots=new Set();
+        let working=0;
+        for(const bike of b.garage.filter(x=>x.stage==='internalRepair')){
+          const j=bike.internalJob;
+          if(j.liftNo){
+            assert.ok(!slots.has(j.liftNo) && j.liftNo<=[0,1,2,3,5,8][levels[i]]);
+            slots.add(j.liftNo);
+          }
+          if(!j.leadWorkerId) continue;
+          working++;
+          for(const id of [j.leadWorkerId,...j.helperIds]){
+            assert.ok(!ids.has(id));
+            ids.add(id);
+          }
+        }
+        maxWorking[i]=Math.max(working,maxWorking[i]);
+      }
+    }
     const perDay = (performance.now() - t0) / step;
     for (let i = 0; i < step; i++) dayTimes.push(perDay);
     if (state.day - (state.archiveSummary?.cutoffDay ?? 0) >= 120) {
@@ -141,10 +172,20 @@ for (const target of targets) {
     financeMs: +financeMs.toFixed(2),
     archiveDecodeMs: +archiveDecodeMs.toFixed(2),
     cash: state.cash,
+    ...(dir?{levels:loaded.branches.map(b=>b.workshopLevel),maxWorking,debt:state.debt,
+      stock:state.branches.map(b=>b.garage.length),totals:rep.totals,
+      pending:state.pendingPayouts?.filter(p=>!p.settled).length??0,
+      paid:(state.archiveSummary?.settledPayoutsCount??0)+(state.pendingPayouts?.filter(p=>p.settled).length??0),
+      gaps:rep.series.filter(v=>v.netWorth==null).length}:{}),
     totalProfit: rep.totals.profit,
     reviews: repFinance.reviews,
   }));
   else console.log(JSON.stringify({ checkpoint: state.day, totalSales: totalSalesRecords(state), activeRawBytes, daySimMs: stats(dayTimes) }));
+  if (dir) {
+    assert.deepEqual(loaded.branches.map(b=>b.workshopLevel),levels);
+    fs.writeFileSync(dir+'/raw'+state.day,activeRaw);
+    fs.writeFileSync(CHUNKS_FILE, JSON.stringify(chunkStore));
+  }
   dayTimes = [];
 }
 

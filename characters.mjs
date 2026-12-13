@@ -1,5 +1,5 @@
-import { complaintReview,saleReview,starsFor } from './reviews.mjs?v=0.18.4';
-import { catalog, modelOf } from './bikes.mjs?v=0.16.1';
+import { complaintReview,saleReview,starsFor } from './reviews.mjs?v=0.26-521';
+import { catalog, modelOf } from './bikes.mjs?v=0.26-521';
 
 export const clamp = (value,min,max)=>Math.max(min,Math.min(max,value));
 

@@ -1,7 +1,7 @@
-import { categoryLabel, modelOf } from './bikes.mjs?v=0.16.1';
-import { chance } from './characters.mjs?v=0.18.4';
-import { provinceEconomy } from './economy.mjs?v=0.16.1';
-import { YUSUF_MODEL } from './easter-eggs.mjs?v=0.16.1';
+import { categoryLabel, modelOf } from './bikes.mjs?v=0.26-521';
+import { chance } from './characters.mjs?v=0.26-521';
+import { provinceEconomy } from './economy.mjs?v=0.26-521';
+import { YUSUF_MODEL } from './easter-eggs.mjs?v=0.26-521';
 import { provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
 
 export const CHANNELS = Object.freeze({

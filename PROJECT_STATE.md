@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
+
+053ba4e tabanındaki geliştirme dalında 288 motor ve regresyon, 2 paketleme ve her tarayıcıda 128 arayüz testi geçti. Üç şubenin 1/3/5 atölye seviyeleri doğrulanarak tam motorda 10.000 gün ve 36.931 satış işlendi. WebKit ve Chromium boş profillerine 338 arşiv parçalı .mec aktarıldı. Önceki denetimde 1/3/5 olarak bildirilen 5.1 koşusunun kayıtları 1/1/1 çıktı. Kontrol bu dağılımla tekrarlandı.
+
 ## v0.25 · Aşama 1.8 final testi
 
 df244a8 tabanında 71b7c71 mobil arayüzüne, bildirilen 9c98486 revizyonunun birleşik yaması uygulandı. SHA-256 `6763cc18b831dead1350010db2cd7ef94a05b1399181c53161bcac3c01ca7222`. Finans ekranında arşiv okuma ve panel açılışında çizim birlikte korundu.

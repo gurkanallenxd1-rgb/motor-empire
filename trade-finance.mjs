@@ -1,8 +1,8 @@
-import { catalog, modelOf } from './bikes.mjs?v=0.16.1';
-import { chance, stableNumber } from './characters.mjs?v=0.18.4';
-import { availableStaff } from './business.mjs?v=0.18.4';
-import { roadValue } from './damage.mjs?v=0.16.1';
-import { examine } from './risk.mjs?v=0.20';
+import { catalog, modelOf } from './bikes.mjs?v=0.26-521';
+import { chance, stableNumber } from './characters.mjs?v=0.26-521';
+import { availableStaff } from './business.mjs?v=0.26-521';
+import { roadValue } from './damage.mjs?v=0.26-521';
+import { examine } from './risk.mjs?v=0.26-521';
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 export const round2 = n => Math.round(n * 100) / 100;

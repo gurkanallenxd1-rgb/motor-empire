@@ -247,7 +247,9 @@ test('clean inspections pay once and sales profit excludes earlier expenses from
   game.act('inspect','1-0');
   assert.equal(game.bike('1-0').stage,'ready');
   assert.equal(game.bike('1-0').spent,27350);
-  assert.deepEqual(repairQuote({faults:['akü'],serviceFactor:1.5}),{cost:2775,hours:1});
+  const akQuote=repairQuote({faults:['akü'],serviceFactor:1.5});
+  assert.equal(akQuote.cost,2775);
+  assert.equal(akQuote.hours,1);
   assert.throws(()=>game.act('inspect','1-0'),/Ekspertiz/);
   const sale={day:2,price:31500.35,spent:27350};
   assert.deepEqual(realizedSales([sale],2),{revenue:31500.35,cost:27350,profit:4150.35});

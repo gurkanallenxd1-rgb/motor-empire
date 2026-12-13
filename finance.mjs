@@ -1,4 +1,4 @@
-import { isRisky } from './characters.mjs?v=0.18.4';
+import { isRisky } from './characters.mjs?v=0.26-521';
 export const FINANCE_CATEGORIES = Object.freeze({
   mod_part_purchase:'Eski parça alımı', mod_part_sale:'Eski parça satışı', mod_labor:'Eski işçilik',
   cleanup_credit:'v0.24 iadesi',

@@ -1,7 +1,7 @@
-import { categoryLabel } from './bikes.mjs?v=0.16.1';
-import { availableStaff, branchProvince } from './business.mjs?v=0.16.1';
-import { roadValue } from './damage.mjs?v=0.16.1';
-import { CHANNELS, MAX_BUDGET, PROMOTIONS, adEstimate, campaignStats, marketingPressure, validCampaign } from './marketing.mjs?v=0.20';
+import { categoryLabel } from './bikes.mjs?v=0.26-521';
+import { availableStaff, branchProvince } from './business.mjs?v=0.26-521';
+import { roadValue } from './damage.mjs?v=0.26-521';
+import { CHANNELS, MAX_BUDGET, PROMOTIONS, adEstimate, campaignStats, marketingPressure, validCampaign } from './marketing.mjs?v=0.26-521';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 
 const format = new Intl.NumberFormat('tr-TR');

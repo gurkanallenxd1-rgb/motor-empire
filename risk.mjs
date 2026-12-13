@@ -1,6 +1,6 @@
 import { DAY_MS, HOUR_MS } from './clock.mjs?v=0.16.1';
-import { PARTS, roadValue, repairQuote, repairPartCost } from './damage.mjs?v=0.16.1';
-import { stableNumber } from './trade.mjs?v=0.20';
+import { PARTS, roadValue, repairQuote, repairPartCost } from './damage.mjs?v=0.26-521';
+import { stableNumber } from './trade.mjs?v=0.26-521';
 
 export const SYSTEMS = Object.freeze({
   engine:'Motor', gearbox:'Şanzıman', frame:'Şasi', fork:'Ön maşa',
@@ -124,7 +124,9 @@ export function serviceQuote(bike,method) {
   const eligible = incident?.casco && !incident.claimed && coveredCost>0;
   const payout = method==='insured' && eligible
     ? Math.max(0,Math.min(incident.casco.limit,Math.round(coveredCost*plan.price)-incident.casco.deductible)) : 0;
-  return {cost,hours:Math.ceil(base.hours*plan.time),payout,eligible:payout>0,approval:method==='insured' ? 4*HOUR_MS : 0};
+  const partsCost = Math.min(cost, base.partsCost ?? base.cost);
+  const laborCost = Math.max(0, cost - partsCost);
+  return {cost,partsCost,laborCost,hours:Math.ceil(base.hours*plan.time),payout,eligible:payout>0,approval:method==='insured' ? 4*HOUR_MS : 0};
 }
 
 export function accidentAt(bike,day,time,activity) {
@@ -143,11 +145,22 @@ export function accidentAt(bike,day,time,activity) {
     ...(casco ? {casco:{id:casco.id,limit:casco.limit,deductible:casco.deductible}} : {})};
 }
 
-export function buyerComplaint(bike,saleId) {
-  if (bike.disclosureMode!=='conceal' || (!history(bike).length && !(bike.tradeStrategy && bike.faults.length))) return null;
-  const serious = history(bike).some(code=>severe.includes(code));
-  const draw = roll(saleId,'customer-complaint');
-  return draw < (serious ? .75 : bike.tradeStrategy==='cosmetic' ? .49 : .30) ? {returnBike:draw < (serious ? .42 : .08),delay:1+Math.floor(draw*3)} : null;
+export function buyerComplaint(bike,saleId,disclosed=false) {
+  if (!disclosed && bike.disclosureMode==='conceal' && (history(bike).length || (bike.tradeStrategy && bike.faults.length))) {
+    const serious = history(bike).some(code=>severe.includes(code));
+    const draw = roll(saleId,'customer-complaint');
+    if (draw < (serious ? .75 : bike.tradeStrategy==='cosmetic' ? .49 : .30)) {
+      return {returnBike:draw < (serious ? .42 : .08),delay:1+Math.floor(draw*3)};
+    }
+  }
+  const risk = bike.lastRepair?.partFailureRisk ?? 0;
+  if (risk > 0) {
+    const draw = roll(saleId,'part-failure');
+    if (draw < risk) {
+      return {returnBike:false,delay:1+Math.floor(draw*3),reason:'part_failure'};
+    }
+  }
+  return null;
 }
 
 export const policyEnd = (start,days)=>start+days*DAY_MS;

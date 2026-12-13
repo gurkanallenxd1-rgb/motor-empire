@@ -1,5 +1,5 @@
-import { activeIssues, cleanValue, historicalIssues, listingForecast, repairForecast, PARTS, roadValue } from './damage.mjs?v=0.16.1';
-import { verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
+import { activeIssues, cleanValue, historicalIssues, listingForecast, repairForecast, PARTS, roadValue } from './damage.mjs?v=0.26-521';
+import { verifiedFindings, visibleListing } from './risk.mjs?v=0.26-521';
 
 const money = value => Math.round(value*100)/100;
 const ratio = (amount,base) => base ? amount/base : 0;

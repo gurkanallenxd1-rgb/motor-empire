@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
+
+Aşama 5.2.1 bağımsız testleri tamamlandı. Fiziksel iPhone üzerinde uzun kariyer depolama kotası, servis geçişleri ve sekiz liftin akıcılığı kontrol bekliyor. Yayın ve birleştirme için ayrı onay gerekiyor.
+
 ## v0.25 · Aşama 1.8 final testi
 
 Aynı final test adresinde fiziksel iPhone Safari doğrulaması bekleniyor. Kayıt yeniden açılışı, arşivli finans, banka vadesi, rezervasyon ve birleşik satış kontrolünden sonra ana dala birleştirme için ayrıca onay alınacak.

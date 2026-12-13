@@ -1,4 +1,4 @@
-import { conditionBreakdown,roadValue } from './damage.mjs?v=0.16.1';
+import { conditionBreakdown,roadValue } from './damage.mjs?v=0.26-521';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 export const REVIEW_TEMPLATES=Object.freeze({

@@ -815,3 +815,59 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
   .selling .speech {margin:4px 0}
   #sale-estimate {padding-block:5px}
 }
+
+/* v0.26 Stage 4.2 Service Workshop */
+.service-toolbar,.service-controls {display:flex;flex-wrap:wrap;gap:6px;margin-block:8px}
+.service-group {display:flex;flex-wrap:wrap;gap:4px}
+.service-group button {padding:6px 10px;font-size:12px;border-radius:8px;min-height:44px;min-width:44px}
+.service-group button[aria-pressed=true] {border-color:var(--accent);background:rgba(245,145,50,.18);color:#fff}
+.service-viewport {position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:#0e1014;touch-action:none}
+#service-workshop-canvas {width:100%;height:100%;display:block;touch-action:none}
+@media(max-width:360px){
+  .service-group button {padding:5px 7px;font-size:11px}
+}
+@media(max-height:460px){
+  .service-viewport {max-height:64vh}
+}
+
+.bottom-nav {grid-template-columns:repeat(6,minmax(0,1fr))}
+.bottom-nav button {padding:6px 2px;font-size:11px;white-space:nowrap}
+@media(max-width:360px){
+  .bottom-nav button {font-size:10px}
+}
+
+.part-tier-box {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.45rem 0;
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 1px solid var(--border, #2e3440);
+  background: rgba(18, 22, 28, 0.55);
+}
+.part-bulk-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.part-bulk-btn {
+  font-size: 0.74rem;
+  padding: 0.32rem 0.4rem;
+  min-height: 44px;
+}
+.part-select-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.part-select {
+  width: 100%;
+  min-height: 44px;
+  font-size: 0.78rem;
+}
+.part-tier-summary {
+  margin: 0.15rem 0;
+  line-height: 1.35;
+}

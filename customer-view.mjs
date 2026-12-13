@@ -1,5 +1,5 @@
-import { characterFor } from './characters.mjs?v=0.18.4';
-import { CUSTOMER_TIERS, computeLoyaltyScore, customerCrmStats, customerTierFor } from './customer-crm.mjs?v=0.25.0';
+import { characterFor } from './characters.mjs?v=0.26-521';
+import { CUSTOMER_TIERS, computeLoyaltyScore, customerCrmStats, customerTierFor } from './customer-crm.mjs?v=0.26-521';
 
 export function customerDirectory(state) {
   const customers = Object.values(state.trade?.customers ?? {});

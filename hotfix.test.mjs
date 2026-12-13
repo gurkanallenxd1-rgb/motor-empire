@@ -162,6 +162,10 @@ test('private, authorized and insured service share the quoted time, quality and
     const bike = after.branches[0].garage[0];
     assert.equal(bike.stage,'ready');
     assert.equal(bike.lastRepair.cost,quote.cost-quote.payout);
+    const receipt=bike.serviceHistory.at(-1);
+    assert.equal(receipt.partsCost+receipt.laborCost,quote.cost);
+    assert.equal(receipt.insurancePayout,quote.payout);
+    assert.equal(receipt.totalCashCost,quote.cost-quote.payout);
     assert.equal(bike.spent,damaged.spent+quote.cost-quote.payout);
     assert.equal(after.ledger.filter(row=>row.category==='insurance_payout').length,method==='insured' ? 1 : 0);
     repaired[method] = bike.lastRepair.afterValue;

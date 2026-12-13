@@ -1,0 +1,2092 @@
+{
+  "version": "v0.26-visual-stage3.2-final",
+  "perspective": "2.5D isometric three-quarter (camera fixed)",
+  "base_resolution": [
+    1920,
+    1080
+  ],
+  "z_layer_order": [
+    "0: clean_workshop_background",
+    "1: floor_contact_shadows",
+    "2: lift_base_frame / paddock_stands / chassis_rig",
+    "3: lift_scissor_and_platform_deck (or unified lift state)",
+    "4: original_motorcycle_webp_sprite + non_destructive_color_mask + visual_damage_layers",
+    "5: mechanic_staff_sprite (sorted back-to-front by anchor_y)",
+    "6: foreground_portable_equipment (oil_drain, tool_cart, diagnostic_cart)",
+    "7: non_destructive_inspection_touch_overlay_and_hud"
+  ],
+  "scale_application_rules": {
+    "formula": "rendered_width = source_size_px[0] * scale; rendered_height = source_size_px[1] * scale (aspect ratio locked)",
+    "equipment_anchor": "bottom-center [0.50, 0.92] on floor target pos",
+    "staff_anchor": "foot_contact_norm per pose in staff_pose_anchors",
+    "lift_anchor": "base_anchor_px [500, 720] in 1024x1024 source space scaled by lift_scale",
+    "assets": {
+      "level1_clean_bg_1920x1080": {
+        "file": "01_backgrounds/level1_clean_bg_1920x1080.webp",
+        "source_size_px": [
+          1920,
+          1080
+        ],
+        "has_alpha": false
+      },
+      "level2_clean_bg_1920x1080": {
+        "file": "01_backgrounds/level2_clean_bg_1920x1080.webp",
+        "source_size_px": [
+          1920,
+          1080
+        ],
+        "has_alpha": false
+      },
+      "level3_clean_bg_1920x1080": {
+        "file": "01_backgrounds/level3_clean_bg_1920x1080.webp",
+        "source_size_px": [
+          1920,
+          1080
+        ],
+        "has_alpha": false
+      },
+      "level4_clean_bg_1920x1080": {
+        "file": "01_backgrounds/level4_clean_bg_1920x1080.webp",
+        "source_size_px": [
+          1920,
+          1080
+        ],
+        "has_alpha": false
+      },
+      "level5_clean_bg_1920x1080": {
+        "file": "01_backgrounds/level5_clean_bg_1920x1080.webp",
+        "source_size_px": [
+          1920,
+          1080
+        ],
+        "has_alpha": false
+      },
+      "lift_layer_lowered": {
+        "file": "02_lifts/lift_layer_lowered.webp",
+        "source_size_px": [
+          1024,
+          1024
+        ],
+        "has_alpha": true
+      },
+      "lift_layer_half_raised": {
+        "file": "02_lifts/lift_layer_half_raised.webp",
+        "source_size_px": [
+          1024,
+          1024
+        ],
+        "has_alpha": true
+      },
+      "lift_layer_raised": {
+        "file": "02_lifts/lift_layer_raised.webp",
+        "source_size_px": [
+          1024,
+          1024
+        ],
+        "has_alpha": true
+      },
+      "lift_platform_deck": {
+        "file": "02_lifts/lift_platform_deck.webp",
+        "source_size_px": [
+          991,
+          553
+        ],
+        "has_alpha": true
+      },
+      "lift_base_frame": {
+        "file": "02_lifts/lift_base_frame.webp",
+        "source_size_px": [
+          1008,
+          338
+        ],
+        "has_alpha": true
+      },
+      "equip_front_stand": {
+        "file": "03_equipment/equip_front_stand.webp",
+        "source_size_px": [
+          471,
+          440
+        ],
+        "has_alpha": true
+      },
+      "equip_rear_stand": {
+        "file": "03_equipment/equip_rear_stand.webp",
+        "source_size_px": [
+          542,
+          424
+        ],
+        "has_alpha": true
+      },
+      "equip_tire_changer": {
+        "file": "03_equipment/equip_tire_changer.webp",
+        "source_size_px": [
+          446,
+          623
+        ],
+        "has_alpha": true
+      },
+      "equip_wheel_balancer": {
+        "file": "03_equipment/equip_wheel_balancer.webp",
+        "source_size_px": [
+          484,
+          577
+        ],
+        "has_alpha": true
+      },
+      "equip_engine_bench": {
+        "file": "03_equipment/equip_engine_bench.webp",
+        "source_size_px": [
+          536,
+          664
+        ],
+        "has_alpha": true
+      },
+      "equip_oil_drain": {
+        "file": "03_equipment/equip_oil_drain.webp",
+        "source_size_px": [
+          241,
+          559
+        ],
+        "has_alpha": true
+      },
+      "equip_battery_charger": {
+        "file": "03_equipment/equip_battery_charger.webp",
+        "source_size_px": [
+          259,
+          419
+        ],
+        "has_alpha": true
+      },
+      "equip_diagnostic_cart": {
+        "file": "03_equipment/equip_diagnostic_cart.webp",
+        "source_size_px": [
+          381,
+          627
+        ],
+        "has_alpha": true
+      },
+      "equip_compression_tester": {
+        "file": "03_equipment/equip_compression_tester.webp",
+        "source_size_px": [
+          400,
+          402
+        ],
+        "has_alpha": true
+      },
+      "equip_chassis_rig": {
+        "file": "03_equipment/equip_chassis_rig.webp",
+        "source_size_px": [
+          638,
+          633
+        ],
+        "has_alpha": true
+      },
+      "equip_tool_cart": {
+        "file": "03_equipment/equip_tool_cart.webp",
+        "source_size_px": [
+          413,
+          515
+        ],
+        "has_alpha": true
+      },
+      "equip_parts_rack": {
+        "file": "03_equipment/equip_parts_rack.webp",
+        "source_size_px": [
+          590,
+          954
+        ],
+        "has_alpha": true
+      },
+      "equip_air_compressor": {
+        "file": "03_equipment/equip_air_compressor.webp",
+        "source_size_px": [
+          274,
+          408
+        ],
+        "has_alpha": true
+      },
+      "equip_brake_bleeder": {
+        "file": "03_equipment/equip_brake_bleeder.webp",
+        "source_size_px": [
+          253,
+          446
+        ],
+        "has_alpha": true
+      },
+      "equip_suspension_rig": {
+        "file": "03_equipment/equip_suspension_rig.webp",
+        "source_size_px": [
+          253,
+          445
+        ],
+        "has_alpha": true
+      },
+      "equip_torque_wrench": {
+        "file": "03_equipment/equip_torque_wrench.webp",
+        "source_size_px": [
+          296,
+          334
+        ],
+        "has_alpha": true
+      },
+      "char_apprentice": {
+        "file": "04_staff/char_apprentice.webp",
+        "source_size_px": [
+          242,
+          599
+        ],
+        "has_alpha": true
+      },
+      "char_technician": {
+        "file": "04_staff/char_technician.webp",
+        "source_size_px": [
+          252,
+          608
+        ],
+        "has_alpha": true
+      },
+      "char_master": {
+        "file": "04_staff/char_master.webp",
+        "source_size_px": [
+          215,
+          608
+        ],
+        "has_alpha": true
+      },
+      "pose_apprentice_crouch": {
+        "file": "04_staff/pose_apprentice_crouch.webp",
+        "source_size_px": [
+          268,
+          389
+        ],
+        "has_alpha": true
+      },
+      "pose_apprentice_tablet": {
+        "file": "04_staff/pose_apprentice_tablet.webp",
+        "source_size_px": [
+          241,
+          594
+        ],
+        "has_alpha": true
+      },
+      "pose_technician_crouch": {
+        "file": "04_staff/pose_technician_crouch.webp",
+        "source_size_px": [
+          254,
+          403
+        ],
+        "has_alpha": true
+      },
+      "pose_technician_bike_work": {
+        "file": "04_staff/pose_technician_bike_work.webp",
+        "source_size_px": [
+          301,
+          581
+        ],
+        "has_alpha": true
+      },
+      "pose_technician_tire_machine": {
+        "file": "04_staff/pose_technician_tire_machine.webp",
+        "source_size_px": [
+          282,
+          589
+        ],
+        "has_alpha": true
+      },
+      "pose_technician_chassis_measure": {
+        "file": "04_staff/pose_technician_chassis_measure.webp",
+        "source_size_px": [
+          323,
+          411
+        ],
+        "has_alpha": true
+      },
+      "pose_master_engine_bench": {
+        "file": "04_staff/pose_master_engine_bench.webp",
+        "source_size_px": [
+          306,
+          594
+        ],
+        "has_alpha": true
+      },
+      "pose_master_delivery": {
+        "file": "04_staff/pose_master_delivery.webp",
+        "source_size_px": [
+          297,
+          604
+        ],
+        "has_alpha": true
+      }
+    }
+  },
+  "mirroring_and_mask_rules": {
+    "original_sprite_facing": "front-right",
+    "workshop_bay_facing": "front-left (requires flipX = -1 on visual wrapper)",
+    "left_right_identity_preservation": "Do NOT mutate canonical left/right vehicle part IDs (e.g. left_fork, right_brake_disc, exhaust_side, chain_side) when visually mirroring. Store canonical_side in vehicle state, apply scaleX(-1) to the combined sprite + color_mask + visual_damage wrapper, and transform touch hit-test coordinates via canonical_x = sprite_width - local_x when mirrored."
+  },
+  "equipment_classification": {
+    "fixed": [
+      "equip_tire_changer",
+      "equip_wheel_balancer",
+      "equip_engine_bench",
+      "equip_chassis_rig",
+      "equip_parts_rack",
+      "equip_air_compressor",
+      "equip_suspension_rig"
+    ],
+    "portable": [
+      "equip_front_stand",
+      "equip_rear_stand",
+      "equip_oil_drain",
+      "equip_battery_charger",
+      "equip_diagnostic_cart",
+      "equip_compression_tester",
+      "equip_tool_cart",
+      "equip_brake_bleeder",
+      "equip_torque_wrench"
+    ]
+  },
+  "lift_join_geometry": {
+    "source_canvas": [
+      1024,
+      1024
+    ],
+    "base_anchor_px": [
+      500,
+      720
+    ],
+    "base_frame_pivot_px": [
+      492,
+      745
+    ],
+    "deck_bottom_mount_px": {
+      "lowered": [
+        492,
+        874
+      ],
+      "half_raised": [
+        492,
+        707
+      ],
+      "raised": [
+        492,
+        540
+      ]
+    },
+    "max_vertical_travel_px": 334,
+    "separate_layers": [
+      "lift_base_frame",
+      "lift_platform_deck"
+    ],
+    "verified_asset_geometry": {
+      "lift_layer_lowered": {
+        "size": [
+          1024,
+          1024
+        ],
+        "alpha_bbox": [
+          14,
+          20,
+          986,
+          1018
+        ]
+      },
+      "lift_layer_half_raised": {
+        "size": [
+          1024,
+          1024
+        ],
+        "alpha_bbox": [
+          14,
+          349,
+          1022,
+          1023
+        ]
+      },
+      "lift_layer_raised": {
+        "size": [
+          1024,
+          1024
+        ],
+        "alpha_bbox": [
+          1,
+          2,
+          1022,
+          1023
+        ]
+      },
+      "lift_platform_deck": {
+        "size": [
+          991,
+          553
+        ],
+        "alpha_bbox": [
+          0,
+          0,
+          991,
+          553
+        ]
+      },
+      "lift_base_frame": {
+        "size": [
+          1008,
+          338
+        ],
+        "alpha_bbox": [
+          0,
+          0,
+          1008,
+          338
+        ]
+      }
+    }
+  },
+  "staff_pose_anchors": {
+    "char_apprentice": {
+      "foot_contact_norm": [
+        0.5,
+        0.94
+      ],
+      "work_offset_px": [
+        -24,
+        -18
+      ]
+    },
+    "pose_apprentice_crouch": {
+      "foot_contact_norm": [
+        0.52,
+        0.92
+      ],
+      "work_offset_px": [
+        -28,
+        -10
+      ]
+    },
+    "pose_apprentice_tablet": {
+      "foot_contact_norm": [
+        0.5,
+        0.94
+      ],
+      "work_offset_px": [
+        -22,
+        -20
+      ]
+    },
+    "char_technician": {
+      "foot_contact_norm": [
+        0.5,
+        0.94
+      ],
+      "work_offset_px": [
+        -24,
+        -20
+      ]
+    },
+    "pose_technician_crouch": {
+      "foot_contact_norm": [
+        0.52,
+        0.92
+      ],
+      "work_offset_px": [
+        -28,
+        -10
+      ]
+    },
+    "pose_technician_bike_work": {
+      "foot_contact_norm": [
+        0.46,
+        0.94
+      ],
+      "work_offset_px": [
+        -32,
+        -26
+      ]
+    },
+    "pose_technician_tire_machine": {
+      "foot_contact_norm": [
+        0.48,
+        0.94
+      ],
+      "work_offset_px": [
+        -30,
+        -24
+      ]
+    },
+    "pose_technician_chassis_measure": {
+      "foot_contact_norm": [
+        0.5,
+        0.92
+      ],
+      "work_offset_px": [
+        -30,
+        -12
+      ]
+    },
+    "char_master": {
+      "foot_contact_norm": [
+        0.5,
+        0.94
+      ],
+      "work_offset_px": [
+        -22,
+        -20
+      ]
+    },
+    "pose_master_engine_bench": {
+      "foot_contact_norm": [
+        0.48,
+        0.94
+      ],
+      "work_offset_px": [
+        -32,
+        -22
+      ]
+    },
+    "pose_master_delivery": {
+      "foot_contact_norm": [
+        0.48,
+        0.94
+      ],
+      "work_offset_px": [
+        -26,
+        -20
+      ]
+    }
+  },
+  "inspection_architecture": {
+    "model_agnostic": true,
+    "sprite_space": [
+      640,
+      480
+    ],
+    "separation_principle": "Visual touch zones (UI hit-testing & highlight coordinates) are strictly decoupled from mechanical fault-detection logic. Cosmetic/bodywork damage (e.g. exhaust scratch or radiator dent) NEVER determines engine compression test results.",
+    "visual_touch_zones": {
+      "engine_compression": {
+        "ui_anchor_norm": [
+          0.48,
+          0.56
+        ],
+        "hit_radius_px": 34,
+        "visual_damage_hints": [
+          "fairingCrack"
+        ]
+      },
+      "chassis_geometry": {
+        "ui_anchor_norm": [
+          0.45,
+          0.38
+        ],
+        "hit_radius_px": 36,
+        "visual_damage_hints": [
+          "tankDent",
+          "fairingCrack"
+        ]
+      },
+      "brake_system": {
+        "ui_anchor_norm": [
+          0.7,
+          0.68
+        ],
+        "hit_radius_px": 32,
+        "visual_damage_hints": [
+          "wheel",
+          "lever"
+        ]
+      },
+      "suspension": {
+        "ui_anchor_norm": [
+          0.64,
+          0.48
+        ],
+        "hit_radius_px": 32,
+        "visual_damage_hints": [
+          "headlight"
+        ]
+      },
+      "electrical": {
+        "ui_anchor_norm": [
+          0.68,
+          0.34
+        ],
+        "hit_radius_px": 30,
+        "visual_damage_hints": [
+          "headlight",
+          "signal"
+        ]
+      },
+      "drivetrain": {
+        "ui_anchor_norm": [
+          0.3,
+          0.64
+        ],
+        "hit_radius_px": 34,
+        "visual_damage_hints": [
+          "footpeg",
+          "wheel"
+        ]
+      }
+    },
+    "mechanical_fault_logic": {
+      "engine_compression": {
+        "fault_source": "internal_engine_state (piston/rings/valves)",
+        "independent_of_cosmetic_exhaust_radiator": true
+      },
+      "chassis_geometry": {
+        "fault_source": "frame_alignment_state (saseIslem/saseDegisim)",
+        "independent_of_cosmetic_paint": true
+      },
+      "brake_system": {
+        "fault_source": "brake_pad_wear & hydraulic_fluid_state",
+        "independent_of_cosmetic_paint": true
+      },
+      "suspension": {
+        "fault_source": "fork_seal_and_shock_state (masa)",
+        "independent_of_cosmetic_paint": true
+      },
+      "electrical": {
+        "fault_source": "battery_voltage_and_ecu_dtc_codes",
+        "independent_of_cosmetic_paint": true
+      },
+      "drivetrain": {
+        "fault_source": "model_drivetrain_type (chain_sprocket vs cvt_belt_rollers)",
+        "independent_of_cosmetic_paint": true
+      }
+    },
+    "status_colors": {
+      "ok": "#22C55E",
+      "wear": "#EAB308",
+      "repair": "#F97316",
+      "critical": "#EF4444",
+      "untested": "#9CA3AF"
+    }
+  },
+  "memory_loading_plan": {
+    "total_decoded_rgba_budget_all_levels_mib": 74.9,
+    "strategy": "Active-level lazy loading + on-demand equipment decoding",
+    "production_rule": "Include ONLY the 37 WebP assets (01_backgrounds..04_staff) and design_manifest.json in production; exclude PNG sources and preview/mockup images."
+  },
+  "levels": {
+    "1": {
+      "background_id": "level1_clean_bg_1920x1080",
+      "lifts": [
+        {
+          "base_anchor": [
+            780,
+            695
+          ],
+          "lift_scale": 0.3516,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                777,
+                631
+              ],
+              "bike_scale": 0.3516,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                777,
+                573
+              ],
+              "bike_scale": 0.3516,
+              "deck_offset_y": -58
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                777,
+                514
+              ],
+              "bike_scale": 0.3516,
+              "deck_offset_y": -117
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        }
+      ],
+      "waiting_bays": [
+        {
+          "anchor": [
+            1080,
+            825
+          ],
+          "bike_scale": 0.3281
+        },
+        {
+          "anchor": [
+            1290,
+            735
+          ],
+          "bike_scale": 0.3281
+        }
+      ],
+      "staff_positions": [
+        {
+          "slot": 0,
+          "foot_anchor": [
+            890,
+            705
+          ],
+          "char_scale": 0.368
+        }
+      ],
+      "fixed_equipment": [
+        {
+          "id": "equip_parts_rack",
+          "pos": [
+            1460,
+            480
+          ],
+          "scale": 0.36
+        },
+        {
+          "id": "equip_air_compressor",
+          "pos": [
+            1580,
+            560
+          ],
+          "scale": 0.32
+        }
+      ],
+      "portable_equipment": [
+        {
+          "id": "equip_tool_cart",
+          "pos": [
+            540,
+            620
+          ],
+          "scale": 0.34
+        },
+        {
+          "id": "equip_oil_drain",
+          "pos": [
+            895,
+            735
+          ],
+          "scale": 0.3
+        }
+      ]
+    },
+    "2": {
+      "background_id": "level2_clean_bg_1920x1080",
+      "lifts": [
+        {
+          "base_anchor": [
+            723,
+            709
+          ],
+          "lift_scale": 0.332,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                720,
+                648
+              ],
+              "bike_scale": 0.3359,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                720,
+                593
+              ],
+              "bike_scale": 0.3359,
+              "deck_offset_y": -55
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                720,
+                538
+              ],
+              "bike_scale": 0.3359,
+              "deck_offset_y": -110
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            972,
+            607
+          ],
+          "lift_scale": 0.332,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                969,
+                546
+              ],
+              "bike_scale": 0.3359,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                969,
+                491
+              ],
+              "bike_scale": 0.3359,
+              "deck_offset_y": -55
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                969,
+                436
+              ],
+              "bike_scale": 0.3359,
+              "deck_offset_y": -110
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        }
+      ],
+      "waiting_bays": [
+        {
+          "anchor": [
+            988,
+            860
+          ],
+          "bike_scale": 0.3125
+        },
+        {
+          "anchor": [
+            1171,
+            780
+          ],
+          "bike_scale": 0.3125
+        },
+        {
+          "anchor": [
+            1346,
+            704
+          ],
+          "bike_scale": 0.3125
+        }
+      ],
+      "staff_positions": [
+        {
+          "slot": 0,
+          "foot_anchor": [
+            830,
+            720
+          ],
+          "char_scale": 0.352
+        },
+        {
+          "slot": 1,
+          "foot_anchor": [
+            1075,
+            620
+          ],
+          "char_scale": 0.352
+        }
+      ],
+      "fixed_equipment": [
+        {
+          "id": "equip_parts_rack",
+          "pos": [
+            1470,
+            510
+          ],
+          "scale": 0.35
+        },
+        {
+          "id": "equip_tire_changer",
+          "pos": [
+            470,
+            610
+          ],
+          "scale": 0.34
+        },
+        {
+          "id": "equip_wheel_balancer",
+          "pos": [
+            1190,
+            520
+          ],
+          "scale": 0.34
+        }
+      ],
+      "portable_equipment": [
+        {
+          "id": "equip_tool_cart",
+          "pos": [
+            520,
+            660
+          ],
+          "scale": 0.32
+        },
+        {
+          "id": "equip_oil_drain",
+          "pos": [
+            835,
+            745
+          ],
+          "scale": 0.28
+        }
+      ]
+    },
+    "3": {
+      "background_id": "level3_clean_bg_1920x1080",
+      "lifts": [
+        {
+          "base_anchor": [
+            584,
+            706
+          ],
+          "lift_scale": 0.3027,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                581,
+                651
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                581,
+                601
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": -50
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                581,
+                550
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": -101
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            792,
+            623
+          ],
+          "lift_scale": 0.3027,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                789,
+                568
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                789,
+                518
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": -50
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                789,
+                467
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": -101
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            990,
+            544
+          ],
+          "lift_scale": 0.3027,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                987,
+                489
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                987,
+                439
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": -50
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                987,
+                388
+              ],
+              "bike_scale": 0.3047,
+              "deck_offset_y": -101
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        }
+      ],
+      "waiting_bays": [
+        {
+          "anchor": [
+            928,
+            923
+          ],
+          "bike_scale": 0.2656
+        },
+        {
+          "anchor": [
+            1062,
+            864
+          ],
+          "bike_scale": 0.2656
+        },
+        {
+          "anchor": [
+            1192,
+            807
+          ],
+          "bike_scale": 0.2656
+        },
+        {
+          "anchor": [
+            1318,
+            751
+          ],
+          "bike_scale": 0.2656
+        },
+        {
+          "anchor": [
+            1439,
+            698
+          ],
+          "bike_scale": 0.2656
+        }
+      ],
+      "staff_positions": [
+        {
+          "slot": 0,
+          "foot_anchor": [
+            685,
+            720
+          ],
+          "char_scale": 0.328
+        },
+        {
+          "slot": 1,
+          "foot_anchor": [
+            890,
+            635
+          ],
+          "char_scale": 0.328
+        },
+        {
+          "slot": 2,
+          "foot_anchor": [
+            1085,
+            558
+          ],
+          "char_scale": 0.328
+        }
+      ],
+      "fixed_equipment": [
+        {
+          "id": "equip_parts_rack",
+          "pos": [
+            1450,
+            480
+          ],
+          "scale": 0.32
+        },
+        {
+          "id": "equip_tire_changer",
+          "pos": [
+            380,
+            600
+          ],
+          "scale": 0.32
+        },
+        {
+          "id": "equip_wheel_balancer",
+          "pos": [
+            1220,
+            520
+          ],
+          "scale": 0.32
+        }
+      ],
+      "portable_equipment": [
+        {
+          "id": "equip_tool_cart",
+          "pos": [
+            430,
+            670
+          ],
+          "scale": 0.3
+        },
+        {
+          "id": "equip_diagnostic_cart",
+          "pos": [
+            1110,
+            595
+          ],
+          "scale": 0.3
+        }
+      ]
+    },
+    "4": {
+      "background_id": "level4_clean_bg_1920x1080",
+      "lifts": [
+        {
+          "base_anchor": [
+            574,
+            683
+          ],
+          "lift_scale": 0.2588,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                571,
+                636
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                571,
+                593
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -43
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                571,
+                550
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -86
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            739,
+            614
+          ],
+          "lift_scale": 0.2588,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                736,
+                567
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                736,
+                524
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -43
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                736,
+                481
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -86
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            901,
+            546
+          ],
+          "lift_scale": 0.2588,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                898,
+                499
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                898,
+                456
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -43
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                898,
+                413
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -86
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            914,
+            844
+          ],
+          "lift_scale": 0.2588,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                911,
+                797
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                911,
+                754
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -43
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                911,
+                711
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -86
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            1072,
+            775
+          ],
+          "lift_scale": 0.2588,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                1069,
+                728
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                1069,
+                685
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -43
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                1069,
+                642
+              ],
+              "bike_scale": 0.2531,
+              "deck_offset_y": -86
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        }
+      ],
+      "waiting_bays": [
+        {
+          "anchor": [
+            1324,
+            559
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1408,
+            598
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1494,
+            637
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1578,
+            677
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1114,
+            654
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1198,
+            693
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1283,
+            735
+          ],
+          "bike_scale": 0.2094
+        },
+        {
+          "anchor": [
+            1367,
+            775
+          ],
+          "bike_scale": 0.2094
+        }
+      ],
+      "staff_positions": [
+        {
+          "slot": 0,
+          "foot_anchor": [
+            465,
+            705
+          ],
+          "char_scale": 0.256
+        },
+        {
+          "slot": 1,
+          "foot_anchor": [
+            665,
+            655
+          ],
+          "char_scale": 0.256
+        },
+        {
+          "slot": 2,
+          "foot_anchor": [
+            1005,
+            555
+          ],
+          "char_scale": 0.256
+        },
+        {
+          "slot": 3,
+          "foot_anchor": [
+            815,
+            865
+          ],
+          "char_scale": 0.256
+        },
+        {
+          "slot": 4,
+          "foot_anchor": [
+            1170,
+            795
+          ],
+          "char_scale": 0.256
+        }
+      ],
+      "fixed_equipment": [
+        {
+          "id": "equip_engine_bench",
+          "pos": [
+            590,
+            385
+          ],
+          "scale": 0.32
+        },
+        {
+          "id": "equip_chassis_rig",
+          "pos": [
+            1180,
+            490
+          ],
+          "scale": 0.28
+        },
+        {
+          "id": "equip_parts_rack",
+          "pos": [
+            1490,
+            470
+          ],
+          "scale": 0.28
+        }
+      ],
+      "portable_equipment": [
+        {
+          "id": "equip_tool_cart",
+          "pos": [
+            415,
+            630
+          ],
+          "scale": 0.26
+        },
+        {
+          "id": "equip_oil_drain",
+          "pos": [
+            815,
+            595
+          ],
+          "scale": 0.24
+        },
+        {
+          "id": "equip_diagnostic_cart",
+          "pos": [
+            1015,
+            835
+          ],
+          "scale": 0.26
+        }
+      ],
+      "camera": {
+        "bounds": {
+          "x_min": 90,
+          "x_max": 1830,
+          "y_min": 45,
+          "y_max": 1035
+        },
+        "zoom_presets": {
+          "overview": 1.0,
+          "portrait_default": 1.25,
+          "zone_focus": 1.55,
+          "station_detail": 2.15,
+          "max_zoom": 2.4
+        },
+        "focus_points": {
+          "lift_zone": {
+            "center": [
+              780,
+              680
+            ],
+            "zoom": 1.5
+          },
+          "waiting_zone": {
+            "center": [
+              1350,
+              665
+            ],
+            "zoom": 1.65
+          },
+          "engine_room": {
+            "center": [
+              560,
+              390
+            ],
+            "zoom": 1.75
+          }
+        }
+      }
+    },
+    "5": {
+      "background_id": "level5_clean_bg_1920x1080",
+      "lifts": [
+        {
+          "base_anchor": [
+            782,
+            449
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                779,
+                409
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                779,
+                373
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                779,
+                336
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            650,
+            514
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                647,
+                474
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                647,
+                438
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                647,
+                401
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            512,
+            569
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                509,
+                529
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                509,
+                493
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                509,
+                456
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            374,
+            622
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                371,
+                582
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                371,
+                546
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                371,
+                509
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            968,
+            528
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                965,
+                488
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                965,
+                452
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                965,
+                415
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            835,
+            592
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                832,
+                552
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                832,
+                516
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                832,
+                479
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            700,
+            654
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                697,
+                614
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                697,
+                578
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                697,
+                541
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        },
+        {
+          "base_anchor": [
+            562,
+            718
+          ],
+          "lift_scale": 0.2197,
+          "states": {
+            "lowered": {
+              "asset_id": "lift_layer_lowered",
+              "bike_anchor": [
+                559,
+                678
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": 0
+            },
+            "half_raised": {
+              "asset_id": "lift_layer_half_raised",
+              "bike_anchor": [
+                559,
+                642
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -36
+            },
+            "raised": {
+              "asset_id": "lift_layer_raised",
+              "bike_anchor": [
+                559,
+                605
+              ],
+              "bike_scale": 0.2281,
+              "deck_offset_y": -73
+            }
+          },
+          "invariants": "bike_anchor[0] and bike_scale remain strictly constant across all 3 lift states; only Y translates vertically."
+        }
+      ],
+      "waiting_bays": [
+        {
+          "anchor": [
+            1338,
+            626
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1245,
+            670
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1152,
+            715
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1058,
+            760
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            962,
+            805
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            868,
+            850
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1446,
+            680
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1354,
+            725
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1260,
+            770
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1166,
+            815
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            1072,
+            860
+          ],
+          "bike_scale": 0.1812
+        },
+        {
+          "anchor": [
+            978,
+            905
+          ],
+          "bike_scale": 0.1812
+        }
+      ],
+      "staff_positions": [
+        {
+          "slot": 0,
+          "foot_anchor": [
+            855,
+            460
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 1,
+          "foot_anchor": [
+            725,
+            525
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 2,
+          "foot_anchor": [
+            585,
+            580
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 3,
+          "foot_anchor": [
+            445,
+            635
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 4,
+          "foot_anchor": [
+            1040,
+            540
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 5,
+          "foot_anchor": [
+            908,
+            605
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 6,
+          "foot_anchor": [
+            772,
+            668
+          ],
+          "char_scale": 0.224
+        },
+        {
+          "slot": 7,
+          "foot_anchor": [
+            635,
+            730
+          ],
+          "char_scale": 0.224
+        }
+      ],
+      "fixed_equipment": [
+        {
+          "id": "equip_chassis_rig",
+          "pos": [
+            895,
+            360
+          ],
+          "scale": 0.26
+        },
+        {
+          "id": "equip_engine_bench",
+          "pos": [
+            420,
+            420
+          ],
+          "scale": 0.26
+        },
+        {
+          "id": "equip_tire_changer",
+          "pos": [
+            260,
+            540
+          ],
+          "scale": 0.25
+        },
+        {
+          "id": "equip_wheel_balancer",
+          "pos": [
+            320,
+            480
+          ],
+          "scale": 0.25
+        }
+      ],
+      "portable_equipment": [
+        {
+          "id": "equip_tool_cart",
+          "pos": [
+            285,
+            600
+          ],
+          "scale": 0.24
+        },
+        {
+          "id": "equip_oil_drain",
+          "pos": [
+            920,
+            485
+          ],
+          "scale": 0.22
+        },
+        {
+          "id": "equip_diagnostic_cart",
+          "pos": [
+            1105,
+            570
+          ],
+          "scale": 0.24
+        }
+      ],
+      "camera": {
+        "bounds": {
+          "x_min": 90,
+          "x_max": 1830,
+          "y_min": 45,
+          "y_max": 1035
+        },
+        "zoom_presets": {
+          "overview": 1.0,
+          "portrait_default": 1.25,
+          "zone_focus": 1.55,
+          "station_detail": 2.15,
+          "max_zoom": 2.4
+        },
+        "focus_points": {
+          "lift_zone": {
+            "center": [
+              650,
+              580
+            ],
+            "zoom": 1.45
+          },
+          "waiting_zone": {
+            "center": [
+              1160,
+              760
+            ],
+            "zoom": 1.5
+          },
+          "inspection_reception_delivery": {
+            "center": [
+              1080,
+              385
+            ],
+            "zoom": 1.75
+          }
+        }
+      }
+    }
+  }
+}
