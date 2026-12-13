@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.25 · Aşama 1.7.4 mobil UX
+
+Satıştan önce tahmini net sonuç, tek satış alanına kredi dönüşü ve canlı kapora önizlemesi eklendi. Takas özeti toplam satış bedelini kullanıyor. Finans takvimi öne alındı, grafikler panel açıldığında çiziliyor. Garaj dönüş konumu geçici bellekte tutuluyor.
+
 ## v0.25 · Aşama 1.7.1
 
 Rezervasyon sahibi dönmeden satış engellendi. Kapora iptal kararları, ek süre, bütçe ve yeni kredi onayı doğrulandı. Nakit ve kredi tutarları ayrıldı. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)

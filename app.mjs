@@ -12,7 +12,7 @@ import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, wo
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   workshopRate } from './business.mjs?v=0.16.1';
 import { hasReturned } from './trade-finance.mjs?v=0.25-171';
-import { createSaleUI } from './sale-ui.mjs?v=0.25-171';
+import { createSaleUI } from './sale-ui.mjs?v=0.25-174';
 import { financeReport } from './finance.mjs?v=0.20';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.18.4';
 import { purchasePreview } from './valuation.mjs?v=0.16.1';
@@ -39,7 +39,7 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.20';
+import { createFinanceView } from './finance-view.mjs?v=0.25-174';
 import { dailyCashMovement } from './finance.mjs?v=0.20';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
@@ -1234,8 +1234,12 @@ function render(action, animationBike) {
   updateSave();
 }
 
+let garagePosition;
 function showPage(page) {
-  if (page!=='garage' && currentPage==='garage') garageGraphics.leave();
+  if (page!=='garage' && currentPage==='garage') {
+    garagePosition = {branchId, top:window.scrollY};
+    garageGraphics.leave();
+  }
   currentPage = page;
   document.body.dataset.view = page;
   document.querySelectorAll('.page').forEach(section => { section.hidden = section.id !== `${page}-page`; });
@@ -1295,8 +1299,10 @@ document.addEventListener('click', async event => {
   if (!state || !button || button.disabled) return;
   const { page, action, id, index } = button.dataset;
   if (page) {
+    const restore = page==='garage' && currentPage!=='garage' && garagePosition?.branchId===branchId;
     showPage(page);
     render();
+    if (restore) window.scrollTo(0,garagePosition.top);
     if (page === 'market') byId('market-title').scrollIntoView({block:'start'});
   } else if (action === 'show-complaints') {
     const panel = byId('complaint-notices');
@@ -1490,7 +1496,14 @@ function updateMeeting() {
 
 function renderSaleMetrics(bike,meeting,value) {
   const cost = bike.spent;
-  const profit = Math.round((meeting.price-cost)*100)/100;
+  const offer = bike.reservation?.agreedPrice ?? meeting.price;
+  const profit = Math.round((offer-cost)*100)/100;
+  const rate = cost>0 ? ' · %'+(profit*100/cost).toLocaleString('tr-TR',{maximumFractionDigits:2}) : '';
+  byId('estimate-cost').textContent = money(cost);
+  byId('estimate-offer').textContent = money(offer);
+  const result = byId('estimate-result');
+  result.className = profit<0 ? 'negative' : profit>0 ? 'positive' : '';
+  result.textContent = (profit<0 ? 'Tahmini net zarar' : 'Tahmini net kâr')+' · '+signed(profit)+rate;
   byId('meeting-metrics').replaceChildren(metric('Toplam maliyet',money(cost)),
     metric(profit < 0 ? 'Net zarar' : 'Net kâr',signed(profit)));
   const change = byId('buyer-price-change');
@@ -1542,6 +1555,7 @@ byId('meeting-submit-offer').addEventListener('click',()=>{
 });
 byId('meeting-reject').addEventListener('click',()=>meetingAction('reject',meetingView.meetingId));
 byId('meeting-confirm').addEventListener('click',()=>{
+  if (!meetingView || busy || !byId('meeting').open) return;
   if (meetingView.kind !== 'sale') return meetingAction('buy-negotiated', meetingView.meetingId);
   const useTradeIn = Boolean(byId('tradein-use-check')?.checked);
   const useCredit = Boolean(byId('credit-use-check')?.checked);

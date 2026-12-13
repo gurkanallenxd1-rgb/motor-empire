@@ -2973,4 +2973,25 @@ test('v0.25 UI · automatic buyer negotiation consumes one round',async t=>{
   await ui.tap('#meeting-negotiate');
   await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].meetings[0].round===1);
   assert.equal(await ui.page.locator('#sale-offer-shortcuts').count(),0);
+  const offer=(await ui.state()).branches[0].garage[0].meetings[0].price;
+  assert.equal(await ui.page.innerText('#estimate-offer'),money(offer));
+});
+
+for (const [w,h] of [[320,568],[390,844],[844,390]]) test('1.7.4 UX · garage and finance '+w,async t=>{
+  const {page,tap}=await open(t,w,h,garageFixture(3,20));
+  const garage='.bottom-nav [data-page=garage]';
+  await tap(garage);
+  const last='#garage > :last-child';
+  assert.equal(await page.locator('#garage .stock-card .card').count(),0);
+  await tap(last+' > summary');
+  await page.waitForSelector(last+' .card');
+  assert.ok((await page.locator(last+' > summary').boundingBox()).height>=44);
+  await page.locator(last).evaluate(n=>n.scrollIntoView({block:'center'}));
+  const top=await page.evaluate(()=>scrollY);
+  assert.ok(top>0);
+  await tap('.bottom-nav [data-page=finance]');
+  assert.equal(await page.locator('#finance-charts canvas').count(),0);
+  await tap(garage);
+  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-top)<3);
+  assert.ok(await page.isVisible(last+' .card'));
 });

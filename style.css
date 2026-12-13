@@ -779,3 +779,39 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
   .selling .vehicle-heading .eyebrow {font-size:10px}
   .selling .vehicle-price-pair>div:first-child strong {font-size:18px}
 }
+
+/* Mobile sale decisions stay in the document flow. */
+#sale-estimate {
+  grid-column:1/-1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px 8px; padding:8px 10px; border-radius:9px; background:#161918;
+  color:var(--muted); font-size:12px; font-variant-numeric:tabular-nums;
+}
+#sale-estimate b {display:block;color:var(--text);font-size:14px}
+#estimate-result {grid-column:1/-1;font-size:14px}
+#estimate-result.negative {color:#ff938b}
+#estimate-result.positive {color:var(--green)}
+#credit-return {width:100%;color:var(--accent)}
+#held-bikes .payment-row {white-space:pre-line;flex-wrap:wrap}
+#held-bikes strong {text-align:left}
+.stock-card > summary, .risk-panel > summary, .finance-section > summary,
+.marketing-builder > summary, .rival-section > summary {
+  min-height:44px; padding-block:12px; cursor:pointer;
+}
+.stock-card {padding-block:3px}
+.management-stats > * {overflow-wrap:normal}
+@media (max-width:380px) {
+  .management-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bottom-nav button {font-size:11px}
+}
+@media (orientation:landscape) and (max-height:480px) {
+  main > .intro, .stats .stat-day {display:none}
+  main > .stats {grid-template-columns:repeat(3,minmax(0,1fr));margin-top:4px}
+  .stats div {padding:4px 8px}
+  .stats strong {font-size:16px}
+  .clock-inner {padding-block:2px}
+}
+@media (max-width:360px) {
+  .selling .meeting-person {margin:5px 0;padding:6px 9px}
+  .selling .speech {margin:4px 0}
+  #sale-estimate {padding-block:5px}
+}

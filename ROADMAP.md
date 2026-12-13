@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.25 · Aşama 1.7.4 mobil UX
+
+1.7.2 ve 1.7.3 sonuçlarıyla birleştirmeden önce satış ve finans görünümlerini karşılaştır. Fiziksel iPhone’da kapora önizlemesini, kredi sonrası dönüşü ve dolu garajda kaydırmayı doğrula. Entegrasyon ve yayın için onay bekleniyor.
+
 ## v0.25 · Aşama 1.7.1
 
 Sonraki kontrol fiziksel iPhone Safari kabulüdür. Ana dal ve v0.26 için işlem yapılmadı. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)

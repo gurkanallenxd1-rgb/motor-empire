@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.25 · Aşama 1.7.4 mobil UX
+
+Taban df244a8. Hedefli 51 Node ve 27 tarayıcı testi geçti. WebKit ve Chromium mobil emülasyonunda 320×568, 390×844, 844×390 kontrol edildi. Ek WebKit .mec arşiv ve geri yükleme senaryosu geçti. Fiziksel iPhone doğrulaması yapılmadı. Kayıt, oyun kuralları ve yayın değişmedi.
+
 ## v0.25 · Aşama 1.7.1
 
 Taban 17d23dd. Kayıt ve mobil regresyonlar geçti. Mevcut final adresinde fiziksel iPhone tekrar testi bekleniyor. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)

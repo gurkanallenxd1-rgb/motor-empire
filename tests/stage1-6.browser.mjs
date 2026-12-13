@@ -142,6 +142,10 @@ async function runStage16UICheck(browser, engineName, w, h) {
     await page.click('[data-action=open-buyer]');
     await page.waitForSelector('#meeting[open]');
 
+    const estimate = await page.innerText('#sale-estimate');
+    assert.match(estimate,/Tahmini net zarar/);
+    assert.ok(estimate.includes((buyer.price-180000).toLocaleString('tr-TR')+' TL'));
+    assert.ok(await page.isEnabled('#meeting-confirm'));
     // 1. Dynamic dialogue & no horizontal overflow
     const speechText = await page.innerText('#meeting-speech');
     assert.ok(speechText.includes('Peşinat') || speechText.trim()===buyer.speech.trim());
@@ -182,8 +186,15 @@ async function runStage16UICheck(browser, engineName, w, h) {
     await page.waitForFunction(() => !document.querySelector('#credit-use-check').disabled);
     await page.check('#credit-use-check');
 
+    await page.tap('#credit-return');
+    assert.ok(await page.locator('#meeting-confirm').evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      return rect.top>=0 && rect.bottom<=innerHeight;
+    }));
     // 6. Trade-in 5-row breakdown
     await page.click('#tradein-panel > summary');
+    assert.match(await page.innerText('#tradein-net-diff'),/Tahmini nakit farkı/);
+    assert.match(await page.innerText('#tradein-net-diff'),/Anlaşma yok/);
     await page.click('#tradein-appraise-btn');
     await page.waitForFunction(() => document.querySelector('#tradein-appraise-btn').disabled);
     await page.click('#tradein-negotiate-btn');
@@ -198,10 +209,19 @@ async function runStage16UICheck(browser, engineName, w, h) {
     await page.waitForFunction(()=>!document.querySelector('#credit-use-check').disabled);
     await page.check('#credit-use-check');
 
+    assert.equal(await page.innerText('#sale-estimate'),estimate);
+    assert.ok((await page.innerText('#meeting-confirm')).includes(buyer.price.toLocaleString('tr-TR')));
     // 7. Deposit offer prefill & real return window (never 'Tarih bildirilmedi')
     await page.click('#reservation-panel > summary');
     assert.equal(await page.inputValue('#reservation-deposit-input'), String(buyer.depositOffer.deposit));
     assert.equal(await page.inputValue('#reservation-days-select'), String(buyer.depositOffer.days+1));
+    await page.fill('#reservation-deposit-input','15000');
+    await page.selectOption('#reservation-days-select','2');
+    const edited=await page.innerText('#reservation-status');
+    assert.ok(edited.includes((buyer.price-15000).toLocaleString('tr-TR')+' TL'));
+    assert.match(edited,/Son gün\s+Gün 3/);
+    await page.fill('#reservation-deposit-input',String(buyer.depositOffer.deposit));
+    await page.selectOption('#reservation-days-select',String(buyer.depositOffer.days+1));
     const preResStatus = await page.innerText('#reservation-status');
     assert.ok(preResStatus.includes('Teklif edilen kapora'));
     await page.click('#reservation-create-btn');
@@ -210,6 +230,11 @@ async function runStage16UICheck(browser, engineName, w, h) {
     assert.ok(!postResStatus.includes('Tarih bildirilmedi'));
     assert.ok(postResStatus.includes('Gün '));
 
+    for(const label of ['Kalan ödeme','Tahmini dönüş','Son gün']){
+      const value=text=>text.split(label)[1].trim().split('\n')[0];
+      assert.equal(value(preResStatus),value(postResStatus));
+    }
+    assert.equal(await page.innerText('#sale-estimate'),estimate);
     // 8. Pre-sale summary & no unissued official documents
     await page.click('#sale-docs > summary');
     const docsSummary = await page.innerText('#sale-docs > summary');
@@ -235,6 +260,13 @@ async function runStage16UICheck(browser, engineName, w, h) {
     assert.equal(saved.branches[0].garage.length, 1);
     assert.equal(saved.depositLiabilities, 0);
 
+    await page.tap('.bottom-nav [data-page=finance]');
+    await page.tap('.sale-finance details:nth-of-type(2) summary');
+    assert.ok((await page.innerText('#payout-paid')).includes(saved.sales[0].bankPayout.toLocaleString('tr-TR')));
+    assert.equal(await page.locator('#finance-charts canvas').count(),0);
+    await page.tap('#chart-panel summary');
+    await page.waitForSelector('#finance-charts canvas');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     const mem = await page.evaluate(() => {
       const m = performance.memory;
       return m ? { usedMB: Math.round((m.usedJSHeapSize / 1048576) * 10) / 10 } : null;
@@ -332,5 +364,51 @@ for (const engine of ['WebKit','Chromium']) for(const required of [true,false]){
         assert.equal(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).sales[0].price,STORAGE_KEY),100650);
       }
     } finally { await page.close(); }
+  });
+}
+
+for (const engine of ['WebKit','Chromium']) {
+  test('1.7.4 '+engine+' · edited deposit, finance and closed panels',async()=>{
+    const {state,buyer}=createStage16Seed();
+    const browser=engine==='WebKit'?webKitBrowser:chromiumBrowser;
+    const page=await browser.newPage({...devices['iPhone 13']});
+    try {
+      await setupRoute(page,publicRoot);
+      await page.addInitScript(({key,state})=>{
+        Date.now=()=>state.clock.wall;
+        localStorage.setItem(key,JSON.stringify(state));
+      },{key:STORAGE_KEY,state});
+      await page.goto('https://motor.test/');
+      await page.tap('.bottom-nav [data-page=garage]');
+      await page.tap('[data-action=open-buyer]');
+      await page.tap('#credit-panel > summary');
+      const mutations=await page.evaluate(()=>{
+        const observer=new MutationObserver(()=>{});
+        for (const id of ['sale-terms','person-info']) {
+          observer.observe(document.getElementById(id),{childList:true,subtree:true,characterData:true});
+        }
+        const input=document.querySelector('#credit-down-input');
+        input.value='55000';
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        return observer.takeRecords().length;
+      });
+      assert.equal(mutations,0);
+      await page.tap('#reservation-panel > summary');
+      await page.fill('#reservation-deposit-input','15000');
+      await page.selectOption('#reservation-days-select','2');
+      const balance=(buyer.price-15000).toLocaleString('tr-TR')+' TL';
+      assert.ok((await page.innerText('#reservation-status')).includes(balance));
+      await page.tap('#reservation-create-btn');
+      await page.waitForSelector('#reservation-cancel-actions:not([hidden])');
+      assert.ok(await page.isDisabled('#meeting-confirm'));
+      const r=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)).branches[0].garage[0].reservation,STORAGE_KEY);
+      assert.equal(r.deposit,15000);
+      assert.equal(r.expiresDay,3);
+      await page.tap('#meeting header form button');
+      await page.tap('.bottom-nav [data-page=finance]');
+      await page.tap('.sale-finance details:nth-of-type(3) summary');
+      const held=await page.innerText('#held-bikes');
+      for(const label of [balance,'15.000 TL','Tahmini dönüş · Gün '+r.returnDay,'Son gün 3']) assert.ok(held.includes(label),held);
+    } finally {await page.close();}
   });
 }

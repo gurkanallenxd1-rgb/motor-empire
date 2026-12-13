@@ -256,9 +256,20 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     byId('more-finance-archives').hidden = Math.max(allTrades.length,allSales.length)<=archiveLimit && !hasUnloadedArchive();
   }
 
+  const chartPanel = byId('chart-panel');
+  function showCharts() {
+    if (!report || !chartPanel.open) return;
+    if (!charts.childElementCount) {
+      redraw = [];
+      charts.replaceChildren(...chartTypes.map(type=>chartCard(type,report.series)),allocationCard());
+    }
+    redraw.forEach(draw=>draw());
+  }
+  chartPanel.addEventListener('toggle',showCharts);
+
   function display() {
     report = financeReport(state,worth,Number(periodSelect.value));
-    const {today,totals,series,periodTotals,afterSales} = report;
+    const {today,totals,periodTotals,afterSales} = report;
     const pending = pendingCosts(state,repairForecast,inspectionFee);
     const card = (label,value,{note,tone} = {})=>{
       const node = metric(label,value);
@@ -297,8 +308,8 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
       card('Müşteri memnuniyeti',afterCare.average===null ? '—' : `%${afterCare.average}`),
       card('Tekrar gelen müşteri oranı',afterSales.returning===null ? '—' : `%${number.format(Math.round(afterSales.returning*100))}`));
     redraw = [];
-    charts.replaceChildren(...chartTypes.map(type=>chartCard(type,series)),allocationCard());
-    redraw.forEach(draw=>draw());
+    charts.replaceChildren();
+    showCharts();
 
     const debt = debtSummary(state,totals,loanLimit);
     byId('credit-summary').replaceChildren(metric('Kalan anapara',money(debt.principal)),

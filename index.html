@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
-  <link rel="stylesheet" href="./style.css?v=0.25-ui15">
+  <link rel="stylesheet" href="./style.css?v=0.25-174">
   <link rel="modulepreload" href="./game.mjs?v=0.25-171">
   <link rel="modulepreload" href="./time-store.mjs?v=0.25-171">
   <link rel="modulepreload" href="./bikes.mjs?v=0.16.1">
-  <script type="module" src="./app.mjs?v=0.25-171"></script>
+  <script type="module" src="./app.mjs?v=0.25-174"></script>
 </head>
 <body>
   <header class="top">
@@ -342,7 +342,6 @@
     </section>
     <section class="overview page" id="finance-page" aria-labelledby="finance-title" hidden>
       <header class="section-head"><div><p class="eyebrow">KASA</p><h2 id="finance-title">Finans merkezi</h2></div></header>
-      <div id="finance-summary" class="metrics"></div>
       <section class="sale-finance card" aria-label="Satış tahsilatları">
         <p class="eyebrow">SATIŞLAR</p><h3>Tahsilat ve rezervasyonlar</h3>
         <div id="sale-balances" class="metrics"></div>
@@ -351,6 +350,10 @@
         <details><summary>Aktif rezervasyonlar</summary><div id="held-bikes"></div></details>
         <details><summary>İadeler ve işlem geçmişi</summary><div id="sale-ledger"></div></details>
       </section>
+      <details class="card finance-section" open>
+        <summary>Varlıklar, borçlar ve maliyetler</summary>
+        <div id="finance-summary" class="metrics"></div>
+      </details>
       <section class="finance-analysis" aria-labelledby="finance-analysis-title">
         <div class="finance-toolbar">
           <h3 id="finance-analysis-title">Performans</h3>
@@ -360,7 +363,10 @@
           </select></label>
         </div>
         <div id="finance-period-summary" class="metrics finance-metrics"></div>
-        <div id="finance-charts" class="finance-charts"></div>
+        <details id="chart-panel" class="card finance-section">
+          <summary>Performans grafikleri ve varlık dağılımı</summary>
+          <div id="finance-charts" class="finance-charts"></div>
+        </details>
         <details class="card finance-section"><summary>Satış ve kiralama istatistikleri</summary>
           <div id="finance-activity" class="metrics finance-metrics"></div>
         </details>
@@ -556,6 +562,11 @@
     <div id="meeting-actions" class="meeting-actions">
       <button id="meeting-negotiate" type="button">Pazarlık yap</button>
       <button id="meeting-reject" type="button">Reddet</button>
+      <div id="sale-estimate" tabindex="-1" aria-live="polite" hidden>
+        <span>Maliyet <b id="estimate-cost"></b></span>
+        <span>Teklif <b id="estimate-offer"></b></span>
+        <strong id="estimate-result"></strong>
+      </div>
       <button id="meeting-confirm" type="button" class="primary">Sat</button>
     </div>
     <details id="meeting-analysis" class="risk-panel valuation-panel" hidden>
@@ -588,10 +599,10 @@
     </details>
     <details id="reservation-panel" class="risk-panel" hidden>
       <summary>Kapora ve rezervasyon</summary>
-      <div id="reservation-status"></div>
+      <div id="reservation-status" aria-live="polite"></div>
       <div id="reservation-create" class="offer-editor">
         <label for="reservation-deposit-input">Kapora tutarı (TL)</label>
-        <input id="reservation-deposit-input" type="number" inputmode="decimal" min="100" step="100">
+        <input id="reservation-deposit-input" type="number" inputmode="decimal" min="0.01" step="0.01">
         <label for="reservation-days-select">Rezervasyon süresi</label>
         <select id="reservation-days-select"><option value="2">2 gün</option><option value="3" selected>3 gün</option><option value="4">4 gün</option><option value="5">5 gün</option><option value="7">7 gün</option></select>
         <button id="reservation-create-btn" type="button">Kapora Al ve Rezerve Et</button>
@@ -614,7 +625,8 @@
         <div id="credit-preview"></div>
         <button id="credit-apply-btn" type="button">Kredi Başvurusu Yap</button>
         <p id="credit-result" class="spec"></p>
-        <label class="inline-check"><input id="credit-use-check" type="checkbox"> Onaylı kredi ile sat</label>
+        <label class="inline-check"><input id="credit-use-check" type="checkbox"> Bu krediyi kullan</label>
+        <button type="button" id="credit-return" aria-controls="meeting-actions" hidden>Satış özetine dön ↑</button>
       </div>
     </details>
       <details id="sale-docs" class="risk-panel"><summary>Satış öncesi özet</summary>
@@ -641,7 +653,7 @@
       <div class="notification-tools">
         <label for="notification-filter">Kategori</label>
         <select id="notification-filter"><option value="">Tümü</option></select>
-        <button id="notification-read-all" type="button">Tümünü okundu işaretle</button>
+        <button id="notification-read-all" type="button">Tümünü okundu olarak işaretle</button>
         <button id="notification-clear" type="button">Geçmişi temizle</button>
       </div>
       <details class="risk-panel">
