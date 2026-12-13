@@ -2,6 +2,8 @@
 
 ## v0.26 · Aşama 5.2.2 mobil servis
 
+13 Aralık 2026 · Kullanıcı, `7719aa0` sürümünü fiziksel iPhone üzerinde Safari ile test etti ve 15/15 sonuçla onayladı.
+
 Kamera sahne sınırlarında kalıyor. Genel düğmesi tüm sahneyi ortalıyor. Serviste motosiklet seçimi, mevcut iç ekspertiz ve parça kalitesiyle tamir başlatma, lift ayrıntıları ve ekip listesi eklendi. Garaj ve servis aynı parça formunu kullanıyor.
 
 ## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon

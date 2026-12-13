@@ -2,7 +2,7 @@
 
 ## v0.26 · Aşama 5.2.2 mobil servis
 
-A5.2.1 fiziksel iPhone testinde iç tamir, görev dağılımı, lift, tamamlama ve geçmiş doğrulandı. A5.2.2 kamera ve servis akışı fiziksel tekrar testi bekliyor. A5.3 gelişmiş ekspertiz ve A5.4 dış müşteri servisi ayrı dallarda kalıyor.
+A5.2.2, fiziksel iPhone Safari testinde 15/15 başarıyla kullanıcı onayı aldı. A5.3 gelişmiş ekspertiz ve A5.4 dış müşteri servisi teslimatları bekleniyor. A5.5 entegrasyonu henüz başlamadı.
 
 ## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
 

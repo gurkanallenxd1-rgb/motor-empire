@@ -2,7 +2,15 @@
 
 ## v0.26 · Aşama 5.2.2 mobil servis
 
-Taban ce0ec57. Değişiklikler arayüzle sınırlı. Yerel koşularda 288 motor ve regresyon, 2 paketleme, tarayıcı başına 128 genel kontrol ve 13 ticaret testi geçti. WebKit ve Chromium 320×568, 390×844, 844×390 ekranlarında servis akışını ve kamera sınırlarını geçti. İki ek personelsiz şube kontrolü, 6 atölye matrisi, 10 kaynak ömrü testi ve aktif işlerle iki .mec aktarımı başarılı. Genel paketler geliştirme sırasında, hedefli servis matrisi son arayüz üzerinden çalıştı. 10.000 günlük tam simülasyon tekrarlanmadı. Site yayını yapılmadı.
+**13 Aralık 2026 · Fiziksel iPhone Safari onayı — 15/15**
+
+Kullanıcı, `7719aa0f03921bf7df171e48d6b77b04f3093391` commit’inden yayımlanan [A5.2.2 test sitesini](https://motor-empire-026-522-gka.affablerosemary16.chatgpt.site) fiziksel cihazda doğruladı ve aşamayı onayladı.
+
+- Kariyer aktarımı ve Safari yeniden açıldığında kariyerin korunması doğrulandı.
+- Kamera sürükleme ve yakınlaştırma, siyah boşlukların giderilmesi, Genel düğmesiyle ortalama, yatay görünüm ve görsel ölçekler doğrulandı.
+- Doğrudan tamir ve ekspertiz, parça seçimi, lift detayları, ilerleme yüzdesi, kalan süre, personel durumları ve tamamlanma bildirimi doğrulandı.
+
+Taban ce0ec57. Değişiklikler arayüzle sınırlı. Yerel koşularda 288 motor ve regresyon, 2 paketleme, tarayıcı başına 128 genel kontrol ve 13 ticaret testi geçti. WebKit ve Chromium 320×568, 390×844, 844×390 ekranlarında servis akışını ve kamera sınırlarını geçti. İki ek personelsiz şube kontrolü, 6 atölye matrisi, 10 kaynak ömrü testi ve aktif işlerle iki .mec aktarımı başarılı. Genel paketler geliştirme sırasında, hedefli servis matrisi son arayüz üzerinden çalıştı. 10.000 günlük tam simülasyon tekrarlanmadı.
 
 ### A5.3 ve A5.4 entegrasyonu
 
