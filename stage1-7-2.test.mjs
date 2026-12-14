@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, perform, synchronize, saveGame, loadGame } from './game.mjs';
-import { createBuyer } from './trade.mjs';
-import { evaluateCreditApplication } from './trade-finance.mjs';
-import { compactState } from './save-archive.mjs';
-import { financeReport } from './finance.mjs';
-import { encodeSave, decodeSave } from './save-codec.mjs';
-import { persistGame } from './time-store.mjs';
-import { roadValue } from './damage.mjs';
-import { DAY_MS } from './clock.mjs';
+import { newGame, perform, synchronize, saveGame, loadGame } from './game.mjs?v=0.26-561';
+import { createBuyer } from './trade.mjs?v=0.26-561';
+import { evaluateCreditApplication } from './trade-finance.mjs?v=0.26-561';
+import { compactState } from './save-archive.mjs?v=0.26-561';
+import { financeReport } from './finance.mjs?v=0.26-561';
+import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-561';
+import { persistGame } from './time-store.mjs?v=0.26-561';
+import { roadValue } from './damage.mjs?v=0.26-561';
+import { DAY_MS } from './clock.mjs?v=0.26-561';
 
 const WALL = 1800000000000;
 

@@ -1,8 +1,9 @@
-import { catalog, normalizePaint } from './bikes.mjs?v=0.26-560';
-import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.26-560';
-import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.26-560';
+import {receipt} from './service-proof.mjs?v=0.26-561';
+import { catalog, normalizePaint } from './bikes.mjs?v=0.26-561';
+import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.26-561';
+import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.26-561';
 
-import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-560';
+import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-561';
 
 const maintenance = [['yag', 'fren'], ['yag'], ['lastik'], ['zincir'], ['fren']];
 const repairs = [['akü'], ['sinyal'], ['masa'], ['motor'], ['sanziman']];
@@ -91,7 +92,7 @@ export function quoteService(job, day, selections = {}, markup = 1, waiting = 0)
     * clamp(markup, 0.9, 1.2)));
   job.status = 'quoted';
   job.revisions++;
-  job.quote = { version: job.revisions, lines, hours, cost, amount, waiting, expires: job.appointment + 2 };
+  job.quote = { tariff:1, version: job.revisions, lines, hours, cost, amount, waiting, expires: job.appointment + 2 };
   return job.quote;
 }
 
@@ -162,6 +163,8 @@ export function advanceCustomerService(draft, branch, elapsed, day, internalJobs
     if (job.status.endsWith('Queued') || job.status === 'queued') {
       if (!post(draft, branch.id, day, job, warranty ? 'service_warranty' : 'service_parts',
         -(warranty ? job.claim.cost : job.quote.cost))) continue;
+      if(warranty)job.claim.startedDay=day;
+      else job.startedDay=day;
       job.status = warranty ? 'warrantyWorking' : 'working';
     }
     job.assignment = { liftNo: assignment.liftNo, leadWorkerId: assignment.leadWorkerId, helperIds: assignment.helperIds };
@@ -170,6 +173,7 @@ export function advanceCustomerService(draft, branch, elapsed, day, internalJobs
     delete job.assignment;
     job.status = warranty ? 'delivered' : 'ready';
     if (warranty) job.claim.resolvedDay = day;
+    else job.readyDay=day;
   }
   return result;
 }
@@ -177,10 +181,16 @@ export function advanceCustomerService(draft, branch, elapsed, day, internalJobs
 export function deliverCustomerService(draft, branchId, day, id) {
   const job = draft.service.jobs.find(item => item.id === id);
   if (draft.service.branchId !== branchId || !job || job.status !== 'ready' || !id.startsWith(`service:${branchId}:`) ||
+      job.deliveredDay!==undefined||job.warrantyEnd!==undefined||job.claim||job.closedDay!==undefined||
+      draft.service.settled?.[id]!==undefined||job.remaining!==0||!job.posted?.includes(id+':service_parts')||
+      (job.quote?.tariff===1&&!(job.startedDay>=job.queuedDay&&job.readyDay>=job.startedDay))||
+      (job.readyDay??job.startedDay??job.queuedDay)>day||
+      draft.service.customers.some(c=>c.id===job.customerId&&c.day>=job.requestedDay)||
       !post(draft, branchId, day, job, 'service_income', job.quote.amount)) return false;
   const { service } = draft;
   job.status = 'delivered';
   job.deliveredDay = day;
+  service.settled={...service.settled,[id]:receipt(job)};
   job.warrantyEnd = day + Math.max(...job.quote.lines.map(line => line.warranty));
   const late = Math.max(0, day - job.appointment - job.quote.waiting);
   const quality = job.quote.lines.reduce((sum, line) => sum + PART_TIERS[line.tier].gainMult, 0) / job.quote.lines.length;
@@ -237,6 +247,13 @@ export function archiveCustomerJobs(service, day) {
     (job.status === 'closed' && job.closedDay < day - ACTIVE_WINDOW_DAYS) ||
     (job.status === 'delivered' && Math.max(job.deliveredDay + ACTIVE_WINDOW_DAYS, job.warrantyEnd, job.claim?.resolvedDay ?? 0) < day));
   const ids = new Set(archived.map(job => job.id));
+  if(service.settled&&ids.size){
+    service.settled={...service.settled};
+    for(const job of archived){
+      if(job.deliveredDay&&service.settled[job.id]!==receipt(job))throw Error('Servis kapanışı eksik.');
+      delete service.settled[job.id];
+    }
+  }
   service.jobs = service.jobs.filter(job => !ids.has(job.id));
   return archived;
 }

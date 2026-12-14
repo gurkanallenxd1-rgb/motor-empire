@@ -1,13 +1,15 @@
 // Accelerated service-only event/archive stress. No market, rival or full career days.
 import assert from 'node:assert/strict';
-import {makeEmployee} from '../business.mjs';
-import {serviceDay,serviceAction,moveService,schedule,validService} from '../service-runtime.mjs';
-import {compactState} from '../save-archive.mjs';
-import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs';
-import {HOUR_MS} from '../clock.mjs';
+import {makeEmployee} from '../business.mjs?v=0.26-561';
+import {serviceDay,serviceAction,moveService,schedule,validService} from '../service-runtime.mjs?v=0.26-561';
+import {compactState} from '../save-archive.mjs?v=0.26-561';
+import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs?v=0.26-561';
+import {HOUR_MS} from '../clock.mjs?v=0.26-561';
 let s={day:1,cash:5000000,ledger:[],sales:[],financeSnapshots:[],trade:{history:[],reviews:[]},branches:[{
   id:1,workshopLevel:5,garage:[],workers:[1,2,3].map(i=>makeEmployee('P'+i,'master'))
 }]};
+import {serviceAudit} from '../service-audit.mjs?v=0.26-561';
+const cold=[];
 const seen=new Set(),archive=new Set();
 let bytes=0,cents=500000000,deliveries=0,refunds=0,repairs=0,chunks=0;
 function check(rows){
@@ -44,6 +46,7 @@ for(let d=1;d<=2000;d++){
     for(const c of data.chunks){
       const stored=encodeArchiveChunk(c);
       bytes+=Buffer.byteLength(JSON.stringify(stored));chunks++;
+      cold.push(stored);
       const copy=decodeArchiveChunk(stored);
       check(copy.ledger);
       for(const j of copy.serviceJobs??[]){
@@ -62,3 +65,23 @@ assert.ok(refunds&&repairs&&deliveries&&chunks);
 assert.equal(cents,Math.round(s.cash*100));
 console.log(JSON.stringify({mode:'accelerated-service-only',days:2000,deliveries,refunds,repairs,cash:s.cash,transactions:seen.size,
   archived:archive.size,chunks,bytes,active:Buffer.byteLength(encodeSave(s,{force:true})),contacts:s.branches[0].service.customers.length}));
+
+assert.equal(seen.size,6058);
+const raw=encodeSave(s,{force:true});
+const samples=[];
+for(let i=0;i<5;i++){
+  const start=performance.now(),heap=process.memoryUsage().heapUsed;
+  const state=decodeSave(raw);
+  const decoded=performance.now();
+  const audit=serviceAudit(state);
+  let reads=0;
+  for(const record of cold){
+    const t=performance.now(),chunk=decodeArchiveChunk(record),u=performance.now();
+    audit.read(chunk);
+    reads+=u-t;
+  }
+  assert.equal(audit.finish(),6058);
+  samples.push({openMs:performance.now()-start,activeDecodeMs:decoded-start,chunkDecodeMs:reads,
+    auditMs:performance.now()-decoded-reads,heapDelta:process.memoryUsage().heapUsed-heap});
+}
+console.log(JSON.stringify({samples,peakRSSKiB:process.resourceUsage().maxRSS,proofBytes:Buffer.byteLength(JSON.stringify(s.archiveSummary.serviceProofs))}));

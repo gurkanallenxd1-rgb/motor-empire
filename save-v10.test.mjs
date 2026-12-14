@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY_MS } from './clock.mjs';
-import { assets, newGame, perform, synchronize, STORAGE_KEY, LEGACY_STORAGE_KEY } from './game.mjs';
-import { financeReport, reputationFinance } from './finance.mjs';
-import { encodeSave, decodeArchiveChunk, encodeArchiveChunk } from './save-codec.mjs';
-import { compactState, totalSalesRecords } from './save-archive.mjs';
-import { createTimeStore } from './time-store.mjs';
-import { tradeSummary } from './trade.mjs';
-import { gallerySummary } from './gallery-view.mjs';
+import { DAY_MS } from './clock.mjs?v=0.26-561';
+import { assets, newGame, perform, synchronize, STORAGE_KEY, LEGACY_STORAGE_KEY } from './game.mjs?v=0.26-561';
+import { financeReport, reputationFinance } from './finance.mjs?v=0.26-561';
+import { encodeSave, decodeArchiveChunk, encodeArchiveChunk } from './save-codec.mjs?v=0.26-561';
+import { compactState, totalSalesRecords } from './save-archive.mjs?v=0.26-561';
+import { createTimeStore } from './time-store.mjs?v=0.26-561';
+import { tradeSummary } from './trade.mjs?v=0.26-561';
+import { gallerySummary } from './gallery-view.mjs?v=0.26-561';
 
 function deepFreeze(obj) {
   if (!obj || typeof obj !== 'object' || Object.isFrozen(obj)) return obj;
@@ -42,6 +42,11 @@ function createMockIdbLock() {
     const result = task({
       raw: active,
       backupRaw: backup,
+      readReceipts(ids,reader){
+        const archived=ids.map(id=>decodeArchiveChunk(chunks.get(id)));
+        for(const chunk of archived)reader?.read(chunk);
+        return task({...this,archived,reconciled:reader?.finish()});
+      },
       write: (raw, prevGood) => {
         if (failNext) {
           const err = failNext;

@@ -1,20 +1,20 @@
 // Run independently under Node 24. Collect exact event durations without a production timer.
 import {registerHooks} from 'node:module';
 import assert from 'node:assert/strict';
-import {WORKSHOP_LEVELS,STAFF_ROLES,makeEmployee} from '../business.mjs';
-import {DAY_MS} from '../clock.mjs';
-import {compactState,totalSalesRecords} from '../save-archive.mjs';
-import {customerServiceFinance} from '../customer-service.mjs';
+import {WORKSHOP_LEVELS,STAFF_ROLES,makeEmployee} from '../business.mjs?v=0.26-561';
+import {DAY_MS} from '../clock.mjs?v=0.26-561';
+import {compactState,totalSalesRecords} from '../save-archive.mjs?v=0.26-561';
+import {customerServiceFinance} from '../customer-service.mjs?v=0.26-561';
 
 let stats;
 registerHooks({load(url,ctx,next){
   const result=next(url,ctx);
-  if(!url.endsWith('/game.mjs'))return result;
+  if(!new URL(url).pathname.endsWith('/game.mjs'))return result;
   const source=String(result.source).replace('    left -= dt;', '    left -= dt;globalThis.observeBay(branch,active,customers,dt,day,left,state.clock.offset);');
   assert.ok(source.includes('globalThis.observeBay'));
   return {...result,source};
 }});
-const {synchronize,perform,newGame}=await import('../game.mjs');
+const {synchronize,perform,newGame}=await import('../game.mjs?v=0.26-561');
 globalThis.observeBay=(b,active,customers,dt,day,left,offset)=>{
   const staff=new Set(),slots=new Set();
   for(const row of [...active.map(a=>({...a.item.internalJob,kind:'gallery'})),...customers]){

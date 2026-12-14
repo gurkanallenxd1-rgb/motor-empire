@@ -1,8 +1,8 @@
-import {serviceAudit} from './service-audit.mjs?v=0.26-560';
-import { needsCleanBackup } from './cleanup-v024.mjs?v=0.26-560';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-560';
-import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.26-560';
-import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-560';
+import {serviceAudit} from './service-audit.mjs?v=0.26-561';
+import { needsCleanBackup } from './cleanup-v024.mjs?v=0.26-561';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-561';
+import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.26-561';
+import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-561';
 
 const DB_NAME = 'motor-empire-clock';
 const DB_VERSION = 2;
@@ -210,6 +210,8 @@ export function createTimeStore(storage, lock, now = Date.now) {
     let source = loaded.state;
 
     // Reuse the locked, sequential archive reader. No extra save or backup.
+    if (!loaded.cached && source.archiveSummary?.chunkIds?.length && !overflow?.readReceipts && !overflow?.reconciled)
+      throw Error("Servis finansı için arşiv okunamadı.");
     if (!loaded.cached && overflow?.readReceipts && !overflow.reconciled) {
       const reader=legacyFinanceReader(source.archiveSummary);
       const ids=source.archiveSummary?.chunkIds??[];
@@ -218,11 +220,14 @@ export function createTimeStore(storage, lock, now = Date.now) {
         const audit=serviceAudit(source);
         return overflow.readReceipts(ids,{
           read(chunk){audit.read(chunk);reader?.read(chunk);},
-          finish(){audit.finish();return reader?.finish()??source.archiveSummary;}
+          finish(){
+            audit.finish();
+            return {summary:reader?.finish()??source.archiveSummary,branches:source.branches};
+          }
         });
       }
     }
-    if (overflow?.reconciled) source={...source,archiveSummary:overflow.reconciled};
+    if (overflow?.reconciled) source={...source,branches:overflow.reconciled.branches,archiveSummary:overflow.reconciled.summary};
     const cleaning = !loaded.cached && needsCleanBackup(source);
     if (cleaning) {
       if (!raw) throw new Error('Eski kayıt okunamadı.');

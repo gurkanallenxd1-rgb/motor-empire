@@ -1,5 +1,5 @@
-import {visibleListing} from './risk.mjs?v=0.26-560';
-import { isRisky } from './characters.mjs?v=0.26-560';
+import {visibleListing} from './risk.mjs?v=0.26-561';
+import { isRisky } from './characters.mjs?v=0.26-561';
 export const FINANCE_CATEGORIES = Object.freeze({
   service_income:'Servis teslimatı', service_parts:'Müşteri parçaları', service_warranty:'Garanti gideri', service_refund:'Servis iadesi',
   mod_part_purchase:'Eski parça alımı', mod_part_sale:'Eski parça satışı', mod_labor:'Eski işçilik',

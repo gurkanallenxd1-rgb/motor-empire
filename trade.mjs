@@ -1,13 +1,13 @@
-import {visibleListing} from './risk.mjs?v=0.26-560';
-import { evaluateSale } from './reviews.mjs?v=0.26-560';
-import { isYusufListing, yusufMeeting, yusufReply, YUSUF_ID, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-560';
+import {visibleListing} from './risk.mjs?v=0.26-561';
+import { evaluateSale } from './reviews.mjs?v=0.26-561';
+import { isYusufListing, yusufMeeting, yusufReply, YUSUF_ID, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-561';
 import { ANSWERS, CUSTOMER_ARCHETYPES, QUESTIONS, characterFor, chance, clamp, hasDocuments, isRisky,
-  recallCustomer, setReputation, stableNumber } from './characters.mjs?v=0.26-560';
-export { stableNumber } from './characters.mjs?v=0.26-560';
-import { modelOf } from './bikes.mjs?v=0.26-560';
-import { shippingQuote } from './provinces.mjs?v=0.26-560';
-import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.26-560';
-import { pickReferralCandidate, updateCustomerOnVisit } from './customer-crm.mjs?v=0.26-560';
+  recallCustomer, setReputation, stableNumber } from './characters.mjs?v=0.26-561';
+export { stableNumber } from './characters.mjs?v=0.26-561';
+import { modelOf } from './bikes.mjs?v=0.26-561';
+import { shippingQuote } from './provinces.mjs?v=0.26-561';
+import { BANKS, createTradeInForMeeting } from './trade-finance.mjs?v=0.26-561';
+import { pickReferralCandidate, updateCustomerOnVisit } from './customer-crm.mjs?v=0.26-561';
 
 export const MAX_ROUNDS = 3;
 export const createTrade = () => ({ reputation:50, history:[] });

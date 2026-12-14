@@ -1,5 +1,5 @@
-import { createCustomerView } from './customer-view.mjs?v=0.26-560';
-import { reputationTier } from './characters.mjs?v=0.26-560';
+import { createCustomerView } from './customer-view.mjs?v=0.26-561';
+import { reputationTier } from './characters.mjs?v=0.26-561';
 
 const formatter=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1});
 

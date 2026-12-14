@@ -1,8 +1,8 @@
-import {catalog,paintOptions} from './bikes.mjs?v=0.26-560';
-import {renderSprite} from './sprite-display.mjs?v=0.26-560';
-import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.26-560';
+import {catalog,paintOptions} from './bikes.mjs?v=0.26-561';
+import {renderSprite} from './sprite-display.mjs?v=0.26-561';
+import {control,node,preview,renderPilot} from './ktm-group18.mjs?v=0.26-561';
 
-import {renderSprite as renderLegacy} from './sprite.mjs?v=0.26-560';
+import {renderSprite as renderLegacy} from './sprite.mjs?v=0.26-561';
 
 const group19 = [
   {id:'ktm-super-duke1290',art:2020,years:[2020,2021,2022,2023],

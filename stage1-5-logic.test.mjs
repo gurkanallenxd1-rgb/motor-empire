@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { newGame, perform } from './game.mjs?v=0.25.0';
-import { createEconomy, nextEconomy } from './economy.mjs';
-import { characterFor, cooldownDaysFor, recallCustomer } from './characters.mjs?v=0.18.4';
-import { updateCustomerOnSale, updateCustomerOnVisit } from './customer-crm.mjs?v=0.25.0';
-import { createBuyer, negotiate } from './trade.mjs?v=0.20';
+import { newGame, perform } from './game.mjs?v=0.26-561';
+import { createEconomy, nextEconomy } from './economy.mjs?v=0.26-561';
+import { characterFor, cooldownDaysFor, recallCustomer } from './characters.mjs?v=0.26-561';
+import { updateCustomerOnSale, updateCustomerOnVisit } from './customer-crm.mjs?v=0.26-561';
+import { createBuyer, negotiate } from './trade.mjs?v=0.26-561';
 import {
   BANKS,
   MAX_MONTHLY_RATE,
@@ -14,9 +14,9 @@ import {
   bankMonthlyRate,
   evaluateCreditApplication,
   negotiateTradeInOffer,
-} from './trade-finance.mjs?v=0.25.0';
-import { roadValue } from './damage.mjs?v=0.16.1';
-import { catalog } from './bikes.mjs?v=0.16.1';
+} from './trade-finance.mjs?v=0.26-561';
+import { roadValue } from './damage.mjs?v=0.26-561';
+import { catalog } from './bikes.mjs?v=0.26-561';
 
 function makeTestBike(overrides = {}) {
   const base = {

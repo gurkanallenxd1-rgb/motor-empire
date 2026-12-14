@@ -1,8 +1,8 @@
-import {markToMarket} from './economy.mjs?v=0.26-560';
-import {roadValue} from './damage.mjs?v=0.26-560';
-import {ISTANBUL,shippingQuote} from './provinces.mjs?v=0.26-560';
-import {isActive,MAX_ROUNDS} from './trade.mjs?v=0.26-560';
-import {purchaseCosts} from './valuation.mjs?v=0.26-560';
+import {markToMarket} from './economy.mjs?v=0.26-561';
+import {roadValue} from './damage.mjs?v=0.26-561';
+import {ISTANBUL,shippingQuote} from './provinces.mjs?v=0.26-561';
+import {isActive,MAX_ROUNDS} from './trade.mjs?v=0.26-561';
+import {purchaseCosts} from './valuation.mjs?v=0.26-561';
 
 export const INTAKE_FEE=450;
 

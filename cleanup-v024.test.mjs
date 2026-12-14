@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,loadGame,STORAGE_KEY} from './game.mjs';
-import {createTimeStore} from './time-store.mjs';
-import {encodeSave} from './save-codec.mjs';
+import {newGame,loadGame,STORAGE_KEY} from './game.mjs?v=0.26-561';
+import {createTimeStore} from './time-store.mjs?v=0.26-561';
+import {encodeSave} from './save-codec.mjs?v=0.26-561';
 
 const part = {uid:'p',partId:'x',source:'used_market',productCode:'A',brand:'B',productName:'X',boughtPrice:1000};
 const purchase = {day:1,branchId:1,kind:'expense',category:'mod_part_purchase',amount:1200,label:'B A parça siparişi',model:'X'};
@@ -85,7 +85,7 @@ test('indexed v10 gzip save keeps exact backup and credits once across tabs',()=
   assert.equal(writes,1);
 });
 
-import {ECONOMY_MODELS,marketMovers} from './economy.mjs';
+import {ECONOMY_MODELS,marketMovers} from './economy.mjs?v=0.26-561';
 test('v0.23.1 positional prices and regional supply keep their original model',()=>{
   const s=newGame(), i=ECONOMY_MODELS.findIndex(m=>m.id==='rks-rz125');
   const row=s.economy.history[0];

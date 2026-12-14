@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {createRequire} from 'node:module';
 import {sample} from './service-fixture.mjs';
-import {STORAGE_KEY} from '../game.mjs';
-import {encodeSave} from '../save-codec.mjs';
+import {STORAGE_KEY} from '../game.mjs?v=0.26-561';
+import {encodeSave} from '../save-codec.mjs?v=0.26-561';
 const {chromium,webkit,devices}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.argv[2]);
 for(const type of [webkit,chromium]){

@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {
   WORKSHOP_LIFTS, workshopLevel, workshopLiftCount, makeEmployee,
   reconcileWorkshopAssignments, repairTeamRate, workerRate,
-} from './business.mjs';
-import { newGame, perform, synchronize, loadGame, saveGame, STORAGE_KEY } from './game.mjs';
-import { encodeSave, decodeSave } from './save-codec.mjs';
-import { DAY_MS, HOUR_MS } from './clock.mjs';
-import { workerAssignment } from './automation.mjs';
+} from './business.mjs?v=0.26-561';
+import { newGame, perform, synchronize, loadGame, saveGame, STORAGE_KEY } from './game.mjs?v=0.26-561';
+import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-561';
+import { DAY_MS, HOUR_MS } from './clock.mjs?v=0.26-561';
+import { workerAssignment } from './automation.mjs?v=0.26-561';
 
 function makeMemoryStorage(initial = {}) {
   const map = new Map(Object.entries(initial));

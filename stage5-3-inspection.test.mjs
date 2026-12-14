@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DAY_MS, HOUR_MS } from './clock.mjs';
-import { makeEmployee, reconcileInspectionAssignments, workshopLiftCount } from './business.mjs';
-import { PARTS, repairForecast, repairQuote } from './damage.mjs';
-import { newGame, perform, synchronize, loadGame, saveGame, STORAGE_KEY } from './game.mjs';
-import { encodeSave } from './save-codec.mjs';
+import { DAY_MS, HOUR_MS } from './clock.mjs?v=0.26-561';
+import { makeEmployee, reconcileInspectionAssignments, workshopLiftCount } from './business.mjs?v=0.26-561';
+import { PARTS, repairForecast, repairQuote } from './damage.mjs?v=0.26-561';
+import { newGame, perform, synchronize, loadGame, saveGame, STORAGE_KEY } from './game.mjs?v=0.26-561';
+import { encodeSave } from './save-codec.mjs?v=0.26-561';
 import { decodeSaveFile, validateSaveFile } from './_private/save-files.mjs';
 import {
   PACKAGES,
@@ -20,13 +20,13 @@ import {
   staffInspectionBase,
   systemSeverityStatus,
   visibleListing,
-} from './risk.mjs';
-import { purchaseValuation } from './valuation.mjs';
+} from './risk.mjs?v=0.26-561';
+import { purchaseValuation } from './valuation.mjs?v=0.26-561';
 import {
   renderGarageInspectionControls,
   renderInspectionHistoryPanel,
   renderInspectionReportCard,
-} from './inspection-view.mjs';
+} from './inspection-view.mjs?v=0.26-561';
 
 const WALL = 1_800_000_000_000;
 const run = (s, ...a) => perform(s, ...a).state;

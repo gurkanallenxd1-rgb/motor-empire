@@ -1,6 +1,7 @@
-import {archiveCustomerJobs} from './customer-service.mjs?v=0.26-560';
-import { entryDetails } from './finance.mjs?v=0.26-560';
-import { isRisky } from './characters.mjs?v=0.26-560';
+import {chunkProof} from './service-proof.mjs?v=0.26-561';
+import {archiveCustomerJobs} from './customer-service.mjs?v=0.26-561';
+import { entryDetails } from './finance.mjs?v=0.26-561';
+import { isRisky } from './characters.mjs?v=0.26-561';
 
 export const ACTIVE_WINDOW_DAYS = 90;
 export const ECONOMY_MIN_SALES = 250;
@@ -272,6 +273,8 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
     ...(archivedSettledPayouts.length ? { settledPayouts: archivedSettledPayouts } : {}),
     ...(archivedSnapshots.length ? { financeSnapshots: archivedSnapshots } : {}),
   };
+  if(summary.serviceProofs||!summary.chunkIds.length)
+    summary.serviceProofs=[...(summary.serviceProofs??[]),chunkProof(chunk)];
   summary.chunkIds.push(chunkId);
 
   const activeState = {

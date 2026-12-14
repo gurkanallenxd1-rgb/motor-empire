@@ -1,16 +1,16 @@
-import {chooseWarrantyRepair} from './customer-service.mjs';
+import {chooseWarrantyRepair} from './customer-service.mjs?v=0.26-561';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catalog, modelOf } from './bikes.mjs';
-import { makeEmployee, jobWork } from './business.mjs';
-import { HOUR_MS } from './clock.mjs';
-import { atlasFor } from './model-atlas.mjs';
-import { decodeArchiveChunk, encodeArchiveChunk } from './save-codec.mjs';
+import { catalog, modelOf } from './bikes.mjs?v=0.26-561';
+import { makeEmployee, jobWork } from './business.mjs?v=0.26-561';
+import { HOUR_MS } from './clock.mjs?v=0.26-561';
+import { atlasFor } from './model-atlas.mjs?v=0.26-561';
+import { decodeArchiveChunk, encodeArchiveChunk } from './save-codec.mjs?v=0.26-561';
 import {
   createCustomerService, generateServiceRequests, bookService, checkInService, quoteService,
   decideService, planServiceWorkshop, advanceCustomerService, deliverCustomerService,
   refundCustomerService, generateWarrantyClaims, archiveCustomerJobs, customerServiceFinance, customerServicePeriods,
-} from './customer-service.mjs';
+} from './customer-service.mjs?v=0.26-561';
 
 const branch = { id: 1, workshopLevel: 1, garage: [], workers: [makeEmployee('w1', 'master')] };
 

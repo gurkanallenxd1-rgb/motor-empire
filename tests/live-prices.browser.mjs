@@ -1,4 +1,4 @@
-import {decodeSave,encodeSave} from '../save-codec.mjs';
+import {decodeSave,encodeSave} from '../save-codec.mjs?v=0.26-561';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -7,16 +7,16 @@ import { join } from 'node:path';
 import { buildRelease } from '../tools/build-release.mjs';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
-import { DAY_MS,HOUR_MS } from '../clock.mjs';
-import { newGame,perform,purchaseAnalysis,synchronize } from '../game.mjs';
-import { examine, buyerComplaint } from '../risk.mjs';
-import { chance } from '../characters.mjs';
-import { roadValue } from '../damage.mjs';
-import { createBuyer } from '../trade.mjs';
-import { purchasePreview } from '../valuation.mjs';
-import { catalog,paintOptions } from '../bikes.mjs';
+import { DAY_MS,HOUR_MS } from '../clock.mjs?v=0.26-561';
+import { newGame,perform,purchaseAnalysis,synchronize } from '../game.mjs?v=0.26-561';
+import { examine, buyerComplaint } from '../risk.mjs?v=0.26-561';
+import { chance } from '../characters.mjs?v=0.26-561';
+import { roadValue } from '../damage.mjs?v=0.26-561';
+import { createBuyer } from '../trade.mjs?v=0.26-561';
+import { purchasePreview } from '../valuation.mjs?v=0.26-561';
+import { catalog,paintOptions } from '../bikes.mjs?v=0.26-561';
 import { worldBays } from '../graphics/config.mjs';
-import { fitGarage,garageLayout,garageParking } from '../garage-layout.mjs';
+import { fitGarage,garageLayout,garageParking } from '../garage-layout.mjs?v=0.26-561';
 
 const require = createRequire(import.meta.url);
 const {webkit,chromium,devices} = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -495,7 +495,7 @@ test('390px WebKit renders both Primavera generations and changes only masked pi
   await ui.market();
   await ui.page.locator('.listing-row canvas').waitFor({state:'visible'});
   const colors = await ui.page.evaluate(async ()=>{
-    const {loadSprite} = await import('/sprite.mjs?v=0.26-560');
+    const {loadSprite} = await import('/sprite.mjs?v=0.26-561');
     const name = 'Vespa Primavera 125';
     const red = await loadSprite({name,year:2024,color:'#c93838'});
     const white = await loadSprite({name,year:2024,color:'#eae6da'});
@@ -1389,7 +1389,7 @@ test('mobile WebKit loads a compacted save and restores the live garage after re
   await ui.jump(DAY_MS);
   await ui.page.waitForFunction(()=>document.querySelector('#day').textContent.trim()==='02');
   const result=await ui.page.evaluate(async()=>{
-    const {decodeSave}=await import('/save-codec.mjs?v=0.26-560');
+    const {decodeSave}=await import('/save-codec.mjs?v=0.26-561');
     const raw=localStorage.getItem('motor-empire.v9');
     const start=performance.now();
     const save=decodeSave(raw);
@@ -1629,7 +1629,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.26-560');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.26-561');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1707,7 +1707,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.26-560');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.26-561');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2070,7 +2070,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.26-560');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.26-561');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2588,8 +2588,8 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
 test('graphics final catalogue paints all 520 model years in every factory color',{timeout:300000},async t=>{
   const {page} = await open(t,390,844,initial());
   const counts = await page.evaluate(async()=>{
-    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.26-560');
-    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.26-560');
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.26-561');
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.26-561');
     let years=0, colors=0;
     const errors=[];
     for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
@@ -2617,7 +2617,7 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
   await page.route(url=>url.pathname===path,route=>
     ++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.26-560');
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.26-561');
     const bike={name:'Kuba Bluebird 125',year:2022};
     const [primary,...fallbacks] = displaySpriteSources(bike);
     const fallback = await loadSprite(bike);
@@ -2757,10 +2757,10 @@ test('v0.22 damage garage hides undisclosed faults until inspection and restores
 test('v0.22 damage effects stay on their components and change with severity on dark and light factory paint',async t=>{
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
-    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.26-560');
-    const {damageLayouts,groupFivePilotKeys,groupSixPilotKeys,groupSevenPilotKeys} = await import('/damage-layouts.mjs?v=0.26-560');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.26-560');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.26-560');
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.26-561');
+    const {damageLayouts,groupFivePilotKeys,groupSixPilotKeys,groupSevenPilotKeys} = await import('/damage-layouts.mjs?v=0.26-561');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.26-561');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.26-561');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2881,7 +2881,7 @@ test('v0.24 public startup backs up the unmodified save, refunds once and preser
   }));
 });
 
-import {reservationEvent} from '../trade-finance.mjs';
+import {reservationEvent} from '../trade-finance.mjs?v=0.26-561';
 for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale workspace '+w,async t=>{
   const seed=strategyFixture('documented');
   const bike=seed.branches[0].garage[0];

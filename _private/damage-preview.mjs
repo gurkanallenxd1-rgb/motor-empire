@@ -1,8 +1,8 @@
-import { catalog, paintOptions } from './bikes.mjs?v=0.26-560';
-import { PARTS } from './damage.mjs?v=0.26-560';
-import { damageLayouts, damageYearAliases, groupOnePilotKeys, groupTwoPilotKeys, groupThreePilotKeys, groupFourPilotKeys, groupFivePilotKeys, groupSixPilotKeys, groupSevenPilotKeys } from './damage-layouts.mjs?v=0.26-560';
-import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.26-560';
-import { renderSprite } from './sprite-display.mjs?v=0.26-560';
+import { catalog, paintOptions } from './bikes.mjs?v=0.26-561';
+import { PARTS } from './damage.mjs?v=0.26-561';
+import { damageLayouts, damageYearAliases, groupOnePilotKeys, groupTwoPilotKeys, groupThreePilotKeys, groupFourPilotKeys, groupFivePilotKeys, groupSixPilotKeys, groupSevenPilotKeys } from './damage-layouts.mjs?v=0.26-561';
+import { damageLayout, visualDamageTypes } from './visual-damage.mjs?v=0.26-561';
+import { renderSprite } from './sprite-display.mjs?v=0.26-561';
 
 const byId = id => document.getElementById(id);
 function element(tag,text='') {

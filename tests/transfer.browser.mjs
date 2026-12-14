@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';
-import {newGame,STORAGE_KEY} from '../game.mjs';
-import {createEmptyArchiveSummary} from '../save-archive.mjs';
-import {encodeArchiveChunk,decodeSave} from '../save-codec.mjs';
+import {newGame,STORAGE_KEY} from '../game.mjs?v=0.26-561';
+import {createEmptyArchiveSummary} from '../save-archive.mjs?v=0.26-561';
+import {encodeArchiveChunk,decodeSave} from '../save-codec.mjs?v=0.26-561';
 
 let root=process.argv[3]??process.argv[2];
 const {webkit,devices}=createRequire(import.meta.url)('playwright');

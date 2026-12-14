@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import {generateMarket,assets,newGame,perform,synchronize} from '../game.mjs';
-import {createEconomy,marketRandom,nextEconomy,observeMarket} from '../economy.mjs';
-import {DAY_MS} from '../clock.mjs';
-import {modelOf} from '../bikes.mjs';
-import {advanceCompetition,createCompetition,rivalValue} from '../rivals.mjs';
-import {rivalIdentity} from '../rival-identity.mjs';
-import {STAFF_ROLES} from '../business.mjs';
-import {financeReport} from '../finance.mjs';
+import {generateMarket,assets,newGame,perform,synchronize} from '../game.mjs?v=0.26-561';
+import {createEconomy,marketRandom,nextEconomy,observeMarket} from '../economy.mjs?v=0.26-561';
+import {DAY_MS} from '../clock.mjs?v=0.26-561';
+import {modelOf} from '../bikes.mjs?v=0.26-561';
+import {advanceCompetition,createCompetition,rivalValue} from '../rivals.mjs?v=0.26-561';
+import {rivalIdentity} from '../rival-identity.mjs?v=0.26-561';
+import {STAFF_ROLES} from '../business.mjs?v=0.26-561';
+import {financeReport} from '../finance.mjs?v=0.26-561';
 
 const wall=1_800_000_000_000;
 const roles=['manager','inspector','master','sales'];

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · 5.6.1 finans güvenliği ve kabul
+
+Tekrar teslimat koruması, arşiv parça özetleri, tarihsel teklif kontrolü ve maaş payı doğrulaması eklendi. Eski kayıtlar doğrulanmış kapanışlardan taşınır. Uygulama ve test modülleri 0.26-561 sürümünde birleşti. Ekonomi ve grafikler değişmedi. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)
+
 ## v0.26 · 5.6 test sürümü
 
 - Garanti talebi tamir veya iade kararını bekler. Önceki sürümde otomatik sıraya giren ancak başlamayan işler karar bekler. Çalışan işler ücret ve ilerlemeyi korur.

@@ -1,6 +1,6 @@
-import {perform,newGame,synchronize} from '../game.mjs';
-import {makeEmployee} from '../business.mjs';
-import {generateWarrantyClaims} from '../customer-service.mjs';
+import {perform,newGame,synchronize} from '../game.mjs?v=0.26-561';
+import {makeEmployee} from '../business.mjs?v=0.26-561';
+import {generateWarrantyClaims} from '../customer-service.mjs?v=0.26-561';
 export const jobOf=(s,i=0)=>s.branches[0].service.jobs[i];
 export const run=(s,cmd,i=0,arg)=>perform(s,'svc-'+cmd,jobOf(s,i).id,arg).state;
 export function sample(n=1){

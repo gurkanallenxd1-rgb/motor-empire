@@ -1,24 +1,24 @@
 // Run independently under Node 24. Collect exact event durations without a production timer.
 import {registerHooks} from 'node:module';
 import assert from 'node:assert/strict';
-import {WORKSHOP_LEVELS,STAFF_ROLES,makeEmployee} from '../business.mjs';
-import {DAY_MS} from '../clock.mjs';
-import {compactState,totalSalesRecords} from '../save-archive.mjs';
-import {customerServiceFinance} from '../customer-service.mjs';
+import {WORKSHOP_LEVELS,STAFF_ROLES,makeEmployee} from '../business.mjs?v=0.26-561';
+import {DAY_MS} from '../clock.mjs?v=0.26-561';
+import {compactState,totalSalesRecords} from '../save-archive.mjs?v=0.26-561';
+import {customerServiceFinance} from '../customer-service.mjs?v=0.26-561';
 
-import {allowedPartTiers} from '../damage.mjs';
-import {serviceDay} from '../service-runtime.mjs';
+import {allowedPartTiers} from '../damage.mjs?v=0.26-561';
+import {serviceDay} from '../service-runtime.mjs?v=0.26-561';
 let stats;
 registerHooks({load(url,ctx,next){
   const result=next(url,ctx);
-  if(!url.endsWith('/game.mjs'))return result;
+  if(!new URL(url).pathname.endsWith('/game.mjs'))return result;
   const source=String(result.source).replace('    left -= dt;', '    left -= dt;globalThis.observeBay(branch,active,customers,dt,day,left,state.clock.offset);');
   const instrumented=source.replace('if (!active.length && !customers.length) break;', 'if (!active.length && !customers.length) {globalThis.observeBay(branch,[],[],left,day,0,state.clock.offset);break;}');
   assert.notEqual(instrumented,source);
   assert.ok(source.includes('globalThis.observeBay'));
   return {...result,source:instrumented};
 }});
-const {synchronize,perform,newGame}=await import('../game.mjs');
+const {synchronize,perform,newGame}=await import('../game.mjs?v=0.26-561');
 globalThis.observeBay=(b,active,customers,dt,day,left,offset)=>{
   if(b.id!==stats.id)return;
   const staff=new Set(),slots=new Set();

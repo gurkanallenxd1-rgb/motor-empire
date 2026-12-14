@@ -1,7 +1,7 @@
-import { modelOf } from './bikes.mjs?v=0.26-560';
-import { activeIssues, PARTS } from './damage.mjs?v=0.26-560';
-import { visibleListing } from './risk.mjs?v=0.26-560';
-import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.26-560';
+import { modelOf } from './bikes.mjs?v=0.26-561';
+import { activeIssues, PARTS } from './damage.mjs?v=0.26-561';
+import { visibleListing } from './risk.mjs?v=0.26-561';
+import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.26-561';
 
 export const visualDamageTypes = {
   tankScratch: {label:'Depo çizikleri', fault:'grenaj', render:'paint'},

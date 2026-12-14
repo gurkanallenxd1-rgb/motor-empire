@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadGame,STORAGE_KEY,synchronize,perform} from './game.mjs';
-import {serviceAudit} from './service-audit.mjs';
+import {loadGame,STORAGE_KEY,synchronize,perform} from './game.mjs?v=0.26-561';
+import {serviceAudit} from './service-audit.mjs?v=0.26-561';
 import {sample,warranty,run,accept,jobOf} from './tests/service-fixture.mjs';
-import {DAY_MS} from './clock.mjs';
+import {DAY_MS} from './clock.mjs?v=0.26-561';
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const delivered=()=>run(synchronize(accept(sample()),55000).state,'deliver');
 test('A56 local duplicate 23800 and forged entries rejected',()=>{
@@ -52,10 +52,10 @@ test('A56 CRM never synthesizes a buyer and priorities persist',()=>{
   }
   assert.throws(()=>perform(s,'svc-priority',null,{priority:'invalid'}));
 });
-import {createTimeStore} from './time-store.mjs';
-import {createEmptyArchiveSummary} from './save-archive.mjs';
-import {schedule} from './service-runtime.mjs';
-import {makeEmployee} from './business.mjs';
+import {createTimeStore} from './time-store.mjs?v=0.26-561';
+import {createEmptyArchiveSummary} from './save-archive.mjs?v=0.26-561';
+import {schedule} from './service-runtime.mjs?v=0.26-561';
+import {makeEmployee} from './business.mjs?v=0.26-561';
 test('A56 cold load reads a split journal once, rejects archived 23800 before any write',()=>{
   const s=delivered(),row=s.ledger.find(r=>r.category==='service_income');
   s.version=10;s.archiveSummary={...createEmptyArchiveSummary(),chunkIds:['chunk']};
@@ -66,7 +66,7 @@ test('A56 cold load reads a split journal once, rejects archived 23800 before an
     return createTimeStore({},task=>{
       const ctx={raw,write(){assert.fail('unexpected write');},readReceipts(ids,reader){
         assert.deepEqual(ids,['chunk']);reads++;
-        reader.read({ledger:[row]});
+        reader.read({id:'chunk',ledger:[row]});
         ctx.reconciled=reader.finish();
         return task(ctx);
       }};
@@ -109,6 +109,15 @@ test('A56 payroll allocation is informational, worker time is split invariant',(
 test('A56 250 contacts cannot erase an unresolved warranty',()=>{
   const s=warranty(),b=s.branches[0],id=jobOf(s).id;
   b.service.customers=Array.from({length:250},(_,i)=>({...b.service.customers[0],id:'service:1:1:'+(i+1),crmId:'service:1:1:'+(i+1)}));
+  // Each contact must have its own delivery and journal, even after CRM eviction.
+  for(const c of b.service.customers){
+    const j={...jobOf(s),id:c.id,customerId:c.id,status:'delivered',queuedDay:1,remaining:0,
+      posted:[c.id+':service_parts',c.id+':service_income']};
+    delete j.claim;
+    b.service.jobs.push(j);
+    b.service.settled[c.id]=c.id+'|1|'+j.quote.amount;
+    for(const r of s.ledger.slice(0,2))s.ledger.push({...r,jobId:c.id,id:c.id+':'+r.category});
+  }
   const x=reload(s);
   assert.equal(jobOf(x).id,id);
   assert.equal(jobOf(x).status,'warrantyDecision');
@@ -128,7 +137,7 @@ test('A56 one cache key across public, private and lazy graphics module graph',(
     for(const [,path] of source.matchAll(/(?:from\s*|import\s*\(\s*|import\s*)['"](\.{1,2}\/[^'"]+\.mjs(?:\?[^'"]*)?)['"]/g)){
       const next=new URL(path,url);
       if(next.pathname.includes('/vendor/'))continue;
-      assert.equal(next.search,'?v=0.26-560',url.pathname+' -> '+path);
+      assert.equal(next.search,'?v=0.26-561',url.pathname+' -> '+path);
       visit(next);
     }
   }
@@ -137,7 +146,7 @@ test('A56 one cache key across public, private and lazy graphics module graph',(
     assert.ok(seen.has(new URL('./'+f+'.mjs',import.meta.url).pathname),f);
   console.log(seen.size,'application modules');
 });
-import {customerDirectory} from './customer-view.mjs';
+import {customerDirectory} from './customer-view.mjs?v=0.26-561';
 test('A56 sales and service histories join by persistent identity only',()=>{
   const s=delivered(),id=jobOf(s).customerId;
   s.trade.customers={[id]:{id,purchases:2,name:'Ada'},other:{id:'other',purchases:0,name:'Ada'}};

@@ -1,9 +1,9 @@
-import * as api from './customer-service.mjs?v=0.26-560';
-import {examine, visibleListing} from './risk.mjs?v=0.26-560';
-import {FINANCE_CATEGORIES} from './finance.mjs?v=0.26-560';
-import {DAY_MS} from './clock.mjs?v=0.26-560';
-import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.26-560';
-import {allowedPartTiers} from './damage.mjs?v=0.26-560';
+import {historicalQuote} from './service-proof.mjs?v=0.26-561';
+import * as api from './customer-service.mjs?v=0.26-561';
+import {examine, visibleListing} from './risk.mjs?v=0.26-561';
+import {FINANCE_CATEGORIES} from './finance.mjs?v=0.26-561';
+import {DAY_MS} from './clock.mjs?v=0.26-561';
+import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.26-561';
 
 export const pending = j=>['queued','working','warrantyQueued','warrantyWorking'].includes(j.status);
 export function serviceDay(b,day){
@@ -125,6 +125,8 @@ export function serviceAction(state,b,action,id,arg={}){
       break;
     }
     case 'svc-deliver':{
+      if(state.trade.serviceContacts?.[j.customerId]?.day>=j.requestedDay||
+        state.ledger.some(r=>r.id===id+':service_income'||(r.jobId===id&&r.category==='service_income')))break;
       ok=transaction(state,b,d=>api.deliverCustomerService(d,b.id,day,id));
       if(ok){
         // Separate namespace: never create a buyer or affect sales recall.
@@ -176,15 +178,19 @@ export function validService(b,day){
     if(j.status==='closed'&&!date(j.closedDay))return false;
     const paid=['delivered','warrantyDecision','warrantyQueued','warrantyWorking'].includes(j.status);
     const started=paid||['working','ready'].includes(j.status);
+    if(!paid&&(j.deliveredDay!==undefined||j.warrantyEnd!==undefined||j.claim!==undefined||j.repairDecisionDay!==undefined))return false;
+    if(j.status!=='closed'&&j.closedDay!==undefined)return false;
+    if(j.status==='closed'&&j.closedDay<j.requestedDay)return false;
+    if(!started&&(j.startedDay!==undefined||j.readyDay!==undefined))return false;
+    if((j.status==='ready'||(j.status==='delivered'&&!j.claim))&&j.remaining!==0)return false;
+    if(j.status==='working'&&j.readyDay!==undefined)return false;
     const q=j.quote;
     if((started||j.status==='queued'||j.status==='quoted'||j.revisions)&&!q)return false;
     if(q&&(!j.revisions||!date(j.appointment)||!nat(q.cost)||!nat(q.amount)||q.amount<q.cost||q.version!==j.revisions||!nat(q.waiting)||q.expires!==j.appointment+2||
-      !Array.isArray(q.lines)||q.lines.length!==j.codes.length||!q.lines.every((l,i)=>l.code===j.codes[i]&&allowedPartTiers(l.code).includes(l.tier)) ))return false;
+      !Array.isArray(q.lines)||q.lines.length!==j.codes.length||!q.lines.every((l,i)=>l.code===j.codes[i]) ))return false;
     if(q){
-      const copy={...j,status:'checkedIn',revisions:j.revisions-1};
-      const expected=api.quoteService(copy,j.appointment,Object.fromEntries(q.lines.map(l=>[l.code,l.tier])),j.markup??1,q.waiting);
-      if(!expected||expected.amount!==q.amount||expected.cost!==q.cost||expected.hours!==q.hours||
-        !expected.lines.every((line,i)=>Object.keys(line).every(k=>line[k]===q.lines[i][k])))return false;
+      const copy={...j,status:'quoted'};
+      if(!historicalQuote(j))return false;
       if((started||j.status==='queued')&&!api.decideService(copy,j.appointment,q.version))return false;
     }
     if(started&&(!date(j.queuedDay)||j.queuedDay<j.appointment))return false;

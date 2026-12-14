@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { makeEmployee, jobWork, STAFF_ROLES, WORKSHOP_LEVELS } from '../business.mjs';
-import { HOUR_MS } from '../clock.mjs';
+import { makeEmployee, jobWork, STAFF_ROLES, WORKSHOP_LEVELS } from '../business.mjs?v=0.26-561';
+import { HOUR_MS } from '../clock.mjs?v=0.26-561';
 import {
   createCustomerService, generateServiceRequests, bookService, checkInService, quoteService,
   decideService, advanceCustomerService, deliverCustomerService, archiveCustomerJobs, customerServiceFinance,
-} from '../customer-service.mjs';
+} from '../customer-service.mjs?v=0.26-561';
 
 function simulate(level, limit, enabled, seed) {
   const { lifts, cost, minMasters } = WORKSHOP_LEVELS[level - 1];

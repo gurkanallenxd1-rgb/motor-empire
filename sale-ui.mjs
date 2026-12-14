@@ -1,4 +1,4 @@
-import {BANKS,round2,hasReturned,paymentContext,paymentBlock,reservationRefund,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.26-560';
+import {BANKS,round2,hasReturned,paymentContext,paymentBlock,reservationRefund,settlementAmounts,bankMonthlyRate,calculateCreditPlan,roundPrice,tradeInNetCash} from './trade-finance.mjs?v=0.26-561';
 
 const logos={
   anadolu:['Anadolu','M2 25 16 4l14 21H19l-3-6-4 6z'],

@@ -1,5 +1,5 @@
-import { stableNumber } from './characters.mjs?v=0.26-560';
-import { ISTANBUL } from './provinces.mjs?v=0.26-560';
+import { stableNumber } from './characters.mjs?v=0.26-561';
+import { ISTANBUL } from './provinces.mjs?v=0.26-561';
 
 export const YUSUF_ID = 'yusuf-belge';
 export const YUSUF_PRICE = 1_350_000;

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DAY_MS,HOUR_MS } from './clock.mjs';
-import { loadGame,newGame,perform,purchaseAnalysis,saveGame,synchronize } from './game.mjs';
-import { negotiate,stableNumber } from './trade.mjs';
-import { purchasePreview } from './valuation.mjs';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-561';
+import { loadGame,newGame,perform,purchaseAnalysis,saveGame,synchronize } from './game.mjs?v=0.26-561';
+import { negotiate,stableNumber } from './trade.mjs?v=0.26-561';
+import { purchasePreview } from './valuation.mjs?v=0.26-561';
 
 const T = 1800000000000;
 const fixture = {id:'live-prices',name:'Yamaha R25',year:2021,km:22000,price:48000,value:100000,

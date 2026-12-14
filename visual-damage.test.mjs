@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalog, paintOptions } from './bikes.mjs';
-import { completeRepair } from './damage.mjs';
-import { damageLayouts, damageYearAliases } from './damage-layouts.mjs';
-import { displaySpriteSources } from './sprite-display.mjs';
-import { damageLayout, damageLayers, drawVisualDamage, visualDamageTypes } from './visual-damage.mjs';
+import { catalog, paintOptions } from './bikes.mjs?v=0.26-561';
+import { completeRepair } from './damage.mjs?v=0.26-561';
+import { damageLayouts, damageYearAliases } from './damage-layouts.mjs?v=0.26-561';
+import { displaySpriteSources } from './sprite-display.mjs?v=0.26-561';
+import { damageLayout, damageLayers, drawVisualDamage, visualDamageTypes } from './visual-damage.mjs?v=0.26-561';
 
 test('pilot part layouts point to existing catalogue years and their displayed sources', () => {
   const classes = new Set();
@@ -235,8 +235,8 @@ test('heavy structural faults map deterministically across all 520 model years a
 });
 
 test('all 142 layouts have physical wheel, footpeg and signal regions; 7 target bikes and 30,600 listings verified', async () => {
-  const { generateMarket } = await import('./game.mjs');
-  const { PARTS } = await import('./damage.mjs');
+  const { generateMarket } = await import('./game.mjs?v=0.26-561');
+  const { PARTS } = await import('./damage.mjs?v=0.26-561');
 
   // All 142 layouts must have wheel, footpeg, and signal.
   assert.equal(Object.keys(damageLayouts).length, 142);

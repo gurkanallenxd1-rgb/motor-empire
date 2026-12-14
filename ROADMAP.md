@@ -1,5 +1,9 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.26 · 5.6.1 finans güvenliği ve kabul
+
+Business F01–F04 ve E01 ile Gemini P3 hedefli denetimden geçecek. Finansman beklemesi kabul olasılığına dahil değil. Bölgesel çarpan kapalı. Doğal satıştan servise müşteri ilişkisi v0.27 için bekleyen konudur. Geliştirme duraklatılmıştır. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)
+
 ## v0.26 · 5.6 nihai kabul
 
 - Aday commit üzerinden Business finans ve ekonomi, Gemini kayıt, mobil düzen ve modül grafiği denetimi.

@@ -1,5 +1,9 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.26 · 5.6.1 finans güvenliği ve kabul
+
+A5.6 tabanında servis kapanışı, tarihsel tarife, maaş payı ve olay günleri aktif defter ve arşivle mutabık tutuluyor. Bağımsız Business ve Gemini denetimi ile fiziksel iPhone kabulü bekleniyor. Main için onay verilmedi. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)
+
 ## v0.26 · 5.6 kabul adayı
 
 Kaynak 435b03c, dal feature/v0.26-stage5.6. Ayrı test paketi manuel kariyer aktarımını içerir. Önceki test sitelerinin depolama alanını paylaşmaz. 322 Node testi, 2 paketleme testi, iki kilit yolu, 8 gerçek aktarım ve iki mobil tarayıcıda hedefli garanti kontrolleri geçti. Yeni 1.000 veya 10.000 günlük tam kariyer koşusu yapılmadı.
