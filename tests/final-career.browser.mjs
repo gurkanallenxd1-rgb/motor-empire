@@ -1,3 +1,4 @@
+import {chooseWarrantyRepair} from '../customer-service.mjs';
 import {sample,accept,jobOf,warranty} from './service-fixture.mjs';
 import {moveService,schedule} from '../service-runtime.mjs';
 // Run against the opt-in build-transfer-test directory, never a player's profile.
@@ -55,6 +56,7 @@ function career(){
     b.service.jobs=[old,waiting,closed];
     b.service.customers=claim.branches[0].service.customers;
     if(running){
+      assert.ok(chooseWarrantyRepair(old,s.day));
       b.workers.push(makeEmployee('P6','master'),makeEmployee('P7','master'));
       s.employeeSequence=7;
       moveService(s,b,500,schedule(b,s.day,s.cash));
@@ -100,7 +102,7 @@ function verify(s){
       const active=source.branches[0].service.jobs.slice(0,2);
       assert.deepEqual(s.branches[0].service.jobs,active);
       assert.deepEqual(loaded.branches[0].service.jobs,active);
-      assert.equal(active[0].status,running?'warrantyWorking':'warrantyQueued');
+      assert.equal(active[0].status,running?'warrantyWorking':'warrantyDecision');
       assert.equal(active[1].status,running?'working':'queued');
     }
     if (!previous) assert.deepEqual(jobs(s)[0][6],{motor:'aftermarket',grenaj:'used',yag:'oem'});

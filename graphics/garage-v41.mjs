@@ -1,9 +1,9 @@
-import { mergeSpareProps } from './static-props.mjs?v=0.17.0.1';
-import { brushedMetalMap,tiledSurface } from './surfaces.mjs?v=0.17.0.1';
-import { cutaway } from './camera.mjs?v=0.17.0.1';
+import { mergeSpareProps } from './static-props.mjs?v=0.26-560';
+import { brushedMetalMap,tiledSurface } from './surfaces.mjs?v=0.26-560';
+import { cutaway } from './camera.mjs?v=0.26-560';
 import * as T from './vendor/three.module.min.js';
-import { worldBays } from './config.mjs?v=0.17.0.1';
-import { buildPremiumGallery20 } from './gallery20-v41.mjs';
+import { worldBays } from './config.mjs?v=0.26-560';
+import { buildPremiumGallery20 } from './gallery20-v41.mjs?v=0.26-560';
 
 export function buildWorkshop(scene, capacity=10) {
   if (capacity===20) return buildPremiumGallery20(scene);

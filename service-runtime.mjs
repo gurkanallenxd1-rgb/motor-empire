@@ -1,9 +1,9 @@
-import * as api from './customer-service.mjs?v=0.26-550';
-import {examine, visibleListing} from './risk.mjs?v=0.26-550';
-import {FINANCE_CATEGORIES} from './finance.mjs?v=0.26-550';
-import {DAY_MS} from './clock.mjs?v=0.26-521';
-import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.26-521';
-import {allowedPartTiers} from './damage.mjs?v=0.26-521';
+import * as api from './customer-service.mjs?v=0.26-560';
+import {examine, visibleListing} from './risk.mjs?v=0.26-560';
+import {FINANCE_CATEGORIES} from './finance.mjs?v=0.26-560';
+import {DAY_MS} from './clock.mjs?v=0.26-560';
+import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.26-560';
+import {allowedPartTiers} from './damage.mjs?v=0.26-560';
 
 export const pending = j=>['queued','working','warrantyQueued','warrantyWorking'].includes(j.status);
 export function serviceDay(b,day){
@@ -70,6 +70,10 @@ export function moveService(state,b,dt,plan){
   if(!active.length)return [];
   const jobs=active.map(r=>b.service.jobs.find(j=>j.id===r.id));
   if(jobs.some(j=>['queued','warrantyQueued'].includes(j.status)))state.clock && (state.clock.revision=(state.clock.revision??0)+1);
+  for(const r of active)for(const id of [r.leadWorkerId,...r.helperIds]){
+    const worker=b.workers.find(w=>w.id===id);
+    worker.serviceMs=Math.min(DAY_MS,(worker.serviceMs??0)+dt);
+  }
   transaction(state,b,d=>api.advanceCustomerService(d,b,dt,state.day,b.garage,plan));
   return jobs.filter(j=>!pending(j));
 }
@@ -95,6 +99,10 @@ function waiting(b,state,job){
 export function serviceAction(state,b,action,id,arg={}){
   const day=state.day;
   serviceDay(b,day);
+  if(action==='svc-priority'&&['balanced','internal','customer'].includes(arg.priority)){
+    b.service.priority=arg.priority;
+    return 'Öncelik güncellendi.';
+  }
   const j=b.service.jobs.find(x=>x.id===id);
   if(!j)throw Error('Bu şubede servis kaydı yok.');
   let ok;
@@ -116,7 +124,20 @@ export function serviceAction(state,b,action,id,arg={}){
       if(accepted!==null)return accepted?'Müşteri onayladı. İş sıraya alındı.':'Müşteri teklifi reddetti.';
       break;
     }
-    case 'svc-deliver':ok=transaction(state,b,d=>api.deliverCustomerService(d,b.id,day,id));break;
+    case 'svc-deliver':{
+      ok=transaction(state,b,d=>api.deliverCustomerService(d,b.id,day,id));
+      if(ok){
+        // Separate namespace: never create a buyer or affect sales recall.
+        const contact=b.service.customers.find(c=>c.id===j.customerId);
+        const previous=state.trade.serviceContacts?.[j.customerId];
+        const entry={id:j.customerId,branchId:b.id,day,visits:(previous?.visits??0)+1};
+        contact.crmId=j.customerId;
+        state.trade.serviceContacts=Object.fromEntries([[entry.id,entry],
+          ...Object.entries(state.trade.serviceContacts??{}).filter(([key])=>key!==entry.id).slice(0,249)]);
+      }
+      break;
+    }
+    case 'svc-repair':ok=api.chooseWarrantyRepair(j,day);break;
     case 'svc-refund':ok=transaction(state,b,d=>api.refundCustomerService(d,b.id,day,id));break;
   }
   if(!ok)throw Error('İşlem geçersiz veya bu servis kaydı değişti.');
@@ -135,7 +156,7 @@ export function validService(b,day){
   const ids=new Set(),lifts=new Set(),staff=new Set();
   const take=(set,v)=>!set.has(v)&&!!set.add(v);
   const bike=x=>typeof x?.name==='string'&&nat(x.year);
-  if(!s.customers.every(c=>c?.id?.startsWith(prefix)&&bike(c.bike)&&unit(c.score/100)&&date(c.day)&&take(ids,c.id)))return false;
+  if(!s.customers.every(c=>(c?.crmId===undefined||c.crmId===c.id)&&c?.id?.startsWith(prefix)&&bike(c.bike)&&unit(c.score/100)&&date(c.day)&&take(ids,c.id)))return false;
   ids.clear();
   for(const x of b.garage)if(x.internalJob){
     const a=x.internalJob;
@@ -147,13 +168,13 @@ export function validService(b,day){
       ||!date(j.requestedDay)||j.requestedDay>s.generatedDay||!nat(j.reference)||!j.reference||!nat(j.budget)||!unit(j.threshold)||!unit(j.loyalty)
       ||!nat(j.tolerance)||!nat(j.revisions)||j.revisions>3||typeof j.warrantySeed!=='string'||!['oem','aftermarket','used'].includes(j.preference)
       ||!Array.isArray(j.codes)||!j.codes.length||new Set(j.codes).size!==j.codes.length||!j.codes.every(c=>['yag','fren','lastik','zincir','akü','sinyal','masa','motor','sanziman'].includes(c))
-      ||!['requested','booked','checkedIn','quoted','queued','working','ready','delivered','warrantyQueued','warrantyWorking','closed'].includes(j.status))return false;
+      ||!['requested','booked','checkedIn','quoted','queued','working','ready','delivered','warrantyDecision','warrantyQueued','warrantyWorking','closed'].includes(j.status))return false;
     if(!['maintenance','fault'].includes(j.type)||!Number.isFinite(j.loyalty)||!Number.isFinite(j.threshold)
       ||j.tolerance<1||j.tolerance>5||!Number.isFinite(j.markup??1)||(j.markup??1)<.9||(j.markup??1)>1.2)return false;
     if(!['requested','booked','closed'].includes(j.status)&&(!Array.isArray(j.findings)||j.findings.length!==j.codes.length||!j.codes.every(c=>j.findings.includes(c))))return false;
     if(!['requested','closed'].includes(j.status)&&(!nat(j.appointment)||j.appointment<j.requestedDay||j.appointment>j.requestedDay+5))return false;
     if(j.status==='closed'&&!date(j.closedDay))return false;
-    const paid=['delivered','warrantyQueued','warrantyWorking'].includes(j.status);
+    const paid=['delivered','warrantyDecision','warrantyQueued','warrantyWorking'].includes(j.status);
     const started=paid||['working','ready'].includes(j.status);
     const q=j.quote;
     if((started||j.status==='queued'||j.status==='quoted'||j.revisions)&&!q)return false;
@@ -168,8 +189,10 @@ export function validService(b,day){
     }
     if(started&&(!date(j.queuedDay)||j.queuedDay<j.appointment))return false;
     if(paid&&(!date(j.deliveredDay)||j.warrantyEnd!==j.deliveredDay+Math.max(...q.lines.map(l=>l.warranty))))return false;
-    if(pending(j)&&(!date(j.queuedDay)||!Number.isFinite(j.remaining)||j.remaining<=0||j.remaining>jobWork(q.hours)))return false;
+    if((pending(j)||j.status==='warrantyDecision')&&(!date(j.queuedDay)||!Number.isFinite(j.remaining)||j.remaining<=0||j.remaining>jobWork(q.hours)))return false;
     if(j.status.startsWith('warranty')&&!j.claim)return false;
+    if(j.repairDecisionDay!==undefined&&(!j.claim||!date(j.repairDecisionDay)||j.repairDecisionDay<j.claim.due||
+      j.status==='warrantyDecision'||j.posted?.includes(j.id+':service_refund')))return false;
     if(j.claim){
       const c=j.claim;
       if(!paid||!date(c.due)||c.due<=j.deliveredDay||c.due>j.warrantyEnd||!Array.isArray(c.codes)||!c.codes.length||

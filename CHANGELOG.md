@@ -1,5 +1,13 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · 5.6 test sürümü
+
+- Garanti talebi tamir veya iade kararını bekler. Önceki sürümde otomatik sıraya giren ancak başlamayan işler karar bekler. Çalışan işler ücret ve ilerlemeyi korur.
+- Tek mutabakat yordamı yerel defteri, soğuk arşivi ve kariyer içe aktarımını karşılaştırır. İkinci teslimat ve uyumsuz ödeme işaretleri reddedilir.
+- Şube önceliği seçilebilir. Kasa beklemesi kaynak sırasından ayrıldı. Servis ziyaretleri satış sayısına eklenmez. Bordro payı mevcut maaş hareketine kaydedilir.
+- Mobil ekspertiz ve servis stilleri dikeyde etkin. Modül sorgusu 0.26-560. WebKit dönüşünde eski genişlik kaldığında görünüm alanı yenilenir.
+- Ekonomi parametreleri, oyun saati, çizimler ve kayıt sıklığı korunmuştur.
+
 ## v0.26 · A5.5 test sürümü
 
 - Şubeye bağlı servis talepleri, randevu, kalite ve teklif sürümü, müşteri kararı, iş sırası, manuel teslimat, garanti ve tam iade bağlandı.

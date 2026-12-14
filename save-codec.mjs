@@ -1,4 +1,4 @@
-import {gzip,ungzip} from './vendor/pako/pako.mjs?v=0.21.1-stage1';
+import {gzip,ungzip} from './vendor/pako/pako.mjs?v=0.26-560';
 
 const PREFIX='motor:gzip:1:';
 const CHUNK=16384;

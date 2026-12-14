@@ -1,8 +1,8 @@
-import { mergeSpareProps } from './static-props.mjs?v=0.17.0.1';
-import { brushedMetalMap, concreteSurface, slateTileSurface, woodSlatsSurface } from './surfaces.mjs?v=0.17.0.1';
-import { cutaway } from './camera.mjs?v=0.17.0.1';
+import { mergeSpareProps } from './static-props.mjs?v=0.26-560';
+import { brushedMetalMap, concreteSurface, slateTileSurface, woodSlatsSurface } from './surfaces.mjs?v=0.26-560';
+import { cutaway } from './camera.mjs?v=0.26-560';
 import * as T from './vendor/three.module.min.js';
-import { buildPremiumGallery20 } from './gallery20.mjs';
+import { buildPremiumGallery20 } from './gallery20.mjs?v=0.26-560';
 
 function makeSign(title, subtitle, bg='#181d24', accent='#d8a868') {
   const canvas=document.createElement('canvas');

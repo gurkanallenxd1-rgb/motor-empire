@@ -1,8 +1,8 @@
-import { paintOptions } from './bikes.mjs?v=0.26-521';
-import { ECONOMY_MODELS,economyQuote,marketMovers,marketSeries,regionalEstimates } from './economy.mjs?v=0.26-521';
-import { inbox,noticeTime } from './notifications.mjs?v=0.18';
-import { provinceName } from './provinces.mjs?v=0.16.1';
-import { renderSprite } from './sprite-display.mjs?v=0.26-521';
+import { paintOptions } from './bikes.mjs?v=0.26-560';
+import { ECONOMY_MODELS,economyQuote,marketMovers,marketSeries,regionalEstimates } from './economy.mjs?v=0.26-560';
+import { inbox,noticeTime } from './notifications.mjs?v=0.26-560';
+import { provinceName } from './provinces.mjs?v=0.26-560';
+import { renderSprite } from './sprite-display.mjs?v=0.26-560';
 
 const percent = new Intl.NumberFormat('tr-TR',{style:'percent',maximumFractionDigits:1});
 const number = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1});

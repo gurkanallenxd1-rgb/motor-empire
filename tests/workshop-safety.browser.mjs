@@ -44,7 +44,7 @@ async function exercise(browser,level,scenario){
       if(scenario==='late')return gate.then(()=>route.fulfill({path:root+file}));
     }
     if(scenario==='image' && file.includes('level1_clean_bg') && failed++===0)return route.fulfill({status:503});
-    if(scenario==='mixed' && file==='/business.mjs' && url.search!=='?v=0.26-521')return route.fulfill({body:'export const old=true;',contentType:'text/javascript'});
+    if(scenario==='mixed' && file==='/business.mjs' && url.search!=='?v=0.26-560')return route.fulfill({body:'export const old=true;',contentType:'text/javascript'});
     return route.fulfill({path:root+file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
   });
   await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key:STORAGE_KEY,raw:fixture(level,scenario==='switch',scenario==='parts')});

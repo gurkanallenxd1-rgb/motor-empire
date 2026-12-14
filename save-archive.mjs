@@ -1,6 +1,6 @@
-import {archiveCustomerJobs} from './customer-service.mjs?v=0.26-550';
-import { entryDetails } from './finance.mjs?v=0.26-550';
-import { isRisky } from './characters.mjs?v=0.26-521';
+import {archiveCustomerJobs} from './customer-service.mjs?v=0.26-560';
+import { entryDetails } from './finance.mjs?v=0.26-560';
+import { isRisky } from './characters.mjs?v=0.26-560';
 
 export const ACTIVE_WINDOW_DAYS = 90;
 export const ECONOMY_MIN_SALES = 250;

@@ -1,5 +1,5 @@
-import { characterFor } from './characters.mjs?v=0.26-521';
-import { CUSTOMER_TIERS, computeLoyaltyScore, customerCrmStats, customerTierFor } from './customer-crm.mjs?v=0.26-521';
+import { characterFor } from './characters.mjs?v=0.26-560';
+import { CUSTOMER_TIERS, computeLoyaltyScore, customerCrmStats, customerTierFor } from './customer-crm.mjs?v=0.26-560';
 
 export function customerDirectory(state) {
   const customers = Object.values(state.trade?.customers ?? {});
@@ -30,6 +30,7 @@ export function customerDirectory(state) {
       name: characterFor(customer.id).name,
       tier,
       loyaltyScore,
+      service: state.trade.serviceContacts?.[customer.id],
       purchases: (purchases.get(customer.id) ?? []).sort(newestFirst),
     };
   }).sort((a, b) => (b.customer.lastDay ?? -1) - (a.customer.lastDay ?? -1)
@@ -109,7 +110,7 @@ export function createCustomerView({ byId, element, getState }) {
     if (!statsBox) return;
     const stats = customerCrmStats(state);
     const cards = [
-      statCard('Toplam müşteri', number.format(stats.totalCustomers)),
+      statCard('Satış müşterileri', number.format(stats.totalCustomers)),
       statCard('VIP / Düzenli', `${number.format(stats.vipCount)} / ${number.format(stats.regularCount)}`),
       statCard('Ort. memnuniyet', stats.avgSatisfaction !== null ? `${stats.avgSatisfaction}/100` : '—'),
       statCard('Tekrar alım oranı', stats.repeatPurchaseRate !== null ? `%${stats.repeatPurchaseRate}` : '—'),
@@ -146,6 +147,10 @@ export function createCustomerView({ byId, element, getState }) {
       title.replaceChildren(document.createTextNode(name), tierBadge(tier));
       const visits = `${customer.visits ?? 0} ziyaret · ${customer.returningVisits ?? 0} tekrar ziyaret · ${customer.purchases ?? 0} alım · Sadakat ${loyaltyScore}/100`;
       const content = [element('p', visits, 'spec')];
+      if (entry.service) {
+        const {visits,day,branchId}=entry.service;
+        content.push(element('p', 'Servis · '+visits+' ziyaret · Son işlem gün '+day+' · '+branchNames.get(String(branchId)), 'spec'));
+      }
       if ((customer.totalSpent ?? 0) > 0) {
         content.push(element('p', `Toplam harcama · ${number.format(Math.round(customer.totalSpent))} TL`));
       }
@@ -228,7 +233,7 @@ export function createCustomerView({ byId, element, getState }) {
       );
       return row;
     });
-    list.replaceChildren(...(cards.length ? cards : [element('li', 'Bu görünümde müşteri kaydı yok.', 'spec')]));
+    list.replaceChildren(...(cards.length ? cards : [element('li', 'Bu görünümde satış müşterisi yok.', 'spec')]));
     more.hidden = rows.length <= limit;
   }
 

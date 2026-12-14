@@ -28,7 +28,8 @@ for(let d=1;d<=2000;d++){
     }
     if(j.status==='ready'){
       act('deliver');deliveries++;assert.throws(()=>act('deliver'));
-    }else if(j.status==='warrantyQueued'&&d%2===0){
+    }else if(j.status==='warrantyDecision'){
+      if(d%2){act('repair');continue;}
       act('refund');refunds++;assert.throws(()=>act('refund'));
     }
   }

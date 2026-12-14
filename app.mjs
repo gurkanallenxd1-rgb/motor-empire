@@ -1,30 +1,30 @@
-import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-550';
-import {inspectionSchedule} from './business.mjs?v=0.26-521';
-import { createMarketingView } from './marketing-view.mjs?v=0.26-550';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-550';
-import { createServiceDesk } from './service-desk.mjs?v=0.26-550';
-import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-530';
-import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { personnelSummary } from './personnel-view.mjs?v=0.26-550';
-import { createGalleryView } from './gallery-view.mjs?v=0.26-521';
-import { createCompetitionView } from './competition-view.mjs?v=0.26-521';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-25';
-import { createMarketAnalysis } from './market-view.mjs?v=0.26-521';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
-import { drawGaragePreview } from './garage-scene.mjs?v=0.16.1';
-import { createNotifications } from './notification-view.mjs?v=0.26-521';
-import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-550';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-560';
+import {inspectionSchedule} from './business.mjs?v=0.26-560';
+import { createMarketingView } from './marketing-view.mjs?v=0.26-560';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-560';
+import { createServiceDesk } from './service-desk.mjs?v=0.26-560';
+import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-560';
+import { SaveWriteError } from './save-codec.mjs?v=0.26-560';
+import { personnelSummary } from './personnel-view.mjs?v=0.26-560';
+import { createGalleryView } from './gallery-view.mjs?v=0.26-560';
+import { createCompetitionView } from './competition-view.mjs?v=0.26-560';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.26-560';
+import { createMarketAnalysis } from './market-view.mjs?v=0.26-560';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.26-560';
+import { drawGaragePreview } from './garage-scene.mjs?v=0.26-560';
+import { createNotifications } from './notification-view.mjs?v=0.26-560';
+import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-560';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-521';
-import { hasReturned } from './trade-finance.mjs?v=0.26-521';
-import { createSaleUI } from './sale-ui.mjs?v=0.26-521';
-import { financeReport } from './finance.mjs?v=0.26-550';
-import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-521';
-import { purchasePreview } from './valuation.mjs?v=0.26-521';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-560';
+import { hasReturned } from './trade-finance.mjs?v=0.26-560';
+import { createSaleUI } from './sale-ui.mjs?v=0.26-560';
+import { financeReport } from './finance.mjs?v=0.26-560';
+import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-560';
+import { purchasePreview } from './valuation.mjs?v=0.26-560';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
-  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-550';
-import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-550';
+  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-560';
+import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.26-560';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-560';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -46,23 +46,23 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.26-550';
-import { dailyCashMovement } from './finance.mjs?v=0.26-550';
-import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
+import { createFinanceView } from './finance-view.mjs?v=0.26-560';
+import { dailyCashMovement } from './finance.mjs?v=0.26-560';
+import { PROVINCES, provinceName } from './provinces.mjs?v=0.26-560';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.26-550';
-import { createGarageRenderer } from './art.mjs?v=0.26-521';
-import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-521';
+} from './game.mjs?v=0.26-560';
+import { createGarageRenderer } from './art.mjs?v=0.26-560';
+import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-560';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-550';
-import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-521';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-521';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-560';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-560';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-560';
 
 import { ISSUE_KIND_LABELS, PART_TIERS, SELLER_URGENCY, activeIssues, allowedPartTiers, conditionBreakdown, historicalIssues,
-  repairForecast } from './damage.mjs?v=0.26-521';
+  repairForecast } from './damage.mjs?v=0.26-560';
 
 const byId = id => document.getElementById(id);
 let drawGarage;
@@ -112,6 +112,18 @@ function stopSaving(error) {
   notice(error?.message ? `Kayıt kullanılamıyor · ${error.message}` : 'Kayıt kullanılamıyor.',true);
 }
 
+// Mobile WebKit can keep its pre-rotation layout width after screen.width changes.
+// Re-apply the same directive only for a stale, unzoomed layout, once per width.
+let correctedWidth;
+window.addEventListener('resize',()=>{
+  if(innerWidth!==screen.width||window.visualViewport?.scale!==1)return;
+  if(document.documentElement.clientWidth===innerWidth){correctedWidth=undefined;return;}
+  if(correctedWidth===innerWidth)return;
+  correctedWidth=innerWidth;
+  const viewport=document.querySelector('meta[name=viewport]');
+  if(viewport)viewport.content=viewport.content.endsWith(' ')?viewport.content.trim():viewport.content+' ';
+});
+
 function timedText(bike) {
   if (bike.stage === 'shipping') {
     const remaining = Math.max(0,deliveryTime(bike)-gameTime(state.day,projectedOffset(state.clock,Date.now())));
@@ -124,6 +136,7 @@ function timedText(bike) {
   if (['internalInspection','internalRepair'].includes(bike.stage)) {
     const branch = activeBranch();
     if (bike.stage==='internalRepair') {
+      if (bike.blocked) return 'Parça için kasa yetersiz. Süre belirsiz.';
       if (!bike.internalJob.liftNo) return 'Lift bekleniyor.';
       const speed=repairTeamRate(branch,bike);
       if (!speed) return 'Usta bekleniyor.';
@@ -1860,7 +1873,7 @@ async function loadWorkshop(branch) {
 
 async function renderServicePage(branch) {
   if (!serviceStage) return;
-  renderOrders(byId('service-orders'),branch,state.day,runAction);
+  renderOrders(byId('service-orders'),branch,state.day,runAction,state.cash);
   branch=workshopView(branch);
   serviceDesk.render(branch);
   if (!await loadWorkshop(branch)) return;

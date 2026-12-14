@@ -1,3 +1,4 @@
+import {chooseWarrantyRepair} from './customer-service.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalog, modelOf } from './bikes.mjs';
@@ -87,12 +88,13 @@ test('parts, delivery and warranty resolution post once through state reloads', 
   const restored = reload.service.jobs[0];
   restored.quote.lines[0].risk = 1;
   generateWarrantyClaims(reload.service, day + 180);
-  assert.equal(restored.status, 'warrantyQueued');
+  assert.equal(restored.status, 'warrantyDecision');
   assert.deepEqual(archiveCustomerJobs(reload.service, day + 1000), []);
   const refund = structuredClone(reload);
   assert.equal(refundCustomerService(refund, 1, day + 180, job.id), true);
   assert.equal(refundCustomerService(refund, 1, day + 180, job.id), false);
   assert.equal(customerServiceFinance(refund.ledger).refunds, offer.amount);
+  assert.ok(chooseWarrantyRepair(restored,day+180));
   advanceCustomerService(reload, branch, 72 * HOUR_MS, day + 180);
   advanceCustomerService(reload, branch, 72 * HOUR_MS, day + 181);
   assert.equal(reload.ledger.length, 3);

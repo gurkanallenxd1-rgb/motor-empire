@@ -1,4 +1,5 @@
-import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.26-550';
+import {serviceAudit} from './service-audit.mjs?v=0.26-560';
+import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.26-560';
 
 function prepareService(state){
   for(const b of state.branches){
@@ -7,40 +8,40 @@ function prepareService(state){
   }
 }
 
-import { cleanModifications } from './cleanup-v024.mjs';
-import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.26-521';
-import { generateMarket } from './market-generation.mjs?v=0.26-521';
-import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.26-521';
+import { cleanModifications } from './cleanup-v024.mjs?v=0.26-560';
+import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.26-560';
+import { generateMarket } from './market-generation.mjs?v=0.26-560';
+import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.26-560';
 export {generateMarket,purchaseForecast};
-import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { totalSalesRecords } from './save-archive.mjs?v=0.26-550';
-import { migrateRivalIdentities } from './rival-identity.mjs?v=0.18.4';
-import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.26-521';
-import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.26-521';
-import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.18';
-import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.26-550';
+import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.26-560';
+import { totalSalesRecords } from './save-archive.mjs?v=0.26-560';
+import { migrateRivalIdentities } from './rival-identity.mjs?v=0.26-560';
+import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.26-560';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.26-560';
+import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.26-560';
+import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.26-560';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
-  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-521';
-import { modelOf } from './bikes.mjs?v=0.26-521';
-import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-521';
-import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.26-521';
+  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-560';
+import { modelOf } from './bikes.mjs?v=0.26-560';
+import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-560';
+import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.26-560';
 import { RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, isRisky, rememberSale, reviewComplaint,
-  setReputation } from './characters.mjs?v=0.26-521';
-import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.26-521';
+  setReputation } from './characters.mjs?v=0.26-560';
+import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.26-560';
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
   markNewDamageOnBike, markRepairedInArchive, policyEnd, policyQuote, recordInspectionArchive,
-  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-550';
-import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.16.1';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.26-550';
-import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
-import { normalizePaint } from './bikes.mjs?v=0.26-521';
-import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.26-550';
-import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.26-521';
-export { BANKS } from './trade-finance.mjs?v=0.26-521';
+  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-560';
+import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.26-560';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.26-560';
+import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.26-560';
+import { normalizePaint } from './bikes.mjs?v=0.26-560';
+import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.26-560';
+import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.26-560';
+export { BANKS } from './trade-finance.mjs?v=0.26-560';
 
 import { allowedPartTiers, PART_TIERS, PARTS, SELLER_URGENCY, appendServiceHistory, completeRepair, historicalIssues,
-  knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.26-521';
-export { PARTS, repairPartCost, repairQuote, roadValue } from './damage.mjs?v=0.26-521';
+  knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.26-560';
+export { PARTS, repairPartCost, repairQuote, roadValue } from './damage.mjs?v=0.26-560';
 
 export const INSPECTION_FEE = INTAKE_FEE;
 export const LEGACY_STORAGE_KEY = 'motor-empire.v1';
@@ -1523,7 +1524,9 @@ function applyAction(next, action, id, amount, branchId, worker) {
         pay(DAILY_OVERHEAD, 'Günlük işletme gideri', office, true);
         if (office.staff) pay(office.staff * DAILY_WAGE, 'Usta maaşları', office, true);
         for (const worker of workers(office)) {
-          pay(STAFF_ROLES[worker.role].wage,`${worker.name} · ${STAFF_ROLES[worker.role].name} maaşı`,office,true,{category:'wages'});
+          pay(STAFF_ROLES[worker.role].wage,`${worker.name} · ${STAFF_ROLES[worker.role].name} maaşı`,office,true,{category:'wages',
+            serviceShare:Math.round(100*STAFF_ROLES[worker.role].wage*Math.min(1,Math.max(0,Number(worker.serviceMs)||0)/DAY_MS))});
+          delete worker.serviceMs;
         }
         if (!next.clock) completed += workInternal(next,office,DAY_MS,next.day,gameTime(tomorrow)).completed;
         if (!next.clock) completed += workRepairs(next,office,tomorrow,repairCapacity(office)*HOUR_MS,gameTime(tomorrow));
@@ -2335,6 +2338,11 @@ function validSave(saved) {
           && Number.isSafeInteger(c.visits ?? 0) && (c.visits ?? 0) >= 0
           && (c.totalSpent === undefined || validMoney(c.totalSpent)))))
       || (saved.repairOrder !== undefined && (!Number.isSafeInteger(saved.repairOrder) || saved.repairOrder < 0))) return false;
+  const contacts=saved.trade.serviceContacts;
+  if(contacts!==undefined&&(!contacts||typeof contacts!=='object'||Array.isArray(contacts)||
+    Object.keys(contacts).length>250||Object.entries(contacts).some(([id,c])=>!c||id!==c.id||
+      !saved.branches.some(b=>b?.id===c.branchId)||!id.startsWith('service:'+c.branchId+':')||
+      !Number.isSafeInteger(c.day)||c.day<1||c.day>saved.day||!Number.isSafeInteger(c.visits)||c.visits<1)))return false;
   if (!validMarketing(saved.marketing,saved.branches,saved.day)) return false;
   if (saved.employeeSequence !== undefined && (!Number.isSafeInteger(saved.employeeSequence) || saved.employeeSequence<0)) return false;
   const employeeIds=new Set();
@@ -2351,6 +2359,7 @@ function validSave(saved) {
         || (branch.workers!==undefined && (!Array.isArray(branch.workers) || branch.workers.length>80 || !branch.workers.every(worker=>worker
           && typeof worker.id==='string' && Object.prototype.hasOwnProperty.call(STAFF_ROLES,worker.role)
           && worker.id.trim() && !employeeIds.has(worker.id) && employeeIds.add(worker.id)
+          && (worker.serviceMs===undefined||Number.isSafeInteger(worker.serviceMs)&&worker.serviceMs>=0&&worker.serviceMs<=DAY_MS)
           && validWorkerStats(worker)
           && ['travel','training'].every(key=>worker[key]===undefined || Number.isSafeInteger(worker[key]) && worker[key]>=0))))
         || !Array.isArray(branch.garage)) return false;
@@ -2468,6 +2477,15 @@ function migrateSave(state,source,archived) {
     if (branch.workshopLevel === undefined) branch.workshopLevel = 1;
     reconcileInspectionAssignments(branch);
   }
+  // Previously auto-queued claims have no explicit choice. Never demote working jobs.
+  for(const branch of state.branches)for(const job of branch.service?.jobs??[]){
+    if(job.status==='warrantyQueued'&&job.repairDecisionDay===undefined){
+      job.status='warrantyDecision';
+      delete job.assignment;
+      delete job.blocked;
+    }
+  }
+  if(!state.archiveSummary?.chunkIds?.length)serviceAudit(state).finish();
   for(const b of state.branches)schedule(b,state.day,state.cash);
   return state;
 }

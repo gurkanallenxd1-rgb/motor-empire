@@ -1,8 +1,8 @@
-import { catalog, normalizePaint } from './bikes.mjs?v=0.26-521';
-import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.26-521';
-import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.26-521';
+import { catalog, normalizePaint } from './bikes.mjs?v=0.26-560';
+import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.26-560';
+import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.26-560';
 
-import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-550';
+import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-560';
 
 const maintenance = [['yag', 'fren'], ['yag'], ['lastik'], ['zincir'], ['fren']];
 const repairs = [['akü'], ['sinyal'], ['masa'], ['motor'], ['sanziman']];
@@ -191,9 +191,17 @@ export function deliverCustomerService(draft, branchId, day, id) {
   return true;
 }
 
+export function chooseWarrantyRepair(job,day){
+  if(job?.status!=='warrantyDecision'||!job.claim||job.claim.resolvedDay||day<job.claim.due)return false;
+  job.status='warrantyQueued';
+  job.repairDecisionDay=day;
+  job.queuedDay=day;
+  return true;
+}
+
 export function refundCustomerService(draft, branchId, day, id) {
   const job = draft.service.jobs.find(item => item.id === id);
-  if (draft.service.branchId !== branchId || job?.status !== 'warrantyQueued' || !job.claim) return false;
+  if (draft.service.branchId !== branchId || job?.status !== 'warrantyDecision' || !job.claim) return false;
   if (!post(draft, branchId, day, job, 'service_refund', -job.quote.amount)) return false;
   job.claim.resolvedDay = day;
   job.status = 'delivered';
@@ -210,7 +218,7 @@ export function generateWarrantyClaims(service, day) {
       if (due <= day) {
         const lines = failed.filter(line => line.due === due);
         job.claim = { due, codes: lines.map(line => line.code), cost: lines.reduce((sum, line) => sum + line.cost, 0) };
-        job.status = 'warrantyQueued';
+        job.status = 'warrantyDecision';
         job.queuedDay = due;
         job.remaining = jobWork(lines.reduce((sum, line) => sum + line.hours, 0));
         service.reputation = 0.9 * service.reputation + 5;

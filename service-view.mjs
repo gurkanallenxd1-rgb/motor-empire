@@ -1,8 +1,8 @@
-import {customerServicePeriods} from './customer-service.mjs?v=0.26-550';
-import {pending} from './service-runtime.mjs?v=0.26-550';
-import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.26-521';
-import {visibleListing} from './risk.mjs?v=0.26-550';
-import {jobWork} from './business.mjs?v=0.26-521';
+import {customerServicePeriods} from './customer-service.mjs?v=0.26-560';
+import {pending} from './service-runtime.mjs?v=0.26-560';
+import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.26-560';
+import {visibleListing} from './risk.mjs?v=0.26-560';
+import {jobWork} from './business.mjs?v=0.26-560';
 
 export function workshopView(b){
   const garage=b.garage.map(x=>visibleListing(x));
@@ -18,10 +18,10 @@ export function workshopView(b){
 
 const groups=[
   ['Talepler','requested'],['Randevular','booked'],['Teklifler','checkedIn','quoted'],
-  ['İş sırası','queued','working'],['Teslimatlar','ready'],['Garanti','warrantyQueued','warrantyWorking','delivered']
+  ['İş sırası','queued','working'],['Teslimatlar','ready'],['Garanti','warrantyDecision','warrantyQueued','warrantyWorking','delivered']
 ];
 const statuses={requested:'Yeni talep',booked:'Randevu',checkedIn:'Kabul edildi',quoted:'Yanıt bekliyor',
-  queued:'Sırada',working:'Tamirde',ready:'Teslime hazır',warrantyQueued:'Garanti sırası',warrantyWorking:'Garanti onarımı',delivered:'Teslim edildi'};
+  queued:'Sırada',working:'Tamirde',ready:'Teslime hazır',warrantyDecision:'Karar bekliyor',warrantyQueued:'Garanti sırası',warrantyWorking:'Garanti onarımı',delivered:'Teslim edildi'};
 const tl=n=>(n/100).toLocaleString('tr-TR',{style:'currency',currency:'TRY'});
 function node(tag,text,cls=''){
   const el=document.createElement(tag);
@@ -42,9 +42,12 @@ function choice(label,items,selected){
   return input;
 }
 
-export function renderOrders(root,b,day,run){
+export function renderOrders(root,b,day,run,cash){
   const expanded=new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.key));
   root.replaceChildren(node('h3','Müşteri servisi'));
+  const priority=choice('İş önceliği',[['balanced','Dengeli'],['internal','Galeri öncelikli'],['customer','Müşteri öncelikli']],b.service?.priority??'balanced');
+  priority.onchange=()=>run('svc-priority',null,{priority:priority.value},b.id);
+  root.append(priority);
   for(const [title,...states] of groups){
     const jobs=(b.service?.jobs??[]).filter(j=>states.includes(j.status)&&
       (j.status!=='delivered'||j.warrantyEnd>=day)).sort((a,b)=>Number(!!a.deliveredDay)-Number(!!b.deliveredDay)||b.requestedDay-a.requestedDay);
@@ -81,7 +84,11 @@ export function renderOrders(root,b,day,run){
         if(j.status==='booked')button('Servise kabul et','check',undefined,day!==j.appointment);
         if(j.quote){
           const q=j.quote;
-          note('Teklif '+q.version+' · '+tl(q.amount)+' · Parça '+tl(q.cost)+' · '+q.hours.toFixed(2)+' sa · Tahmini sıra '+q.waiting+' gün');
+          note('Teklif '+q.version+' · '+tl(q.amount)+' · Parça '+tl(q.cost)+' · '+q.hours.toFixed(2)+' sa');
+          if(j.blocked||(['checkedIn','quoted','queued'].includes(j.status)&&q.cost>Math.round(cash*100)))
+            note('Finansman bekleniyor, süre belirsiz.');
+          else if(['checkedIn','quoted'].includes(j.status))
+            note('Tahmini teknik sıra · '+q.waiting+' gün');
           for(const l of q.lines)note(PARTS[l.code].name+' · '+PART_TIERS[l.tier].label+' · '+l.warranty+' gün garanti');
         }
         if(j.status==='quoted')button('Müşteriye sun','decide',()=>({version:j.quote.version}));
@@ -100,14 +107,17 @@ export function renderOrders(root,b,day,run){
         }
         if(j.status==='ready')button('Teslim et · '+tl(j.quote.amount),'deliver');
         if(j.warrantyEnd)note('Garanti son günü '+j.warrantyEnd+(j.claim?.resolvedDay?' · Sonuçlandı':''));
-        if(j.status==='warrantyQueued')button('Tam iade · '+tl(j.quote.amount),'refund');
-        if(pending(j))note(j.blocked?'Parça için kasa yetersiz':j.assignment?.leadWorkerId?'Lift '+j.assignment.liftNo:'Usta veya lift bekleniyor');
+        if(j.status==='warrantyDecision'){
+          button('Garanti tamiri · '+tl(j.claim.cost),'repair');
+          button('Tam iade · '+tl(j.quote.amount),'refund');
+        }
+        if(pending(j))note(j.blocked?'Parça için kasa yetersiz':j.assignment?.leadWorkerId?'Lift '+j.assignment.liftNo:j.assignment?.liftNo?'Usta bekleniyor':'Lift bekleniyor');
         if(['requested','booked','checkedIn','quoted','queued'].includes(j.status))button('İptal et','cancel');
       }
     };
     section.ontoggle=fill;fill();
   }
-  if(root.children.length===1)root.append(node('p','Henüz açık servis talebi yok.','spec'));
+  if(root.children.length===2)root.append(node('p','Henüz açık servis talebi yok.','spec'));
 }
 
 export function serviceAccounts(root,state,load){
@@ -120,11 +130,19 @@ export function serviceAccounts(root,state,load){
     try{
       const old=await load();
       if(scope.value!==id)return;
-      const totals=customerServicePeriods([...state.ledger,...old.ledger],state.day,{branchId:id?Number(id):undefined});
+      const rows=[...state.ledger,...old.ledger];
+      const wages={},unknown={};
+      for(const [period,span] of Object.entries({daily:1,monthly:30,yearly:365,all:Infinity})){
+        const payroll=rows.filter(r=>r.category==='wages'&&(!id||r.branchId===Number(id))&&r.day>state.day-span&&r.day<=state.day);
+        wages[period]=payroll.reduce((n,r)=>n+(r.serviceShare??0),0);
+        unknown[period]=payroll.some(r=>r.serviceShare==null);
+      }
+      const totals=customerServicePeriods(rows,state.day,{branchId:id?Number(id):undefined,wages});
       body.replaceChildren();
       for(const [key,label] of [['daily','Bugün'],['monthly','30 gün'],['yearly','365 gün'],['all','Tümü']]){
         const t=totals[key];
         body.append(node('h4',label+' · Maaş öncesi '+tl(t.contribution)),
+          node('p',unknown[key]?'Geçmiş maaş dağılımı eksik, net bilinmiyor':'Maaş payı '+tl(wages[key])+' · Maaş sonrası '+tl(t.net),'spec'),
           node('p','Gelir '+tl(t.income)+' · Parça '+tl(t.parts)+' · Garanti '+tl(t.warranty)+' · İade '+tl(t.refunds),'spec'));
       }
     }catch{body.textContent='Arşiv okunamadı. Toplamlar gösterilemiyor.';}
@@ -134,12 +152,21 @@ export function serviceAccounts(root,state,load){
 }
 
 export function serviceCRM(root,state){
-  const contacts=state.branches.flatMap(b=>(b.service?.customers??[]).map(c=>({...c,branch:b.name})));
+  const contacts=state.branches.flatMap(b=>{
+    const list=new Map((b.service?.customers??[]).map(c=>[c.id,c]));
+    for(const j of b.service?.jobs??[])if(j.deliveredDay&&!list.has(j.customerId)&&
+        (j.warrantyEnd>=state.day||j.status.startsWith('warranty')))
+      list.set(j.customerId,{id:j.customerId,bike:j.bike,day:j.deliveredDay});
+    return [...list.values()].map(c=>({...c,branch:b.name,profile:state.trade.serviceContacts?.[c.id],
+      buyer:state.trade.customers?.[c.id]}));
+  });
   root.replaceChildren(node('summary','Servis müşterileri · '+contacts.length));
   root.hidden=!contacts.length;
   const draw=()=>{
     if(!root.open||root.children.length>1)return;
-    for(const c of contacts)root.append(node('p',c.branch+' · '+c.id+' · '+c.bike.name+' · Gün '+c.day+' · Memnuniyet %'+c.score,'spec'));
+    for(const c of contacts)root.append(node('p',c.branch+' · '+c.bike.name+' · Gün '+c.day+
+      (c.profile?' · Servis ziyareti '+c.profile.visits:'')+(c.buyer?' · Satın alma '+c.buyer.purchases:'')+
+      (c.score==null?' · Garanti kaydı':' · Memnuniyet %'+c.score),'spec'));
   };
   root.ontoggle=draw;draw();
 }

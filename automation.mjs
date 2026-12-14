@@ -1,9 +1,9 @@
-import { modelOf } from './bikes.mjs?v=0.26-521';
-import { availableInspectors, workerRate, availableStaff, repairTeamRate, firstWorkshopJob, hasManager, workshopRate } from './business.mjs?v=0.26-521';
-import { DAY_MS, gameTime } from './clock.mjs?v=0.16.1';
-import { normalizePartSelections, repairQuote, roadValue } from './damage.mjs?v=0.26-521';
-import { isYusufListing } from './easter-eggs.mjs?v=0.26-521';
-import { visibleListing } from './risk.mjs?v=0.26-550';
+import { modelOf } from './bikes.mjs?v=0.26-560';
+import { availableInspectors, workerRate, availableStaff, repairTeamRate, firstWorkshopJob, hasManager, workshopRate } from './business.mjs?v=0.26-560';
+import { DAY_MS, gameTime } from './clock.mjs?v=0.26-560';
+import { normalizePartSelections, repairQuote, roadValue } from './damage.mjs?v=0.26-560';
+import { isYusufListing } from './easter-eggs.mjs?v=0.26-560';
+import { visibleListing } from './risk.mjs?v=0.26-560';
 
 export const AUTO_STEPS = {
   buy:'Alım',inspect:'Ekspertiz',repair:'Tamir',list:'İlan açma',negotiate:'Müşteri görüşmesi',sell:'Satış',

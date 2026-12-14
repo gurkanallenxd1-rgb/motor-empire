@@ -12,6 +12,7 @@ for(const type of [webkit,chromium]){
   try{
     for(const [width,height] of [[320,568],[390,844],[844,390]]){
       const context=await browser.newContext({...devices['iPhone 13'],viewport:{width,height},deviceScaleFactor:1});
+      if(process.env.IDB_ONLY)await context.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
       const errors=[];
       context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
       await context.route('**/*',route=>{
@@ -33,6 +34,7 @@ for(const type of [webkit,chromium]){
         return p;
       }
       const page=await enter();
+      assert.equal(await page.evaluate(()=>!!navigator.locks?.request),!process.env.IDB_ONLY);
       async function open(p,key){
         const section=p.locator('#service-orders details').filter({has:p.locator('summary').filter({hasText:key})}).first();
         await section.waitFor({state:'attached'});

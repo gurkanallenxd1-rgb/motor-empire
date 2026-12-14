@@ -883,6 +883,7 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 #service-desk [aria-pressed=true] {border-color:var(--accent)}
 @media (orientation:landscape) {
   #service-scene {max-height:none;width:min(100%,110vh);margin-inline:auto}
+}
 /* A5.3 Gelişmiş Ekspertiz Raporu ve Paket Seçimi */
 .inspection-report-card summary,
 .inspection-controls summary,
@@ -912,3 +913,4 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 :is(#service-orders,#service-accounts,#service-crm,#service-desk) :is(summary,select,button) {min-height:44px;min-width:44px;max-width:100%;white-space:normal}
 :is(#service-orders,#service-accounts,#service-crm,#service-desk) summary {padding:.7rem 0;color:#ffab61;cursor:pointer}
 #service-orders :is(button,select) {width:100%;margin-top:.4rem}
+:is(#service-desk,#service-orders,#service-accounts,#service-crm) :is(summary,button,select,.inspection-package-group) {scroll-margin-block:72px calc(80px + env(safe-area-inset-bottom,0px))}

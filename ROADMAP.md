@@ -1,5 +1,12 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.26 · 5.6 nihai kabul
+
+- Aday commit üzerinden Business finans ve ekonomi, Gemini kayıt, mobil düzen ve modül grafiği denetimi.
+- Yeni test adresinde fiziksel iPhone kabul listesi. Karar bekleyen garanti, aktif iş ve arşivli kariyer devamlılığı öncelikli.
+- Denge katsayıları için ayrı karar gerekir. Şirket nakit farkı ile faaliyet neti farklı ölçülerdir.
+- Fiziksel onay ve açık birleştirme iznine kadar ana dal korunur. v0.27 duraklatıldı.
+
 ## v0.26 · A5.5 fiziksel kabul öncesi
 
 Ortak kaynak planı, ekspertiz paketleri, dış müşteri servis işlemleri, garanti, teslimat, servis finansı ve aktarım kontrolleri birleştirildi. Düşük doluluk ve uzun marjinal geri dönüş [ölçüm raporunda](docs/a55-metrics.md) izleniyor. Talep, fiyat, kadro, yatırım ve garanti katsayıları sabit tutuldu.

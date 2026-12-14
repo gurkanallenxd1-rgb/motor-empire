@@ -23,12 +23,16 @@ function seed(staff){
 async function check(browser,width,height,staff=true){
   const page=await browser.newPage({...devices['iPhone 13'],userAgent:undefined,viewport:{width,height},deviceScaleFactor:2});
   page.setDefaultTimeout(15000);
-  const errors=[];
+  const errors=[],modules=new Map();
   page.on('pageerror',e=>{console.error(e.stack);errors.push(e.message)});
   await page.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.hostname!=='motor.test')return route.abort();
     const file=url.pathname==='/'?'/index.html':url.pathname;
+    if(file.endsWith('.mjs')&&!file.includes('/vendor/')){
+      if(!modules.has(file))modules.set(file,new Set());
+      modules.get(file).add(url.search);
+    }
     if(file==='/favicon.ico')return route.fulfill({status:204});
     return route.fulfill({path:root+file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
   });
@@ -68,6 +72,32 @@ async function check(browser,width,height,staff=true){
     await repair.tap();
     await desk.getByText(/Lift bekliyor/).first().waitFor();
     await choose(3);
+    const css=await desk.evaluate(root=>{
+      const styles=['gray','green','yellow','orange','red'].map(color=>{
+        const e=document.createElement('li');
+        e.className='insp-system-row insp-status--'+color;
+        root.append(e);
+        const cs=getComputedStyle(e),result=[cs.borderLeftColor,cs.gridTemplateColumns];
+        e.remove();return result;
+      });
+      const packages=[...root.querySelectorAll('[data-action=internal-inspect]')].map(b=>[b.dataset.index,b.offsetHeight,b.offsetWidth]);
+      return {styles,packages};
+    });
+    assert.deepEqual(css.styles.map(x=>x[0]),['rgb(124, 133, 129)','rgb(76, 175, 80)','rgb(224, 179, 65)','rgb(232, 122, 36)','rgb(217, 72, 72)']);
+    if(width<=420)assert.ok(css.styles.every(x=>!x[1].includes(' ')));
+    assert.deepEqual(css.packages.map(x=>x[0]),['basic','detailed','full']);
+    assert.ok(css.packages.every(([,h,w])=>h>=44&&w>=44));
+    assert.ok(modules.size>20);
+    for(const [file,versions] of modules)assert.deepEqual([...versions],['?v=0.26-560'],file);
+    console.log(browser.browserType().name(),width,modules.size,JSON.stringify(css));
+    await desk.locator('[data-action=internal-inspect]').first().locator('..').evaluate(el=>el.scrollIntoView({block:'center'}));
+    if(process.env.E2E_OUT_DIR)await desk.locator('[data-action=internal-inspect]').first().locator('..').screenshot({path:resolve(process.env.E2E_OUT_DIR,'packages-'+browser.browserType().name()+'-'+width+'.png')});
+    for(const size of [{width:height,height:width},{width,height}]){
+      await page.setViewportSize(size);
+      await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      await page.waitForFunction(w=>document.documentElement.clientWidth===w,size.width);
+      await targets();
+    }
     await desk.locator('[data-action=internal-inspect][data-index=detailed]').tap();
     await desk.locator('.order-detail').getByText(/Ekspertiz · Çalışıyor/).waitFor();
     await targets();

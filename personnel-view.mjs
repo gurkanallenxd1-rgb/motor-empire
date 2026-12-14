@@ -1,6 +1,6 @@
-import { AUTO_STEPS, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-550';
-import { availableStaff, inspectionSchedule, repairSchedule, firstWorkshopJob, workshopRate, workers } from './business.mjs?v=0.26-521';
-import { isRisky } from './characters.mjs?v=0.26-521';
+import { AUTO_STEPS, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-560';
+import { availableStaff, inspectionSchedule, repairSchedule, firstWorkshopJob, workshopRate, workers } from './business.mjs?v=0.26-560';
+import { isRisky } from './characters.mjs?v=0.26-560';
 
 const workshop = [
   ['internalInspection','Ekspertiz','inspector',['inspector']],

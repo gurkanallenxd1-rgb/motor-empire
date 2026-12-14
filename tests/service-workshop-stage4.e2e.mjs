@@ -61,7 +61,7 @@ const report = {
 
 // 1. Normal Player Mode (no ?dev=1), Stage 4.2 Rules & Codex Architecture Alignment
 {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath:process.env.CHROMIUM_PATH });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
   const errors = [];
@@ -146,7 +146,7 @@ const report = {
   // 2. Stage 4.2 Kuralları: workshopLevel bağımsızlığı, yetki matrisi, çırak engeli, harici repairing ayrımı
   const ruleCheck = await page.evaluate(async () => {
     const stage = window.__motorEmpireServiceStage;
-    const mod = await import('./service-workshop-stage.mjs?v=0.26-521');
+    const mod = await import('./service-workshop-stage.mjs?v=0.26-560');
 
     // İşlem eşleştirme testleri
     const opMap = {
@@ -390,7 +390,7 @@ const report = {
 
 // 5. Dev Mode (?dev=1): 6-cell Chromium + WebKit Matrix, Lift Geometry, Rapid Switch Race, Frame Timing
 for (const [bName, bType] of [['chromium', chromium], ['webkit', webkit]]) {
-  const browser = await bType.launch({ headless: true });
+  const browser = await bType.launch({ headless: true, executablePath:bName==='chromium'?process.env.CHROMIUM_PATH:undefined });
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await context.newPage();

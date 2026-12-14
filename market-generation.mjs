@@ -1,8 +1,8 @@
-import {catalog,paintOptions} from './bikes.mjs?v=0.26-521';
-import {askingPrice,cleanValue,historicalIssues,PARTS,repairForecast} from './damage.mjs?v=0.26-521';
-import {economyQuote,markToMarket} from './economy.mjs?v=0.26-521';
-import {seedRisk} from './risk.mjs?v=0.26-521';
-import {ISTANBUL,PROVINCES,marketPressure} from './provinces.mjs?v=0.16.1';
+import {catalog,paintOptions} from './bikes.mjs?v=0.26-560';
+import {askingPrice,cleanValue,historicalIssues,PARTS,repairForecast} from './damage.mjs?v=0.26-560';
+import {economyQuote,markToMarket} from './economy.mjs?v=0.26-560';
+import {seedRisk} from './risk.mjs?v=0.26-560';
+import {ISTANBUL,PROVINCES,marketPressure} from './provinces.mjs?v=0.26-560';
 
 function shuffle(items, random) {
   const result = [...items];

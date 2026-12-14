@@ -1,9 +1,9 @@
-import {visibleListing} from './risk.mjs?v=0.26-550';
-import { categoryLabel } from './bikes.mjs?v=0.26-521';
-import { availableStaff, branchProvince } from './business.mjs?v=0.26-521';
-import { roadValue } from './damage.mjs?v=0.26-521';
-import { CHANNELS, MAX_BUDGET, PROMOTIONS, adEstimate, campaignStats, marketingPressure, validCampaign } from './marketing.mjs?v=0.26-521';
-import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
+import {visibleListing} from './risk.mjs?v=0.26-560';
+import { categoryLabel } from './bikes.mjs?v=0.26-560';
+import { availableStaff, branchProvince } from './business.mjs?v=0.26-560';
+import { roadValue } from './damage.mjs?v=0.26-560';
+import { CHANNELS, MAX_BUDGET, PROMOTIONS, adEstimate, campaignStats, marketingPressure, validCampaign } from './marketing.mjs?v=0.26-560';
+import { PROVINCES, provinceName } from './provinces.mjs?v=0.26-560';
 
 const format = new Intl.NumberFormat('tr-TR');
 const percent = new Intl.NumberFormat('tr-TR',{style:'percent',maximumFractionDigits:1});

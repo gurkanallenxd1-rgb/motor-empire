@@ -1,9 +1,9 @@
-import { drawVisualDamage } from './visual-damage.mjs?v=0.26-521';
-import { modelOf } from './bikes.mjs?v=0.26-521';
+import { drawVisualDamage } from './visual-damage.mjs?v=0.26-560';
+import { modelOf } from './bikes.mjs?v=0.26-560';
 import {
   applyPaint, loadSprite as loadOriginal, loadWebP, originalSpriteSources, paintFor, spriteFor, spriteKey as originalKey,
-} from './sprite.mjs?v=0.26-521';
-import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.21.1-tr-25';
+} from './sprite.mjs?v=0.26-560';
+import { displayPilotSpriteFor } from './sprite-pilot.mjs?v=0.26-560';
 
 export { spriteFor };
 

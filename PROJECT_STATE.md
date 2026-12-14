@@ -1,5 +1,13 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.26 · 5.6 kabul adayı
+
+Kaynak 435b03c, dal feature/v0.26-stage5.6. Ayrı test paketi manuel kariyer aktarımını içerir. Önceki test sitelerinin depolama alanını paylaşmaz. 322 Node testi, 2 paketleme testi, iki kilit yolu, 8 gerçek aktarım ve iki mobil tarayıcıda hedefli garanti kontrolleri geçti. Yeni 1.000 veya 10.000 günlük tam kariyer koşusu yapılmadı.
+
+[Bulgu eşlemesi ve iPhone listesi](docs/a56-acceptance.md) · [Ekonomi](docs/a56-economy.md) · [Testler ve performans](docs/a56-tests.md)
+
+Business ve Gemini bağımsız denetimleriyle fiziksel iPhone onayı bekleniyor. Ana dal ve v0.27 beklemede.
+
 ## v0.26 · A5.5 entegrasyon adayı
 
 A5.2.2 kamera ve servis masası, A5.3 ekspertiz paketleri ve A5.4 müşteri servisi `feature/v0.26-stage5.5` dalında birleşti. Şubeler kendi servis kaydını, şirket tek TL kasasını kullanır. Galeri, müşteri ve garanti onarımları ortak lift ve çalışan planında yürür. İç ekspertiz ayrı uzman kapasitesini kullanır. Teslimat ve teklif oyuncu işlemidir. Yeni bir ek iş fiyatlandırması veya otomatik teslimat yoktur.

@@ -1,7 +1,7 @@
-import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.26-521';
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.26-521';
-import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
-import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
+import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.26-560';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.26-560';
+import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.26-560';
+import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.26-560';
 
 const clamp = (value,min,max)=>Math.min(max,Math.max(min,value));
 const activeRepair = new Set(['repairing','claiming','internalRepair']);

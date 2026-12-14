@@ -1,9 +1,9 @@
-import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
-import { catalog, paintOptions } from './bikes.mjs?v=0.16.1';
-import { bikeBounds, fitGarage, garageBikeAt, garageLayout, garageParking } from './garage-layout.mjs?v=0.18.4';
-import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
-import { spriteKey, watchSprite } from './sprite-display.mjs?v=0.22-stage3-g7';
-import { damageLayers, drawVisualDamage, visualDamageDescription } from './visual-damage.mjs?v=0.22-stage3-g7';
+import { createGarageRenderer } from './art.mjs?v=0.26-560';
+import { catalog, paintOptions } from './bikes.mjs?v=0.26-560';
+import { bikeBounds, fitGarage, garageBikeAt, garageLayout, garageParking } from './garage-layout.mjs?v=0.26-560';
+import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.26-560';
+import { spriteKey, watchSprite } from './sprite-display.mjs?v=0.26-560';
+import { damageLayers, drawVisualDamage, visualDamageDescription } from './visual-damage.mjs?v=0.26-560';
 import { graphicsOptions, prototypeAllowed } from './graphics/config.mjs';
 import { createRenderer } from './graphics/renderer.mjs';
 

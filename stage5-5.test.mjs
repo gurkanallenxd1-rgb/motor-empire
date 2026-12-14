@@ -88,7 +88,7 @@ test('A55 · warranty refund and free repair mutually exclusive, claim survives 
   const refund=run(s,'refund');
   assert.equal(refund.cash,s.cash-j.quote.amount/100);
   assert.throws(()=>run(reload(refund),'refund'));
-  const active=synchronize(s,55100).state;
+  const active=synchronize(run(s,'repair'),55100).state;
   assert.throws(()=>run(active,'refund'));
   const end=synchronize(active,110000).state;
   assert.ok(jobOf(end).claim.resolvedDay);

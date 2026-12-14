@@ -1,8 +1,8 @@
-import { categoryLabel, modelOf } from './bikes.mjs?v=0.26-521';
-import { chance } from './characters.mjs?v=0.26-521';
-import { provinceEconomy } from './economy.mjs?v=0.26-521';
-import { YUSUF_MODEL } from './easter-eggs.mjs?v=0.26-521';
-import { provinceOf, shippingQuote } from './provinces.mjs?v=0.16.1';
+import { categoryLabel, modelOf } from './bikes.mjs?v=0.26-560';
+import { chance } from './characters.mjs?v=0.26-560';
+import { provinceEconomy } from './economy.mjs?v=0.26-560';
+import { YUSUF_MODEL } from './easter-eggs.mjs?v=0.26-560';
+import { provinceOf, shippingQuote } from './provinces.mjs?v=0.26-560';
 
 export const CHANNELS = Object.freeze({
   instagram:{label:'Instagram',icon:'IG',minimum:300,reach:125,intent:.0044,audience:'Görsel odaklı sürücüler',categories:['naked','sport']},

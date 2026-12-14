@@ -1,7 +1,8 @@
-import { needsCleanBackup } from './cleanup-v024.mjs';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-550';
-import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-550';
+import {serviceAudit} from './service-audit.mjs?v=0.26-560';
+import { needsCleanBackup } from './cleanup-v024.mjs?v=0.26-560';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-560';
+import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.26-560';
+import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-560';
 
 const DB_NAME = 'motor-empire-clock';
 const DB_VERSION = 2;
@@ -211,7 +212,15 @@ export function createTimeStore(storage, lock, now = Date.now) {
     // Reuse the locked, sequential archive reader. No extra save or backup.
     if (!loaded.cached && overflow?.readReceipts && !overflow.reconciled) {
       const reader=legacyFinanceReader(source.archiveSummary);
-      if (reader) return overflow.readReceipts(source.archiveSummary.chunkIds,reader);
+      const ids=source.archiveSummary?.chunkIds??[];
+      if(ids.length){
+        if(new Set(ids).size!==ids.length)throw Error('Yinelenen arşiv.');
+        const audit=serviceAudit(source);
+        return overflow.readReceipts(ids,{
+          read(chunk){audit.read(chunk);reader?.read(chunk);},
+          finish(){audit.finish();return reader?.finish()??source.archiveSummary;}
+        });
+      }
     }
     if (overflow?.reconciled) source={...source,archiveSummary:overflow.reconciled};
     const cleaning = !loaded.cached && needsCleanBackup(source);

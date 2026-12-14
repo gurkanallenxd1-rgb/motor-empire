@@ -1,7 +1,8 @@
-import {legacyFinanceReader} from '../save-archive.mjs?v=0.26-550';
-import {readStoredSave,saveGame} from '../game.mjs?v=0.26-550';
-import {checksumString,encodeSave} from '../save-codec.mjs';
-import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.26-550';
+import {serviceAudit} from '../service-audit.mjs?v=0.26-560';
+import {legacyFinanceReader} from '../save-archive.mjs?v=0.26-560';
+import {readStoredSave,saveGame} from '../game.mjs?v=0.26-560';
+import {checksumString,encodeSave} from '../save-codec.mjs?v=0.26-560';
+import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.26-560';
 
 const magic='ME-CAREER-1\n';
 const backupKey='manual-before-import';
@@ -35,38 +36,12 @@ async function inspect(file) {
   const reader=legacyFinanceReader(state.archiveSummary);
   let sales=0,snapshots=0,paidCents=0;
   const paid=new Set();
-  // Validate both sides even when parts and handover live in separate archive chunks.
-  const orders=new Set(),expected=new Map(),posted=new Map();
-  function collectJobs(jobs,archived=false){
-    check(Array.isArray(jobs));
-    for(const job of jobs){
-      check(typeof job?.id==='string'&&!orders.has(job.id));
-      orders.add(job.id);
-      if(archived)check(job.status==='closed'||(job.status==='delivered'&&job.warrantyEnd<state.day&&(!job.claim||job.claim.resolvedDay)));
-      const amounts={service_parts:-job.quote?.cost,service_income:job.quote?.amount,
-        service_refund:-job.quote?.amount,service_warranty:-job.claim?.cost};
-      for(const key of job.posted??[]){
-        const category=key.slice(job.id.length+1);
-        check(key===job.id+':'+category&&Number.isSafeInteger(amounts[category])&&!expected.has(key));
-        expected.set(key,amounts[category]);
-      }
-    }
-  }
-  function collectEntries(rows){
-    for(const r of rows)if(r.category?.startsWith('service_')){
-      check(r.id===r.jobId+':'+r.category&&r.jobId.startsWith('service:'+r.branchId+':')&&!posted.has(r.id)
-        &&Number.isSafeInteger(r.cents)&&r.amount===Math.abs(r.cents)/100&&r.kind===(r.cents>0?'income':'expense'));
-      posted.set(r.id,r.cents);
-    }
-  }
-  for(const b of state.branches)collectJobs(b.service?.jobs??[]);
-  collectEntries(state.ledger);
+  const audit=serviceAudit(state);
   const live=new Set((state.pendingPayouts??[]).map(p=>p.saleId??p.id));
   for(const id of ids){
     const payload=await next(),chunk=decodeSaveFile(payload);
     check(typeof id==='string' && chunk.id===id && ['sales','ledger','reviews','tradeHistory'].every(k=>Array.isArray(chunk[k])));
-    collectJobs(chunk.serviceJobs??[],true);
-    collectEntries(chunk.ledger);
+    audit.read(chunk);
     reader?.read(chunk);
     sales+=chunk.sales.length;
     check(Array.isArray(chunk.settledPayouts??[]) && Array.isArray(chunk.financeSnapshots??[]));
@@ -84,8 +59,7 @@ async function inspect(file) {
     records.push({id,minDay:chunk.minDay,maxDay:chunk.maxDay,payload,checksum:checksumString(payload)});
   }
   check((!packed || offset===file.size) && sales===(state.archiveSummary?.salesRecords??0));
-  check(expected.size===posted.size);
-  for(const [key,cents] of expected)check(posted.get(key)===cents);
+  audit.finish();
   const summary=state.archiveSummary;
   check((summary?.settledPayoutsCount??paid.size)===paid.size &&
     (summary?.settledPayoutsAmountCents??paidCents)===paidCents &&
