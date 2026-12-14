@@ -1,9 +1,9 @@
-import { activeIssues } from './damage.mjs?v=0.26-561';
-import { availableStaff, workshopLevel, isWorkerAuthorizedForOp, repairOperation } from './business.mjs?v=0.26-561';
-import { PACKAGES } from './risk.mjs?v=0.26-561';
-import { HOUR_MS } from './clock.mjs?v=0.26-561';
-import { damageLayers, drawVisualDamage } from './visual-damage.mjs?v=0.26-561';
-import { watchSprite } from './sprite-display.mjs?v=0.26-561';
+import { activeIssues } from './damage.mjs?v=0.26-562';
+import { availableStaff, workshopLevel, isWorkerAuthorizedForOp, repairOperation } from './business.mjs?v=0.26-562';
+import { PACKAGES } from './risk.mjs?v=0.26-562';
+import { HOUR_MS } from './clock.mjs?v=0.26-562';
+import { damageLayers, drawVisualDamage } from './visual-damage.mjs?v=0.26-562';
+import { watchSprite } from './sprite-display.mjs?v=0.26-562';
 
 const ASSET_BASE = './assets/service-workshop/';
 

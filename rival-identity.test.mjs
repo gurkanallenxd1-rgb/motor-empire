@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {migrateRivalIdentities,nameKey,rivalIdentity} from './rival-identity.mjs?v=0.26-561';
-import {advanceCompetition,createCompetition,rivalRoles,rivalValue,STRATEGIES} from './rivals.mjs?v=0.26-561';
-import {createEconomy} from './economy.mjs?v=0.26-561';
-import {newGame,synchronize} from './game.mjs?v=0.26-561';
-import {BRANCH_TIERS,STAFF_ROLES} from './business.mjs?v=0.26-561';
+import {migrateRivalIdentities,nameKey,rivalIdentity} from './rival-identity.mjs?v=0.26-562';
+import {advanceCompetition,createCompetition,rivalRoles,rivalValue,STRATEGIES} from './rivals.mjs?v=0.26-562';
+import {createEconomy} from './economy.mjs?v=0.26-562';
+import {newGame,synchronize} from './game.mjs?v=0.26-562';
+import {BRANCH_TIERS,STAFF_ROLES} from './business.mjs?v=0.26-562';
 
 test('1,000 deterministic names are distinct after Turkish normalization and the first roster has distinct brands and logos',()=>{
   const strategies=Object.keys(STRATEGIES);

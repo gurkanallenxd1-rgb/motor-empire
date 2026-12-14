@@ -1,14 +1,14 @@
 // Accelerated service-only event/archive stress. No market, rival or full career days.
 import assert from 'node:assert/strict';
-import {makeEmployee} from '../business.mjs?v=0.26-561';
-import {serviceDay,serviceAction,moveService,schedule,validService} from '../service-runtime.mjs?v=0.26-561';
-import {compactState} from '../save-archive.mjs?v=0.26-561';
-import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs?v=0.26-561';
-import {HOUR_MS} from '../clock.mjs?v=0.26-561';
+import {makeEmployee} from '../business.mjs?v=0.26-562';
+import {serviceDay,serviceAction,moveService,schedule,validService} from '../service-runtime.mjs?v=0.26-562';
+import {compactState} from '../save-archive.mjs?v=0.26-562';
+import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs?v=0.26-562';
+import {HOUR_MS} from '../clock.mjs?v=0.26-562';
 let s={day:1,cash:5000000,ledger:[],sales:[],financeSnapshots:[],trade:{history:[],reviews:[]},branches:[{
   id:1,workshopLevel:5,garage:[],workers:[1,2,3].map(i=>makeEmployee('P'+i,'master'))
 }]};
-import {serviceAudit} from '../service-audit.mjs?v=0.26-561';
+import {serviceAudit} from '../service-audit.mjs?v=0.26-562';
 const cold=[];
 const seen=new Set(),archive=new Set();
 let bytes=0,cents=500000000,deliveries=0,refunds=0,repairs=0,chunks=0;

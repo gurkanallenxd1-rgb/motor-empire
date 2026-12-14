@@ -1,10 +1,10 @@
-import { extraDamageRegions } from './damage-part-regions.mjs?v=0.26-561';
-import { groupSevenLayouts } from './damage-group-seven.mjs?v=0.26-561';
-import { groupSixLayouts } from './damage-group-six.mjs?v=0.26-561';
-import { groupFiveLayouts } from './damage-group-five.mjs?v=0.26-561';
-import { groupFourLayouts } from './damage-group-four.mjs?v=0.26-561';
-import { groupThreeLayouts } from './damage-group-three.mjs?v=0.26-561';
-import { groupTwoLayouts } from './damage-group-two.mjs?v=0.26-561';
+import { extraDamageRegions } from './damage-part-regions.mjs?v=0.26-562';
+import { groupSevenLayouts } from './damage-group-seven.mjs?v=0.26-562';
+import { groupSixLayouts } from './damage-group-six.mjs?v=0.26-562';
+import { groupFiveLayouts } from './damage-group-five.mjs?v=0.26-562';
+import { groupFourLayouts } from './damage-group-four.mjs?v=0.26-562';
+import { groupThreeLayouts } from './damage-group-three.mjs?v=0.26-562';
+import { groupTwoLayouts } from './damage-group-two.mjs?v=0.26-562';
 
 // Each footprint is clipped to a traced panel or component in the 640 × 480 source.
 const ktmTank = 'M247 149L267 115 287 111 321 130 360 145 310 152 320 178 281 193 258 186 274 177Z';

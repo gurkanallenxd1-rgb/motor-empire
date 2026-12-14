@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {managedAsking,purchaseForecast,managedOffer,shouldNegotiate} from './commerce.mjs?v=0.26-561';
-import {advanceCompetition,createCompetition,rivalValue,wholesaleMarket} from './rivals.mjs?v=0.26-561';
-import {createEconomy} from './economy.mjs?v=0.26-561';
+import {managedAsking,purchaseForecast,managedOffer,shouldNegotiate} from './commerce.mjs?v=0.26-562';
+import {advanceCompetition,createCompetition,rivalValue,wholesaleMarket} from './rivals.mjs?v=0.26-562';
+import {createEconomy} from './economy.mjs?v=0.26-562';
 
 test('common asking, negotiation and forecast use the same price floor and sale horizon',()=>{
   const bike={id:'plan',name:'Vespa Primavera 125',year:2023,km:18000,condition:90,

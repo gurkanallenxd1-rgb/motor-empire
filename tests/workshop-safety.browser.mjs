@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {newGame,synchronize,perform,STORAGE_KEY} from '../game.mjs?v=0.26-561';
-import {encodeSave} from '../save-codec.mjs?v=0.26-561';
+import {newGame,synchronize,perform,STORAGE_KEY} from '../game.mjs?v=0.26-562';
+import {encodeSave} from '../save-codec.mjs?v=0.26-562';
 const {chromium,webkit,devices}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.argv[2]),mode=process.argv[3] ?? 'lifecycle';
 const capacity=[0,1,2,3,5,8],wall=1800000000000;
@@ -44,7 +44,7 @@ async function exercise(browser,level,scenario){
       if(scenario==='late')return gate.then(()=>route.fulfill({path:root+file}));
     }
     if(scenario==='image' && file.includes('level1_clean_bg') && failed++===0)return route.fulfill({status:503});
-    if(scenario==='mixed' && file==='/business.mjs' && url.search!=='?v=0.26-561')return route.fulfill({body:'export const old=true;',contentType:'text/javascript'});
+    if(scenario==='mixed' && file==='/business.mjs' && url.search!=='?v=0.26-562')return route.fulfill({body:'export const old=true;',contentType:'text/javascript'});
     return route.fulfill({path:root+file,...(file.endsWith('.mjs')?{contentType:'text/javascript'}:{})});
   });
   await page.addInitScript(({key,raw})=>localStorage.setItem(key,raw),{key:STORAGE_KEY,raw:fixture(level,scenario==='switch',scenario==='parts')});

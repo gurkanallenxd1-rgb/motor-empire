@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {warranty} from './service-fixture.mjs';
-import {STORAGE_KEY} from '../game.mjs?v=0.26-561';
-import {checksumString} from '../save-codec.mjs?v=0.26-561';
-import {createEmptyArchiveSummary} from '../save-archive.mjs?v=0.26-561';
+import {STORAGE_KEY} from '../game.mjs?v=0.26-562';
+import {checksumString} from '../save-codec.mjs?v=0.26-562';
+import {createEmptyArchiveSummary} from '../save-archive.mjs?v=0.26-562';
 const {chromium,webkit,devices}=createRequire(import.meta.url)('playwright');
 const root=resolve(process.argv[2]),out=process.env.E2E_OUT_DIR;
 function frame(obj){

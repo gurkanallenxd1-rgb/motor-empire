@@ -1,15 +1,15 @@
-import { CHANNELS, campaignStock, chargeCampaign } from './marketing.mjs?v=0.26-561';
-import {rankMarket,staffQuality} from './automation.mjs?v=0.26-561';
-import {INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,purchaseForecast,shouldNegotiate} from './commerce.mjs?v=0.26-561';
-import {generateMarket} from './market-generation.mjs?v=0.26-561';
-import {completeRepair,repairQuote,roadValue} from './damage.mjs?v=0.26-561';
-import {advertisedArrival,answerBuyer,arrive,buyerQuestion,isActive,negotiate,tradeSaleOutcome} from './trade.mjs?v=0.26-561';
-import { rivalIdentity } from './rival-identity.mjs?v=0.26-561';
-import { BRANCH_TIERS,STAFF_ROLES,workshopRate } from './business.mjs?v=0.26-561';
-import { ECONOMY_MODELS,economyQuote,provinceEconomy,markToMarket,marketRandom } from './economy.mjs?v=0.26-561';
-import { paintOptions } from './bikes.mjs?v=0.26-561';
-import { PROVINCES,shippingQuote } from './provinces.mjs?v=0.26-561';
-import { characterFor,recordCustomerPurchase,stableNumber } from './characters.mjs?v=0.26-561';
+import { CHANNELS, campaignStock, chargeCampaign } from './marketing.mjs?v=0.26-562';
+import {rankMarket,staffQuality} from './automation.mjs?v=0.26-562';
+import {INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,purchaseForecast,shouldNegotiate} from './commerce.mjs?v=0.26-562';
+import {generateMarket} from './market-generation.mjs?v=0.26-562';
+import {completeRepair,repairQuote,roadValue} from './damage.mjs?v=0.26-562';
+import {advertisedArrival,answerBuyer,arrive,buyerQuestion,isActive,negotiate,tradeSaleOutcome} from './trade.mjs?v=0.26-562';
+import { rivalIdentity } from './rival-identity.mjs?v=0.26-562';
+import { BRANCH_TIERS,STAFF_ROLES,workshopRate } from './business.mjs?v=0.26-562';
+import { ECONOMY_MODELS,economyQuote,provinceEconomy,markToMarket,marketRandom } from './economy.mjs?v=0.26-562';
+import { paintOptions } from './bikes.mjs?v=0.26-562';
+import { PROVINCES,shippingQuote } from './provinces.mjs?v=0.26-562';
+import { characterFor,recordCustomerPurchase,stableNumber } from './characters.mjs?v=0.26-562';
 
 export const STRATEGIES=Object.freeze({
   volume:'Düşük fiyat / yüksek hacim',premium:'Premium satış',scooter:'Scooter ve düşük hacim',

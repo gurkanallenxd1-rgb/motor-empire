@@ -1,19 +1,19 @@
-import {chooseWarrantyRepair} from '../customer-service.mjs?v=0.26-561';
+import {chooseWarrantyRepair} from '../customer-service.mjs?v=0.26-562';
 import {sample,accept,jobOf,warranty} from './service-fixture.mjs';
-import {moveService,schedule} from '../service-runtime.mjs?v=0.26-561';
+import {moveService,schedule} from '../service-runtime.mjs?v=0.26-562';
 // Run against the opt-in build-transfer-test directory, never a player's profile.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';
-import {newGame,perform,synchronize,assets,loadGame,STORAGE_KEY} from '../game.mjs?v=0.26-561';
-import {createBuyer} from '../trade.mjs?v=0.26-561';
-import {financeReport} from '../finance.mjs?v=0.26-561';
-import {compactState} from '../save-archive.mjs?v=0.26-561';
-import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs?v=0.26-561';
+import {newGame,perform,synchronize,assets,loadGame,STORAGE_KEY} from '../game.mjs?v=0.26-562';
+import {createBuyer} from '../trade.mjs?v=0.26-562';
+import {financeReport} from '../finance.mjs?v=0.26-562';
+import {compactState} from '../save-archive.mjs?v=0.26-562';
+import {encodeSave,decodeSave,encodeArchiveChunk,decodeArchiveChunk} from '../save-codec.mjs?v=0.26-562';
 
 const root=process.argv[2], previous=process.argv[3], wall=1800000000000;
 const {webkit,chromium,devices}=createRequire(import.meta.url)('playwright');
-import {makeEmployee} from '../business.mjs?v=0.26-561';
+import {makeEmployee} from '../business.mjs?v=0.26-562';
 const workshop=process.env.WORKSHOP_JOBS==='1';
 const running=workshop&&!previous&&process.env.SERVICE_RUNNING==='1';
 const sourceEngine=previous && workshop ? await import(previous+'/game.mjs') : {perform,newGame,synchronize};

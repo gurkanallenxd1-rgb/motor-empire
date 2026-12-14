@@ -1,9 +1,9 @@
-import {historicalQuote} from './service-proof.mjs?v=0.26-561';
-import * as api from './customer-service.mjs?v=0.26-561';
-import {examine, visibleListing} from './risk.mjs?v=0.26-561';
-import {FINANCE_CATEGORIES} from './finance.mjs?v=0.26-561';
-import {DAY_MS} from './clock.mjs?v=0.26-561';
-import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.26-561';
+import {historicalQuote} from './service-proof.mjs?v=0.26-562';
+import * as api from './customer-service.mjs?v=0.26-562';
+import {examine, visibleListing} from './risk.mjs?v=0.26-562';
+import {FINANCE_CATEGORIES} from './finance.mjs?v=0.26-562';
+import {DAY_MS} from './clock.mjs?v=0.26-562';
+import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.26-562';
 
 export const pending = j=>['queued','working','warrantyQueued','warrantyWorking'].includes(j.status);
 export function serviceDay(b,day){

@@ -1,5 +1,5 @@
-import {serviceAudit} from './service-audit.mjs?v=0.26-561';
-import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.26-561';
+import {serviceAudit} from './service-audit.mjs?v=0.26-562';
+import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.26-562';
 
 function prepareService(state){
   for(const b of state.branches){
@@ -8,40 +8,40 @@ function prepareService(state){
   }
 }
 
-import { cleanModifications } from './cleanup-v024.mjs?v=0.26-561';
-import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.26-561';
-import { generateMarket } from './market-generation.mjs?v=0.26-561';
-import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.26-561';
+import { cleanModifications } from './cleanup-v024.mjs?v=0.26-562';
+import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.26-562';
+import { generateMarket } from './market-generation.mjs?v=0.26-562';
+import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.26-562';
 export {generateMarket,purchaseForecast};
-import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.26-561';
-import { totalSalesRecords } from './save-archive.mjs?v=0.26-561';
-import { migrateRivalIdentities } from './rival-identity.mjs?v=0.26-561';
-import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.26-561';
-import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.26-561';
-import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.26-561';
-import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.26-561';
+import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.26-562';
+import { totalSalesRecords } from './save-archive.mjs?v=0.26-562';
+import { migrateRivalIdentities } from './rival-identity.mjs?v=0.26-562';
+import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.26-562';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.26-562';
+import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.26-562';
+import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.26-562';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
-  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-561';
-import { modelOf } from './bikes.mjs?v=0.26-561';
-import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-561';
-import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.26-561';
+  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-562';
+import { modelOf } from './bikes.mjs?v=0.26-562';
+import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-562';
+import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.26-562';
 import { RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, isRisky, rememberSale, reviewComplaint,
-  setReputation } from './characters.mjs?v=0.26-561';
-import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.26-561';
+  setReputation } from './characters.mjs?v=0.26-562';
+import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.26-562';
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
   markNewDamageOnBike, markRepairedInArchive, policyEnd, policyQuote, recordInspectionArchive,
-  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-561';
-import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.26-561';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.26-561';
-import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.26-561';
-import { normalizePaint } from './bikes.mjs?v=0.26-561';
-import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.26-561';
-import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.26-561';
-export { BANKS } from './trade-finance.mjs?v=0.26-561';
+  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-562';
+import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.26-562';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.26-562';
+import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.26-562';
+import { normalizePaint } from './bikes.mjs?v=0.26-562';
+import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.26-562';
+import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.26-562';
+export { BANKS } from './trade-finance.mjs?v=0.26-562';
 
 import { allowedPartTiers, PART_TIERS, PARTS, SELLER_URGENCY, appendServiceHistory, completeRepair, historicalIssues,
-  knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.26-561';
-export { PARTS, repairPartCost, repairQuote, roadValue } from './damage.mjs?v=0.26-561';
+  knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.26-562';
+export { PARTS, repairPartCost, repairQuote, roadValue } from './damage.mjs?v=0.26-562';
 
 export const INSPECTION_FEE = INTAKE_FEE;
 export const LEGACY_STORAGE_KEY = 'motor-empire.v1';

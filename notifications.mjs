@@ -1,4 +1,4 @@
-import { DAY_MS } from './clock.mjs?v=0.26-561';
+import { DAY_MS } from './clock.mjs?v=0.26-562';
 
 export const NOTICE_TYPES = Object.freeze({
   purchase:'Motosiklet alımı',sale:'Motosiklet satışı',inspection:'Ekspertiz tamamlandı',repair:'Tamir tamamlandı',

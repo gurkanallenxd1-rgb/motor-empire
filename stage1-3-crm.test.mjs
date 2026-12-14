@@ -14,13 +14,13 @@ import {
   updateCustomerOnComplaint,
   updateCustomerOnSale,
   updateCustomerOnVisit,
-} from './customer-crm.mjs?v=0.26-561';
-import { recallCustomer } from './characters.mjs?v=0.26-561';
-import { createBuyer } from './trade.mjs?v=0.26-561';
-import { CRM_REVIEW_TEMPLATES, evaluateSale, saleReview } from './reviews.mjs?v=0.26-561';
-import { customerDirectory } from './customer-view.mjs?v=0.26-561';
-import { newGame, perform, roadValue } from './game.mjs?v=0.26-561';
-import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-561';
+} from './customer-crm.mjs?v=0.26-562';
+import { recallCustomer } from './characters.mjs?v=0.26-562';
+import { createBuyer } from './trade.mjs?v=0.26-562';
+import { CRM_REVIEW_TEMPLATES, evaluateSale, saleReview } from './reviews.mjs?v=0.26-562';
+import { customerDirectory } from './customer-view.mjs?v=0.26-562';
+import { newGame, perform, roadValue } from './game.mjs?v=0.26-562';
+import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-562';
 
 test('Stage 1.3: loyalty score, customer tiers (Yeni/Düzenli/VIP), and bounded customer history', () => {
   const newMember = { id: 'c-new', purchases: 1, visits: 1, satisfaction: 78, totalSpent: 90_000 };

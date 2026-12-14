@@ -1,30 +1,30 @@
-import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-561';
-import {inspectionSchedule} from './business.mjs?v=0.26-561';
-import { createMarketingView } from './marketing-view.mjs?v=0.26-561';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-561';
-import { createServiceDesk } from './service-desk.mjs?v=0.26-561';
-import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-561';
-import { SaveWriteError } from './save-codec.mjs?v=0.26-561';
-import { personnelSummary } from './personnel-view.mjs?v=0.26-561';
-import { createGalleryView } from './gallery-view.mjs?v=0.26-561';
-import { createCompetitionView } from './competition-view.mjs?v=0.26-561';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.26-561';
-import { createMarketAnalysis } from './market-view.mjs?v=0.26-561';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.26-561';
-import { drawGaragePreview } from './garage-scene.mjs?v=0.26-561';
-import { createNotifications } from './notification-view.mjs?v=0.26-561';
-import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-561';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-562';
+import {inspectionSchedule} from './business.mjs?v=0.26-562';
+import { createMarketingView } from './marketing-view.mjs?v=0.26-562';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-562';
+import { createServiceDesk } from './service-desk.mjs?v=0.26-562';
+import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-562';
+import { SaveWriteError } from './save-codec.mjs?v=0.26-562';
+import { personnelSummary } from './personnel-view.mjs?v=0.26-562';
+import { createGalleryView } from './gallery-view.mjs?v=0.26-562';
+import { createCompetitionView } from './competition-view.mjs?v=0.26-562';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.26-562';
+import { createMarketAnalysis } from './market-view.mjs?v=0.26-562';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.26-562';
+import { drawGaragePreview } from './garage-scene.mjs?v=0.26-562';
+import { createNotifications } from './notification-view.mjs?v=0.26-562';
+import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-562';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-561';
-import { hasReturned } from './trade-finance.mjs?v=0.26-561';
-import { createSaleUI } from './sale-ui.mjs?v=0.26-561';
-import { financeReport } from './finance.mjs?v=0.26-561';
-import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-561';
-import { purchasePreview } from './valuation.mjs?v=0.26-561';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-562';
+import { hasReturned } from './trade-finance.mjs?v=0.26-562';
+import { createSaleUI } from './sale-ui.mjs?v=0.26-562';
+import { financeReport } from './finance.mjs?v=0.26-562';
+import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-562';
+import { purchasePreview } from './valuation.mjs?v=0.26-562';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
-  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-561';
-import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.26-561';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-561';
+  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-562';
+import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.26-562';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-562';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -46,23 +46,23 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.26-561';
-import { dailyCashMovement } from './finance.mjs?v=0.26-561';
-import { PROVINCES, provinceName } from './provinces.mjs?v=0.26-561';
+import { createFinanceView } from './finance-view.mjs?v=0.26-562';
+import { dailyCashMovement } from './finance.mjs?v=0.26-562';
+import { PROVINCES, provinceName } from './provinces.mjs?v=0.26-562';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.26-561';
-import { createGarageRenderer } from './art.mjs?v=0.26-561';
-import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-561';
+} from './game.mjs?v=0.26-562';
+import { createGarageRenderer } from './art.mjs?v=0.26-562';
+import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-562';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-561';
-import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-561';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-561';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-562';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-562';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-562';
 
 import { ISSUE_KIND_LABELS, PART_TIERS, SELLER_URGENCY, activeIssues, allowedPartTiers, conditionBreakdown, historicalIssues,
-  repairForecast } from './damage.mjs?v=0.26-561';
+  repairForecast } from './damage.mjs?v=0.26-562';
 
 const byId = id => document.getElementById(id);
 let drawGarage;

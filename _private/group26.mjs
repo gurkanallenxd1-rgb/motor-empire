@@ -1,4 +1,4 @@
-import {startBodyReview} from './group19.mjs?v=0.26-561';
+import {startBodyReview} from './group19.mjs?v=0.26-562';
 
 const cases = [
   {id:'rks-arome125',art:2021,years:[2022,2024,2025],archivedYears:[],

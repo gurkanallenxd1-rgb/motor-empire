@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY_MS } from './clock.mjs?v=0.26-561';
-import { assets, newGame, perform, synchronize, STORAGE_KEY, LEGACY_STORAGE_KEY } from './game.mjs?v=0.26-561';
-import { financeReport, reputationFinance } from './finance.mjs?v=0.26-561';
-import { encodeSave, decodeArchiveChunk, encodeArchiveChunk } from './save-codec.mjs?v=0.26-561';
-import { compactState, totalSalesRecords } from './save-archive.mjs?v=0.26-561';
-import { createTimeStore } from './time-store.mjs?v=0.26-561';
-import { tradeSummary } from './trade.mjs?v=0.26-561';
-import { gallerySummary } from './gallery-view.mjs?v=0.26-561';
+import { DAY_MS } from './clock.mjs?v=0.26-562';
+import { assets, newGame, perform, synchronize, STORAGE_KEY, LEGACY_STORAGE_KEY } from './game.mjs?v=0.26-562';
+import { financeReport, reputationFinance } from './finance.mjs?v=0.26-562';
+import { encodeSave, decodeArchiveChunk, encodeArchiveChunk } from './save-codec.mjs?v=0.26-562';
+import { compactState, totalSalesRecords } from './save-archive.mjs?v=0.26-562';
+import { createTimeStore } from './time-store.mjs?v=0.26-562';
+import { tradeSummary } from './trade.mjs?v=0.26-562';
+import { gallerySummary } from './gallery-view.mjs?v=0.26-562';
 
 function deepFreeze(obj) {
   if (!obj || typeof obj !== 'object' || Object.isFrozen(obj)) return obj;

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {resolve} from 'node:path';
 import {createRequire} from 'node:module';
 const {chromium,webkit,devices}=createRequire(import.meta.url)('playwright');
-import {newGame,synchronize,perform,STORAGE_KEY} from '../game.mjs?v=0.26-561';
-import {encodeSave} from '../save-codec.mjs?v=0.26-561';
+import {newGame,synchronize,perform,STORAGE_KEY} from '../game.mjs?v=0.26-562';
+import {encodeSave} from '../save-codec.mjs?v=0.26-562';
 
 const root=resolve(process.argv[2]);
 function seed(staff){
@@ -88,7 +88,7 @@ async function check(browser,width,height,staff=true){
     assert.deepEqual(css.packages.map(x=>x[0]),['basic','detailed','full']);
     assert.ok(css.packages.every(([,h,w])=>h>=44&&w>=44));
     assert.ok(modules.size>20);
-    for(const [file,versions] of modules)assert.deepEqual([...versions],['?v=0.26-561'],file);
+    for(const [file,versions] of modules)assert.deepEqual([...versions],['?v=0.26-562'],file);
     console.log(browser.browserType().name(),width,modules.size,JSON.stringify(css));
     await desk.locator('[data-action=internal-inspect]').first().locator('..').evaluate(el=>el.scrollIntoView({block:'center'}));
     if(process.env.E2E_OUT_DIR)await desk.locator('[data-action=internal-inspect]').first().locator('..').screenshot({path:resolve(process.env.E2E_OUT_DIR,'packages-'+browser.browserType().name()+'-'+width+'.png')});

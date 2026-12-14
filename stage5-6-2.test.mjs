@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {sample,accept,run,jobOf} from './tests/service-fixture.mjs';
-import {assets,synchronize} from './game.mjs?v=0.26-561';
-import {financeReport} from './finance.mjs?v=0.26-561';
-import {compactState} from './save-archive.mjs?v=0.26-561';
-import {serviceAudit} from './service-audit.mjs?v=0.26-561';
+import {assets,synchronize} from './game.mjs?v=0.26-562';
+import {financeReport} from './finance.mjs?v=0.26-562';
+import {compactState} from './save-archive.mjs?v=0.26-562';
+import {serviceAudit} from './service-audit.mjs?v=0.26-562';
 
 const sold=run(synchronize(accept(sample()),55000).state,'deliver');
 const archive=()=>compactState({...structuredClone(sold),day:500});

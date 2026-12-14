@@ -1,4 +1,4 @@
-import {startBodyReview} from './group19.mjs?v=0.26-561';
+import {startBodyReview} from './group19.mjs?v=0.26-562';
 
 const cases = [
   {id:'suzuki-vstrom650',art:2017,years:[2018,2019,2023,2024],archivedYears:[],

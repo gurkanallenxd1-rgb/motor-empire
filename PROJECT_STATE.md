@@ -2,7 +2,7 @@
 
 ## v0.26 · 5.6.2 günlük arşiv finans mutabakatı
 
-A561-F05 için günlük arşiv özeti ve toplamlar, soğuk açılışta ve manuel aktarımda aynı sıralı okuma boyunca doğrulanıyor. Test sitesi ayrı bir origin kullanıyor. Mevcut 0.26-561 modül anahtarı korunuyor.
+A561-F05 için günlük arşiv özeti ve toplamlar, soğuk açılışta ve manuel aktarımda aynı sıralı okuma boyunca doğrulanıyor. Test sitesi ayrı bir origin kullanıyor. Tüm modüller 0.26-562 önbellek anahtarını kullanıyor.
 
 Chromium ve WebKit aktarımında 5.008.400 TL kasa, 8.400 TL gerçekleşen kâr ve tek CRM ziyareti doğrulandı. Geliri 23.800 TL artırılan dosya reddedildi ve sağlam kayıt değişmedi. A5.5, A5.6 ve A5.6.1 için satış, bekleyen garanti, devam eden onarım ve iade dosyaları iki tarayıcıda geçti.
 

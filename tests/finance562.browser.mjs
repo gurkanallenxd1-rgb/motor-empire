@@ -1,10 +1,10 @@
 import {sample,accept,run,jobOf} from './service-fixture.mjs';
-import {synchronize} from '../game.mjs?v=0.26-561';
-import {compactState} from '../save-archive.mjs?v=0.26-561';
+import {synchronize} from '../game.mjs?v=0.26-562';
+import {compactState} from '../save-archive.mjs?v=0.26-562';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {decodeSave,checksumString} from '../save-codec.mjs?v=0.26-561';
-import {STORAGE_KEY} from '../game.mjs?v=0.26-561';
+import {decodeSave,checksumString} from '../save-codec.mjs?v=0.26-562';
+import {STORAGE_KEY} from '../game.mjs?v=0.26-562';
 const {chromium,webkit,devices}=createRequire(import.meta.url)('playwright');
 const origin='https://motor.test';
 function frame(x){

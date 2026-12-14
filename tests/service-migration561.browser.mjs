@@ -2,8 +2,8 @@
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {decodeSave,checksumString} from '../save-codec.mjs?v=0.26-561';
-import {STORAGE_KEY} from '../game.mjs?v=0.26-561';
+import {decodeSave,checksumString} from '../save-codec.mjs?v=0.26-562';
+import {STORAGE_KEY} from '../game.mjs?v=0.26-562';
 const [root,old,src,version]=process.argv.slice(2);
 const {sample,warranty,accept,run,jobOf}=await import(src+'/tests/service-fixture.mjs');
 const {synchronize,perform}=await import(src+'/game.mjs');

@@ -1,4 +1,4 @@
-import {macroFor} from '../economy.mjs?v=0.26-561';
+import {macroFor} from '../economy.mjs?v=0.26-562';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -6,15 +6,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { buildRelease } from '../tools/build-release.mjs';
-import { newGame, perform, synchronize, STORAGE_KEY } from '../game.mjs?v=0.26-561';
-import { roadValue } from '../damage.mjs?v=0.26-561';
-import { createBuyer } from '../trade.mjs?v=0.26-561';
+import { newGame, perform, synchronize, STORAGE_KEY } from '../game.mjs?v=0.26-562';
+import { roadValue } from '../damage.mjs?v=0.26-562';
+import { createBuyer } from '../trade.mjs?v=0.26-562';
 
 const require = createRequire(import.meta.url);
 const { webkit, chromium, devices } = require('playwright');
 
-import {reservationEvent} from '../trade-finance.mjs?v=0.26-561';
-import {DAY_MS} from '../clock.mjs?v=0.26-561';
+import {reservationEvent} from '../trade-finance.mjs?v=0.26-562';
+import {DAY_MS} from '../clock.mjs?v=0.26-562';
 const T = 1800000000000;
 const contentTypes = {
   html: 'text/html',

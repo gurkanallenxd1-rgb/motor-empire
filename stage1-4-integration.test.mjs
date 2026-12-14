@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY_MS } from './clock.mjs?v=0.26-561';
-import { newGame, perform, roadValue, synchronize } from './game.mjs?v=0.26-561';
-import { createEconomy, macroFor } from './economy.mjs?v=0.26-561';
-import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-561';
-import { createBuyer } from './trade.mjs?v=0.26-561';
-import { BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan } from './trade-finance.mjs?v=0.26-561';
-import { CUSTOMER_TIERS, MAX_CUSTOMER_RECORDS, MAX_PURCHASE_HISTORY, customerCrmStats, updateCustomerOnSale, updateCustomerOnVisit } from './customer-crm.mjs?v=0.26-561';
-import { customerDirectory } from './customer-view.mjs?v=0.26-561';
-import { modelOf } from './bikes.mjs?v=0.26-561';
+import { DAY_MS } from './clock.mjs?v=0.26-562';
+import { newGame, perform, roadValue, synchronize } from './game.mjs?v=0.26-562';
+import { createEconomy, macroFor } from './economy.mjs?v=0.26-562';
+import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-562';
+import { createBuyer } from './trade.mjs?v=0.26-562';
+import { BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan } from './trade-finance.mjs?v=0.26-562';
+import { CUSTOMER_TIERS, MAX_CUSTOMER_RECORDS, MAX_PURCHASE_HISTORY, customerCrmStats, updateCustomerOnSale, updateCustomerOnVisit } from './customer-crm.mjs?v=0.26-562';
+import { customerDirectory } from './customer-view.mjs?v=0.26-562';
+import { modelOf } from './bikes.mjs?v=0.26-562';
 
 const act = (state, type, id, amount, branchId = 1) => perform(state, type, id, amount, branchId).state;
 

@@ -1,6 +1,6 @@
-import {archiveFinanceReader} from './save-archive.mjs?v=0.26-561';
-import {validService} from './service-runtime.mjs?v=0.26-561';
-import {chunkProof,receipt} from './service-proof.mjs?v=0.26-561';
+import {archiveFinanceReader} from './save-archive.mjs?v=0.26-562';
+import {validService} from './service-runtime.mjs?v=0.26-562';
+import {chunkProof,receipt} from './service-proof.mjs?v=0.26-562';
 
 function check(ok){if(!ok)throw Error('Servis finansı tutarsız. Kayıt korunuyor.');}
 

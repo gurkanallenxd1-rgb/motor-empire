@@ -2,6 +2,8 @@
 
 ## v0.26 · 5.6.2 günlük arşiv finans mutabakatı
 
+Uygulama, özel araçlar, grafik modülleri ve testlerin önbellek anahtarı 0.26-562 olarak eşitlendi. Ana ekran ve atölye 0.26 · 5.6.2 sürümünü gösteriyor.
+
 A561-F05 kapsamında günlük arşiv satırları ve dönem hesaplarına kaynak olan finans toplamları arşiv hareketleri ve satışlarla karşılaştırılıyor. Güncel kayıtlardaki tutarsız özetler reddediliyor. Eski özetler mevcut arşiv verilerinden taşınıyor. Kasa, ekonomik katsayılar ve grafikler değişmedi.
 
 ## v0.26 · 5.6.1 finans güvenliği ve kabul

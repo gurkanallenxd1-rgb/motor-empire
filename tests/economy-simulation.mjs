@@ -1,8 +1,8 @@
 import { pathToFileURL } from 'node:url';
-import { DAY_MS } from '../clock.mjs?v=0.26-561';
-import { branchCapacity, newGame, perform, purchaseForecast, synchronize } from '../game.mjs?v=0.26-561';
-import { macroFor } from '../economy.mjs?v=0.26-561';
-import { isYusufListing } from '../easter-eggs.mjs?v=0.26-561';
+import { DAY_MS } from '../clock.mjs?v=0.26-562';
+import { branchCapacity, newGame, perform, purchaseForecast, synchronize } from '../game.mjs?v=0.26-562';
+import { macroFor } from '../economy.mjs?v=0.26-562';
+import { isYusufListing } from '../easter-eggs.mjs?v=0.26-562';
 
 const wall = 1800000000000;
 const begin = cash=>synchronize({...newGame(),cash},wall).state;

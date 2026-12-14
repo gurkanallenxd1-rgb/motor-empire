@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {advanceCompetition,competitiveChoice,createCompetition,rivalOffer,rivalValue} from './rivals.mjs?v=0.26-561';
-import {assets,loadGame,newGame,perform,saveGame,synchronize,STORAGE_KEY} from './game.mjs?v=0.26-561';
-import {createEconomy} from './economy.mjs?v=0.26-561';
-import {financeReport} from './finance.mjs?v=0.26-561';
-import {createBuyer} from './trade.mjs?v=0.26-561';
-import {DAY_MS} from './clock.mjs?v=0.26-561';
-import {createTimeStore} from './time-store.mjs?v=0.26-561';
+import {advanceCompetition,competitiveChoice,createCompetition,rivalOffer,rivalValue} from './rivals.mjs?v=0.26-562';
+import {assets,loadGame,newGame,perform,saveGame,synchronize,STORAGE_KEY} from './game.mjs?v=0.26-562';
+import {createEconomy} from './economy.mjs?v=0.26-562';
+import {financeReport} from './finance.mjs?v=0.26-562';
+import {createBuyer} from './trade.mjs?v=0.26-562';
+import {DAY_MS} from './clock.mjs?v=0.26-562';
+import {createTimeStore} from './time-store.mjs?v=0.26-562';
 import {rivalSimulation} from './tests/rival-simulation.mjs';
 
 const WALL=1800000000000;
