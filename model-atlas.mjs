@@ -25,4 +25,4 @@ export function atlasFor(id) {
     rect:[cell%3*320,Math.floor(cell/3)*248,320,248] };
 }
 
-export const legacySprite = id => !placement.has(id) && id!=='ktm-super-duke1390';
+export const legacySprite = id => !placement.has(id) && id!=='ktm-super-duke1390' && id!=='rks-rz125';

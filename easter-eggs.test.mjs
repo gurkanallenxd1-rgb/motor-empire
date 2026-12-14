@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { modelOf, paintOptions } from './bikes.mjs';
-import { HOUR_MS } from './clock.mjs';
-import { generateMarket, loadGame, newGame, perform, saveGame, synchronize } from './game.mjs';
-import { isYusufListing, yusufListing, YUSUF_GREETING, YUSUF_MODEL, YUSUF_PRICE, YUSUF_REPLIES } from './easter-eggs.mjs';
+import { modelOf, paintOptions } from './bikes.mjs?v=0.26-562';
+import { HOUR_MS } from './clock.mjs?v=0.26-562';
+import { generateMarket, loadGame, newGame, perform, saveGame, synchronize } from './game.mjs?v=0.26-562';
+import { isYusufListing, yusufListing, YUSUF_GREETING, YUSUF_MODEL, YUSUF_PRICE, YUSUF_REPLIES } from './easter-eggs.mjs?v=0.26-562';
 
 const findDay = start=>Array.from({length:120},(_,index)=>start+index).find(day=>yusufListing(day));
 const act = (state,...args)=>perform(state,...args).state;

@@ -1,7 +1,7 @@
-import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.22-stage3-g7';
-import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.22-stage3-g7';
-import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.16.1';
-import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.16.1';
+import { drawVisualDamage, damageLayers } from './visual-damage.mjs?v=0.26-562';
+import { watchSprite, spriteKey } from './sprite-display.mjs?v=0.26-562';
+import { bikeBounds, fitGarage, garageBikeAt } from './garage-layout.mjs?v=0.26-562';
+import { paintBay, paintStation, paintWorkshop, paintWorkshopForeground, workshopArt } from './garage-scene.mjs?v=0.26-562';
 
 const clamp = (value,min,max)=>Math.min(max,Math.max(min,value));
 const activeRepair = new Set(['repairing','claiming','internalRepair']);
@@ -144,7 +144,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     canvasEl.width = bw;
     canvasEl.height = bh;
     if (!cached) {
-      if (bgCache.size >= 4) {
+      if (bgCache.size >= 2) {
         const oldestKey = bgCache.keys().next().value;
         const oldest = bgCache.get(oldestKey);
         bgCache.delete(oldestKey);
@@ -158,7 +158,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
     background = canvasEl;
     art = undefined;
     workshopArt(next).then(asset=>{
-      if (layout!==next || !asset) return;
+      if (layout!==next || background!==canvasEl || !asset) return;
       art = asset;
       const entry = bgCache.get(bgKey);
       if (entry) {
@@ -206,6 +206,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
         if (started) return;
         started = true;
         loads--;
+        if (!loads && !queued.size) canvas.setAttribute("aria-busy","false");
         scheduleLoadQueued();
       };
       watchSprite(bike,sprite=>{
@@ -254,6 +255,7 @@ export function createGarageRenderer(scene,openBike,drawOverlay) {
       if (!sprites.has(key)) sprites.set(key,null);
       queued.set(key,bike);
     }
+    canvas.setAttribute("aria-busy",String(!!(queued.size || loads)));
     loadQueued();
   }
 

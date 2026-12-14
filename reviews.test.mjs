@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {evaluateSale,saleReview,starsFor,REVIEW_TEMPLATES,complaintReview} from './reviews.mjs';
-import {gallerySummary} from './gallery-view.mjs';
+import {evaluateSale,saleReview,starsFor,REVIEW_TEMPLATES,complaintReview} from './reviews.mjs?v=0.26-562';
+import {gallerySummary} from './gallery-view.mjs?v=0.26-562';
 
 const clean={condition:100,km:1200,value:100000,faults:[],damageHistory:[]};
 const buyer={price:100000,round:0,patience:3,profile:{knowledge:55,skepticism:50}};

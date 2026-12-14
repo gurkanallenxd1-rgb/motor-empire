@@ -1,5 +1,5 @@
-import {saveLock} from '../time-store.mjs?v=0.21.1-release-split';
-import {decodeSaveFile, exportSave, importSave, MAX_SAVE_FILE, validateSaveFile} from './save-files.mjs';
+import {saveLock} from '../time-store.mjs?v=0.26-562';
+import {decodeSaveFile, exportSave, importSave, MAX_SAVE_FILE, validateSaveFile} from './save-files.mjs?v=0.26-562';
 
 const byId = id=>document.getElementById(id);
 const lock = saveLock(navigator,indexedDB);

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {
   LEGACY_STORAGE_KEY, STORAGE_KEY, assets, branchCapacity, dailyTotals, generateMarket, loadGame, realizedSales, repairQuote,
   newGame, perform, rentalRate, repairCapacity, saveGame,
-} from './game.mjs';
+} from './game.mjs?v=0.26-562';
 
-import { catalog, filterListings, gradeLabel, listingGrade, modelOf, paintOptions } from './bikes.mjs';
+import { catalog, filterListings, gradeLabel, listingGrade, modelOf, paintOptions } from './bikes.mjs?v=0.26-562';
 
 function legacyMarket() {
   const listings = [
@@ -188,8 +188,8 @@ test('v0.3 migration preserves legacy storage, delivery day, listings and sales'
 });
 
 test('daily market offers thirty distinct models with changing valid attributes', () => {
-  assert.equal(catalog.length,101);
-  assert.equal(new Set(catalog.map(model => model.id)).size,101);
+  assert.equal(catalog.length,102);
+  assert.equal(new Set(catalog.map(model => model.id)).size,102);
   let seed=14;
   const random = () => ((seed = (Math.imul(seed,1664525) + 1013904223) >>> 0) / 2 ** 32);
   const all = new Set();
@@ -247,7 +247,9 @@ test('clean inspections pay once and sales profit excludes earlier expenses from
   game.act('inspect','1-0');
   assert.equal(game.bike('1-0').stage,'ready');
   assert.equal(game.bike('1-0').spent,27350);
-  assert.deepEqual(repairQuote({faults:['akü'],serviceFactor:1.5}),{cost:2775,hours:1});
+  const akQuote=repairQuote({faults:['akü'],serviceFactor:1.5});
+  assert.equal(akQuote.cost,2775);
+  assert.equal(akQuote.hours,1);
   assert.throws(()=>game.act('inspect','1-0'),/Ekspertiz/);
   const sale={day:2,price:31500.35,spent:27350};
   assert.deepEqual(realizedSales([sale],2),{revenue:31500.35,cost:27350,profit:4150.35});

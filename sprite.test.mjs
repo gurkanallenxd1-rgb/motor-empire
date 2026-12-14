@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPaint, paintFor, spriteFor, spriteKey } from './sprite.mjs';
+import { applyPaint, paintFor, spriteFor, spriteKey } from './sprite.mjs?v=0.26-562';
 
-import { generationFor } from './generations.mjs';
+import { generationFor } from './generations.mjs?v=0.26-562';
 
 const approved = {
   modelId:'yamaha-mt25', firstYear:2022,lastYear:2024,base:'mt25.webp',mask:'mt25-mask.webp',
@@ -54,8 +54,8 @@ test('factory variants and retained paint contribute to the same sprite identity
 
 test('each catalog model, production year and palette maps to an existing model-specific image',async()=>{
   const {existsSync} = await import('node:fs');
-  const {catalog,paintOptions} = await import('./bikes.mjs');
-  const {atlasFor,legacySprite} = await import('./model-atlas.mjs');
+  const {catalog,paintOptions} = await import('./bikes.mjs?v=0.26-562');
+  const {atlasFor,legacySprite} = await import('./model-atlas.mjs?v=0.26-562');
   const occupied = new Map();
   for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
     const palette = paintOptions(model,year);
@@ -73,7 +73,7 @@ test('each catalog model, production year and palette maps to an existing model-
 });
 
 test('adding the Easter egg cannot shift packed models into their neighbours’ cells',async()=>{
-  const {atlasFor} = await import('./model-atlas.mjs');
+  const {atlasFor} = await import('./model-atlas.mjs?v=0.26-562');
   const firstAfterEasterEgg = atlasFor('ktm-rc125');
   assert.equal(firstAfterEasterEgg.base,'expanded/pack-08.webp');
   assert.deepEqual(firstAfterEasterEgg.rect,[0,0,320,248]);
@@ -83,7 +83,7 @@ test('adding the Easter egg cannot shift packed models into their neighbours’ 
 });
 
 test('2D pilot uses the exact reviewed model years and keeps other years on existing assets',async()=>{
-  const {pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const {pilotSpriteFor} = await import('./sprite-pilot.mjs?v=0.26-562');
   const models = [
     ['yamaha-mt07',2025], ['yamaha-mt09',2024], ['bmw-s1000rr',2024],
     ['suzuki-hayabusa',2024], ['kawasaki-ninja-h2',2024],
@@ -99,7 +99,7 @@ test('2D pilot uses the exact reviewed model years and keeps other years on exis
 });
 
 test('pilot finishes retain racing red saturation and black H2 highlights on painted panels',async()=>{
-  const {applyPilotPaint} = await import('./sprite-display.mjs');
+  const {applyPilotPaint} = await import('./sprite-display.mjs?v=0.26-562');
   const source = [249,249,249,255, 128,128,128,255, 42,47,51,255, 240,240,240,0];
   const mask = new Uint8ClampedArray([255,0,0,255, 255,0,0,255, 0,0,0,255, 255,0,0,255]);
   const red = new Uint8ClampedArray(source);
@@ -114,8 +114,8 @@ test('pilot finishes retain racing red saturation and black H2 highlights on pai
 
 test('each 2D drawing is assigned to a catalogue model year and fits the mobile asset budget',async()=>{
   const {stat} = await import('node:fs/promises');
-  const {catalog} = await import('./bikes.mjs');
-  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const {catalog} = await import('./bikes.mjs?v=0.26-562');
+  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs?v=0.26-562');
   const entries = new Set();
   for (const [id,year] of pilotModelYears) {
     const model = catalog.find(item=>item.id===id);
@@ -129,7 +129,7 @@ test('each 2D drawing is assigned to a catalogue model year and fits the mobile 
 });
 
 test('Duke 390 retains independent primary and secondary factory paint areas',async()=>{
-  const {applyPilotPaint} = await import('./sprite-display.mjs');
+  const {applyPilotPaint} = await import('./sprite-display.mjs?v=0.26-562');
   const pixels = new Uint8ClampedArray([128,128,128,255,128,128,128,255,40,43,48,255]);
   const mask = new Uint8ClampedArray([255,0,0,255,0,0,255,255,0,0,0,255]);
   applyPilotPaint(pixels,mask,'#e86920','2d-pilot/ktm-duke390-2023.webp','#526279');
@@ -138,8 +138,8 @@ test('Duke 390 retains independent primary and secondary factory paint areas',as
 });
 
 test('v0.21.1 preserves prior artwork and extends coverage only to verified model years and variants',async()=>{
-  const {catalog} = await import('./bikes.mjs');
-  const {displayPilotSpriteFor,pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs');
+  const {catalog} = await import('./bikes.mjs?v=0.26-562');
+  const {displayPilotSpriteFor,pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs?v=0.26-562');
   const expected = [
     ['honda-cb125f',2017,2020,2016], ['honda-cb125f',2022,2024,2021],
     ['honda-pcx125',2022,2024,2021], ['kawasaki-z900',2018,2019,2017],
@@ -298,5 +298,5 @@ test('v0.21.1 preserves prior artwork and extends coverage only to verified mode
       assert.deepEqual(displayPilotSpriteFor(model.id,year),pilotSpriteFor(model.id,original),`${model.id} ${year}`);
       checked++;
     }
-  assert.equal(checked,519);
+  assert.equal(checked,520);
 });

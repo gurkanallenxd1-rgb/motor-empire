@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY_MS,HOUR_MS } from './clock.mjs';
-import { assets,loadGame,newGame,perform,realizedSales,saveGame,synchronize } from './game.mjs';
-import { financeReport } from './finance.mjs';
-import { accidentAt,buyerComplaint,serviceQuote,verifiedFindings } from './risk.mjs';
-import { createBuyer,createSeller } from './trade.mjs';
-import { createTimeStore } from './time-store.mjs';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-562';
+import { assets,loadGame,newGame,perform,realizedSales,saveGame,synchronize } from './game.mjs?v=0.26-562';
+import { financeReport } from './finance.mjs?v=0.26-562';
+import { accidentAt,buyerComplaint,serviceQuote,verifiedFindings } from './risk.mjs?v=0.26-562';
+import { createBuyer,createSeller } from './trade.mjs?v=0.26-562';
+import { createTimeStore } from './time-store.mjs?v=0.26-562';
 
 const T = 1_800_000_000_000;
 const stock = {id:'report-bike',name:'Yamaha R25',year:2021,km:22000,price:28000,value:99000,
@@ -162,6 +162,10 @@ test('private, authorized and insured service share the quoted time, quality and
     const bike = after.branches[0].garage[0];
     assert.equal(bike.stage,'ready');
     assert.equal(bike.lastRepair.cost,quote.cost-quote.payout);
+    const receipt=bike.serviceHistory.at(-1);
+    assert.equal(receipt.partsCost+receipt.laborCost,quote.cost);
+    assert.equal(receipt.insurancePayout,quote.payout);
+    assert.equal(receipt.totalCashCost,quote.cost-quote.payout);
     assert.equal(bike.spent,damaged.spent+quote.cost-quote.payout);
     assert.equal(after.ledger.filter(row=>row.category==='insurance_payout').length,method==='insured' ? 1 : 0);
     repaired[method] = bike.lastRepair.afterValue;

@@ -1,5 +1,114 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.26 · A5.6.2 final
+
+Gemini teknik kabulü ve kullanıcı tarafından yapılan fiziksel iPhone testi tamamlandı. Onaylanan kaynak `146a7e5858c521ae6c138d330206127c41e46870`, önceki main `e8276e18377ac968a0da05d6a693d1447b540ed4`. Katalogda 102 model ve 520 model-yılı, atölyede 37 görsel korunuyor.
+
+A561-F05 için günlük arşiv özeti ve toplamlar, soğuk açılışta ve manuel aktarımda aynı sıralı okuma boyunca doğrulanıyor. Oyun ve manuel .mec aktarımı aynı A5.6.2 adresinde çalışır. Kayıt anahtarı ve IndexedDB adı korunur. Tüm modüller 0.26-562 önbellek anahtarını kullanıyor.
+
+Chromium ve WebKit aktarımında 5.008.400 TL kasa, 8.400 TL gerçekleşen kâr ve tek CRM ziyareti doğrulandı. Geliri 23.800 TL artırılan dosya reddedildi ve sağlam kayıt değişmedi. A5.5, A5.6 ve A5.6.1 için satış, bekleyen garanti, devam eden onarım ve iade dosyaları iki tarayıcıda geçti.
+
+2.000 günlük hızlandırılmış servis testinde her iki sürümde 6.058 hareket, 10.860.461,95 TL kasa, 101.425 bayt aktif kayıt ve 823.588 bayt arşiv ölçüldü. Beş okumanın medyanında A5.6.1 → A5.6.2 mutabakat süresi 75,11 → 78,43 ms, çözümleme dahil açılış 169,66 → 155,21 ms oldu. Süreler ortama bağlıdır.
+
+---
+
+**Geçmiş sürümler** — Aşağıdaki sürüm, test ve kabul bilgileri ilgili döneme aittir.
+
+## v0.26 · 5.6.1 finans güvenliği ve kabul
+
+A5.6 tabanında servis kapanışı, tarihsel tarife, maaş payı ve olay günleri aktif defter ve arşivle mutabık tutuluyor. Bağımsız Business ve Gemini denetimi ile fiziksel iPhone kabulü bekleniyor. Main için onay verilmedi. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)
+
+## v0.26 · 5.6 kabul adayı
+
+Kaynak 435b03c, dal feature/v0.26-stage5.6. Ayrı test paketi manuel kariyer aktarımını içerir. Önceki test sitelerinin depolama alanını paylaşmaz. 322 Node testi, 2 paketleme testi, iki kilit yolu, 8 gerçek aktarım ve iki mobil tarayıcıda hedefli garanti kontrolleri geçti. Yeni 1.000 veya 10.000 günlük tam kariyer koşusu yapılmadı.
+
+[Bulgu eşlemesi ve iPhone listesi](docs/a56-acceptance.md) · [Ekonomi](docs/a56-economy.md) · [Testler ve performans](docs/a56-tests.md)
+
+Business ve Gemini bağımsız denetimleriyle fiziksel iPhone onayı bekleniyor. Ana dal ve v0.27 beklemede.
+
+## v0.26 · A5.5 entegrasyon adayı
+
+A5.2.2 kamera ve servis masası, A5.3 ekspertiz paketleri ve A5.4 müşteri servisi `feature/v0.26-stage5.5` dalında birleşti. Şubeler kendi servis kaydını, şirket tek TL kasasını kullanır. Galeri, müşteri ve garanti onarımları ortak lift ve çalışan planında yürür. İç ekspertiz ayrı uzman kapasitesini kullanır. Teslimat ve teklif oyuncu işlemidir. Yeni bir ek iş fiyatlandırması veya otomatik teslimat yoktur.
+
+Test paketi manuel .mec aktarımını içerir. Gerçek dışa ve içe aktarımda eski v0.25 ve v0.26 kayıtları, aktif ve bekleyen müşteri/garanti işleri, galeri tamiri, uzman sırası, rezervasyon ve banka geçmişi iki tarayıcı motorunda kontrol edildi. Kayıt kilidi, ayrı arşiv ve mevcut yedekleme politikası korunur.
+
+[A5.5 teknik not ve fiziksel kabul listesi](docs/a55-acceptance.md) · [Ekonomi ve performans](docs/a55-metrics.md). 1.000. gün çok şubeli koşuda 8.096 satış, 363.415.591 TL kasa, sıfır borç. 2.000 günlük hızlandırılmış servis testinde 6.058 benzersiz ödeme ve gider. Fiziksel iPhone ve bağımsız denetim bekleniyor. Eski bölüm başlıkları kendi sürümlerinin durumunu kaydeder.
+
+## v0.26 · Aşama 5.2.2 mobil servis
+
+**13 Aralık 2026 · Fiziksel iPhone Safari onayı — 15/15**
+
+Kullanıcı, `7719aa0f03921bf7df171e48d6b77b04f3093391` commit’inden yayımlanan [A5.2.2 test sitesini](https://motor-empire-026-522-gka.affablerosemary16.chatgpt.site) fiziksel cihazda doğruladı ve aşamayı onayladı.
+
+- Kariyer aktarımı ve Safari yeniden açıldığında kariyerin korunması doğrulandı.
+- Kamera sürükleme ve yakınlaştırma, siyah boşlukların giderilmesi, Genel düğmesiyle ortalama, yatay görünüm ve görsel ölçekler doğrulandı.
+- Doğrudan tamir ve ekspertiz, parça seçimi, lift detayları, ilerleme yüzdesi, kalan süre, personel durumları ve tamamlanma bildirimi doğrulandı.
+
+Taban ce0ec57. Değişiklikler arayüzle sınırlı. Yerel koşularda 288 motor ve regresyon, 2 paketleme, tarayıcı başına 128 genel kontrol ve 13 ticaret testi geçti. WebKit ve Chromium 320×568, 390×844, 844×390 ekranlarında servis akışını ve kamera sınırlarını geçti. İki ek personelsiz şube kontrolü, 6 atölye matrisi, 10 kaynak ömrü testi ve aktif işlerle iki .mec aktarımı başarılı. Genel paketler geliştirme sırasında, hedefli servis matrisi son arayüz üzerinden çalıştı. 10.000 günlük tam simülasyon tekrarlanmadı.
+
+### A5.3 ve A5.4 entegrasyonu
+
+- app.mjs içindeki repairControls hem garaj hem servis için ortak. internal-inspect ve internal-repair komutları document tıklama işleyicisi üzerinden mevcut runAction yolunu kullanıyor. Tamamlama için mevcut inspection ve repair bildirimleri yeterli.
+- service-desk.mjs seçimi geçici tutar. A5.3 farklı süreler getirirse mevcut dört saatlik ekspertiz iş miktarı ve önizlemesi yeni paket verisine bağlanmalı. Tamir yüzdesi mevcut repairQuote süresi, internalJob.remaining ve ekip hızından çıkarılır. Eski işlerin ilk süresi farklıysa yüzde yaklaşık olabilir. İş bittiğinde kararı motor verir.
+- A5.4 entegrasyonunda şube garajına dayalı iş listesi ve service-workshop-stage.mjs içindeki viewModel.lifts[].bikeId eşlemesi gözden geçirilmeli. Dış siparişleri garaj stoku olarak saymayın. Kamera ve dokunma dönüşümünü koruyun.
+- index.html, app.mjs, style.css, service-workshop-stage.mjs ve belgeler ortak değişiklik noktalarıdır. Değişen giriş ve servis dosyaları 0.26-522 anahtarı kullanır. Değişmeyen motor modülleri 0.26-521 anahtarında kaldı. Birleşimde aynı modül için farklı URL oluşturmadan sürümleri eşitleyin.
+
+## v0.26 · Aşama 5.4 bağımsız servis çekirdeği
+
+Servis talepleri, teklif kararları, müşteri ve garanti kayıtları ile karma atölye planı `customer-service.mjs` içinde. Plan, mevcut lift ve personel kurallarını geçici iş kayıtlarında çalıştırıyor. Müşteri motosikletleri stok dizisine eklenmiyor. 520 model-yılı grafiği ile 37 atölye görseline dokunulmadı.
+
+Taban commit’te 288 Node regresyonu geçti. Beş yeni çekirdek testi ve üç Chromium mobil görünüm kontrolü geçti. WebKit ortamında sistem kütüphaneleri eksik. Mobil test, servis çekirdeği ile katalog görselini yerel test sayfasında doğruladı. Gerçek atölye ekranı entegrasyon aşamasında test edilecek.
+
+Üç tohumun 365 günlük ortalamasıyla 1–5. seviyelerin yıllık net servisi sırasıyla ₺144.611, ₺175.287, ₺394.465, ₺551.275 ve ₺765.495. İşçilik mevcut maaş üzerinden çalışma payı olarak dağıtıldı. Simülasyon sekiz saatlik mesai ve seviyeye göre asgari kadroyu kullandı. Stok hazırlığı farkı sırasıyla −2,3, −7,0, −0,3, −0,3 ve −0,3 araç. Gerçek satış etkisi ve ek şube yatırımı bu ölçüme dahil değildir. A5.2.1 karşılaştırmasındaki satış −%9,55 ve kasa −%11,10 değerleri korunuyor.
+
+Entegrasyonda atölye planı mevcut işlem kilidi içinde her iki iş türünü aynı zaman diliminde ilerletmeli. Olay zamanı, iç işlerin kuyruğa giriş günü ve çalışan değişiklikleri mevcut oyun saatinden alınmalı. Çekirdek defter hareketleri mevcut defter kategorilerine bağlanmalı, arşive uygun servis işleri mevcut kariyer arşivi içinde atomik olarak taşınmalı ve CRM kimlikleri eşleştirilmeli. Bağımsız modül arşive uygun kayıtları seçiyor ve arşiv kodlayıcısı ile gidiş dönüş testi var. Oyunun gerçek kariyer aktarımı henüz bu kayıtları kapsamıyor.
+
+## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
+
+053ba4e tabanındaki geliştirme dalında 288 motor ve regresyon, 2 paketleme ve her tarayıcıda 128 arayüz testi geçti. Üç şubenin 1/3/5 atölye seviyeleri doğrulanarak tam motorda 10.000 gün ve 36.931 satış işlendi. WebKit ve Chromium boş profillerine 338 arşiv parçalı .mec aktarıldı. Önceki denetimde 1/3/5 olarak bildirilen 5.1 koşusunun kayıtları 1/1/1 çıktı. Kontrol bu dağılımla tekrarlandı.
+
+## v0.25 · Aşama 1.8 final testi
+
+df244a8 tabanında 71b7c71 mobil arayüzüne, bildirilen 9c98486 revizyonunun birleşik yaması uygulandı. SHA-256 `6763cc18b831dead1350010db2cd7ef94a05b1399181c53161bcac3c01ca7222`. Finans ekranında arşiv okuma ve panel açılışında çizim birlikte korundu.
+
+İlk 255 Node testi ve ek mükerrer ödeme testi geçti. Son turda dört uzun kapsamı tekrar etmeden 252 test, ayrıca iki paket kontrolü geçti. WebKit ve Chromium’da 128’er regresyon, toplam 13 mobil entegrasyon senaryosu geçti. tests/final-career.browser.mjs ile 400 günlük iki parçalı eski ve yeni .mec dosyaları temiz profillere aktarıldı. 399 geçmiş gün, dönem toplamları, banka geçmişi ve rezervasyon doğrulandı.
+
+Tek üç şubeli nakit simülasyonunda 100, 1.000 ve 10.000 gün sonunda 559, 7.776 ve 38.635 satış gerçekleşti. Son kayıtta 333 parça ve 9.999 geçmiş gün yeniden okundu. Aktif kayıt 5.910.973 bayt, arşiv 9.615.337 bayt. Uzun kariyerde IndexedDB kotası ve eski arşivin ilk açılış maliyeti cihazda kontrol edilmeli. Chromium emülasyonunda açılış ve JS bellek ölçümleri yükseldi. Fiziksel iPhone testi ve son birleştirme onayı bekleniyor.
+
+## v0.25 · Aşama 1.7.4 mobil UX
+
+Taban df244a8. Hedefli 51 Node ve 27 tarayıcı testi geçti. WebKit ve Chromium mobil emülasyonunda 320×568, 390×844, 844×390 kontrol edildi. Ek WebKit .mec arşiv ve geri yükleme senaryosu geçti. Fiziksel iPhone doğrulaması yapılmadı. Kayıt, oyun kuralları ve yayın değişmedi.
+
+## v0.25 · Aşama 1.7.1
+
+Taban 17d23dd. Kayıt ve mobil regresyonlar geçti. Mevcut final adresinde fiziksel iPhone tekrar testi bekleniyor. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)
+
+## v0.25 · Aşama 1.7
+
+Ayrı final dalı `feature/v0.25-stage1.7-final-test`. 224 Node testi, satış entegrasyonu ve manuel .mec kontrolleri geçti. Mevcut siteler korunuyor. Fiziksel iPhone onayı bekleniyor. [Denetim ve testler](docs/v025-stage17-audit.md)
+
+## v0.25 · Aşama 1.5-B
+
+Taban `d937561`, dal `feature/v0.25-stage1.5-ui`. [Ayrı test sitesi](https://motor-empire-025-ui15b-gka.affablerosemary16.chatgpt.site) manuel kariyer aktarımını içerir. Önceki site kendi kaydını korur. 73 odaklı Node testi, WebKit ve Chromium üzerinde 10’ar tarayıcı senaryosu ve WebKit aktarım kontrolü geçti. Satış paneli 320×568, 390×844 ve 844×390 boyutlarında sınandı. Fiziksel cihaz testi bekleniyor. Uzun simülasyonlar tekrarlanmadı.
+
+## v0.25 · Test sitesinde manuel kariyer aktarımı
+
+Ana sayfadaki Kariyer aktarımı bağlantısı ayrı bir sayfa açar. `.mec` dosyası etkin kaydı ve bağlı arşivleri içerir. Yükleme onaylandığında önceki kariyer için bir yedek saklanır. Yedeği aynı sayfadan indirip yeniden seçmek mümkündür. Yeni içe aktarma önceki güvenlik yedeğinin yerini alır. Eski tek dosyalı kayıtta arşiv eksikse aktarım reddedilir.
+
+Yalnızca test sitesini hazırlamak için `node tools/build-transfer-test.mjs /tmp/motor-test` ve ardından `node tests/transfer.browser.mjs /tmp/motor-test` kullanılır. Çıktı klasörü başlangıçta boş olmalıdır. Standart yayın paketi değişmedi. Mobil WebKit üzerinde dışa aktarma, eksik dosyayı reddetme, iptal, arşiv yükleme ve geri dönüş doğrulandı.
+
+## v0.24 · Fiziksel iPhone Safari ön testi onaylandı
+
+12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi. Gemini’nin v0.25 Aşama 1.4 entegrasyon sonucu bekleniyor.
+
+`feature/v0.24-clean` üzerinde 102 model, 520 model yılı ve 142 hasar düzeni var. RKS RZ 125 2024, orijinal sarı WebP ve boya maskesiyle aktarıldı. Önceki grafiklerin dosya içerikleri değişmedi. Aktif oyunda egzoz mağazası, modifiye ve motor sesi bulunmuyor.
+
+- `archive/v0.24-stage4.5-exhaust` → `3cd586fe`
+- `archive/v0.24-stage5.7-audio` → `c0e31741`
+- 5.8 kaynak commit’i kullanıcı beyanına göre `e3c5a47`. Patch mevcut olmadığı için arşivleme ertelendi ve tamamlanmadı.
+
+[Özel cihaz testi](https://motor-empire-024-test-gka.affablerosemary16.chatgpt.site) kendi tarayıcı depolama alanını kullanır. [Geçiş, testler ve Gemini ile ortak dosyalar](docs/v024-clean.md). Ana dala birleştirme için ayrıca nihai onay gerekiyor.
+
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 
 Grup 6 fiziksel iPhone’da görsel olarak onaylandı. Grup 7 ile kalan **21 motosiklet** ve önceki 80 motosikletteki **224 eksik model yılı** (61 yeni kasa düzeni + 2 SHA-256 doğrulamalı birebir kasa) kapsama alındı. Görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni, 1.186 parça bölgesi, 1.068 fabrika rengi ve `_private/damage-preview.html` Grup 7 güncellemesi doğrulandı. Grup 7 fiziksel iPhone görsel onayı bekleniyor. [Pilotlar ve doğrulama](docs/v022-hasar-grup-7.md)
@@ -126,9 +235,9 @@ Kurtarılan Grup 3 adaylarından 17 görünüm hazırlandı. Bu aşamada üç me
 
 v0.20 temelindeki inceleme dalında beş model/yıl için yerel WebP pilotu hazırlandı. KTM 1390 Super Duke R 2024 ve katalog dosyaları korunuyor. 3D motosiklet çalışması PR #42’de ayrı tutuluyor. Kullanıcı ilk pilotu fiziksel iPhone’da onayladı. Grup 1 dört düzeltme ve 16 yeni model/yıl içerir. Bu güncellemenin fiziksel iPhone testi henüz yapılmadı. [Grup 1](docs/v021-2d-grup-01.md). [Grup 2](docs/v021-2d-grup-02.md) 20 ayrı görünümü daha kapsıyor. [Pilot raporu](docs/v021-2d-pilot.md)
 
-## Sürüm ve çalışan sistemler
+## v0.21 döneminde çalışan sistemler
 
-Bu dalın sürümü **v0.21 2D Görsel Güncellemesi**. Temel sürüm [v0.20, PR #41](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/41), main `6f4d189`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.
+Bu bölüm **v0.21 2D Görsel Güncellemesi** dönemini belgeler. Temel sürüm [v0.20, PR #41](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/41), main `6f4d189`. Varsayılan 2D korunur. Oyuncu 10 bölmeli şubede WebGL 2 prototipini seçebilir.
 
 | Sistem | Mevcut davranış |
 | --- | --- |

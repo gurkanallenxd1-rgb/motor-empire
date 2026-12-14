@@ -1,5 +1,83 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · A5.6.2 final
+
+Güncel sürüm **v0.26 · A5.6.2**. Servis, ekspertiz, garanti ve finans düzeltmeleri ana dalda birleşti.
+
+Uygulama, özel araçlar, grafik modülleri ve testlerin önbellek anahtarı 0.26-562 olarak eşitlendi. Ana ekran ve atölye 0.26 · 5.6.2 sürümünü gösteriyor.
+
+A561-F05 kapsamında günlük arşiv satırları ve dönem hesaplarına kaynak olan finans toplamları arşiv hareketleri ve satışlarla karşılaştırılıyor. Güncel kayıtlardaki tutarsız özetler reddediliyor. Eski özetler mevcut arşiv verilerinden taşınıyor. Kasa, ekonomik katsayılar ve grafikler değişmedi.
+
+---
+
+**Geçmiş sürümler** — Aşağıdaki sürüm, test ve kabul bilgileri ilgili döneme aittir.
+
+## v0.26 · 5.6.1 finans güvenliği ve kabul
+
+Tekrar teslimat koruması, arşiv parça özetleri, tarihsel teklif kontrolü ve maaş payı doğrulaması eklendi. Eski kayıtlar doğrulanmış kapanışlardan taşınır. Uygulama ve test modülleri 0.26-561 sürümünde birleşti. Ekonomi ve grafikler değişmedi. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)
+
+## v0.26 · 5.6 test sürümü
+
+- Garanti talebi tamir veya iade kararını bekler. Önceki sürümde otomatik sıraya giren ancak başlamayan işler karar bekler. Çalışan işler ücret ve ilerlemeyi korur.
+- Tek mutabakat yordamı yerel defteri, soğuk arşivi ve kariyer içe aktarımını karşılaştırır. İkinci teslimat ve uyumsuz ödeme işaretleri reddedilir.
+- Şube önceliği seçilebilir. Kasa beklemesi kaynak sırasından ayrıldı. Servis ziyaretleri satış sayısına eklenmez. Bordro payı mevcut maaş hareketine kaydedilir.
+- Mobil ekspertiz ve servis stilleri dikeyde etkin. Modül sorgusu 0.26-560. WebKit dönüşünde eski genişlik kaldığında görünüm alanı yenilenir.
+- Ekonomi parametreleri, oyun saati, çizimler ve kayıt sıklığı korunmuştur.
+
+## v0.26 · A5.5 test sürümü
+
+- Şubeye bağlı servis talepleri, randevu, kalite ve teklif sürümü, müşteri kararı, iş sırası, manuel teslimat, garanti ve tam iade bağlandı.
+- Lift planı iş bitişlerinde kalan zamanı yeniden dağıtır. Kasa yetersizse uygun diğer işler sürebilir. Ekspertiz uzmanları bağımsız ilerler.
+- Görünür hasar kapsamı tamir, teklif, otomasyon ve kullanıcı ekranlarına uygulandı. Bilinmeyen parçalar tamir edilmiş sayılmaz.
+- Servis defteri, CRM görünümü, arşiv ve .mec mutabakatı eklendi. Mevcut motor saati ve grafikler korundu.
+- [Kabul senaryoları](docs/a55-acceptance.md) ve [ölçümler](docs/a55-metrics.md) eklendi. Bu sürüm bağımsız ve fiziksel denetim bekliyor.
+
+## v0.26 · Aşama 5.2.2 mobil servis
+
+13 Aralık 2026 · Kullanıcı, `7719aa0` sürümünü fiziksel iPhone üzerinde Safari ile test etti ve 15/15 sonuçla onayladı.
+
+Kamera sahne sınırlarında kalıyor. Genel düğmesi tüm sahneyi ortalıyor. Serviste motosiklet seçimi, mevcut iç ekspertiz ve parça kalitesiyle tamir başlatma, lift ayrıntıları ve ekip listesi eklendi. Garaj ve servis aynı parça formunu kullanıyor.
+
+## v0.26 · Aşama 5.4 bağımsız servis çekirdeği
+
+- Deterministik şube talepleri, müşteri tercihleri, üç teklif sınırı, satış stoğundan ayrı servis kayıtları, garanti ve ödeme kuralları.
+- Mevcut ekip ve lift kurallarını kullanan karma atölye planı, iş bazında servis maliyeti ve finans toplamları.
+- Çekirdek, mobil katalog ve 30/90/365 günlük denge testleri. Kalıcı oyun bağlantıları sonraki aşamada.
+
+## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
+
+Beş seviyeli atölye, paralel lift ataması ve parça kalitesi birleştirildi. Personel kimlikleri, süre tahminleri, eğitim ve transfer dönüşü, sigortalı iş maliyeti ve yükseltme ödemeleri düzeltildi. Görsel kaynakların yaşam süresi servis görünümüyle sınırlandı.
+
+## v0.25 · Aşama 1.8 final testi
+
+Mobil satış ve finans ekranları, ödeme kapasitesi, banka değerlendirmesi ve rezervasyon kilitleriyle birleştirildi. Arşivli havale tarihleri ve net servet günleri korundu. Eski bölünmüş satışlarda banka havalesini tekrar gelir sayan özetler kaynak işlemlerinden hesaplanıyor. Manuel aktarım test paketine özel kaldı.
+
+## v0.25 · Aşama 1.7.4 mobil UX
+
+Satıştan önce tahmini net sonuç, tek satış alanına kredi dönüşü ve canlı kapora önizlemesi eklendi. Takas özeti toplam satış bedelini kullanıyor. Finans takvimi öne alındı, grafikler panel açıldığında çiziliyor. Garaj dönüş konumu geçici bellekte tutuluyor.
+
+## v0.25 · Aşama 1.7.1
+
+Rezervasyon sahibi dönmeden satış engellendi. Kapora iptal kararları, ek süre, bütçe ve yeni kredi onayı doğrulandı. Nakit ve kredi tutarları ayrıldı. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)
+
+## v0.25 · Aşama 1.7
+
+Kapora tekrarı, takas farkı, kredi onay fiyatı, banka tahsilat tarihi ve müşteri alım sayısı düzeltildi. Kayıt şeması ve grafikler korundu. [Denetim ve testler](docs/v025-stage17-audit.md)
+
+## v0.25 · Aşama 1.5-B
+
+Satışta otomatik pazarlık geri geldi. Araç, müşteri, pazarlık, takas, kapora, banka ve belge bilgileri açılır panellere taşındı. Finans ekranına vadeler, tahsilatlar, rezervasyonlar ve kapora hareketleri eklendi. Ekonomi, kayıt ve motosiklet görselleri korundu.
+
+## v0.25 · Test ortamı
+
+Arşivli kariyerler için isteğe bağlı dosya aktarımı ve onaylı içe aktarma öncesi tek güvenlik yedeği eklendi. Normal oyuna aktarım kodu eklenmedi.
+
+## v0.24 · Fiziksel ön test onaylandı
+
+12 Aralık 2026’da proje sahibi, `814b66e` sürümünü fiziksel iPhone’da Safari ile ön testten geçirdi ve kontrol ettiği tüm özelliklerin sorunsuz çalıştığını bildirdi.
+
+RKS RZ 125 2024 ve orijinal neon sarı görseli eklendi. Eski deneysel kayıtlar için yedekleme, tek seferlik ödeme mutabakatı, kilitli motosikletleri kurtarma ve model sırasını koruma eklendi. Garaj önbellek sınırları düşürüldü. Egzoz ve ses deneyleri etkinleştirilmedi. [Teknik notlar](docs/v024-clean.md)
+
 ## v0.22 · Aşama 3 Grup 7 (Final Hasar Kapsamı)
 
 - Kalan 21 motosiklet (33 gövde) ve önceki 80 motosikletin eksik 224 model yılı (28 yeni gövde + 2 SHA-256 doğrulamalı ortak gövde) eklenerek görsel hasar desteği **101/101 motosiklet ve 519/519 model yılına (%100)** ulaştı. 141 kasa düzeni ve 1.186 parça bölgesi doğrulandı, karşılaştırma ekranı Grup 7’ye güncellendi. [Grup 7](docs/v022-hasar-grup-7.md)

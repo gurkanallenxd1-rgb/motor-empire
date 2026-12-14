@@ -1,11 +1,15 @@
-import { isRisky } from './characters.mjs?v=0.18.4';
+import {visibleListing} from './risk.mjs?v=0.26-562';
+import { isRisky } from './characters.mjs?v=0.26-562';
 export const FINANCE_CATEGORIES = Object.freeze({
+  service_income:'Servis teslimatı', service_parts:'Müşteri parçaları', service_warranty:'Garanti gideri', service_refund:'Servis iadesi',
+  mod_part_purchase:'Eski parça alımı', mod_part_sale:'Eski parça satışı', mod_labor:'Eski işçilik',
+  cleanup_credit:'v0.24 iadesi',
   purchase:'Motosiklet alımı', sale:'Motosiklet satışı', repair:'Tamir', shipping:'Nakliye',
   inspection:'Ekspertiz', rental:'Kiralama', wages:'Personel maaşı', training:'Eğitim', staff_transfer:'Personel transferi', overhead:'Şube gideri',
   investment:'Şube ve garaj yatırımı',company_investment:'Şirket yatırımı',takeover_cash:'Devralınan kasa', loan:'Kredi kullanımı', principal:'Anapara ödemesi',
   insurance_premium:'Sigorta primi', insurance_payout:'Kasko ödemesi', traffic_payout:'Trafik sigortası ödemesi',
   accident:'Kaza masrafı', cosmetic:'Görsel bakım', complaint_repair:'Şikâyet onarımı', service:'Servis gideri', refund:'Satış iadesi', compensation:'Müşteri tazminatı',
-  advertising:'Reklam gideri', interest:'Faiz gideri', income:'Diğer gelir', expense:'Diğer gider',
+  advertising:'Reklam gideri', interest:'Faiz gideri', deposit_liability:'Kapora yükümlülüğü', deposit_refund:'Kapora iadesi', bank_transfer:'Banka havalesi', income:'Diğer gelir', expense:'Diğer gider',
 });
 
 const vehicleLabels = [
@@ -41,7 +45,7 @@ const cashSign = entry => entry.kind === 'income' || entry.kind === 'loan' ? 1 :
 export function dailyCashMovement(ledger,day) {
   return ledger.reduce((total,entry)=>total+(entry.day === day ? cashSign(entry)*cents(entry.amount) : 0),0)/100;
 }
-const stockExpenses = new Set(['purchase','repair','shipping','inspection','service','refund','cosmetic']);
+const stockExpenses = new Set(['purchase','repair','shipping','inspection','service','refund','cosmetic','mod_part_purchase','mod_labor']);
 const saleKey = (day,model,price) => JSON.stringify([day,model,cents(price)]);
 
 export function financeTransactions(state) {
@@ -56,6 +60,7 @@ export function financeTransactions(state) {
   });
   // The first save format recorded sales separately and had no cash ledger.
   for (const sale of state.sales) {
+    if (sale.settlementSplit) continue;
     const key = saleKey(sale.day,sale.name,sale.price);
     const count = matched.get(key) ?? 0;
     if (count) {
@@ -115,7 +120,7 @@ export function reputationFinance(state) {
   };
 }
 
-export function financeReport(state,worth,period) {
+export function financeReport(state,worth,period,{archivedSnapshots = []} = {}) {
   const entries = financeTransactions(state);
   const rows = new Map();
   const onDay = day => {
@@ -137,8 +142,8 @@ export function financeReport(state,worth,period) {
       day.rentalDays += 1;
       day.rentalRevenue += cents(row.amount);
     }
-    if (row.kind === 'income' && !['sale','insurance_payout','takeover_cash'].includes(row.category)) day.revenue += cents(row.amount);
-    if (row.kind === 'expense' && !['investment','company_investment'].includes(row.category) && !stockExpenses.has(row.category)) {
+    if (row.kind === 'income' && !['sale','bank_transfer','deposit_liability','insurance_payout','takeover_cash','cleanup_credit'].includes(row.category)) day.revenue += cents(row.amount);
+    if (row.kind === 'expense' && !['investment','company_investment','deposit_refund'].includes(row.category) && !stockExpenses.has(row.category)) {
       day.operatingCost += cents(row.amount);
     }
     if (row.category==='inspection' && row.allocation==='operating') {
@@ -180,7 +185,23 @@ export function financeReport(state,worth,period) {
   const normalize = row => Object.fromEntries(Object.entries(row)
     .map(([key,value])=>[key,['day','rentalDays','salesCount'].includes(key) ? value : value/100]));
 
-  const snapshots = new Map((state.financeSnapshots ?? []).map(snapshot=>[snapshot.day,snapshot]));
+  const snapshots = new Map();
+  for (const row of state.archiveSummary?.dailyNetWorth ?? []) {
+    if (Array.isArray(row) && Number.isSafeInteger(row[0]) && Number.isFinite(row[1])) {
+      snapshots.set(row[0], {day: row[0], netWorth: row[1] / 100});
+    }
+  }
+  for (const snapshot of archivedSnapshots ?? []) {
+    if (snapshot && Number.isSafeInteger(snapshot.day)) {
+      const prev = snapshots.get(snapshot.day);
+      snapshots.set(snapshot.day, prev ? {...prev, ...snapshot} : snapshot);
+    }
+  }
+  for (const snapshot of state.financeSnapshots ?? []) {
+    if (snapshot && Number.isSafeInteger(snapshot.day)) {
+      snapshots.set(snapshot.day, snapshot);
+    }
+  }
   const openingCash = cents(state.cash)-totals.cashIn+totals.cashOut;
   const canReconcileCash = openingCash === 7_500_000 && !entries.some(entry=>entry.archived) && !state.archiveSummary?.hasLegacyArchivedSale;
   const points = new Map();
@@ -216,7 +237,7 @@ export function financeReport(state,worth,period) {
 export function pendingCosts(state,repairForecast,inspectionFee) {
   let shipping = 0, repairPaid = 0, repairUnpaid = 0, estimatedStockProfit = 0;
   for (const branch of state.branches) for (const bike of branch.garage) {
-    const quote = repairForecast(bike);
+    const quote = repairForecast(visibleListing(bike));
     if (bike.stage === 'shipping') shipping += bike.shipping.fee;
     if (['repairing','claiming'].includes(bike.stage)) repairPaid += bike.repairCost ?? quote.cost;
     if (bike.stage === 'inspected') repairUnpaid += quote.cost;

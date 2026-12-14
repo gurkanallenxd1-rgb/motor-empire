@@ -1,11 +1,11 @@
-import { marketRandom,nextEconomy } from './economy.mjs';
+import { marketRandom,nextEconomy } from './economy.mjs?v=0.26-562';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BRANCH_TIERS,STAFF_ROLES,TRAINING_COST,TRAINING_TIME } from './business.mjs';
-import { DAY_MS,HOUR_MS } from './clock.mjs';
-import { assets,branchCapacity,generateMarket,loadGame,newGame,perform,purchaseForecast,repairQuote,saveGame,synchronize } from './game.mjs';
-import { PROVINCES,shippingQuote } from './provinces.mjs';
-import { createBuyer } from './trade.mjs';
+import { BRANCH_TIERS,STAFF_ROLES,TRAINING_COST,TRAINING_TIME } from './business.mjs?v=0.26-562';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-562';
+import { assets,branchCapacity,generateMarket,loadGame,newGame,perform,purchaseForecast,repairQuote,saveGame,synchronize } from './game.mjs?v=0.26-562';
+import { PROVINCES,shippingQuote } from './provinces.mjs?v=0.26-562';
+import { createBuyer } from './trade.mjs?v=0.26-562';
 
 const start = 1800000000000;
 const act = (state,...args)=>perform(state,...args).state;
@@ -80,9 +80,9 @@ test('internal specialist uses a serial inspection queue and workshop repair pay
   let state = synchronize(seed(),start).state;
   state = hire(hire(state,'master'),'inspector');
   for (const id of ['a','b']) state = act(act(state,'buy',id),'internal-inspect',id);
-  state = advance(reload(state),5*HOUR_MS);
+  state = advance(reload(state),3*HOUR_MS);
   assert.equal(state.branches[0].garage[1].stage,'internalInspection');
-  state = advance(state,10*HOUR_MS);
+  state = advance(state,12*HOUR_MS);
   const [bike,clean] = state.branches[0].garage;
   assert.equal(bike.stage,'inspected');
   assert.equal(clean.stage,'ready');

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterListings,modelOf } from './bikes.mjs';
+import { filterListings,modelOf } from './bikes.mjs?v=0.26-562';
 import { DAMAGE_STORAGE_KEY,STORAGE_KEY,INSPECTION_FEE,assets,estimatedListingProfit,generateMarket,
-  loadGame,newGame,perform,purchaseForecast,realizedSales,saveGame } from './game.mjs';
-import { ISTANBUL,PROVINCES,marketPressure,provinceName,shippingQuote } from './provinces.mjs';
+  loadGame,newGame,perform,purchaseForecast,realizedSales,saveGame } from './game.mjs?v=0.26-562';
+import { ISTANBUL,PROVINCES,marketPressure,provinceName,shippingQuote } from './provinces.mjs?v=0.26-562';
 
 function randomFrom(seed) {
   return () => ((seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 2**32);

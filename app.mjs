@@ -1,23 +1,30 @@
-import { createMarketingView } from './marketing-view.mjs?v=0.20';
-import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { personnelSummary } from './personnel-view.mjs?v=0.19';
-import { createGalleryView } from './gallery-view.mjs?v=0.19.0-review2';
-import { createCompetitionView } from './competition-view.mjs?v=0.20';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-25';
-import { createMarketAnalysis } from './market-view.mjs?v=0.21.1-tr-25';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
-import { drawGaragePreview } from './garage-scene.mjs?v=0.16.1';
-import { createNotifications } from './notification-view.mjs?v=0.21.1-tr-25';
-import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-562';
+import {inspectionSchedule} from './business.mjs?v=0.26-562';
+import { createMarketingView } from './marketing-view.mjs?v=0.26-562';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-562';
+import { createServiceDesk } from './service-desk.mjs?v=0.26-562';
+import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-562';
+import { SaveWriteError } from './save-codec.mjs?v=0.26-562';
+import { personnelSummary } from './personnel-view.mjs?v=0.26-562';
+import { createGalleryView } from './gallery-view.mjs?v=0.26-562';
+import { createCompetitionView } from './competition-view.mjs?v=0.26-562';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.26-562';
+import { createMarketAnalysis } from './market-view.mjs?v=0.26-562';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.26-562';
+import { drawGaragePreview } from './garage-scene.mjs?v=0.26-562';
+import { createNotifications } from './notification-view.mjs?v=0.26-562';
+import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-562';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  workshopRate } from './business.mjs?v=0.16.1';
-import { financeReport } from './finance.mjs?v=0.20';
-import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.18.4';
-import { purchasePreview } from './valuation.mjs?v=0.16.1';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-562';
+import { hasReturned } from './trade-finance.mjs?v=0.26-562';
+import { createSaleUI } from './sale-ui.mjs?v=0.26-562';
+import { financeReport } from './finance.mjs?v=0.26-562';
+import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-562';
+import { purchasePreview } from './valuation.mjs?v=0.26-562';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
-  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.20';
-import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.21.1-release-split';
+  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-562';
+import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.26-562';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-562';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -26,34 +33,36 @@ async function loadArchiveHistory() {
     const chunks = await readArchiveChunks(window.indexedDB, missing);
     for (const chunk of chunks) archiveCache.set(chunk.id, chunk);
   }
-  const sales = [], ledger = [], tradeHistory = [], reviews = [];
+  const sales = [], ledger = [], tradeHistory = [], reviews = [], settledPayouts = [], financeSnapshots = [];
   for (let i = ids.length - 1; i >= 0; i--) {
     const chunk = archiveCache.get(ids[i]);
-    if (!chunk) continue;
+    if (!chunk) throw new Error('Kariyer arşiv parçası bulunamadı.');
     if (chunk.sales?.length) sales.push(...chunk.sales);
     if (chunk.ledger?.length) ledger.push(...chunk.ledger);
     if (chunk.tradeHistory?.length) tradeHistory.push(...chunk.tradeHistory);
     if (chunk.reviews?.length) reviews.push(...chunk.reviews);
+    if (chunk.settledPayouts?.length) settledPayouts.push(...chunk.settledPayouts);
+    if (chunk.financeSnapshots?.length) financeSnapshots.push(...chunk.financeSnapshots);
   }
-  return { sales, ledger, tradeHistory, reviews };
+  return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.20';
-import { dailyCashMovement } from './finance.mjs?v=0.20';
-import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
+import { createFinanceView } from './finance-view.mjs?v=0.26-562';
+import { dailyCashMovement } from './finance.mjs?v=0.26-562';
+import { PROVINCES, provinceName } from './provinces.mjs?v=0.26-562';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.21.1-release-split';
-import { createGarageRenderer } from './art.mjs?v=0.22-stage3-g7';
-import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.16.1';
+} from './game.mjs?v=0.26-562';
+import { createGarageRenderer } from './art.mjs?v=0.26-562';
+import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-562';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.20';
-import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.22.1';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.22.1';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-562';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-562';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-562';
 
-import { ISSUE_KIND_LABELS, SELLER_URGENCY, activeIssues, conditionBreakdown, historicalIssues,
-  repairForecast } from './damage.mjs?v=0.16.1';
+import { ISSUE_KIND_LABELS, PART_TIERS, SELLER_URGENCY, activeIssues, allowedPartTiers, conditionBreakdown, historicalIssues,
+  repairForecast } from './damage.mjs?v=0.26-562';
 
 const byId = id => document.getElementById(id);
 let drawGarage;
@@ -62,7 +71,7 @@ const money = value => `${numeric.format(value)} TL`;
 const signed = value => value > 0 ? `+${money(value)}` : money(value);
 const stages = {
   unchecked: 'Ekspertiz bekliyor', inspected: 'Tamir bekliyor',
-  repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir',
+  repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', reserved: 'Rezerve', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir',
 };
 
 let state;
@@ -103,6 +112,18 @@ function stopSaving(error) {
   notice(error?.message ? `Kayıt kullanılamıyor · ${error.message}` : 'Kayıt kullanılamıyor.',true);
 }
 
+// Mobile WebKit can keep its pre-rotation layout width after screen.width changes.
+// Re-apply the same directive only for a stale, unzoomed layout, once per width.
+let correctedWidth;
+window.addEventListener('resize',()=>{
+  if(innerWidth!==screen.width||window.visualViewport?.scale!==1)return;
+  if(document.documentElement.clientWidth===innerWidth){correctedWidth=undefined;return;}
+  if(correctedWidth===innerWidth)return;
+  correctedWidth=innerWidth;
+  const viewport=document.querySelector('meta[name=viewport]');
+  if(viewport)viewport.content=viewport.content.endsWith(' ')?viewport.content.trim():viewport.content+' ';
+});
+
 function timedText(bike) {
   if (bike.stage === 'shipping') {
     const remaining = Math.max(0,deliveryTime(bike)-gameTime(state.day,projectedOffset(state.clock,Date.now())));
@@ -114,12 +135,16 @@ function timedText(bike) {
   }
   if (['internalInspection','internalRepair'].includes(bike.stage)) {
     const branch = activeBranch();
-    const rate = workshopRate(branch,bike.stage);
-    if (!rate) return 'Uygun personel bekleniyor.';
-    const queued = firstWorkshopJob(branch,bike.stage)?.id!==bike.id;
-    const work = branch.garage.filter(item=>item.stage===bike.stage && item.internalJob.order<=bike.internalJob.order)
-      .reduce((sum,item)=>sum+item.internalJob.remaining,0);
-    return `${queued ? 'Sırada · ' : ''}${countdownText(gameTime(state.day,state.clock.offset)+Math.ceil(work/rate))}`;
+    if (bike.stage==='internalRepair') {
+      if (bike.blocked) return 'Parça için kasa yetersiz. Süre belirsiz.';
+      if (!bike.internalJob.liftNo) return 'Lift bekleniyor.';
+      const speed=repairTeamRate(branch,bike);
+      if (!speed) return 'Usta bekleniyor.';
+      return 'Lift '+bike.internalJob.liftNo+' · '+countdownText(gameTime(state.day,state.clock.offset)+Math.ceil(bike.internalJob.remaining/speed));
+    }
+    const plan=inspectionSchedule(branch).get(bike.id);
+    if(!plan)return 'Uzman bekleniyor.';
+    return (bike.internalJob.inspectorId?'':'Sırada · ')+countdownText(gameTime(state.day,state.clock.offset)+plan.time);
   }
   if (bike.readyDay) return `Teslim · Gün ${bike.readyDay}`;
   const branch = activeBranch();
@@ -156,6 +181,7 @@ function clockDisplay(now = Date.now()) {
     node.textContent = `Sonraki otomatik kontrol · ${gameDuration(live)}`;
   }
   if (currentPage==='staff') updatePersonnelClock(now);
+  if (currentPage==='service') serviceDesk.refresh(activeBranch(),offset-state.clock.offset);
   const inspection = byId('listing-inspections').querySelector('[data-due]');
   if (inspection) inspection.textContent = countdownText(Number(inspection.dataset.due));
   if (currentPage === 'garage') for (const node of byId('garage').querySelectorAll('[data-timed-bike]')) {
@@ -303,6 +329,7 @@ function element(tag, text, className = '') {
 }
 
 function issueDetails(bike,{active=true}={}) {
+  bike=visibleDamageBike(bike);
   const details = element('div','','damage-details');
   const faults = activeIssues(bike);
   if (active && !faults.length) details.append(element('p','Aktif arıza veya hasar kaydı yok.','spec'));
@@ -352,24 +379,8 @@ function repairComparison(report,label) {
   return section;
 }
 
-function reportCard(report) {
-  const details = element('details','','risk-panel');
-  details.append(element('summary',`${report.title ?? PACKAGES[report.package].label+' ekspertiz'} · ${report.result ? 'Rapor hazır' : 'İnceleniyor'}`));
-  if (!report.result) {
-    details.open = true;
-    const due = element('p',countdownText(report.due),'spec');
-    due.dataset.due = report.due;
-    details.append(due);
-    return details;
-  }
-  const list = element('ul','','parts');
-  for (const area of report.result) {
-    const result = !area.checked ? 'Paket kapsamı dışında' : area.codes.length
-      ? area.codes.map(code=>PARTS[code].name).join(', ') : 'Bulgu yok';
-    list.append(element('li',`${SYSTEMS[area.area]} · ${result}`));
-  }
-  details.append(list);
-  return details;
+function reportCard(report, bike) {
+  return renderInspectionReportCard(report, bike, { countdownText, money });
 }
 
 function inspectionControls(bike) {
@@ -387,7 +398,7 @@ function inspectionControls(bike) {
     panel.append(button,element('p',coverage,'spec'));
   }
   const rendered = reports.map(report=>{
-    const card = reportCard(report);
+    const card = reportCard(report, bike);
     card.dataset.report = report.id;
     card.open = !report.result || expanded.has(report.id) || report===reports.at(-1);
     return card;
@@ -419,7 +430,7 @@ function insuranceControls(bike) {
 }
 
 function appendCondition(card,bike) {
-  const scores = conditionBreakdown(bike);
+  const scores = conditionBreakdown(visibleDamageBike(bike));
   card.append(element('p',`Görsel %${scores.visual} · Mekanik %${scores.mechanical} · Yapısal %${scores.structural}`,'spec'));
 }
 
@@ -432,19 +443,76 @@ function saleOptions(bike) {
   price.min = '1';
   price.step = '.01';
   price.inputMode = 'decimal';
-  price.value = roadValue(bike);
+  price.value = roadValue(visibleDamageBike(bike));
   ask.append(price);
   panel.append(ask);
-  const damaged = Boolean(bike.faults.length || historicalIssues(bike).length);
+  const damaged = Boolean(visibleDamageBike(bike).faults.length || historicalIssues(visibleDamageBike(bike)).length);
   const allowed = [bike.stage==='ready' ? 'repaired' : 'damaged'];
   if (hasDocuments(bike)) allowed.push('documented');
   if (damaged) allowed.push('conceal','cosmetic');
   for (const strategy of allowed) {
-    const cosmeticFee = strategy==='cosmetic' && !bike.cosmeticPresentation ? Math.max(450,Math.round(roadValue(bike)*.012)) : 0;
+    const cosmeticFee = strategy==='cosmetic' && !bike.cosmeticPresentation ? Math.max(450,Math.round(roadValue(visibleDamageBike(bike))*.012)) : 0;
     const label = STRATEGIES[strategy]+(cosmeticFee ? ` · ${money(cosmeticFee)}` : '');
     panel.append(actionButton(label,'list-strategy',bike.id,cosmeticFee>state.cash,strategy));
   }
   return panel;
+}
+
+function repairControls(bike,estimate,initial={},onQuote) {
+  const partSel = {};
+  for (const code of activeIssues(bike)) partSel[code] = initial[code] ?? 'oem';
+  const partWrap = element('div','','part-tier-box');
+  const bulkRow = element('div','','part-bulk-row');
+  const selects = new Map();
+  const summaryEl = element('p','','spec part-tier-summary');
+  const repBtn = actionButton('','internal-repair',bike.id);
+  const syncPartUI = () => {
+    const q = repairQuote(bike, partSel);
+    const updated=repairComparison(repairForecast(bike,partSel),'Şirket içi tamir tahmini');
+    estimate.replaceChildren(...updated.childNodes);
+    summaryEl.textContent = `Parça: ${money(q.partsCost)} · İç işçilik: ${money(q.laborValue)} (maaşa dahil) · Süre: ${q.hours} sa · Arıza riski: %${(q.failureRisk*100).toFixed(1)} · Garanti: ${q.warrantyDays}g / Dayanım: ${q.durabilityDays}g`;
+    repBtn.textContent = `Şirket içi tamir · ${money(q.partsCost)}`;
+    repBtn.disabled = state.cash < q.partsCost || !q.hours;
+    if (state.cash < q.partsCost) summaryEl.textContent += ' · Yetersiz bakiye';
+    onQuote?.(q);
+    repBtn.dataset.partSelections = JSON.stringify(q.partSelections);
+  };
+  for (const [tid, tlabel] of [['oem','Tümü: Orijinal'],['aftermarket','Tümü: Yan Sanayi'],['used','Tümü: Çıkma']]) {
+    const b = element('button', tlabel, 'ghost part-bulk-btn');
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      for (const code of Object.keys(partSel)) {
+        const allowed = allowedPartTiers(code);
+        const nextTier = allowed.includes(tid) ? tid : (tid === 'used' && allowed.includes('aftermarket') ? 'aftermarket' : 'oem');
+        partSel[code] = nextTier;
+        const sel = selects.get(code);
+        if (sel) sel.value = nextTier;
+      }
+      syncPartUI();
+    });
+    bulkRow.append(b);
+  }
+  partWrap.append(bulkRow);
+  for (const code of activeIssues(bike)) {
+    const allowed = allowedPartTiers(code);
+    const sel = element('select','','part-select');
+    sel.setAttribute('aria-label', `${PARTS[code].name} parça kalitesi`);
+    for (const tid of allowed) {
+      sel.append(new Option(`${PART_TIERS[tid].label} · ${money(repairPartCost(bike, code, tid))}`, tid));
+    }
+    sel.value = partSel[code];
+    sel.addEventListener('change', () => {
+      partSel[code] = sel.value;
+      syncPartUI();
+    });
+    selects.set(code, sel);
+    const row = element('label', PARTS[code].name, 'part-select-row');
+    row.append(sel);
+    partWrap.append(row);
+  }
+  syncPartUI();
+  partWrap.append(summaryEl, repBtn);
+  return partWrap;
 }
 
 function garageCard(bike, slot) {
@@ -455,7 +523,7 @@ function garageCard(bike, slot) {
     return card;
   }
 
-  card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${bike.condition}`, 'spec'),
+  card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${visibleDamageBike(bike).condition}`, 'spec'),
     element('p', `Toplam maliyet · ${money(bike.spent)}`, 'spec'));
   appendCondition(card,bike);
   if (activeBranch().automation) card.append(actionButton(bike.autoPaused ? 'Otomasyona bırak' : 'Manuel yönet',
@@ -485,31 +553,47 @@ function garageCard(bike, slot) {
     renderSprite(canvas,missing,bike,undefined,{damage:true});
     card.append(media);
   }
-  for (const report of bike.inspections ?? []) if (report.result) card.append(reportCard(report));
-  if (bike.garageInspection) card.append(reportCard(bike.garageInspection));
+  for (const report of bike.inspections ?? []) if (report.result) card.append(reportCard(report, bike));
+  if (bike.garageInspection) {
+    card.append(reportCard(bike.garageInspection, bike));
+  }
+  const inspHistPanel = renderInspectionHistoryPanel(bike, { countdownText, money });
+  if (inspHistPanel) card.append(inspHistPanel);
+  if (Array.isArray(bike.serviceHistory) && bike.serviceHistory.length) {
+    const sh = element('details','','risk-panel');
+    sh.append(element('summary',`Servis geçmişi (${bike.serviceHistory.length})`));
+    for (const rec of [...bike.serviceHistory].reverse()) {
+      const tiers = [...new Set(Object.values(rec.partSelections ?? {}).map(t => PART_TIERS[t]?.label ?? t))].join(', ') || 'Orijinal';
+      sh.append(element('p',`Gün ${rec.day} · ${rec.branchName ?? ''} · ${tiers} · Parça ${money(rec.partsCost)} · İşçilik ${money(rec.laborCost ?? 0)}${rec.method==="internal" ? " (maaşa dahil)" : ""}${rec.insurancePayout ? " · Kasko "+money(rec.insurancePayout) : ""} · Net ${money(rec.totalCashCost ?? rec.partsCost)}`,'spec'));
+    }
+    card.append(sh);
+  }
   if (bike.lastRepair) card.append(repairComparison(bike.lastRepair,`Tamir sonucu · Gün ${bike.lastRepair.day}`));
+  if (['unchecked', 'inspected', 'ready'].includes(bike.stage)) {
+    const inspControls = renderGarageInspectionControls(bike, activeBranch(), state.cash, { actionButton, money });
+    if (inspControls) card.append(inspControls);
+  }
   if (bike.stage === 'unchecked') {
     const visible = visibleDamageBike(bike);
     if (historicalIssues(visible).length) card.append(issueDetails(visible,{active:false}));
-    card.append(actionButton(`Ekspertiz · ${money(INSPECTION_FEE)}`, 'inspect', bike.id, state.cash < INSPECTION_FEE));
-    if (workshopRate(activeBranch(),'internalInspection')) card.append(actionButton('Şirket içi ekspertiz','internal-inspect',bike.id));
   } else if (bike.stage === 'inspected') {
-    const quote = repairForecast(bike);
+    const knownBike = visibleDamageBike(bike);
+    let estimate = repairComparison(repairForecast(knownBike),'Tamir tahmini');
     const options = element('details','','risk-panel');
     options.open = true;
     options.append(element('summary','Onarım seçenekleri'));
     for (const [id,method] of Object.entries(METHODS)) {
-      const service = serviceQuote(bike,id);
+      const service = serviceQuote(bike,id,{knownOnly:true});
       if (id==='insured' && !service.eligible) continue;
       options.append(actionButton(`${method.label} · ${money(service.cost)}`,'repair',bike.id,state.cash<service.cost,id),
         element('p',`${service.hours} sa işçilik${id==='private' ? '' : ' · Daha az kalıcı değer kaybı'}${service.payout
           ? ` · 4 sa onay · ${money(service.payout)} ödeme · Net ${money(service.cost-service.payout)}` : ''}`,'spec'));
     }
     if (workshopRate(activeBranch(),'internalRepair')) {
-      const cost = quote.cost;
-      options.append(actionButton(`Şirket içi tamir · ${money(cost)}`,'internal-repair',bike.id,state.cash<cost));
+      options.append(repairControls(knownBike,estimate));
     }
-    card.append(issueDetails(bike),repairComparison(quote,'Tamir tahmini'),options,saleOptions(bike));
+    card.append(issueDetails(knownBike),estimate,options);
+    card.append(saleOptions(bike));
   } else if (['claiming','riding','internalInspection','internalRepair'].includes(bike.stage)) {
     const countdown = element('p',timedText(bike),'spec');
     countdown.dataset.timedBike = bike.id;
@@ -517,7 +601,7 @@ function garageCard(bike, slot) {
   } else if (bike.stage === 'repairing') {
     const progress = element('p',timedText(bike),'spec');
     progress.dataset.timedBike = bike.id;
-    card.append(progress,repairComparison(repairForecast(bike),'Tamir tahmini'));
+    card.append(progress,repairComparison(repairForecast(visibleListing(bike)),'Tamir tahmini'));
   } else if (bike.stage === 'ready') {
     const time = gameTime(state.day,projectedOffset(state.clock,Date.now()));
     const traffic = activePolicy(bike,'traffic',time);
@@ -548,8 +632,15 @@ function garageCard(bike, slot) {
       card.append(row);
     }
     card.append(actionButton('Satış ilanını kaldır', 'unlist', bike.id));
+  } else if (bike.stage === 'reserved' && bike.reservation) {
+    const res = bike.reservation;
+    card.append(
+      element('p', `Rezerve: ${res.customerName} · ${hasReturned(res,state.day)?'Müşteri döndü':res.extensionRequested?'Ek süre istiyor':'Tahmini dönüş: Gün '+(res.returnDay??res.expiresDay)} · Kapora: ${money(res.deposit)} · Son gün: ${res.expiresDay}`, 'spec'),
+      element('p', `Anlaşılan fiyat · ${money(res.agreedPrice)}`, 'spec'),
+      actionButton('Rezerve Müşteriyle Görüş', 'open-buyer', bike.id, false, res.meetingId),
+    );
   }
-  if (!['unchecked','inspected'].includes(bike.stage) && historicalIssues(bike).length) {
+  if (!['unchecked','inspected'].includes(bike.stage) && historicalIssues(visibleDamageBike(bike)).length) {
     card.append(issueDetails(bike,{active:false}));
   }
   card.append(insuranceControls(bike));
@@ -561,13 +652,14 @@ function garageCard(bike, slot) {
 
 function bikeSpecs(bike) {
   const model = specsFor(bike);
-  const specs = [String(bike.year), `${numeric.format(bike.km)} km`, `Kondisyon %${bike.condition ?? 100}`];
+  const specs = [String(bike.year), `${numeric.format(bike.km)} km`, `Kondisyon %${visibleDamageBike(bike).condition ?? 100}`];
   if (model) specs.unshift(`${numeric.format(model.cc)} cc`, `${numeric.format(model.hp)} bg`);
   if (bike.colorName) specs.push(bike.colorName);
   return specs.join(' · ');
 }
 
 function openBike(bike,from3d=false) {
+  bike=visibleDamageBike(bike);
   const model = modelOf(bike);
   const currentDamage = visualDamageDescription(bike);
   const beforeRepair = {...bike,disclosure:undefined,faults:bike.lastRepair?.fixed ?? []};
@@ -600,7 +692,7 @@ function openBike(bike,from3d=false) {
     facts.replaceChildren(...[
       ['Mekanik kondisyon',`%${condition.mechanical}`],['Görsel kondisyon',`%${condition.visual}`],
       ['Yapısal kondisyon',`%${condition.structural}`],['Alış fiyatı',money(bike.noticeCosts?.purchase ?? bike.price)],
-      [bike.ask ? 'Satış ilanı' : 'Piyasa değeri',money(bike.ask ?? roadValue(bike))],
+      [bike.ask ? 'Satış ilanı' : 'Piyasa değeri',money(bike.ask ?? roadValue(visibleDamageBike(bike)))],
     ].flatMap(([label,value])=>[element('dt',label),element('dd',value)]));
   }
   byId('bike-detail').showModal();
@@ -619,7 +711,7 @@ const marketObserver = 'IntersectionObserver' in window ? new IntersectionObserv
 },{rootMargin:'96px 0px'}) : null;
 
 function listingStatusLabel(listing) {
-  const grade = listingGrade(listing);
+  const grade = listingGrade(visibleDamageBike(listing));
   if (grade==='clean' || grade==='neglected' || grade==='totaled') return gradeLabel[grade];
   const faults = activeIssues(visibleDamageBike(listing));
   if (faults.some(code=>PARTS[code].kind==='accident')) return gradeLabel[grade];
@@ -660,7 +752,7 @@ function marketCard(listing) {
   details.append(element('strong',listing.name,'listing-name'),
     element('span',`${listing.year} · ${numeric.format(listing.km)} km · ${listing.colorName || 'Renk belirtilmedi'}`,'spec listing-meta'),
     element('span',provinceName(listing.province),'spec listing-meta'),
-    element('span',`Kondisyon %${listing.condition ?? 100} · ${listingStatusLabel(listing)}`,'spec listing-meta'));
+    element('span',`Kondisyon %${visibleDamageBike(listing).condition ?? 100} · ${listingStatusLabel(listing)}`,'spec listing-meta'));
   const values = element('span','','listing-values');
   values.append(element('strong',money(listing.price),'price'),
     element('span',`Nakliye ${money(forecast.delivery.fee)} · ${deliveryLabel(forecast.delivery)}`,'spec'),
@@ -1040,6 +1132,13 @@ function automationForm(branch) {
   brand.append(new Option('Tüm markalar',''),...[...new Set(catalog.map(model=>model.brand))].sort().map(name=>new Option(name,name)));
   brand.value = settings.brand;
   form.append(field('Marka tercihi',brand));
+  const partTierSel = element('select','');
+  partTierSel.name = 'partTier';
+  for (const [val,lbl] of [['oem','Orijinal (OEM)'],['aftermarket','Yan Sanayi'],['used','Çıkma (uygun parçalar)'],['balanced','Dengeli (otomatik)']]) {
+    partTierSel.append(new Option(lbl,val));
+  }
+  partTierSel.value = settings.partTier ?? 'oem';
+  form.append(field('Otomatik tamir parçası',partTierSel));
   for (const [name,label] of Object.entries(AUTO_STEPS)) {
     const input = element('input','');
     Object.assign(input,{name,type:'checkbox',checked:stepEnabled(settings,name),disabled:!hasManager(branch)});
@@ -1073,11 +1172,19 @@ function automationReport(branch) {
   for (const kind of ['internalInspection','internalRepair']) {
     const jobs = pending.filter(bike=>bike.stage===kind);
     if (!jobs.length) continue;
-    const rate = workshopRate(branch,kind);
-    const duration = rate ? gameDuration(Math.ceil(jobs.reduce((total,bike)=>total+bike.internalJob.remaining,0)/rate)) : 'Personel bekleniyor';
+    if (kind==='internalRepair') {
+      const schedule=repairSchedule(workshopView(branch));
+      const estimate=schedule.size===jobs.length
+        ? gameDuration(Math.max(...Array.from(schedule.values(),job=>job.time))) : 'Usta bekleniyor';
+      box.append(element('p',`Tamir sırası · ${jobs.length} iş · ${estimate}`,'spec'));
+      continue;
+    }
+    const projections = inspectionSchedule(branch);
+    const duration = projections.size ? gameDuration(Math.max(...Array.from(projections.values(),j=>j.time))) : 'Personel bekleniyor';
     box.append(element('p',`${kind==='internalInspection' ? 'Ekspertiz' : 'Tamir'} sırası · ${jobs.length} iş · ${duration}`,'spec'));
   }
-  for (const person of staff) box.append(element('p',`${person.name} · ${STAFF_ROLES[person.role].name} · ${workerAssignment(branch,person)}`,'spec'));
+  const view=workshopView(branch);
+  for (const person of staff) box.append(element('p',`${person.name} · ${STAFF_ROLES[person.role].name} · ${workerAssignment(view,person)}`,'spec'));
   const line = entry=>`Gün ${entry.day} · ${AUTO_STEPS[entry.step]} · ${entry.name} · ${entry.worker}`;
   const latest = report?.history[0];
   box.append(element('p',latest ? 'Son işlem · '+line(latest) : 'Henüz otomatik işlem kaydı yok','spec'));
@@ -1104,7 +1211,18 @@ function renderBusiness() {
       element('p',`Bugün gelir ${money(today.revenue)} · gider ${money(today.operatingCost)} · net kâr ${signed(today.profit)}`,'spec'),
       element('p',`Satış ${summary.totals.salesCount} · Toplam gelir ${money(summary.totals.revenue)} · Net kâr ${signed(summary.totals.profit)}`,'spec'),
       plan ? actionButton(`${plan.name} önizlemesi · ${money(plan.increase)}`,'preview-upgrade',branch.id)
-        : element('p','En yüksek şube seviyesi','spec'),automationForm(branch));
+        : element('p','En yüksek şube seviyesi','spec'));
+    const wsLv = workshopLevel(branch);
+    const wsOpt = workshopUpgradeOption(branch, state.trade?.reputation ?? 0);
+    card.append(element('p',`Atölye: Seviye ${wsLv} (${workshopLiftCount(branch)} Lift)`,'spec'));
+    if (wsOpt) {
+      const wsBtn = actionButton(`Atölyeyi Seviye ${wsOpt.level}'e Yükselt · ${money(wsOpt.cost)}`,'upgrade-workshop',branch.id,!wsOpt.eligible || state.cash < wsOpt.cost,wsOpt.level);
+      card.append(wsBtn);
+      if (!wsOpt.eligible) card.append(element('p',wsOpt.reasons.join(' · '),'spec'));
+    } else {
+      card.append(element('p','En yüksek atölye seviyesi (8 Lift)','spec'));
+    }
+    card.append(automationForm(branch));
     const automation = automationReport(branch);
     automation.open = open.has(String(branch.id));
     card.append(automation);
@@ -1128,7 +1246,7 @@ function updatePersonnelClock(now) {
 function renderPersonnel() {
   const branch = activeBranch();
   byId('staff-branch').textContent = branch.name;
-  const summary = personnelSummary(branch,gameTime(state.day,state.clock?.offset));
+  const summary = personnelSummary(workshopView(branch),gameTime(state.day,state.clock?.offset));
   byId('staff-overview').replaceChildren(metric('Görevde',summary.onDuty),
     metric('Eğitimde',summary.inTraining),metric('Transferde',summary.inTransit));
   byId('staff-queue').replaceChildren(...(summary.queues.length ? summary.queues.map(queue=>{
@@ -1181,6 +1299,7 @@ document.addEventListener('submit',event=>{
     : action==='hire-worker' ? data.get('role')
     : action==='set-automation' ? {maxPrice:value('maxPrice'),minProfit:value('minProfit'),budget:value('budget'),
       reserve:value('reserve'),minCc:value('minCc'),maxCc:value('maxCc'),brand:data.get('brand'),
+      partTier:data.get('partTier') || 'oem',
       ...Object.fromEntries(Object.keys(AUTO_STEPS).map(step=>[step,data.has(step)]))}
     : value('destination');
   runAction(action,form.dataset.item,amount,branch);
@@ -1210,23 +1329,29 @@ function render(action, animationBike) {
       metric('Toplam şube sayısı', state.branches.length),metric('İşletme itibarı',`${state.trade.reputation} / 100`));
   }
   if (currentPage === 'garage') renderGarage(branch, action, animationBike);
+  if (currentPage === 'service') renderServicePage(branch);
   if (currentPage === 'market') {
     refreshMarketColors();
     renderMarket();
   }
   if (currentPage === 'market-analysis') marketAnalysis.refresh();
   if (currentPage === 'business') renderBusiness();
-  if (currentPage === 'gallery-profile') galleryView.detail();
+  if (currentPage === 'gallery-profile') {galleryView.detail();serviceCRM(byId('service-crm'),state);}
   if (currentPage === 'competition') competitionView.render();
   if (currentPage === 'marketing') marketingView.render();
   if (currentPage === 'staff') renderPersonnel();
-  if (currentPage === 'finance') renderFinance(state,worth);
+  if (currentPage === 'finance') { renderFinance(state,worth); saleUI.finance(state); serviceAccounts(byId('service-accounts'),state,loadArchiveHistory); }
   renderComplaints();
   updateSave();
 }
 
+let garagePosition;
 function showPage(page) {
-  if (page!=='garage' && currentPage==='garage') garageGraphics.leave();
+  if (page!=='garage' && currentPage==='garage') {
+    garagePosition = {branchId, top:window.scrollY};
+    garageGraphics.leave();
+  }
+  if (page!=='service' && currentPage==='service') { serviceRequest++; serviceStage?.leave(); }
   currentPage = page;
   document.body.dataset.view = page;
   document.querySelectorAll('.page').forEach(section => { section.hidden = section.id !== `${page}-page`; });
@@ -1286,8 +1411,10 @@ document.addEventListener('click', async event => {
   if (!state || !button || button.disabled) return;
   const { page, action, id, index } = button.dataset;
   if (page) {
+    const restore = page==='garage' && currentPage!=='garage' && garagePosition?.branchId===branchId;
     showPage(page);
     render();
+    if (restore) window.scrollTo(0,garagePosition.top);
     if (page === 'market') byId('market-title').scrollIntoView({block:'start'});
   } else if (action === 'show-complaints') {
     const panel = byId('complaint-notices');
@@ -1311,11 +1438,12 @@ document.addEventListener('click', async event => {
       openMeeting(id,seller.id,'purchase');
     }
   } else if (action) {
-    const isBranchAction = ['hire','fire','upgrade','upgrade-office'].includes(action);
+    const isBranchAction = ['hire','fire','upgrade','upgrade-office','upgrade-workshop'].includes(action);
     const targetBranch = action==='resolve-complaint' ? state.sales.find(sale=>sale.id===id)?.branchId
       : isBranchAction ? Number(id) : branchId;
     const amount = action==='list-strategy' ? {strategy:index,price:button.closest('.card').querySelector('.ask-price input').valueAsNumber}
-      : ['policy','pre-inspect','repair','resolve-complaint'].includes(action) ? index : Number(index);
+      : action==='internal-repair' && button.dataset.partSelections ? JSON.parse(button.dataset.partSelections)
+      : ['inspect','internal-inspect','policy','pre-inspect','repair','resolve-complaint'].includes(action) ? index : Number(index);
     if (await runAction(action,id,amount,targetBranch)
         && ['pre-inspect','close-inspection','resume-inspection'].includes(action)) openListing(id);
   }
@@ -1328,6 +1456,7 @@ function openMeeting(bikeId,meetingId,kind) {
   byId('meeting-questions').open = false;
   updateMeeting();
   if (!byId('meeting').open) byId('meeting').showModal();
+  byId('meeting').scrollTop=0;
 }
 
 function renderPortrait(profile) {
@@ -1377,13 +1506,35 @@ function updateMeeting() {
   renderQuestions(meeting,isSale);
   byId('meeting-name').textContent = profile.name;
   byId('meeting-job').textContent = profile.fictional ? `${profile.job} · ${profile.income}`
-    : `${profile.age} yaş · ${profile.job}${meeting.returning ? ' · Önceki müşteri' : ''}`;
+    : `${profile.age} yaş · ${profile.job}`;
+  const retBadge = byId('meeting-returning-badge');
+  if (retBadge) {
+    const label = meeting.returningOffer ? 'Yeniden teklif veren müşteri' : meeting.returning ? 'Tekrar gelen müşteri' : '';
+    retBadge.hidden = !label;
+    retBadge.textContent = label;
+  }
+  const tagsEl = byId('meeting-profile-tags');
+  if (tagsEl) {
+    const parts = [];
+    if (profile.goal) parts.push(`Amaç: ${profile.goal}`);
+    if (Number.isFinite(profile.experience)) parts.push(`${profile.experience} yıl deneyim`);
+    if (profile.personality) parts.push(`${profile.personality} · Pazarlık ${profile.skill}/5`);
+    tagsEl.hidden = !isSale || !parts.length;
+    tagsEl.textContent = parts.join(' · ');
+  }
+  const objEl = byId('meeting-objections');
+  if (objEl) {
+    const objs = isSale && meeting.objections?.length ? meeting.objections : [];
+    objEl.hidden = !objs.length;
+    objEl.replaceChildren(...objs.map(text => element('li', text)));
+  }
   byId('meeting-speech').textContent = meeting.speech;
   const evidence = byId('meeting-evidence');
   const concealed = isSale && bike.disclosureMode==='conceal';
   const reports = bike.inspections?.filter(report=>report.result) ?? [];
   const verified = !isSale ? verifiedFindings(bike) : [];
-  evidence.hidden = isSale ? !meeting.request && (concealed || !historicalIssues(bike).length) : !reports.length;
+  evidence.hidden = isSale ? !meeting.request && (concealed || !historicalIssues(visibleDamageBike(bike)).length) : !reports.length;
+  const wasOpen=evidence.querySelector('details')?.open && byId('meeting').open;
   evidence.replaceChildren();
   if (!evidence.hidden) {
     const details = element('details','','risk-panel');
@@ -1398,12 +1549,13 @@ function updateMeeting() {
     else {
       details.append(issueDetails(bike,{active:false}));
       for (const report of bike.inspections ?? []) if (report.result) details.append(reportCard(report));
-      if (bike.garageInspection) details.append(reportCard(bike.garageInspection));
+      if (bike.garageInspection) details.append(reportCard(bike.garageInspection, bike));
       if (bike.lastRepair) details.append(repairComparison(bike.lastRepair,'Son onarım'));
     }
+    details.open=!!wasOpen;
     evidence.append(details);
   }
-  const rights = Math.min(MAX_ROUNDS - meeting.round,meeting.patience);
+  const rights = Math.min((meeting.maxRounds ?? MAX_ROUNDS) - meeting.round,meeting.patience);
   byId('meeting-round').textContent = `Sabır ${meeting.patience}/${profile.patience} · Kalan hak ${meeting.status === 'open' ? rights : 0}`;
   byId('meeting-patience').max = profile.patience;
   byId('meeting-patience').value = meeting.patience;
@@ -1412,7 +1564,7 @@ function updateMeeting() {
   byId('meeting-image').setAttribute('aria-label',bike.name);
   renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'),{damage:true,compact:true});
   const forecast = isSale ? null : purchaseAnalysis(bike,meeting,branchProvince(state.branches.find(branch=>branch.id===view.branchId)),state.economy);
-  const value = isSale ? roadValue(bike) : forecast.beforeValue;
+  const value = isSale ? roadValue(visibleDamageBike(bike)) : forecast.beforeValue;
   byId('meeting-price-label').textContent = isSale && meeting.promotion ? `Müşteri teklifi · %${meeting.promotion.discount} kampanya indirimi`
     : isSale ? 'Müşteri teklifi' : 'Satıcının fiyatı';
   byId('live-seller-price').textContent = money(meeting.price);
@@ -1428,7 +1580,7 @@ function updateMeeting() {
   } else renderSaleMetrics(bike,meeting,value);
   byId('meeting-error').hidden = true;
   const active = isActive(meeting);
-  const canNegotiate = meeting.status==='open' && rights>0 && (isSale || !bike.inspections?.some(report=>!report.result));
+  const canNegotiate = !(isSale && bike.reservation) && meeting.status==='open' && rights>0 && (isSale || !bike.inspections?.some(report=>!report.result));
   byId('live-purchase-prices').hidden = isSale;
   const negotiateButton = byId('meeting-negotiate');
   negotiateButton.textContent = 'Pazarlık yap';
@@ -1436,14 +1588,35 @@ function updateMeeting() {
   negotiateButton.hidden = !isSale && !canNegotiate;
   byId('meeting-actions').classList.toggle('without-negotiation',negotiateButton.hidden);
   if (!isSale) showOfferEditor(view,forecast,meeting,canNegotiate);
-  byId('meeting-reject').hidden = !active;
+  saleUI.show(view,visibleDamageBike(bike),meeting,isSale,active,state);
+  const histPanel = byId('meeting-history-panel');
+  const histList = byId('meeting-history-list');
+  if (histPanel && histList) {
+    const log = isSale && meeting.negotiationLog?.length ? meeting.negotiationLog : [];
+    histPanel.hidden = !log.length;
+    histList.replaceChildren(...log.map(entry =>
+      element('li', `Tur ${entry.round} · ${entry.actor === 'player' ? 'Galeri' : profile.name}: ${money(entry.price)} — ${entry.text}`)
+    ));
+  }
+  byId('meeting-reject').hidden = !active || Boolean(isSale && bike.reservation);
+  byId('meeting-reject').textContent = isSale ? 'Görüşmeyi bitir' : 'Reddet';
   byId('meeting-confirm').hidden = !active;
-  byId('meeting-confirm').textContent = `${isSale ? 'Sat' : 'Satın al'} · ${money(meeting.price+(forecast?.delivery.fee ?? 0))}`;
+  if(!isSale){
+    byId('meeting-confirm').disabled=false;
+    byId('meeting-confirm').textContent='Satın al · '+money(meeting.price+(forecast?.delivery.fee??0));
+  }
 }
 
 function renderSaleMetrics(bike,meeting,value) {
   const cost = bike.spent;
-  const profit = Math.round((meeting.price-cost)*100)/100;
+  const offer = bike.reservation?.agreedPrice ?? meeting.price;
+  const profit = Math.round((offer-cost)*100)/100;
+  const rate = cost>0 ? ' · %'+(profit*100/cost).toLocaleString('tr-TR',{maximumFractionDigits:2}) : '';
+  byId('estimate-cost').textContent = money(cost);
+  byId('estimate-offer').textContent = money(offer);
+  const result = byId('estimate-result');
+  result.className = profit<0 ? 'negative' : profit>0 ? 'positive' : '';
+  result.textContent = (profit<0 ? 'Tahmini net zarar' : 'Tahmini net kâr')+' · '+signed(profit)+rate;
   byId('meeting-metrics').replaceChildren(metric('Toplam maliyet',money(cost)),
     metric(profit < 0 ? 'Net zarar' : 'Net kâr',signed(profit)));
   const change = byId('buyer-price-change');
@@ -1494,7 +1667,14 @@ byId('meeting-submit-offer').addEventListener('click',()=>{
   }
 });
 byId('meeting-reject').addEventListener('click',()=>meetingAction('reject',meetingView.meetingId));
-byId('meeting-confirm').addEventListener('click',()=>meetingAction(meetingView.kind === 'sale' ? 'sell' : 'buy-negotiated',meetingView.meetingId));
+byId('meeting-confirm').addEventListener('click',()=>{
+  if (!meetingView || busy || !byId('meeting').open) return;
+  if (meetingView.kind !== 'sale') return meetingAction('buy-negotiated', meetingView.meetingId);
+  const useTradeIn = Boolean(byId('tradein-use-check')?.checked);
+  const useCredit = Boolean(byId('credit-use-check')?.checked);
+  const bankId = byId('credit-bank-select')?.value;
+  return meetingAction('sell', { meetingId: meetingView.meetingId, useTradeIn, useCredit, bankId });
+});
 
 byId('meeting').addEventListener('close',()=>{
   const id = sellerReturn;
@@ -1605,4 +1785,138 @@ const competitionView=createCompetitionView({byId,element,money,signed,assets,ge
 const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()=>{
   if (currentPage==='garage') render();
 }});
+const saleUI = createSaleUI({loadArchive:loadArchiveHistory,byId,element,metric,money,modelOf,issueDetails,renderSprite,roadValue});
 startGame();
+
+byId('tradein-appraise-btn')?.addEventListener('click', () => {
+  if (meetingView) meetingAction('appraise-trade-in', meetingView.meetingId);
+});
+byId('tradein-negotiate-btn')?.addEventListener('click', () => {
+  const offer = Number(byId('tradein-offer-input')?.value);
+  if (meetingView) meetingAction('negotiate-trade-in', { meetingId: meetingView.meetingId, offer });
+});
+byId('reservation-create-btn')?.addEventListener('click', () => {
+  const deposit = Number(byId('reservation-deposit-input')?.value);
+  const days = Number(byId('reservation-days-select')?.value) || 3;
+  if (meetingView) meetingAction('reserve-bike', { meetingId: meetingView.meetingId, deposit, days });
+});
+byId('reservation-extend').onclick=()=>meetingAction('extend-reservation',{days:2});
+byId('reservation-cancel-actions')?.addEventListener('click', event => {
+  const btn = event.target.closest('button[data-cancel-reason]');
+  if (!btn || !meetingView) return;
+  if (window.confirm(btn.textContent+' işlemini onaylıyor musun?')) meetingAction('cancel-reservation', { reason: btn.dataset.cancelReason });
+});
+byId('credit-apply-btn')?.addEventListener('click', () => {
+  if (!meetingView) return;
+  meetingAction('apply-credit', {
+    meetingId: meetingView.meetingId,
+    useTradeIn: byId('tradein-use-check').checked,
+    bankId: byId('credit-bank-select')?.value,
+    downPayment: Number(byId('credit-down-input')?.value),
+    termMonths: Number(byId('credit-term-select')?.value) || 24,
+  });
+});
+
+
+const isServiceDevMode = (() => {
+  try {
+    return /[?&](?:dev|test)=1(?:&|$)/.test(location.search) || localStorage.getItem('motor_empire_dev') === '1' || window.__MOTOR_EMPIRE_DEV__ === true;
+  } catch {
+    return false;
+  }
+})();
+
+if (isServiceDevMode) {
+  document.querySelectorAll('[data-svc-dev-only]').forEach(el => { el.hidden = false; });
+}
+
+const serviceDesk=createServiceDesk(byId('service-desk'),{
+  element,actionButton,repairControls,timedText,money,activeBranch:()=>workshopView(activeBranch()),inspection:b=>renderGarageInspectionControls(b,activeBranch(),state.cash,{actionButton,money}),elapsed:()=>projectedOffset(state.clock,Date.now())-state.clock.offset
+});
+const serviceCanvas = document.getElementById('service-workshop-canvas');
+const serviceStage = serviceCanvas ? createServiceWorkshopStage({
+  canvas: serviceCanvas,
+  devMode: isServiceDevMode,
+  onSelectBay: (idx, st) => {
+    const snap = serviceStage?.getSnapshot();
+    const vmLift = snap?.viewModel?.lifts?.[idx];
+    if (vmLift?.bikeId) serviceDesk.select(vmLift.bikeId);
+    const opLabel = snap?.operations?.[st.operation]?.label ?? st.operation;
+    const warn = vmLift?.authWarning ? ` · ${vmLift.authWarning}` : '';
+    const staff = vmLift?.leadWorkerName ? ` · Sorumlu: ${vmLift.leadWorkerName}` : '';
+    updateServiceStatus(`Lift #${idx + 1} · ${opLabel}${staff}${warn}`);
+  },
+  onSelectZone: (z) => {
+    const label = z.displayLabel || z.id;
+    const detail = z.status === 'untested' ? 'KONTROL EDİLMEDİ' : (z.findingText || z.status.toUpperCase());
+    updateServiceStatus(`Ekspertiz: ${label} · ${detail}`);
+  },
+}) : null;
+if (serviceStage) window.__motorEmpireServiceStage = serviceStage;
+
+function updateServiceStatus(msg) {
+  const el = document.getElementById('service-status-line');
+  if (el && msg) el.textContent = msg;
+}
+
+let serviceRequest=0;
+async function loadWorkshop(branch) {
+  const request=++serviceRequest;
+  try {
+    await serviceStage.init(branch);
+  } catch {
+    if (request===serviceRequest) updateServiceStatus('Atölye yüklenemedi. Yeniden denemek için Servis sekmesine dokunun.');
+    return false;
+  }
+  return request===serviceRequest && currentPage==='service';
+}
+
+async function renderServicePage(branch) {
+  if (!serviceStage) return;
+  renderOrders(byId('service-orders'),branch,state.day,runAction,state.cash);
+  branch=workshopView(branch);
+  serviceDesk.render(branch);
+  if (!await loadWorkshop(branch)) return;
+  serviceStage.setBranch(branch);
+  const snap = serviceStage.getSnapshot();
+  document.querySelectorAll('#service-level-btns button').forEach(b => {
+    b.setAttribute('aria-pressed', String(Number(b.dataset.svcLevel) === snap.activeLevel));
+  });
+  const counts = { 1: '1 Lift, 2 Bekleme', 2: '2 Lift, 3 Bekleme', 3: '3 Lift, 5 Bekleme', 4: '5 Lift, 8 Bekleme', 5: '8 Lift, 12 Bekleme' };
+  const alloc = snap.liveAllocation;
+  const liveInfo = snap.occupancyMode === 'live' && alloc
+    ? ` · Çalışan onarım ${alloc.workingCount} · Usta bekleyen ${alloc.waitingMasterCount} · Lift bekleyen ${alloc.waitingLiftCount} · Ekspertiz ${alloc.inspectionQueueCount} · Onarım ekibi ${alloc.teamCount}`
+    : '';
+  updateServiceStatus(`Seviye ${snap.activeLevel} · ${counts[snap.activeLevel] || ''}${liveInfo}${snap.missingAssets ? ' · Eksik görseller için Servis sekmesine tekrar dokunun.' : ''}`);
+}
+
+document.getElementById('service-page')?.addEventListener('click', async e => {
+  if (!serviceStage) return;
+  const btn = e.target.closest('button');
+  if (!btn || btn.closest("#service-desk")) return;
+  if (!await loadWorkshop()) return;
+  if (btn.dataset.svcLevel) {
+    document.querySelectorAll('#service-level-btns button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    serviceStage.setLevel(Number(btn.dataset.svcLevel));
+    renderServicePage(activeBranch());
+  } else if (btn.dataset.svcOcc) {
+    document.querySelectorAll('#service-occupancy-btns button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    serviceStage.setOccupancyMode(btn.dataset.svcOcc);
+  } else if (btn.dataset.svcCam) {
+    const c = btn.dataset.svcCam;
+    if (c === 'reset') serviceStage.resetCamera();
+    else if (c === 'zoom_in') serviceStage.zoomBy(0.3);
+    else if (c === 'zoom_out') serviceStage.zoomBy(-0.3);
+    else serviceStage.focusPreset(c);
+  } else if (btn.dataset.svcLift) {
+    const snap = serviceStage.getSnapshot();
+    serviceStage.setLiftState(snap.selectedLiftIndex, btn.dataset.svcLift);
+  } else if (btn.dataset.svcOp) {
+    const snap = serviceStage.getSnapshot();
+    serviceStage.setLiftOperation(snap.selectedLiftIndex, btn.dataset.svcOp);
+  } else if (btn.id === 'service-inspect-toggle') {
+    const next = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', String(next));
+    serviceStage.setInspectionMode(next);
+  }
+});

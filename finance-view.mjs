@@ -1,4 +1,4 @@
-import { FINANCE_CATEGORIES, debtSummary, filterTransactions, financeReport, financeTransactions, pendingCosts, saleNet } from './finance.mjs?v=0.20';
+import { FINANCE_CATEGORIES, debtSummary, filterTransactions, financeReport, financeTransactions, pendingCosts, saleNet } from './finance.mjs?v=0.26-562';
 
 const colors = {green:'#9dd7ae',red:'#ff9a85',orange:'#ffad74',blue:'#a7c3f1'};
 const chartTypes = [
@@ -95,6 +95,7 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
   const charts = byId('finance-charts');
   let state, worth, report;
   let limit = 30, archiveLimit = 30, archivedState = null, archiveChunkCount = 0;
+  let archivedSnapshots = null, snapshotsChunkCount = 0, snapshotStatus = 'idle', snapshotPromise = null;
   let redraw = [];
 
   function row(title,description,amount,style) {
@@ -190,6 +191,41 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     return Boolean(loadArchive && totalChunks > 0 && archiveChunkCount < totalChunks);
   }
 
+  function needsArchivedSnapshots(period) {
+    const totalChunks = state?.archiveSummary?.chunkIds?.length ?? 0;
+    if (!loadArchive || !totalChunks) return false;
+    const start = period ? Math.max(1, state.day - period + 1) : 1;
+    const cutoffDay = state.archiveSummary?.cutoffDay ?? 0;
+    // Current summaries already contain the full daily series. Only legacy gaps need IDB.
+    if (cutoffDay <= 1 || start > cutoffDay) return false;
+    const daily = state.archiveSummary.dailyNetWorth;
+    return !daily || daily.length < cutoffDay-1;
+  }
+
+  function loadArchivedSnapshotsIfNeeded(period) {
+    const totalChunks = state?.archiveSummary?.chunkIds?.length ?? 0;
+    if (!needsArchivedSnapshots(period) || snapshotStatus === 'error') return;
+    if (snapshotStatus === 'loaded' && snapshotsChunkCount >= totalChunks) return;
+    if (snapshotPromise) return;
+    snapshotStatus = 'loading';
+    snapshotPromise = Promise.resolve()
+      .then(() => loadArchive())
+      .then(data => {
+        archivedSnapshots = (data?.financeSnapshots ?? [])
+          .filter(s => s && Number.isSafeInteger(s.day) && Number.isFinite(s.netWorth))
+          .map(s => ({ day: s.day, cash: s.cash, netWorth: s.netWorth }));
+        snapshotsChunkCount = totalChunks;
+        snapshotStatus = 'loaded';
+      })
+      .catch(() => {
+        snapshotStatus = 'error';
+      })
+      .finally(() => {
+        snapshotPromise = null;
+        if (state && needsArchivedSnapshots(Number(periodSelect.value))) display();
+      });
+  }
+
   async function ensureArchiveLoaded() {
     const totalChunks = state?.archiveSummary?.chunkIds?.length ?? 0;
     if (!loadArchive || !totalChunks || archiveChunkCount >= totalChunks) return;
@@ -202,6 +238,11 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
         sales: data?.sales ?? [],
       }),
     };
+    archivedSnapshots = (data?.financeSnapshots ?? [])
+      .filter(s => s && Number.isSafeInteger(s.day) && Number.isFinite(s.netWorth))
+      .map(s => ({ day: s.day, cash: s.cash, netWorth: s.netWorth }));
+    snapshotsChunkCount = totalChunks;
+    snapshotStatus = 'loaded';
     archiveChunkCount = totalChunks;
   }
 
@@ -256,9 +297,31 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     byId('more-finance-archives').hidden = Math.max(allTrades.length,allSales.length)<=archiveLimit && !hasUnloadedArchive();
   }
 
+  const chartPanel = byId('chart-panel');
+  function showCharts() {
+    if (!report || !chartPanel.open) return;
+    if (!charts.childElementCount) {
+      redraw = [];
+      const period = Number(periodSelect.value);
+      const {series} = report;
+      charts.replaceChildren(...chartTypes.map(type=>{
+        const card = chartCard(type,series);
+        if (type.keys[0][0] === 'netWorth' && needsArchivedSnapshots(period)) {
+          if (snapshotStatus === 'loading') card.append(element('p','Arşivlenmiş net servet geçmişi yükleniyor...','spec finance-note'));
+          else if (snapshotStatus === 'error') card.append(element('p','Arşiv verisi yüklenemedi; yalnızca aktif pencere gösteriliyor.','spec finance-note negative'));
+        }
+        return card;
+      }),allocationCard());
+    }
+    redraw.forEach(draw=>draw());
+  }
+  chartPanel.addEventListener('toggle',showCharts);
+
   function display() {
-    report = financeReport(state,worth,Number(periodSelect.value));
-    const {today,totals,series,periodTotals,afterSales} = report;
+    const period = Number(periodSelect.value);
+    loadArchivedSnapshotsIfNeeded(period);
+    report = financeReport(state,worth,period,{archivedSnapshots: archivedSnapshots ?? []});
+    const {today,totals,periodTotals,afterSales} = report;
     const pending = pendingCosts(state,repairForecast,inspectionFee);
     const card = (label,value,{note,tone} = {})=>{
       const node = metric(label,value);
@@ -297,8 +360,8 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
       card('Müşteri memnuniyeti',afterCare.average===null ? '—' : `%${afterCare.average}`),
       card('Tekrar gelen müşteri oranı',afterSales.returning===null ? '—' : `%${number.format(Math.round(afterSales.returning*100))}`));
     redraw = [];
-    charts.replaceChildren(...chartTypes.map(type=>chartCard(type,series)),allocationCard());
-    redraw.forEach(draw=>draw());
+    charts.replaceChildren();
+    showCharts();
 
     const debt = debtSummary(state,totals,loanLimit);
     byId('credit-summary').replaceChildren(metric('Kalan anapara',money(debt.principal)),
@@ -327,6 +390,9 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
   else window.addEventListener('resize',()=>redraw.forEach(draw=>draw()));
   return (next,nextWorth)=>{
     if (next===state) return;
+    if ((next?.archiveSummary?.chunkIds?.length ?? 0) !== (state?.archiveSummary?.chunkIds?.length ?? 0)) {
+      snapshotStatus = 'idle';
+    }
     state = next;
     worth = nextWorth;
     display();

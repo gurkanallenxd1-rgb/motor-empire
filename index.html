@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
-  <link rel="stylesheet" href="./style.css?v=0.22.1">
-  <script type="module" src="./app.mjs?v=0.22.1"></script>
+  <link rel="stylesheet" href="./style.css?v=0.26-562">
+  <link rel="modulepreload" href="./game.mjs?v=0.26-562">
+  <link rel="modulepreload" href="./time-store.mjs?v=0.26-562">
+  <link rel="modulepreload" href="./bikes.mjs?v=0.26-562">
+  <script type="module" src="./app.mjs?v=0.26-562"></script>
 </head>
 <body>
   <header class="top">
     <div class="shell top-inner">
       <a href="./" class="brand" aria-label="Motor Empire, ana sayfa"><span aria-hidden="true" class="mark">M</span><span>MOTOR <b>EMPIRE</b></span></a>
-      <span class="version">SÜRÜM 0.22.1</span>
+      <span class="version">0.26 · 5.6.2</span>
       <span id="save" class="save">Kayıt hazırlanıyor</span>
       <button id="notification-bell" type="button" aria-label="Bildirim merkezi" aria-haspopup="dialog">
         <span aria-hidden="true">🔔</span><span id="notification-count" hidden>0</span>
@@ -96,6 +99,59 @@
         <p class="camera-hint">Sürükleyerek gezin · İki parmakla yakınlaştır · Motosiklete dokun</p>
         <div id="garage-returns" class="quick-actions"></div>
         <div id="garage" class="garage"></div>
+      </section>
+      <section class="service-workshop page" id="service-page" aria-labelledby="service-title" hidden>
+        <header class="section-head">
+          <div><p class="eyebrow">ATÖLYE · 0.26 · 5.6.2</p><h2 id="service-title">Servis yönetimi</h2></div>
+          <button type="button" data-page="garage">Garaj →</button>
+        </header>
+        <div class="service-toolbar" role="toolbar" aria-label="Atölye seviyesi ve kamera">
+          <div class="service-group" id="service-level-btns" data-svc-dev-only hidden>
+            <button type="button" data-svc-level="1" aria-pressed="true">S1</button>
+            <button type="button" data-svc-level="2">S2</button>
+            <button type="button" data-svc-level="3">S3</button>
+            <button type="button" data-svc-level="4">S4</button>
+            <button type="button" data-svc-level="5">S5</button>
+          </div>
+          <div class="service-group" id="service-occupancy-btns" data-svc-dev-only hidden>
+            <button type="button" data-svc-occ="live" aria-pressed="true">Canlı</button>
+            <button type="button" data-svc-occ="empty">Boş</button>
+            <button type="button" data-svc-occ="half_full">Yarı</button>
+            <button type="button" data-svc-occ="full">Dolu</button>
+          </div>
+          <div class="service-group" id="service-camera-btns">
+            <button type="button" data-svc-cam="reset">Genel</button>
+            <button type="button" data-svc-cam="lift_zone">Liftler</button>
+            <button type="button" data-svc-cam="waiting_zone">Bekleme</button>
+            <button type="button" data-svc-cam="zoom_in">+</button>
+            <button type="button" data-svc-cam="zoom_out">−</button>
+          </div>
+        </div>
+        <div class="scene service-viewport" id="service-scene">
+          <canvas id="service-workshop-canvas" width="1920" height="1080" tabindex="0" aria-label="2.5D servis atölyesi"></canvas>
+        </div>
+        <p class="camera-hint">Sürükle · İki parmakla yakınlaştır · Lifte dokun</p>
+        <div class="service-controls" aria-label="Seçili lift ve işlem kontrolleri">
+          <div class="service-group" id="service-lift-btns">
+            <button type="button" data-svc-lift="lowered" data-svc-dev-only hidden>İndir</button>
+            <button type="button" data-svc-lift="half_raised" data-svc-dev-only hidden>Yarı Kaldır</button>
+            <button type="button" data-svc-lift="raised" data-svc-dev-only hidden>Tam Kaldır</button>
+            <button type="button" id="service-inspect-toggle" aria-pressed="false">Ekspertiz noktaları</button>
+          </div>
+          <div class="service-group" id="service-op-btns" data-svc-dev-only hidden>
+            <button type="button" data-svc-op="oil">Yağ</button>
+            <button type="button" data-svc-op="tire">Lastik</button>
+            <button type="button" data-svc-op="chain">Zincir</button>
+            <button type="button" data-svc-op="general">Genel Servis</button>
+            <button type="button" data-svc-op="engine">Motor</button>
+            <button type="button" data-svc-op="diag">Diagnostik</button>
+            <button type="button" data-svc-op="chassis">Şasi</button>
+            <button type="button" data-svc-op="delivery">Teslimat</button>
+          </div>
+        </div>
+        <div id="service-orders"></div>
+        <div id="service-desk"></div>
+        <p id="service-status-line" class="spec" aria-live="polite">Seviye 1 · 1 Lift, 2 Bekleme Alanı</p>
       </section>
       <section class="market page" id="market-page" aria-labelledby="market-title" hidden>
         <header class="section-head"><div><p class="eyebrow">ALIM SATIM</p><h2 id="market-title">İkinci el pazarı</h2></div><span id="market-count" class="tag"></span></header>
@@ -221,10 +277,23 @@
         <ul id="gallery-reviews"></ul><button type="button" id="gallery-more" hidden>Daha fazla yorum</button>
       </section>
       <section id="customer-panel" class="analysis-chart-panel" aria-label="Müşteriler" hidden>
-        <label class="customer-filter" id="customer-filter-label">Müşteri seçimi
-          <select id="customer-filter"><option value="">Tüm müşteriler</option>
-            <option value="returning">Tekrar gelenler</option></select>
-        </label>
+        <div id="customer-crm-stats" class="management-stats" aria-label="Müşteri istatistikleri"></div>
+        <details id="service-crm" class="risk-panel"></details>
+        <div id="customer-controls" class="market-analysis-controls customer-controls">
+          <label class="customer-filter" id="customer-filter-label">Müşteri seçimi
+            <select id="customer-filter"><option value="">Tüm müşteriler</option>
+              <option value="vip">VIP müşteriler</option>
+              <option value="regular">Düzenli müşteriler</option>
+              <option value="returning">Tekrar gelenler</option>
+              <option value="referred">Tavsiye ile gelenler</option></select>
+          </label>
+          <label class="customer-filter" id="customer-branch-label">Şube
+            <select id="customer-branch-filter"><option value="">Tüm şubeler</option></select>
+          </label>
+          <label class="customer-filter" id="customer-search-label">Müşteri ara
+            <input id="customer-search" type="search" placeholder="Ad, model veya marka">
+          </label>
+        </div>
         <ul id="customer-list" class="management-list"></ul>
         <button type="button" id="customer-more" hidden>Daha fazla müşteri</button>
         <details id="customer-legacy" class="risk-panel" hidden>
@@ -327,7 +396,19 @@
     </section>
     <section class="overview page" id="finance-page" aria-labelledby="finance-title" hidden>
       <header class="section-head"><div><p class="eyebrow">KASA</p><h2 id="finance-title">Finans merkezi</h2></div></header>
-      <div id="finance-summary" class="metrics"></div>
+      <section class="sale-finance card" aria-label="Satış tahsilatları">
+        <p class="eyebrow">SATIŞLAR</p><h3>Tahsilat ve rezervasyonlar</h3>
+        <div id="sale-balances" class="metrics"></div>
+        <details><summary>Bekleyen banka ödemeleri · Takvim</summary><div id="payout-due"></div></details>
+        <details><summary>Tahsil edilen ödemeler</summary><div id="payout-paid"></div></details>
+        <details><summary>Aktif rezervasyonlar</summary><div id="held-bikes"></div></details>
+        <details><summary>İadeler ve işlem geçmişi</summary><div id="sale-ledger"></div></details>
+      </section>
+      <details class="card finance-section" open>
+        <summary>Varlıklar, borçlar ve maliyetler</summary>
+        <div id="finance-summary" class="metrics"></div>
+        <details id="service-accounts" class="risk-panel"></details>
+      </details>
       <section class="finance-analysis" aria-labelledby="finance-analysis-title">
         <div class="finance-toolbar">
           <h3 id="finance-analysis-title">Performans</h3>
@@ -337,7 +418,10 @@
           </select></label>
         </div>
         <div id="finance-period-summary" class="metrics finance-metrics"></div>
-        <div id="finance-charts" class="finance-charts"></div>
+        <details id="chart-panel" class="card finance-section">
+          <summary>Performans grafikleri ve varlık dağılımı</summary>
+          <div id="finance-charts" class="finance-charts"></div>
+        </details>
         <details class="card finance-section"><summary>Satış ve kiralama istatistikleri</summary>
           <div id="finance-activity" class="metrics finance-metrics"></div>
         </details>
@@ -391,6 +475,7 @@
   <nav class="bottom-nav" aria-label="Oyun menüsü">
     <button type="button" data-page="home" aria-current="page"><span aria-hidden="true">⌂</span>Ana Sayfa</button>
     <button type="button" data-page="garage"><span aria-hidden="true">▣</span>Garaj</button>
+    <button type="button" data-page="service"><span aria-hidden="true">⚙</span>Servis</button>
     <button type="button" data-page="market"><span aria-hidden="true">≡</span>İlanlar</button>
     <button type="button" data-page="business"><span aria-hidden="true">▥</span>İşletmeler</button>
     <button type="button" data-page="finance"><span aria-hidden="true">₺</span>Finans</button>
@@ -477,6 +562,7 @@
   <dialog id="meeting" aria-labelledby="meeting-title">
     <header class="vehicle-heading">
       <div class="vehicle-art meeting-image">
+        <button type="button" id="inspect-sale" aria-label="Motosiklet detaylarını aç" hidden></button>
         <canvas id="meeting-image" role="img" hidden></canvas>
         <p id="meeting-image-missing" class="missing-image" hidden>Görsel yüklenemedi.</p>
         <span id="meeting-representative" class="representative-label" hidden>Temsili görsel</span>
@@ -487,12 +573,17 @@
     <div class="vehicle-price-pair">
       <div><span id="meeting-price-label" class="spec"></span><strong id="meeting-price" aria-live="polite"><span id="live-seller-price"></span></strong></div>
       <div><span class="spec">Piyasa değeri</span><strong id="live-after-value"></strong></div>
+      <div id="sale-ask" hidden><span class="spec">Satış fiyatı</span><strong></strong></div>
     </div>
     <div id="meeting-inspection-summary"></div>
     <section class="meeting-person" aria-label="Görüşme profili">
       <div class="meeting-profile"><span id="meeting-avatar" aria-hidden="true"></span>
-        <div><h3 id="meeting-name"></h3><p id="meeting-role" class="eyebrow"></p><p id="meeting-job" class="spec"></p></div>
+        <div><h3 id="meeting-name"></h3><p id="meeting-role" class="eyebrow"></p><p id="meeting-job" class="spec"></p>
+          <p id="meeting-returning-badge" class="badge returning-badge" hidden></p>
+          <p id="meeting-profile-tags" class="spec" hidden></p>
+        </div>
       </div>
+      <ul id="meeting-objections" class="parts objections-list" aria-label="Müşteri fiyat itirazları" hidden></ul>
       <p id="meeting-speech" class="speech" aria-live="polite"></p>
       <label class="meeting-meter" for="meeting-patience"><span id="meeting-round"></span>
         <progress id="meeting-patience" value="1" max="1"></progress>
@@ -522,19 +613,82 @@
       </dl>
       <div class="offer-profit"><span class="spec">Tahmini satış kârı / zararı</span><strong id="live-sale-profit">—</strong></div>
     </section>
-    <dl id="buyer-price-change" class="price-summary-rows" aria-live="polite" hidden></dl>
-    <div id="meeting-metrics" class="meeting-metrics"></div>
-    <div id="meeting-bars" class="meeting-bars" role="img"></div>
     <p id="meeting-error" class="notice" role="status" data-error="true" hidden></p>
+    <p id="deal-mode" class="eyebrow" hidden></p>
     <div id="meeting-actions" class="meeting-actions">
       <button id="meeting-negotiate" type="button">Pazarlık yap</button>
       <button id="meeting-reject" type="button">Reddet</button>
+      <div id="sale-estimate" tabindex="-1" aria-live="polite" hidden>
+        <span>Maliyet <b id="estimate-cost"></b></span>
+        <span>Teklif <b id="estimate-offer"></b></span>
+        <strong id="estimate-result"></strong>
+      </div>
       <button id="meeting-confirm" type="button" class="primary">Sat</button>
     </div>
     <details id="meeting-analysis" class="risk-panel valuation-panel" hidden>
       <summary>Detaylı fiyat analizi</summary><div id="meeting-analysis-content"></div>
       <dl class="price-summary-rows"><div><dt>Teklif kabul edilirse toplam indirim</dt><dd id="live-potential-discount">—</dd></div></dl>
     </details>
+
+    <div id="sale-panels" hidden>
+      <details id="sale-bike" class="risk-panel"><summary>Motosiklet detayları</summary><div id="sale-bike-info"></div></details>
+      <details id="sale-person" class="risk-panel"><summary>Müşteri bilgileri</summary><div id="person-info"></div></details>
+      <details id="sale-talk" class="risk-panel"><summary>Pazarlık</summary>
+        <dl id="buyer-price-change" class="price-summary-rows" aria-live="polite" hidden></dl>
+        <div id="meeting-metrics" class="meeting-metrics"></div>
+        <div id="meeting-bars" class="meeting-bars" role="img"></div>
+        <div id="meeting-history-panel"><h3>Görüşme geçmişi</h3><ul id="meeting-history-list" class="parts"></ul></div>
+      </details>
+    <details id="tradein-panel" class="risk-panel" hidden>
+      <summary>Takas</summary>
+      <div id="swap-bikes" class="swap-bikes"></div>
+      <p id="tradein-summary" class="spec"></p>
+      <p id="tradein-appraisal" class="spec"></p>
+      <div class="offer-editor">
+        <button id="tradein-appraise-btn" type="button">Takas Ekspertizi Yap</button>
+        <label for="tradein-offer-input">Takas teklifiniz (TL)</label>
+        <input id="tradein-offer-input" type="number" inputmode="decimal" min="50" step="50">
+        <button id="tradein-negotiate-btn" type="button">Takas Teklifi Ver</button>
+        <label class="inline-check"><input id="tradein-use-check" type="checkbox"> Satışta takası kullan</label>
+        <div id="tradein-net-diff"></div>
+      </div>
+    </details>
+    <details id="reservation-panel" class="risk-panel" hidden>
+      <summary>Kapora ve rezervasyon</summary>
+      <div id="reservation-status" aria-live="polite"></div>
+      <div id="reservation-create" class="offer-editor">
+        <label for="reservation-deposit-input">Kapora tutarı (TL)</label>
+        <input id="reservation-deposit-input" type="number" inputmode="decimal" min="0.01" step="0.01">
+        <label for="reservation-days-select">Rezervasyon süresi</label>
+        <select id="reservation-days-select"><option value="2">2 gün</option><option value="3" selected>3 gün</option><option value="4">4 gün</option><option value="5">5 gün</option><option value="7">7 gün</option></select>
+        <button id="reservation-create-btn" type="button">Kapora Al ve Rezerve Et</button>
+      </div>
+      <div id="reservation-cancel-actions" class="quick-actions" hidden>
+        <button type="button" id="reservation-extend" hidden>Ek süreyi kabul et · 2 gün</button>
+        <button type="button" data-cancel-reason="gallery">Galeri İptali (İade)</button>
+
+      </div>
+    </details>
+    <details id="credit-panel" class="risk-panel" hidden>
+      <summary>Banka ve kredi</summary>
+      <div class="offer-editor">
+        <div id="bank-logos" role="radiogroup" aria-label="Banka seç"></div>
+        <input id="credit-bank-select" type="hidden" value="">
+        <label for="credit-down-input">Toplam peşinat · kapora dahil (TL)</label>
+        <input id="credit-down-input" type="number" inputmode="decimal" min="0" step="100">
+        <label for="credit-term-select">Vade</label>
+        <select id="credit-term-select"><option value="12">12 ay</option><option value="24" selected>24 ay</option><option value="36">36 ay</option></select>
+        <div id="credit-preview"></div>
+        <button id="credit-apply-btn" type="button">Kredi Başvurusu Yap</button>
+        <p id="credit-result" class="spec"></p>
+        <label class="inline-check"><input id="credit-use-check" type="checkbox"> Bu krediyi kullan</label>
+        <button type="button" id="credit-return" aria-controls="meeting-actions" hidden>Satış özetine dön ↑</button>
+      </div>
+    </details>
+      <details id="sale-docs" class="risk-panel"><summary>Satış öncesi özet</summary>
+        <div id="sale-terms"></div><div id="sale-evidence"></div>
+      </details>
+    </div>
     <details id="meeting-questions" class="risk-panel" hidden><summary>Müşteri soruları</summary>
       <p id="meeting-question-text" class="spec"></p>
       <div id="meeting-answer-actions" class="quick-actions"></div>
@@ -555,7 +709,7 @@
       <div class="notification-tools">
         <label for="notification-filter">Kategori</label>
         <select id="notification-filter"><option value="">Tümü</option></select>
-        <button id="notification-read-all" type="button">Tümünü okundu işaretle</button>
+        <button id="notification-read-all" type="button">Tümünü okundu olarak işaretle</button>
         <button id="notification-clear" type="button">Geçmişi temizle</button>
       </div>
       <details class="risk-panel">

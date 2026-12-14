@@ -1,5 +1,74 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.26 · A5.6.2 final
+
+Gemini teknik kabulü ve kullanıcının fiziksel iPhone testi tamamlandı. v0.26 A5.6.2 için ana dal birleştirmesi ve final yayın onaylandı. v0.27 ayrı talimat bekliyor.
+
+---
+
+**Geçmiş sürümler** — Aşağıdaki sürüm, test ve kabul bilgileri ilgili döneme aittir.
+
+## v0.26 · 5.6.1 finans güvenliği ve kabul
+
+Business F01–F04 ve E01 ile Gemini P3 hedefli denetimden geçecek. Finansman beklemesi kabul olasılığına dahil değil. Bölgesel çarpan kapalı. Doğal satıştan servise müşteri ilişkisi v0.27 için bekleyen konudur. Geliştirme duraklatılmıştır. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)
+
+## v0.26 · 5.6 nihai kabul
+
+- Aday commit üzerinden Business finans ve ekonomi, Gemini kayıt, mobil düzen ve modül grafiği denetimi.
+- Yeni test adresinde fiziksel iPhone kabul listesi. Karar bekleyen garanti, aktif iş ve arşivli kariyer devamlılığı öncelikli.
+- Denge katsayıları için ayrı karar gerekir. Şirket nakit farkı ile faaliyet neti farklı ölçülerdir.
+- Fiziksel onay ve açık birleştirme iznine kadar ana dal korunur. v0.27 duraklatıldı.
+
+## v0.26 · A5.5 fiziksel kabul öncesi
+
+Ortak kaynak planı, ekspertiz paketleri, dış müşteri servis işlemleri, garanti, teslimat, servis finansı ve aktarım kontrolleri birleştirildi. Düşük doluluk ve uzun marjinal geri dönüş [ölçüm raporunda](docs/a55-metrics.md) izleniyor. Talep, fiyat, kadro, yatırım ve garanti katsayıları sabit tutuldu.
+
+Sırada [fiziksel iPhone kontrolü](docs/a55-acceptance.md) ile Gemini ve Business denetimleri var. Bulgu varsa aynı entegrasyon dalında düzeltilmeli. A5.6 başlatılmadı. Ek iş onayı ve ekonomik değişiklikler ayrıca değerlendirilecek. Ana dal ve canlı yayın ayrı onay gerektiriyor.
+
+## v0.26 · Aşama 5.2.2 mobil servis
+
+A5.2.2, fiziksel iPhone Safari testinde 15/15 başarıyla kullanıcı onayı aldı. A5.3 gelişmiş ekspertiz ve A5.4 dış müşteri servisi teslimatları bekleniyor. A5.5 entegrasyonu henüz başlamadı.
+
+## v0.26 · Aşama 5.4 entegrasyon sırası
+
+A5.2.2 tamamlandığında servis işlerini mevcut atölye sahnesine ve mobil arayüze bağla. A5.3 tamamlandığında gerçek ekspertiz sözleşmesini incele ve servis teklifindeki bulgularla eşleştir. Ardından ortak oyun saati, kayıt kilidi, finans, CRM, kariyer aktarımı ve arşiv bağlantılarını doğrula. 10.000 günlük kapsamlı koşu final entegrasyonu bekliyor.
+
+## v0.26 · Aşama 5.2.1 güvenlik ve entegrasyon
+
+Aşama 5.2.1 bağımsız testleri tamamlandı. Fiziksel iPhone üzerinde uzun kariyer depolama kotası, servis geçişleri ve sekiz liftin akıcılığı kontrol bekliyor. Yayın ve birleştirme için ayrı onay gerekiyor.
+
+## v0.25 · Aşama 1.8 final testi
+
+Aynı final test adresinde fiziksel iPhone Safari doğrulaması bekleniyor. Kayıt yeniden açılışı, arşivli finans, banka vadesi, rezervasyon ve birleşik satış kontrolünden sonra ana dala birleştirme için ayrıca onay alınacak.
+
+## v0.25 · Aşama 1.7.4 mobil UX
+
+1.7.2 ve 1.7.3 sonuçlarıyla birleştirmeden önce satış ve finans görünümlerini karşılaştır. Fiziksel iPhone’da kapora önizlemesini, kredi sonrası dönüşü ve dolu garajda kaydırmayı doğrula. Entegrasyon ve yayın için onay bekleniyor.
+
+## v0.25 · Aşama 1.7.1
+
+Sonraki kontrol fiziksel iPhone Safari kabulüdür. Ana dal ve v0.26 için işlem yapılmadı. [Kontrol listesi ve sonuçlar](docs/v025-stage171-iphone.md)
+
+## v0.25 · Aşama 1.7
+
+Sonraki adım fiziksel iPhone Safari kabulüdür. Ana dala birleştirme ve v0.26 çalışması başlatılmadı. [Denetim ve testler](docs/v025-stage17-audit.md)
+
+## v0.25 · Aşama 1.5-B
+
+Ayrı arayüz testinde fiziksel iPhone kontrolü ve Gemini entegrasyon onayı bekleniyor. Kişisel kredi limiti ve kesin dönüş günü için [veri sözleşmesi](docs/v025-stage15-ui.md) hazır.
+
+## v0.25 · Test kapsamı
+
+Manuel kariyer aktarımı yalnızca özel test derlemesinde kullanılabilir. Standart yayın komutu ve oyun içi kayıt sıklığı korunur.
+
+## v0.24 · Temizlik ve stabilizasyon
+
+Çalışma dalı `feature/v0.24-clean` temelini `e8276e1` sürümünden alır. Egzoz modifikasyonu ve motor sesi geliştirmeleri durduruldu. 4.5 ve 5.7 kendi arşiv dallarında korundu. Kullanıcının bildirdiği 5.8 kaynağı `e3c5a47` için arşivleme ertelendi ve henüz tamamlanmadı.
+
+Fiziksel iPhone Safari ön testinde onaylanan `814b66e` korunuyor. Gemini’nin v0.25 Aşama 1.4 entegrasyon sonucu bekleniyor. Yeni geliştirme ve `main` dalına birleştirme beklemede. Müşteri, teklif, şube, ekspertiz, personel, reklam, finans ve piyasa çekirdekleri korunacak. Marka bayilikleri, sıfır satış, mekanik, kariyer, görevler ve prestij bu sistemleri genişletecek. Çevrim içi pazar ve gerçek zamanlı ihale için öncelikle sunucu tarafında hesap, ödeme ve mülkiyet doğrulaması gerekecek.
+
+[Geçiş ve doğrulama raporu](docs/v024-clean.md)
+
 ## v0.22 · Aşama 3 Grup 5
 
 Görsel hasar kapsamı 164 model yılına ulaştı. Grup 5 fiziksel iPhone görsel onayı bekleniyor. [Grup 5](docs/v022-hasar-grup-5.md)

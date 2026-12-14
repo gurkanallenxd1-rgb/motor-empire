@@ -1,9 +1,9 @@
 import {loadGame, readStoredSave, synchronize, STORAGE_KEY, LEGACY_STORAGE_KEY, BUSINESS_STORAGE_KEY,
   PREVIOUS_STORAGE_KEY, MARKET_STORAGE_KEY, DAMAGE_STORAGE_KEY, TURKEY_STORAGE_KEY, FINANCE_STORAGE_KEY,
-  CLOCK_STORAGE_KEY, validBike, validMoney} from '../game.mjs?v=0.21.1-release-split';
-import {BRANCH_TIERS} from '../business.mjs?v=0.16.1';
-import {persistGame} from '../time-store.mjs?v=0.21.1-release-split';
-import {Inflate} from '../vendor/pako/pako.mjs?v=0.21.1-stage1';
+  CLOCK_STORAGE_KEY, validBike, validMoney} from '../game.mjs?v=0.26-562';
+import {BRANCH_TIERS} from '../business.mjs?v=0.26-562';
+import {persistGame} from '../time-store.mjs?v=0.26-562';
+import {Inflate} from '../vendor/pako/pako.mjs?v=0.26-562';
 
 export const MAX_SAVE_FILE = 48 * 1024 * 1024;
 const MAX_EXPANDED_SAVE = 128 * 1024 * 1024;
@@ -30,10 +30,11 @@ export function decodeSaveFile(raw) {
   }
 }
 
-export function validateSaveFile(state) {
+export function validateSaveFile(state,{completeArchive=false}={}) {
   const keys = [null,LEGACY_STORAGE_KEY,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,MARKET_STORAGE_KEY,
     DAMAGE_STORAGE_KEY,TURKEY_STORAGE_KEY,FINANCE_STORAGE_KEY,CLOCK_STORAGE_KEY,STORAGE_KEY];
-  const key = Number.isInteger(state?.version) && keys[state.version];
+  const key = completeArchive && state?.version===10
+    ? STORAGE_KEY : Number.isInteger(state?.version) && keys[state.version];
   if (!key) throw new Error('Bu kayıt sürümü desteklenmiyor.');
   const migrated = loadGame({getItem:name=>name===key ? JSON.stringify(state) : null});
   const {inbox:box,competition,economy,waitingReturns,inspectionArchive} = migrated;

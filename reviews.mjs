@@ -1,4 +1,4 @@
-import { conditionBreakdown,roadValue } from './damage.mjs?v=0.16.1';
+import { conditionBreakdown,roadValue } from './damage.mjs?v=0.26-562';
 
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 export const REVIEW_TEMPLATES=Object.freeze({
@@ -51,6 +51,35 @@ export const REVIEW_TEMPLATES=Object.freeze({
     'Alışveriş genel olarak kabul edilebilirdi.','Deneyim benim için ortalamaydı.','Olumlu yanları vardı, aklımda bazı çekinceler kaldı.','Alışverişi tamamladım, genel izlenimim karışık.',
   ],
 });
+
+export const CRM_REVIEW_TEMPLATES = Object.freeze({
+  vip: [
+    'VIP müşteri olarak yine ayrıcalıklı ve hızlı bir hizmet aldım.',
+    'Düzenli tercih ettiğim bu galeride ilgi hiç eksilmiyor.',
+    'Sadık müşterilerine gösterdikleri özen nedeniyle yine burayı seçtim.',
+  ],
+  referral: [
+    'Tanıdığımın tavsiyesiyle geldim, söylendiği kadar güvenilir bir galeriymiş.',
+    'Arkadaşımın önerisiyle uğradım ve beklentimin üzerinde bir ilgi gördüm.',
+    'Tavsiye üzerine geldiğim bu galeriden gönül rahatlığıyla motorumu aldım.',
+  ],
+  tradein: [
+    'Eski motosikletimi takasa verip farkını ödeyerek kolayca yeniledim.',
+    'Takas ekspertizi ve fiyatlandırma süreci şeffaf ve adildi.',
+    'Mevcut motorumu değerinde takasa saymaları kararımı hızlandırdı.',
+  ],
+  credit: [
+    'Banka kredisi işlemlerini galeri içinden hızlıca çözebilmek büyük kolaylıktı.',
+    'Taksit ve peşinat seçenekleriyle bütçeme uygun bir ödeme planı kurduk.',
+    'Kredi onay süreci zahmetsizdi, motorumu beklemeden teslim aldım.',
+  ],
+  disappointed: [
+    'Bu alışverişte beklediğim ilgiyi ve şeffaflığı bulamadım.',
+    'Fiyat ve iletişim açısından hayal kırıklığı yaşadım, tavsiye etmem.',
+    'Süreç gereğinden fazla uzadı ve memnun ayrılmadım.',
+  ],
+});
+
 export const starsFor=score=>score>=90?5:score>=75?4:score>=55?3:score>=35?2:1;
 
 export function evaluateSale(bike,meeting,{worker,honest,roll=0}={}) {
@@ -63,9 +92,12 @@ export function evaluateSale(bike,meeting,{worker,honest,roll=0}={}) {
   const patience=clamp((meeting.patience??2)*1.1-(meeting.round??0)*1.4,-6,3);
   const expectations=clamp(((p.skepticism??50)+(p.knowledge??50)-100)*.055,-5,5);
   const service=worker?clamp(((worker.skill??50)+(worker.quality??50)-100)*.055,-4,6):0;
+  const tradeInBonus = meeting.tradeIn?.status==='agreed' ? 2 : 0;
+  const creditBonus = meeting.creditApplication?.approved ? 2 : 0;
+  const crmBonus = (meeting.tier==='vip' ? 2 : 0) + (meeting.referredBy ? 2 : 0);
   return clamp(Math.round(79+(condition.visual-88)*.22+(condition.mechanical-88)*.32
     +(condition.structural-91)*.23+clamp((1-fair)*66,-25,9)+clarity+(report?5:0)+patience+service
-    -expectations+(meeting.returning?2:0)+roll),0,100);
+    -expectations+(meeting.returning?2:0)+tradeInBonus+creditBonus+crmBonus+roll),0,100);
 }
 
 export function saleReview(bike,meeting,sale,score,worker,seed) {
@@ -81,6 +113,19 @@ export function saleReview(bike,meeting,sale,score,worker,seed) {
   if(condition.visual>=94 && condition.mechanical>=90 && condition.structural>=90 && score>=75)categories.push('clean');
   if(meeting.round && score>=75)categories.push('bargaining');
   if(sale.handedOverDay===sale.day && score>=75)categories.push('prompt');
+  const crmCategories=[];
+  if(meeting.tier==='vip' && score>=80)crmCategories.push('vip');
+  if(meeting.referredBy && score>=75)crmCategories.push('referral');
+  if(sale.tradeInBikeId && score>=70)crmCategories.push('tradein');
+  if(sale.creditBank && score>=70)crmCategories.push('credit');
+  if(crmCategories.length && (seed%3===0 || !categories.length)){
+    const crmGroup=crmCategories[seed%crmCategories.length];
+    const pool=CRM_REVIEW_TEMPLATES[crmGroup];
+    return pool[(seed>>>5)%pool.length];
+  }
+  if(!categories.length && score<55){
+    return CRM_REVIEW_TEMPLATES.disappointed[(seed>>>5)%CRM_REVIEW_TEMPLATES.disappointed.length];
+  }
   if(!categories.length)categories.push('mixed');
   const group=categories[seed%categories.length];
   return REVIEW_TEMPLATES[group][(seed>>>9)%7];

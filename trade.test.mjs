@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadGame,newGame,perform,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,saveGame,STORAGE_KEY } from './game.mjs';
-import { arrive,createBuyer,isActive,negotiate,stableNumber,tradeSummary } from './trade.mjs';
+import { loadGame,newGame,perform,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,saveGame,STORAGE_KEY } from './game.mjs?v=0.26-562';
+import { arrive,createBuyer,isActive,negotiate,stableNumber,tradeSummary } from './trade.mjs?v=0.26-562';
 
 const stock = {id:'demo',name:'Honda PCX 125',year:2023,km:19000,condition:93,price:20000,value:35000,faults:['akü']};
 function fixture() {
@@ -31,7 +31,7 @@ test('buyer arrivals respond to reputation, condition, price and mileage',()=>{
   assert.ok(comparison({},70)>comparison({km:100000,condition:62,ask:60000},70));
   assert.ok(createBuyer(a,2,0,95,32550).limit>createBuyer(a,2,0,10,32550).limit);
   const roles=new Set(Array.from({length:160},(_,index)=>createBuyer(a,7,index,50,32550).profile.type));
-  assert.equal(roles.size,8);
+  assert.equal(roles.size,10);
 });
 
 test('automatic buyer round persists through reload and does not credit cash before sale',()=>{

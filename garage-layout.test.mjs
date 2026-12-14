@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bikeBounds, fitGarage, garageLayout, garageParking, platformPolygon } from './garage-layout.mjs';
-import { newGame,nextBranchTier,perform } from './game.mjs';
+import { bikeBounds, fitGarage, garageLayout, garageParking, platformPolygon } from './garage-layout.mjs?v=0.26-562';
+import { newGame,nextBranchTier,perform } from './game.mjs?v=0.26-562';
 
 test('all five levels grow physically with one unique unobstructed bay per motorcycle',()=>{
   const levels = [[2,80],[5,180],[10,350],[20,700],[40,1400]];

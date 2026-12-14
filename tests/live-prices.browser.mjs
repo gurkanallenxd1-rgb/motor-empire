@@ -1,4 +1,4 @@
-import {decodeSave,encodeSave} from '../save-codec.mjs';
+import {decodeSave,encodeSave} from '../save-codec.mjs?v=0.26-562';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -7,16 +7,16 @@ import { join } from 'node:path';
 import { buildRelease } from '../tools/build-release.mjs';
 import { pathToFileURL } from 'node:url';
 import { after, before, test } from 'node:test';
-import { DAY_MS,HOUR_MS } from '../clock.mjs';
-import { newGame,perform,purchaseAnalysis,synchronize } from '../game.mjs';
-import { buyerComplaint } from '../risk.mjs';
-import { chance } from '../characters.mjs';
-import { roadValue } from '../damage.mjs';
-import { createBuyer } from '../trade.mjs';
-import { purchasePreview } from '../valuation.mjs';
-import { catalog,paintOptions } from '../bikes.mjs';
+import { DAY_MS,HOUR_MS } from '../clock.mjs?v=0.26-562';
+import { newGame,perform,purchaseAnalysis,synchronize } from '../game.mjs?v=0.26-562';
+import { examine, buyerComplaint } from '../risk.mjs?v=0.26-562';
+import { chance } from '../characters.mjs?v=0.26-562';
+import { roadValue } from '../damage.mjs?v=0.26-562';
+import { createBuyer } from '../trade.mjs?v=0.26-562';
+import { purchasePreview } from '../valuation.mjs?v=0.26-562';
+import { catalog,paintOptions } from '../bikes.mjs?v=0.26-562';
 import { worldBays } from '../graphics/config.mjs';
-import { fitGarage,garageLayout,garageParking } from '../garage-layout.mjs';
+import { fitGarage,garageLayout,garageParking } from '../garage-layout.mjs?v=0.26-562';
 
 const require = createRequire(import.meta.url);
 const {webkit,chromium,devices} = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
@@ -258,6 +258,8 @@ test('mobile customer sales retain the offer and sale controls without showing t
   await ui.text('#meeting-price-label','Müşteri teklifi');
   await ui.text('#meeting-negotiate','Pazarlık yap');
   assert.equal(await ui.page.locator('#live-purchase-prices').isVisible(),false);
+  assert.equal(await ui.page.locator('#sale-counter-offer').count(),0);
+  await ui.tap('#sale-talk > summary');
   assert.ok(await ui.page.locator('#meeting-metrics').isVisible());
   await ui.tap('#meeting-confirm');
   await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).sales.length===1);
@@ -345,7 +347,7 @@ function strategyFixture(strategy) {
   const seed = initial();
   seed.listings = [];
   seed.branches[0].garage = [{...fixture,stage:'inspected',slot:0,spent:29000,
-    garageInspection:{package:'full',title:'Garaj ekspertizi',result:[],completedDay:1}}];
+    garageInspection:{package:'full',title:'Garaj ekspertizi',result:strategy==='conceal'?examine(fixture,'full'):[],completedDay:1}}];
   const selling = act(seed,'list-strategy',fixture.id,{strategy,price:60000});
   const bike = selling.branches[0].garage[0];
   let meeting;
@@ -362,6 +364,7 @@ test('mobile documented trade saves a customer answer and shows reviews and repu
   const ui = await open(t,390,844,strategyFixture('documented'));
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.tap('[data-action=open-buyer]');
+  await ui.tap('#sale-person > summary');
   await ui.tap('#meeting-questions > summary');
   await ui.tap('#meeting-answer-actions button:text-is("Belgeyi göster")');
   await ui.page.waitForFunction(()=>document.querySelector('#meeting-answer-history').textContent.includes('Belgeyi göster'));
@@ -406,9 +409,11 @@ test('customer answer updates previous offer, live profit and saved price on mob
   const ui = await open(t,320,568,seed);
   await ui.tap('.bottom-nav [data-page=garage]');
   await ui.tap('[data-action=open-buyer]');
+  await ui.tap('#sale-person > summary');
   await ui.tap('#meeting-questions > summary');
   await ui.tap('#meeting-answer-actions button:text-is("Belgeyi göster")');
   await ui.page.waitForFunction(()=>document.querySelector('#buyer-price-change').textContent.includes('Önceki teklif'));
+  await ui.tap("#sale-talk > summary");
   const change = await ui.page.locator('#buyer-price-change').innerText();
   const buyer = (await ui.state()).branches[0].garage[0].meetings[0];
   assert.ok(buyer.price>meeting.price);
@@ -418,6 +423,7 @@ test('customer answer updates previous offer, live profit and saved price on mob
   assert.equal(buyer.round,0);
   await ui.page.reload(); await ui.ready();
   await ui.tap('.bottom-nav [data-page=garage]'); await ui.tap('[data-action=open-buyer]');
+  await ui.tap("#sale-talk > summary");
   await ui.page.locator("#buyer-price-change").waitFor({state:"visible"});
   assert.equal(await ui.page.locator('#buyer-price-change').innerText(),change);
 });
@@ -489,7 +495,7 @@ test('390px WebKit renders both Primavera generations and changes only masked pi
   await ui.market();
   await ui.page.locator('.listing-row canvas').waitFor({state:'visible'});
   const colors = await ui.page.evaluate(async ()=>{
-    const {loadSprite} = await import('/sprite.mjs?v=0.16.1');
+    const {loadSprite} = await import('/sprite.mjs?v=0.26-562');
     const name = 'Vespa Primavera 125';
     const red = await loadSprite({name,year:2024,color:'#c93838'});
     const white = await loadSprite({name,year:2024,color:'#eae6da'});
@@ -679,7 +685,10 @@ for (const [tier,bays,area,width,height] of [[0,2,80,320,568],[1,5,180,390,844],
           return draw(...args);
         };
       });
-      await page.waitForTimeout(550);
+      // The 40-bike loader fetches three sprites at a time, including masks.
+      // Measure idle redraws only after the last queued request has completed.
+      await page.waitForFunction(()=>document.querySelector('#garage-art').getAttribute('aria-busy')==='false');
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
       const idle = await canvas.evaluate(node=>node.scenePaints);
       await page.waitForTimeout(280);
       assert.equal(await canvas.evaluate(node=>node.scenePaints),idle);
@@ -952,12 +961,13 @@ test('graphics garage loads GLB, applies quality, moves camera and switches back
       const Three=await import('/graphics/vendor/three.module.min.js');
       const {width,height}=node.getBoundingClientRect();
       const camera=new Three.PerspectiveCamera(39,width/height,.07,110);
-      camera.position.set(15,17.2,21);
-      camera.lookAt(0,.2,0);
+      const {GARAGE_CAMERA}=await import('/graphics/camera.mjs');
+      camera.position.set(...GARAGE_CAMERA.defaultEye);
+      camera.lookAt(...GARAGE_CAMERA.defaultTarget);
       camera.updateMatrixWorld();
       const p=new Three.Vector3(x,y,z).project(camera);
       return {x:(p.x+1)*width/2,y:(1-p.y)*height/2};
-    },{x,z,y:(bay.index<3?.466:.109)+.58});
+    },{x,z,y:(bay.index<3?.456:.116)+.58});
     await canvas.tap({position:point});
     const detail=page.locator('#bike-detail');
     await detail.waitFor({state:'visible',timeout:4000});
@@ -1277,7 +1287,10 @@ test('320px compact sale tray keeps nine chronological sales available and close
   initialBranch.cash=500000;
   initialBranch.branches=Array.from({length:9},(_,index)=>{
     const branch=structuredClone(initialBranch.branches[0]);
+    // Each synthetic office starts without the source office’s branch-bound service data.
+    delete branch.service;
     branch.id=index+1;branch.name=`Şube ${index+1}`;
+    for(const worker of branch.workers)worker.id += "-"+branch.id;
     branch.garage[0].id='parallel-sale-'+index;
     branch.garage[0].meetings[0].id='parallel-buyer-'+index;
     return branch;
@@ -1376,7 +1389,7 @@ test('mobile WebKit loads a compacted save and restores the live garage after re
   await ui.jump(DAY_MS);
   await ui.page.waitForFunction(()=>document.querySelector('#day').textContent.trim()==='02');
   const result=await ui.page.evaluate(async()=>{
-    const {decodeSave}=await import('/save-codec.mjs?v=0.18.4');
+    const {decodeSave}=await import('/save-codec.mjs?v=0.26-562');
     const raw=localStorage.getItem('motor-empire.v9');
     const start=performance.now();
     const save=decodeSave(raw);
@@ -1437,7 +1450,8 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await page.selectOption('#customer-filter','returning');
     assert.equal(await page.locator('#customer-list [data-customer-id]').count(),1);
     await ui.tap('#customer-list [data-customer-id]');
-    assert.equal(await page.locator('#customer-title').innerText(),meeting.profile.name);
+    assert.equal(await page.locator('#customer-title').evaluate(n=>n.firstChild.textContent),meeting.profile.name);
+    assert.equal(await page.locator('#customer-title .crm-tier-badge').innerText(),'Yeni');
     assert.match(await page.locator('#customer-detail').innerText(),/3 ziyaret · 1 tekrar ziyaret · 1 alım/);
     assert.ok((await page.locator('#customer-detail').innerText()).includes(bike.name));
     assert.match(await page.locator('#customer-detail').innerText(),/★/);
@@ -1615,7 +1629,7 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
     await detail.waitFor({state:'visible'});
     assert.equal(await detail.getAttribute('width'),'640');
     const results = await ui.page.evaluate(async()=>{
-      const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+      const {loadSprite} = await import('/sprite-display.mjs?v=0.26-562');
       const models = [
         ['Yamaha MT-07',2025], ['Yamaha MT-09',2024], ['BMW S1000RR',2024],
         ['Suzuki Hayabusa',2024], ['Kawasaki Ninja H2',2024],
@@ -1678,7 +1692,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     return {id:`graphics-${model.id}-${year}`,name:model.name,modelId:model.id,year,eventOnly:model.eventOnly,
       color:paint.hex,paintAccent:paint.accent,colorName:paint.name};
   }));
-  assert.equal(allYears.length,519);
+  assert.equal(allYears.length,520);
   for (let offset=0;offset<allYears.length;offset+=40) {
     const batch = allYears.slice(offset,offset+40);
     const seed = garageFixture(4,0);
@@ -1693,7 +1707,7 @@ test('v0.21.1 uses the same model-year image in garage, listing, details, market
     await t.test(`catalog years ${offset+1}–${offset+batch.length}`,async sub=>{
       const {page} = await open(sub,390,844,seed);
       const failures = await page.evaluate(async bikes=>{
-        const {loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+        const {loadSprite} = await import('/sprite-display.mjs?v=0.26-562');
         const failures = [];
         const find = selector=>document.querySelector(selector);
         const click = selector=>find(selector).click();
@@ -2056,7 +2070,7 @@ test('Stage 1 restores the original KTM 1390 after the mask fails and retries th
   let attempts = 0;
   await page.route(url=>url.pathname===path,route=>++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {watchSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    const {watchSprite} = await import('/sprite-display.mjs?v=0.26-562');
     const states = [];
     await watchSprite({name:'KTM 1390 Super Duke R',year:2024},asset=>states.push(asset?.image.width ?? null));
     return states;
@@ -2104,8 +2118,8 @@ test('mobile graphics comparison filters without image requests and loads only v
     if (request.resourceType()==='image') images.push(new URL(request.url()).pathname);
   });
   await page.goto('https://motor.test/visual-audit.html?dev=1');
-  await page.getByText('519 model yılı listeleniyor').waitFor();
-  assert.equal(await page.locator('[data-model-year]').count(),519);
+  await page.getByText('520 model yılı listeleniyor').waitFor();
+  assert.equal(await page.locator('[data-model-year]').count(),520);
   await page.getByLabel('Marka',{exact:true}).selectOption('KTM');
   await page.getByLabel('Model ara').fill('Duke 390');
   await page.getByLabel('İlk yıl').selectOption('2023');
@@ -2571,11 +2585,11 @@ for (const [width,height] of [[320,568],[390,844],[844,390]]) {
   });
 }
 
-test('graphics final catalogue paints all 519 model years in every factory color',{timeout:300000},async t=>{
+test('graphics final catalogue paints all 520 model years in every factory color',{timeout:300000},async t=>{
   const {page} = await open(t,390,844,initial());
   const counts = await page.evaluate(async()=>{
-    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.26-562');
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.26-562');
     let years=0, colors=0;
     const errors=[];
     for (const model of catalog) for (let year=model.firstYear;year<=model.lastYear;year++) {
@@ -2593,7 +2607,7 @@ test('graphics final catalogue paints all 519 model years in every factory color
     }
     return {years,colors,errors};
   });
-  assert.deepEqual(counts,{years:519,colors:1068,errors:[]});
+  assert.deepEqual(counts,{years:520,colors:1071,errors:[]});
 });
 
 test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its mask',async t=>{
@@ -2603,7 +2617,7 @@ test('graphics Bluebird mask failure keeps the 125 cc drawing and retries its ma
   await page.route(url=>url.pathname===path,route=>
     ++attempts===1 ? route.fulfill({status:404}) : route.fallback());
   const result = await page.evaluate(async()=>{
-    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.21.1-tr-25');
+    const {displaySpriteSources,loadSprite} = await import('/sprite-display.mjs?v=0.26-562');
     const bike={name:'Kuba Bluebird 125',year:2022};
     const [primary,...fallbacks] = displaySpriteSources(bike);
     const fallback = await loadSprite(bike);
@@ -2639,7 +2653,7 @@ test('v0.22 damage comparison renders all pilots, zoom and individual repairs on
         return hash>>>0;
       }));
     }
-    assert.equal(await page.locator('#model option').count(),519);
+    assert.equal(await page.locator('#model option').count(),520);
     const reviewed = width===390 ? [...pilots,'yamaha-r6:2020','ducati-monster:2024','kuba-bluebird125:2025','benelli-tnt125:2024','kawasaki-z1000:2020','honda-cbr600rr:2025','honda-cb125f:2021','mondial-drift-l:2016','vespa-primavera125:2024','harley-iron883:2017','cfmoto-675srr:2025','ktm-super-duke1390:2024'] : [pilots[0],'yamaha-r6:2020','benelli-tnt125:2024'];
     for (const pilot of reviewed) {
       await page.locator('#model').selectOption(pilot);
@@ -2743,10 +2757,10 @@ test('v0.22 damage garage hides undisclosed faults until inspection and restores
 test('v0.22 damage effects stay on their components and change with severity on dark and light factory paint',async t=>{
   const {page} = await open(t,390,844,initial());
   const results = await page.evaluate(async()=>{
-    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.16.1');
-    const {damageLayouts,groupFivePilotKeys,groupSixPilotKeys,groupSevenPilotKeys} = await import('/damage-layouts.mjs?v=0.22-stage3-g7');
-    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.22-stage3-g7');
-    const {loadSprite} = await import('/sprite-display.mjs?v=0.22-stage3-g7');
+    const {catalog,paintOptions} = await import('/bikes.mjs?v=0.26-562');
+    const {damageLayouts,groupFivePilotKeys,groupSixPilotKeys,groupSevenPilotKeys} = await import('/damage-layouts.mjs?v=0.26-562');
+    const {drawVisualDamage} = await import('/visual-damage.mjs?v=0.26-562');
+    const {loadSprite} = await import('/sprite-display.mjs?v=0.26-562');
     const canvas = document.createElement('canvas');
     canvas.width=640;
     canvas.height=480;
@@ -2797,7 +2811,7 @@ test('v0.22 damage effects stay on their components and change with severity on 
     }
     return checks;
   });
-  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,1517);
+  assert.equal(new Set(results.map(({key,type})=>key+'/'+type)).size,1528);
   for (const {key,type,counts,leaks,removed,paint} of results) {
     const label=key+'/'+type+'/'+paint;
     assert.equal(leaks,0,label);
@@ -2829,4 +2843,158 @@ test('v0.22 damage listing reveals a hidden visual fault only after the checked 
   await ui.jump(2*HOUR_MS);
   await ui.page.waitForFunction(()=>document.querySelector('#listing-image').getAttribute('aria-label').includes('Kırık ayna'));
   assert.notEqual(await pixels(),undisclosed);
+});
+
+test('v0.24 public startup backs up the unmodified save, refunds once and preserves RKS yellow pixels',async t=>{
+  const seed=initial();
+  seed.branches[0].partsInventory=[{uid:'B1',partId:'A',productName:'X',brand:'B',productCode:'A',
+    source:'new',boughtPrice:1000}];
+  seed.ledger.push({day:1,branchId:1,kind:'expense',category:'mod_part_purchase',amount:1200,
+    label:'B A parça siparişi',model:'X'});
+  const raw=JSON.stringify(seed);
+  const {page,ready}=await open(t,390,844,seed,raw,{release:'public'});
+  t.diagnostic('startup ms '+await page.evaluate(()=>Math.round(performance.now())));
+  const read=()=>page.evaluate(async()=>{
+    const {decodeSave}=await import('./save-codec.mjs');
+    const request=req=>new Promise((resolve,reject)=>{
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+    const db=await request(indexedDB.open('motor-empire-clock'));
+    const store=db.transaction('lock').objectStore('lock');
+    const [saved,backup]=await Promise.all(['active-save','pre-v024'].map(k=>request(store.get(k))));
+    db.close();
+    const state=decodeSave(saved);
+    return {backup,cash:state.cash,credits:state.ledger.filter(row=>row.category==='cleanup_credit').length};
+  });
+  for(let i=0;i<2;i++){
+    if(i){await page.reload();await ready();}
+    const result=await read();
+    assert.ok(result.backup===raw);
+    assert.equal(result.cash,seed.cash+1200);
+    assert.equal(result.credits,1);
+  }
+  assert.ok(await page.evaluate(async()=>{
+    const {loadSprite}=await import('./sprite-display.mjs');
+    const {image}=await loadSprite({name:'RKS RZ 125',year:2024,color:'#d8e624',paintAccent:'#292b2e'});
+    return image instanceof HTMLImageElement && image.src.includes('rks-rz125-2024.webp') && image.naturalWidth===640;
+  }));
+});
+
+import {reservationEvent} from '../trade-finance.mjs?v=0.26-562';
+for(const [w,h] of [[320,568],[390,844],[844,390]]) test('v0.25 UI · sale workspace '+w,async t=>{
+  const seed=strategyFixture('documented');
+  const bike=seed.branches[0].garage[0];
+  let buyer;
+  for(let i=0;i<200;i++){
+    buyer=createBuyer(bike,1,i,50,roadValue(bike));
+    if(buyer.tradeIn) break;
+  }
+  assert.ok(buyer.tradeIn);
+  buyer.creditRequest={bankId:'anadolu',termMonths:24,downPayment:20000};
+  buyer.profile.creditEligible=buyer.financingProfile.creditEligible=true;
+  buyer.profile.cashBudget=buyer.financingProfile.cashBudget=40000;
+  while(reservationEvent({meetingId:buyer.id,createdDay:1})!=='return') buyer.id+='a';
+  buyer.price=55000;
+  buyer.limit=64000;
+  buyer.creditDecisions={anadolu:{approved:true}};
+  bike.meetings=[buyer];
+  const ui=await open(t,w,h,seed);
+  const {page,tap}=ui;
+  await tap('.bottom-nav [data-page=garage]');
+  await tap('[data-action=open-buyer]');
+  const fits=async()=>assert.ok(await page.locator('#meeting').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+  await fits();
+  if(process.env.SALE_CAPTURE) await page.screenshot({path:'/tmp/sale-'+w+'.png',scale:'css'});
+  await tap('#inspect-sale');
+  await page.locator('#sale-bike-info canvas').waitFor();
+  await tap('#sale-bike > summary');
+  await tap('#tradein-panel > summary');
+  await page.locator('#swap-bikes canvas').last().waitFor();
+  await tap('#swap-bikes button:last-child');
+  await page.locator('#sale-bike-info canvas').waitFor();
+  assert.ok((await page.innerText('#deal-specs')).includes(String(buyer.tradeIn.bike.year)));
+  await tap('#tradein-appraise-btn');
+  await page.waitForFunction(()=>document.querySelector('#tradein-appraise-btn').disabled);
+  await tap('#tradein-negotiate-btn');
+  await page.waitForFunction(()=>document.querySelector('#tradein-summary').textContent.includes('kabul'));
+  await tap('#tradein-use-check');
+  await tap('#tradein-panel > summary');
+  await tap('#tradein-panel > summary');
+  assert.ok(await page.isChecked('#tradein-use-check'));
+  await tap('#tradein-use-check');
+  await tap('#credit-panel > summary');
+  await tap('[data-bank=hizli]');
+  await page.selectOption('#credit-term-select','18');
+  await page.fill('#credit-down-input','20000');
+  await tap('#credit-panel > summary');
+  await tap('#credit-panel > summary');
+  assert.equal(await page.inputValue('#credit-down-input'),'20000');
+  assert.equal(await page.inputValue('#credit-term-select'),'18');
+  assert.match(await page.innerText('#credit-preview'),/Gün 1/);
+  await tap('[data-bank=anadolu]');
+  assert.match(await page.innerText('#credit-preview'),/Gün 2/);
+  await tap('#credit-apply-btn');
+  await page.waitForFunction(()=>!document.querySelector('#credit-use-check').disabled);
+  await tap('#credit-use-check');
+  await tap('#reservation-panel > summary');
+  await page.fill('#reservation-deposit-input','5000');
+  await tap('#reservation-create-btn');
+  await page.locator('#reservation-cancel-actions').waitFor();
+  assert.match(await page.innerText('#reservation-status'),/50.000 TL/);
+  await tap('#sale-docs > summary');
+  await fits();
+  assert.match(await page.innerText('#sale-terms'),/Anadolu/);
+  assert.ok(await page.isDisabled('#meeting-confirm'));
+  if(w===320){
+    page.once('dialog',d=>d.accept());
+    await tap('[data-cancel-reason=gallery]');
+    await page.locator('#reservation-cancel-actions').waitFor({state:'hidden'});
+    await tap('#meeting header form button');
+  }else{
+    const r=(await ui.state()).branches[0].garage[0].reservation;
+    await ui.jump((r.returnDay-r.createdDay)*DAY_MS);
+    await page.waitForFunction(()=>!document.querySelector('#meeting-confirm').disabled);
+    await tap('#meeting-confirm');
+    await page.locator('#meeting').waitFor({state:'hidden'});
+  }
+  await tap('.bottom-nav [data-page=finance]');
+  if(w===320){
+    await tap('.sale-finance details:last-child summary');
+    assert.match(await page.innerText('#sale-ledger'),/kapora iadesi/);
+  }else{
+    await tap('.sale-finance details:first-of-type summary');
+    assert.match(await page.innerText('#payout-due'),new RegExp('Gün '+((await ui.state()).day+1)+'.*Anadolu'));
+  }
+});
+
+test('v0.25 UI · automatic buyer negotiation consumes one round',async t=>{
+  const seed=strategyFixture('documented');
+  const ui=await open(t,390,844,seed);
+  await ui.tap('.bottom-nav [data-page=garage]');
+  await ui.tap('[data-action=open-buyer]');
+  await ui.tap('#meeting-negotiate');
+  await ui.page.waitForFunction(()=>JSON.parse(localStorage.getItem('motor-empire.v9')).branches[0].garage[0].meetings[0].round===1);
+  assert.equal(await ui.page.locator('#sale-offer-shortcuts').count(),0);
+  const offer=(await ui.state()).branches[0].garage[0].meetings[0].price;
+  assert.equal(await ui.page.innerText('#estimate-offer'),money(offer));
+});
+
+for (const [w,h] of [[320,568],[390,844],[844,390]]) test('1.7.4 UX · garage and finance '+w,async t=>{
+  const {page,tap}=await open(t,w,h,garageFixture(3,20));
+  const garage='.bottom-nav [data-page=garage]';
+  await tap(garage);
+  const last='#garage > :last-child';
+  assert.equal(await page.locator('#garage .stock-card .card').count(),0);
+  await tap(last+' > summary');
+  await page.waitForSelector(last+' .card');
+  assert.ok((await page.locator(last+' > summary').boundingBox()).height>=44);
+  await page.locator(last).evaluate(n=>n.scrollIntoView({block:'center'}));
+  const top=await page.evaluate(()=>scrollY);
+  assert.ok(top>0);
+  await tap('.bottom-nav [data-page=finance]');
+  assert.equal(await page.locator('#finance-charts canvas').count(),0);
+  await tap(garage);
+  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-top)<3);
+  assert.ok(await page.isVisible(last+' .card'));
 });

@@ -1,7 +1,7 @@
-import {paintOptions} from './bikes.mjs?v=0.16.1';
-import {watchSprite} from './sprite-display.mjs?v=0.21.1-tr-25';
-import {loadWebP} from './sprite.mjs?v=0.21.1-stage1';
-import {inventory,sourceLabels} from './graphics-inventory.mjs?v=0.21.1-audit-final';
+import {paintOptions} from './bikes.mjs?v=0.26-562';
+import {watchSprite} from './sprite-display.mjs?v=0.26-562';
+import {loadWebP} from './sprite.mjs?v=0.26-562';
+import {inventory,sourceLabels} from './graphics-inventory.mjs?v=0.26-562';
 
 const element = (tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
 const option = (value,label=value)=>new Option(label,value);

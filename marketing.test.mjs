@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { adEstimate, applyPromotion, campaignStats, chargeCampaign, CHANNELS, promotionFor, validCampaign } from './marketing.mjs';
-import { advertisedArrival, createTrade } from './trade.mjs';
-import { DAY_MS } from './clock.mjs';
-import { newGame, perform, synchronize, saveGame, loadGame, STORAGE_KEY, assets } from './game.mjs';
-import { financeReport } from './finance.mjs';
-import { encodeSave } from './save-codec.mjs';
+import { adEstimate, applyPromotion, campaignStats, chargeCampaign, CHANNELS, promotionFor, validCampaign } from './marketing.mjs?v=0.26-562';
+import { advertisedArrival, createTrade } from './trade.mjs?v=0.26-562';
+import { DAY_MS } from './clock.mjs?v=0.26-562';
+import { newGame, perform, synchronize, saveGame, loadGame, STORAGE_KEY, assets } from './game.mjs?v=0.26-562';
+import { financeReport } from './finance.mjs?v=0.26-562';
+import { encodeSave } from './save-codec.mjs?v=0.26-562';
 
 const wall=1_800_000_000_000;
 const plan={name:'Deneme',channel:'facebook',kind:'ad',branchId:1,city:34,category:'',days:7,budget:500,

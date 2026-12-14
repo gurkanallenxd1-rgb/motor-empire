@@ -74,6 +74,7 @@ triumph-street-triple765|Triumph Street Triple 765 RS|naked|765|130|2023|2025|50
 harley-iron883|Harley-Davidson Iron 883|cruiser|883|51|2016|2022|366|443|black
 harley-sportster-s|Harley-Davidson Sportster S|cruiser|1252|121|2021|2024|720|858|black
 rks-freccia150|RKS Freccia 150|scooter|149|14.7|2022|2025|44|59|grey black
+rks-rz125|RKS RZ 125|naked|125|14.5|2024|2024|105|142|neonYellowBlack blue black
 mondial-uag125|Mondial 125 UAG|commuter|125|9.4|2015|2022|22|35|black red
 kuba-bluebird125|Kuba Bluebird 125|scooter|125|8.2|2022|2025|28|43|white grey
 benelli-tnt125|Benelli TNT 125|naked|125|11.1|2018|2024|43|60|black white

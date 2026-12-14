@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import {branchCapacity,newGame,perform,synchronize} from '../game.mjs';
-import {BRANCH_TIERS} from '../business.mjs';
-import {DAY_MS} from '../clock.mjs';
-import {createCompetition} from '../rivals.mjs';
-import {financeReport} from '../finance.mjs';
-import {assets} from '../game.mjs';
+import {branchCapacity,newGame,perform,synchronize} from '../game.mjs?v=0.26-562';
+import {BRANCH_TIERS} from '../business.mjs?v=0.26-562';
+import {DAY_MS} from '../clock.mjs?v=0.26-562';
+import {createCompetition} from '../rivals.mjs?v=0.26-562';
+import {financeReport} from '../finance.mjs?v=0.26-562';
+import {assets} from '../game.mjs?v=0.26-562';
 
 const wall=1800000000000;
 const roles=['manager','inspector','master','sales'];

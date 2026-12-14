@@ -58,11 +58,11 @@ test('private comparison lists unique catalogue years and preserves the graphics
   const {inventory} = await import(pathToFileURL(join(dir,'graphics-inventory.mjs')));
   const csv = await readFile(join(dir,'graphics-inventory.csv'),'utf8');
   const rows = inventory(csv);
-  assert.equal(rows.length,519);
-  assert.equal(new Set(rows.map(row=>row.key)).size,519);
-  assert.equal(new Set(rows.map(row=>row.model.id)).size,101);
+  assert.equal(rows.length,520);
+  assert.equal(new Set(rows.map(row=>row.key)).size,520);
+  assert.equal(new Set(rows.map(row=>row.model.id)).size,102);
   assert.deepEqual(Object.fromEntries(['pilot','original','atlas','legacy'].map(kind=>
-    [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:518,original:1,atlas:0,legacy:0});
+    [kind,rows.filter(row=>row.source.kind===kind).length])),{pilot:518,original:2,atlas:0,legacy:0});
   assert.equal(rows.find(row=>row.key==='cfmoto-650nk:2023').quality,'Fiziksel iPhone’da onaylandı');
   assert.equal(rows.find(row=>row.key==='yamaha-mt10:2025').quality,'Fiziksel iPhone’da onaylandı');
   assert.equal(rows.filter(row=>row.note.startsWith('Grup 22 ·') && row.quality==='Fiziksel iPhone’da onaylandı').length,7);
@@ -73,7 +73,7 @@ test('private comparison lists unique catalogue years and preserves the graphics
   assert.equal(rows.filter(row=>row.representative && row.status==='Temsili eşleşme' &&
     row.quality==='Görsel onaylandı').length,18);
   assert.equal(rows.find(row=>row.key==='honda-cb125f:2016').quality,'Görsel onaylandı');
-  assert.equal(rows.filter(row=>!row.representative).length,501);
+  assert.equal(rows.filter(row=>!row.representative).length,502);
   assert.ok(rows.every(row=>row.dimensions?.every(value=>value>0)));
   assert.equal(rows.find(row=>row.key==='kuba-bluebird125:2022').status,'Temsili eşleşme');
   assert.equal(rows.find(row=>row.key==='rks-freccia150:2024').quality,'Fiziksel iPhone’da onaylandı');

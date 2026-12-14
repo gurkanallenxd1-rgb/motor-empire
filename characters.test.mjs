@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { characterFor, chance, complaintCost, recallCustomer, reputationTier } from './characters.mjs';
-import { conditionBreakdown, repairQuote, roadValue } from './damage.mjs';
-import { financeReport, saleNet } from './finance.mjs';
-import { DAY_MS,HOUR_MS } from './clock.mjs';
-import { assets,loadGame,newGame,perform,realizedSales,saveGame,synchronize } from './game.mjs';
-import { buyerComplaint, serviceQuote } from './risk.mjs';
-import { createBuyer,createSeller,negotiate,observeBuyer } from './trade.mjs';
+import { characterFor, chance, complaintCost, recallCustomer, reputationTier } from './characters.mjs?v=0.26-562';
+import { conditionBreakdown, repairQuote, roadValue } from './damage.mjs?v=0.26-562';
+import { financeReport, saleNet } from './finance.mjs?v=0.26-562';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-562';
+import { assets,loadGame,newGame,perform,realizedSales,saveGame,synchronize } from './game.mjs?v=0.26-562';
+import { buyerComplaint, serviceQuote } from './risk.mjs?v=0.26-562';
+import { createBuyer,createSeller,negotiate,observeBuyer } from './trade.mjs?v=0.26-562';
 
 const START=1_800_000_000_000;
 const fixture={id:'workshop',name:'Yamaha R25',year:2021,km:22000,condition:71,price:25000,value:90000,
@@ -29,7 +29,7 @@ const bikeOf=state=>state.branches[0].garage[0];
 
 test('persistent character pool varies job-independent traits and keeps informed seller market floor',()=>{
   const profiles=Array.from({length:240},(_,i)=>characterFor('profile-'+i));
-  assert.equal(new Set(profiles.map(item=>item.type)).size,8);
+  assert.equal(new Set(profiles.map(item=>item.type)).size,10);
   for (const group of new Set(profiles.map(item=>item.type))) {
     assert.ok(new Set(profiles.filter(item=>item.type===group).map(item=>item.mechanical)).size>2);
   }

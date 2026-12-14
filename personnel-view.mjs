@@ -1,6 +1,6 @@
-import { AUTO_STEPS, stepEnabled, workerAssignment } from './automation.mjs?v=0.16.1';
-import { availableStaff, firstWorkshopJob, workshopRate, workers } from './business.mjs?v=0.16.1';
-import { isRisky } from './characters.mjs?v=0.18.4';
+import { AUTO_STEPS, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-562';
+import { availableStaff, inspectionSchedule, repairSchedule, firstWorkshopJob, workshopRate, workers } from './business.mjs?v=0.26-562';
+import { isRisky } from './characters.mjs?v=0.26-562';
 
 const workshop = [
   ['internalInspection','Ekspertiz','inspector',['inspector']],
@@ -11,11 +11,20 @@ export function personnelSummary(branch, referenceTime) {
   const roster = workers(branch);
   const available = availableStaff(branch);
   const roles = new Set(available.map(worker=>worker.role));
+  const repairs=repairSchedule({...branch,garage:branch.garage.filter(x=>!x.blocked)});
+  const inspections=inspectionSchedule(branch);
   const queues = workshop.map(([kind,label,required,team])=>{
+    if (kind==='internalRepair') {
+      const jobs=branch.garage.filter(b=>b.stage===kind);
+      const first=repairs.keys().next().value;
+      const head=jobs.find(b=>b.id===first) ?? firstWorkshopJob(branch,kind);
+      const due=repairs.size ? referenceTime+repairs.get(first).time : null;
+      return {label,required,team,head,count:jobs.length,due};
+    }
     const head = firstWorkshopJob(branch,kind);
     const count = branch.garage.filter(bike=>bike.stage===kind).length;
-    const rate = workshopRate(branch,kind);
-    const due = head && rate ? referenceTime+Math.ceil(head.internalJob.remaining/rate) : null;
+    const first=inspections.values().next().value;
+    const due=first ? referenceTime+first.time : null;
     return {label,required,team,head,count,due};
   });
   const missing = new Map();
@@ -43,8 +52,10 @@ export function personnelSummary(branch, referenceTime) {
     queues: queues.filter(queue=>queue.count),
     missing,
     assignments: new Map(roster.map(worker=>{
-      const queue = queues.find(job=>job.due!==null && job.team.includes(worker.role));
-      const due = worker.travel ?? worker.training ?? queue?.due ?? null;
+      const inspection=Array.from(inspections.values()).find(x=>x.inspectorId===worker.id);
+      const job=Array.from(repairs.values()).find(item=>item.team.includes(worker.id));
+      const due = worker.travel ?? worker.training ??
+        (inspection ? referenceTime+inspection.time : job ? referenceTime+job.time : null);
       return [worker.id,{label:workerAssignment(branch,worker),due}];
     })),
   };

@@ -97,15 +97,98 @@ export function damageGrade(bike) {
   return grade === 'clean' && (bike.condition ?? 100) < 86 ? 'neglected' : grade;
 }
 
-export function repairPartCost(bike,code) {
-  return Math.round(PARTS[code].cost * (bike.serviceFactor ?? 1) * (bike.marketTerms?.parts ?? 1));
+
+export const INTERNAL_LABOR_HOURLY_RATE = 350;
+
+export const PART_TIERS = Object.freeze({
+  oem: Object.freeze({
+    id: 'oem', label: 'Orijinal (OEM)', priceMult: 1.00, hoursMult: 1.00,
+    gainMult: 1.00, lossMult: 1.00, failureRisk: 0.015, warrantyDays: 180, durabilityDays: 365,
+  }),
+  aftermarket: Object.freeze({
+    id: 'aftermarket', label: 'Yan Sanayi', priceMult: 0.68, hoursMult: 1.05,
+    gainMult: 0.90, lossMult: 1.00, failureRisk: 0.065, warrantyDays: 90, durabilityDays: 210,
+  }),
+  used: Object.freeze({
+    id: 'used', label: 'Çıkma', priceMult: 0.42, hoursMult: 1.20,
+    gainMult: 0.78, lossMult: 1.08, failureRisk: 0.140, warrantyDays: 30, durabilityDays: 90,
+  }),
+});
+
+const OEM_ONLY_PARTS = new Set(['saseIslem', 'saseDegisim', 'agir', 'pert']);
+const NO_USED_PARTS = new Set(['yag', 'fren', 'zincir', 'lastik', 'akü', 'debriyaj', 'jant', 'masa']);
+
+export function allowedPartTiers(code) {
+  if (OEM_ONLY_PARTS.has(code)) return ['oem'];
+  if (NO_USED_PARTS.has(code)) return ['oem', 'aftermarket'];
+  return ['oem', 'aftermarket', 'used'];
 }
 
-export function repairQuote(bike) {
-  return activeIssues(bike).reduce((total,code)=>({
-    cost:total.cost + repairPartCost(bike,code),
-    hours:total.hours + PARTS[code].hours,
-  }),{cost:0,hours:0});
+export function normalizePartTier(code, requestedTier = 'oem') {
+  const allowed = allowedPartTiers(code);
+  if (allowed.includes(requestedTier)) return requestedTier;
+  if (requestedTier === 'used' && allowed.includes('aftermarket')) return 'aftermarket';
+  return 'oem';
+}
+
+export function normalizePartSelections(bike, selection = 'oem') {
+  const issues = activeIssues(bike);
+  const out = {};
+  const isString = typeof selection === 'string';
+  const map = !isString && selection && typeof selection === 'object'
+    ? (selection.parts && typeof selection.parts === 'object' ? selection.parts : selection)
+    : null;
+  const fallback = isString ? selection : (selection?.defaultTier ?? 'oem');
+  for (const code of issues) {
+    const req = map && typeof map[code] === 'string' ? map[code] : fallback;
+    out[code] = normalizePartTier(code, req);
+  }
+  return out;
+}
+
+export function appendServiceHistory(bike, entry) {
+  if (!bike || !entry) return;
+  const list = Array.isArray(bike.serviceHistory) ? [...bike.serviceHistory] : [];
+  list.push(entry);
+  if (list.length > 20) list.splice(0, list.length - 20);
+  bike.serviceHistory = list;
+}
+
+export function repairPartCost(bike,code,tier = 'oem') {
+  const resolved = normalizePartTier(code, tier);
+  const mult = PART_TIERS[resolved].priceMult;
+  return Math.round(PARTS[code].cost * mult * (bike.serviceFactor ?? 1) * (bike.marketTerms?.parts ?? 1));
+}
+
+export function repairQuote(bike, selection = 'oem') {
+  const partSelections = normalizePartSelections(bike, selection);
+  let partsCost = 0;
+  let hours = 0;
+  let keepOk = 1;
+  let warrantyDays = Infinity;
+  let durabilityDays = Infinity;
+  for (const code of activeIssues(bike)) {
+    const tier = partSelections[code] ?? 'oem';
+    const cfg = PART_TIERS[tier];
+    partsCost += repairPartCost(bike, code, tier);
+    hours += PARTS[code].hours * cfg.hoursMult;
+    keepOk *= (1 - cfg.failureRisk);
+    warrantyDays = Math.min(warrantyDays, cfg.warrantyDays);
+    durabilityDays = Math.min(durabilityDays, cfg.durabilityDays);
+  }
+  hours = Math.round(hours * 100) / 100;
+  const laborValue = Math.round(hours * INTERNAL_LABOR_HOURLY_RATE);
+  return {
+    cost: partsCost,
+    partsCost,
+    laborCost: 0,
+    laborValue,
+    hours,
+    partSelections,
+    failureRisk: Number((1 - keepOk).toFixed(4)),
+    warrantyDays: Number.isFinite(warrantyDays) ? warrantyDays : 0,
+    durabilityDays: Number.isFinite(durabilityDays) ? durabilityDays : 0,
+  };
 }
 
 // Legacy value already includes model year and odometer. New cleanBase is year-adjusted only.
@@ -177,27 +260,32 @@ export function roadValue(bike, preFaults, prePermanent) {
   return Math.max(1,Math.round(cleanValue(bike) * (1-discount+proof)));
 }
 
-export function repairForecast(bike) {
+export function repairForecast(bike, selection = 'oem') {
   const fixed = activeIssues(bike);
+  const partSelections = normalizePartSelections(bike, selection);
   const beforeCondition = bike.condition ?? 100;
   let cost = 0, hours = 0, gain = 0;
   for (let i = 0; i < fixed.length; i++) {
     const code = fixed[i];
-    cost += repairPartCost(bike,code);
-    hours += PARTS[code].hours;
-    gain += PARTS[code].gain;
+    const tier = partSelections[code] ?? 'oem';
+    const cfg = PART_TIERS[tier];
+    cost += repairPartCost(bike, code, tier);
+    hours += PARTS[code].hours * cfg.hoursMult;
+    gain += PARTS[code].gain * cfg.gainMult;
   }
-  const afterCondition = Math.min(100,beforeCondition + gain);
+  hours = Math.round(hours * 100) / 100;
+  const afterCondition = Math.min(100, Math.round(beforeCondition + gain));
   const perm = permanentDiscount(bike);
   const beforeValue = roadValue(bike, fixed, perm);
   const afterValue = fixed.length
     ? roadValue({...bike,condition:afterCondition,faults:EMPTY_ISSUES,damageHistory:historicalIssues(bike)}, EMPTY_ISSUES, perm)
     : beforeValue;
-  return {cost,hours,fixed,beforeCondition,afterCondition,beforeValue,afterValue};
+  return {cost,hours,fixed,beforeCondition,afterCondition,beforeValue,afterValue,partSelections};
 }
 
-export function completeRepair(bike,day) {
-  const report = repairForecast(bike);
+export function completeRepair(bike,day,options = {}) {
+  const selection = options?.partSelections ?? 'oem';
+  const report = repairForecast(bike, selection);
   bike.damageHistory = historicalIssues(bike);
   bike.condition = report.afterCondition;
   bike.faults = [];

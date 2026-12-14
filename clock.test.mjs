@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY_MS,HOUR_MS,OFFLINE_LIMIT,gameTime,projectedOffset } from './clock.mjs';
-import { FINANCE_STORAGE_KEY,STORAGE_KEY,loadGame,newGame,perform,repairQuote,synchronize } from './game.mjs';
-import { createBuyer } from './trade.mjs';
-import { createTimeStore } from './time-store.mjs';
-import { shippingQuote } from './provinces.mjs';
+import { DAY_MS,HOUR_MS,OFFLINE_LIMIT,gameTime,projectedOffset } from './clock.mjs?v=0.26-562';
+import { FINANCE_STORAGE_KEY,STORAGE_KEY,loadGame,newGame,perform,repairQuote,synchronize } from './game.mjs?v=0.26-562';
+import { createBuyer } from './trade.mjs?v=0.26-562';
+import { createTimeStore } from './time-store.mjs?v=0.26-562';
+import { shippingQuote } from './provinces.mjs?v=0.26-562';
 
 const START = 1_800_000_000_000;
 const stock = {id:'stock',name:'Yamaha R25',year:2021,km:22000,price:22000,value:90000,
