@@ -49,7 +49,7 @@ async function check(browser,width,height,staff=true){
       assert.match(await desk.innerText(),/Uygun usta yok/);
       await choose(3);
       assert.match(await desk.innerText(),/Uygun ekspertiz uzmanı yok/);
-      assert.equal(await desk.locator('[data-action]').count(),0);
+      assert.equal(await desk.locator('[data-action=internal-inspect]:enabled').count(),0);
       console.log(browser.browserType().name(),'missing staff PASS');
       return;
     }
@@ -68,7 +68,7 @@ async function check(browser,width,height,staff=true){
     await repair.tap();
     await desk.getByText(/Lift bekliyor/).first().waitFor();
     await choose(3);
-    await desk.locator('[data-action=internal-inspect]').tap();
+    await desk.locator('[data-action=internal-inspect][data-index=detailed]').tap();
     await desk.locator('.order-detail').getByText(/Ekspertiz · Çalışıyor/).waitFor();
     await targets();
     const canvas=page.locator('#service-workshop-canvas');

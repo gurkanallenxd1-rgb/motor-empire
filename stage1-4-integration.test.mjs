@@ -24,6 +24,7 @@ test('Stage 1.4: full integrated flow (counter-offer + trade-in + deposit + bank
   const branch1 = state.branches[0];
   state.branches.push({
     ...branch1,
+    service: undefined, // independent new branch, no copied service identities
     id: 2,
     name: 'Ankara Şubesi',
     province: 6,
@@ -140,7 +141,7 @@ test('Stage 1.4: legacy save migration compatibility with CRM directory and new 
 
 test('Stage 1.4: 100, 1000, and 10000-day multi-branch economic, credit, and CRM boundedness stress test', () => {
   let state = newGame();
-  state.branches.push({ ...state.branches[0], id: 2, name: 'İzmir Şubesi', province: 35, garage: [] });
+  state.branches.push({ ...state.branches[0], service: undefined, id: 2, name: 'İzmir Şubesi', province: 35, garage: [] });
   let economy = createEconomy(state.day);
 
   const checkpoints = new Map();

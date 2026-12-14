@@ -2,7 +2,7 @@ import { catalog, normalizePaint } from './bikes.mjs?v=0.26-521';
 import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.26-521';
 import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.26-521';
 
-import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-521';
+import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-550';
 
 const maintenance = [['yag', 'fren'], ['yag'], ['lastik'], ['zincir'], ['fren']];
 const repairs = [['akü'], ['sinyal'], ['masa'], ['motor'], ['sanziman']];
@@ -140,8 +140,9 @@ export function planServiceWorkshop(branch, service, day, internalJobs = branch.
 
 function post(draft, branchId, day, job, category, cents) {
   const id = `${job.id}:${category}`;
-  if (draft.ledger.some(row => row.id === id)) return false;
+  if (job.posted?.includes(id) || draft.ledger.some(row => row.id === id)) return false;
   if (draft.cashCents + cents < 0) return false;
+  (job.posted ??= []).push(id);
   draft.cashCents += cents;
   draft.ledger.unshift({ id, jobId: job.id, branchId, day, category, cents });
   return true;
@@ -149,11 +150,11 @@ function post(draft, branchId, day, job, category, cents) {
 
 // The caller supplies a detached draft and persists it under the career lock.
 // Slice elapsed time at work and staffing events and advance internal rows using the returned assignments.
-export function advanceCustomerService(draft, branch, elapsed, day, internalJobs = branch.garage) {
+export function advanceCustomerService(draft, branch, elapsed, day, internalJobs = branch.garage, plan) {
   const { service } = draft;
   if (service.branchId !== branch.id) throw new Error('Servis şubesi uyuşmuyor.');
-  generateWarrantyClaims(service, day);
-  const result = planServiceWorkshop(branch, service, day, internalJobs);
+  if (!plan) generateWarrantyClaims(service, day);
+  const result = plan ?? planServiceWorkshop(branch, service, day, internalJobs);
   for (const assignment of result) {
     if (assignment.kind === 'internal' || assignment.rate === 0 || elapsed <= 0) continue;
     const job = service.jobs.find(item => item.id === assignment.id);

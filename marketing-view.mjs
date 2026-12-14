@@ -1,3 +1,4 @@
+import {visibleListing} from './risk.mjs?v=0.26-550';
 import { categoryLabel } from './bikes.mjs?v=0.26-521';
 import { availableStaff, branchProvince } from './business.mjs?v=0.26-521';
 import { roadValue } from './damage.mjs?v=0.26-521';
@@ -63,7 +64,7 @@ export function createMarketingView({byId,element,getState,money,dispatch}) {
       preview.textContent=`${channel.audience} · Asgari günlük bütçe ${money(channel.minimum)}${channel.local?' · Billboard için hedef il şubeyle aynı olmalı':''}.`;
       return;
     }
-    const stock=branch.garage.filter(bike=>bike.stage==='listed').map(bike=>({...bike,marketValue:roadValue(bike)}));
+    const stock=branch.garage.filter(bike=>bike.stage==='listed').map(bike=>({...bike,marketValue:roadValue(visibleListing(bike))}));
     const pressure=marketingPressure(state.marketing?.campaigns,state.competition?.adPressure,state.day);
     const result=adEstimate(plan,{stock,province:branchProvince(branch),reputation:state.trade.reputation,
       staff:availableStaff(branch).filter(worker=>worker.role==='sales').length,pressure:pressure.get(plan.city)});

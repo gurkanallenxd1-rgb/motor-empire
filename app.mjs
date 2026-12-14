@@ -1,9 +1,11 @@
-import { createMarketingView } from './marketing-view.mjs?v=0.26-521';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-522';
-import { createServiceDesk } from './service-desk.mjs?v=0.26-522';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-550';
+import {inspectionSchedule} from './business.mjs?v=0.26-521';
+import { createMarketingView } from './marketing-view.mjs?v=0.26-550';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-550';
+import { createServiceDesk } from './service-desk.mjs?v=0.26-550';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-530';
 import { SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { personnelSummary } from './personnel-view.mjs?v=0.26-521';
+import { personnelSummary } from './personnel-view.mjs?v=0.26-550';
 import { createGalleryView } from './gallery-view.mjs?v=0.26-521';
 import { createCompetitionView } from './competition-view.mjs?v=0.26-521';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.21.1-tr-25';
@@ -11,18 +13,18 @@ import { createMarketAnalysis } from './market-view.mjs?v=0.26-521';
 import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.18.4';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.16.1';
 import { createNotifications } from './notification-view.mjs?v=0.26-521';
-import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-521';
+import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-550';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
   repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-521';
 import { hasReturned } from './trade-finance.mjs?v=0.26-521';
 import { createSaleUI } from './sale-ui.mjs?v=0.26-521';
-import { financeReport } from './finance.mjs?v=0.26-521';
+import { financeReport } from './finance.mjs?v=0.26-550';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-521';
 import { purchasePreview } from './valuation.mjs?v=0.26-521';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
-  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-521';
+  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-550';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.16.1';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-521';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-550';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -44,18 +46,18 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.26-521';
-import { dailyCashMovement } from './finance.mjs?v=0.26-521';
+import { createFinanceView } from './finance-view.mjs?v=0.26-550';
+import { dailyCashMovement } from './finance.mjs?v=0.26-550';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.16.1';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.26-521';
+} from './game.mjs?v=0.26-550';
 import { createGarageRenderer } from './art.mjs?v=0.26-521';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-521';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-521';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-550';
 import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-521';
 import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-521';
 
@@ -127,12 +129,9 @@ function timedText(bike) {
       if (!speed) return 'Usta bekleniyor.';
       return 'Lift '+bike.internalJob.liftNo+' · '+countdownText(gameTime(state.day,state.clock.offset)+Math.ceil(bike.internalJob.remaining/speed));
     }
-    const rate = workshopRate(branch,bike.stage);
-    if (!rate) return 'Uygun personel bekleniyor.';
-    const queued = firstWorkshopJob(branch,bike.stage)?.id!==bike.id;
-    const work = branch.garage.filter(item=>item.stage===bike.stage && item.internalJob.order<=bike.internalJob.order)
-      .reduce((sum,item)=>sum+item.internalJob.remaining,0);
-    return `${queued ? 'Sırada · ' : ''}${countdownText(gameTime(state.day,state.clock.offset)+Math.ceil(work/rate))}`;
+    const plan=inspectionSchedule(branch).get(bike.id);
+    if(!plan)return 'Uzman bekleniyor.';
+    return (bike.internalJob.inspectorId?'':'Sırada · ')+countdownText(gameTime(state.day,state.clock.offset)+plan.time);
   }
   if (bike.readyDay) return `Teslim · Gün ${bike.readyDay}`;
   const branch = activeBranch();
@@ -317,6 +316,7 @@ function element(tag, text, className = '') {
 }
 
 function issueDetails(bike,{active=true}={}) {
+  bike=visibleDamageBike(bike);
   const details = element('div','','damage-details');
   const faults = activeIssues(bike);
   if (active && !faults.length) details.append(element('p','Aktif arıza veya hasar kaydı yok.','spec'));
@@ -430,15 +430,15 @@ function saleOptions(bike) {
   price.min = '1';
   price.step = '.01';
   price.inputMode = 'decimal';
-  price.value = roadValue(bike);
+  price.value = roadValue(visibleDamageBike(bike));
   ask.append(price);
   panel.append(ask);
-  const damaged = Boolean(bike.faults.length || historicalIssues(bike).length);
+  const damaged = Boolean(visibleDamageBike(bike).faults.length || historicalIssues(visibleDamageBike(bike)).length);
   const allowed = [bike.stage==='ready' ? 'repaired' : 'damaged'];
   if (hasDocuments(bike)) allowed.push('documented');
   if (damaged) allowed.push('conceal','cosmetic');
   for (const strategy of allowed) {
-    const cosmeticFee = strategy==='cosmetic' && !bike.cosmeticPresentation ? Math.max(450,Math.round(roadValue(bike)*.012)) : 0;
+    const cosmeticFee = strategy==='cosmetic' && !bike.cosmeticPresentation ? Math.max(450,Math.round(roadValue(visibleDamageBike(bike))*.012)) : 0;
     const label = STRATEGIES[strategy]+(cosmeticFee ? ` · ${money(cosmeticFee)}` : '');
     panel.append(actionButton(label,'list-strategy',bike.id,cosmeticFee>state.cash,strategy));
   }
@@ -510,7 +510,7 @@ function garageCard(bike, slot) {
     return card;
   }
 
-  card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${bike.condition}`, 'spec'),
+  card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${visibleDamageBike(bike).condition}`, 'spec'),
     element('p', `Toplam maliyet · ${money(bike.spent)}`, 'spec'));
   appendCondition(card,bike);
   if (activeBranch().automation) card.append(actionButton(bike.autoPaused ? 'Otomasyona bırak' : 'Manuel yönet',
@@ -627,7 +627,7 @@ function garageCard(bike, slot) {
       actionButton('Rezerve Müşteriyle Görüş', 'open-buyer', bike.id, false, res.meetingId),
     );
   }
-  if (!['unchecked','inspected'].includes(bike.stage) && historicalIssues(bike).length) {
+  if (!['unchecked','inspected'].includes(bike.stage) && historicalIssues(visibleDamageBike(bike)).length) {
     card.append(issueDetails(bike,{active:false}));
   }
   card.append(insuranceControls(bike));
@@ -639,13 +639,14 @@ function garageCard(bike, slot) {
 
 function bikeSpecs(bike) {
   const model = specsFor(bike);
-  const specs = [String(bike.year), `${numeric.format(bike.km)} km`, `Kondisyon %${bike.condition ?? 100}`];
+  const specs = [String(bike.year), `${numeric.format(bike.km)} km`, `Kondisyon %${visibleDamageBike(bike).condition ?? 100}`];
   if (model) specs.unshift(`${numeric.format(model.cc)} cc`, `${numeric.format(model.hp)} bg`);
   if (bike.colorName) specs.push(bike.colorName);
   return specs.join(' · ');
 }
 
 function openBike(bike,from3d=false) {
+  bike=visibleDamageBike(bike);
   const model = modelOf(bike);
   const currentDamage = visualDamageDescription(bike);
   const beforeRepair = {...bike,disclosure:undefined,faults:bike.lastRepair?.fixed ?? []};
@@ -678,7 +679,7 @@ function openBike(bike,from3d=false) {
     facts.replaceChildren(...[
       ['Mekanik kondisyon',`%${condition.mechanical}`],['Görsel kondisyon',`%${condition.visual}`],
       ['Yapısal kondisyon',`%${condition.structural}`],['Alış fiyatı',money(bike.noticeCosts?.purchase ?? bike.price)],
-      [bike.ask ? 'Satış ilanı' : 'Piyasa değeri',money(bike.ask ?? roadValue(bike))],
+      [bike.ask ? 'Satış ilanı' : 'Piyasa değeri',money(bike.ask ?? roadValue(visibleDamageBike(bike)))],
     ].flatMap(([label,value])=>[element('dt',label),element('dd',value)]));
   }
   byId('bike-detail').showModal();
@@ -697,7 +698,7 @@ const marketObserver = 'IntersectionObserver' in window ? new IntersectionObserv
 },{rootMargin:'96px 0px'}) : null;
 
 function listingStatusLabel(listing) {
-  const grade = listingGrade(listing);
+  const grade = listingGrade(visibleDamageBike(listing));
   if (grade==='clean' || grade==='neglected' || grade==='totaled') return gradeLabel[grade];
   const faults = activeIssues(visibleDamageBike(listing));
   if (faults.some(code=>PARTS[code].kind==='accident')) return gradeLabel[grade];
@@ -738,7 +739,7 @@ function marketCard(listing) {
   details.append(element('strong',listing.name,'listing-name'),
     element('span',`${listing.year} · ${numeric.format(listing.km)} km · ${listing.colorName || 'Renk belirtilmedi'}`,'spec listing-meta'),
     element('span',provinceName(listing.province),'spec listing-meta'),
-    element('span',`Kondisyon %${listing.condition ?? 100} · ${listingStatusLabel(listing)}`,'spec listing-meta'));
+    element('span',`Kondisyon %${visibleDamageBike(listing).condition ?? 100} · ${listingStatusLabel(listing)}`,'spec listing-meta'));
   const values = element('span','','listing-values');
   values.append(element('strong',money(listing.price),'price'),
     element('span',`Nakliye ${money(forecast.delivery.fee)} · ${deliveryLabel(forecast.delivery)}`,'spec'),
@@ -1159,17 +1160,18 @@ function automationReport(branch) {
     const jobs = pending.filter(bike=>bike.stage===kind);
     if (!jobs.length) continue;
     if (kind==='internalRepair') {
-      const schedule=repairSchedule(branch);
+      const schedule=repairSchedule(workshopView(branch));
       const estimate=schedule.size===jobs.length
         ? gameDuration(Math.max(...Array.from(schedule.values(),job=>job.time))) : 'Usta bekleniyor';
       box.append(element('p',`Tamir sırası · ${jobs.length} iş · ${estimate}`,'spec'));
       continue;
     }
-    const rate = workshopRate(branch,kind);
-    const duration = rate ? gameDuration(Math.ceil(jobs.reduce((total,bike)=>total+bike.internalJob.remaining,0)/rate)) : 'Personel bekleniyor';
+    const projections = inspectionSchedule(branch);
+    const duration = projections.size ? gameDuration(Math.max(...Array.from(projections.values(),j=>j.time))) : 'Personel bekleniyor';
     box.append(element('p',`${kind==='internalInspection' ? 'Ekspertiz' : 'Tamir'} sırası · ${jobs.length} iş · ${duration}`,'spec'));
   }
-  for (const person of staff) box.append(element('p',`${person.name} · ${STAFF_ROLES[person.role].name} · ${workerAssignment(branch,person)}`,'spec'));
+  const view=workshopView(branch);
+  for (const person of staff) box.append(element('p',`${person.name} · ${STAFF_ROLES[person.role].name} · ${workerAssignment(view,person)}`,'spec'));
   const line = entry=>`Gün ${entry.day} · ${AUTO_STEPS[entry.step]} · ${entry.name} · ${entry.worker}`;
   const latest = report?.history[0];
   box.append(element('p',latest ? 'Son işlem · '+line(latest) : 'Henüz otomatik işlem kaydı yok','spec'));
@@ -1231,7 +1233,7 @@ function updatePersonnelClock(now) {
 function renderPersonnel() {
   const branch = activeBranch();
   byId('staff-branch').textContent = branch.name;
-  const summary = personnelSummary(branch,gameTime(state.day,state.clock?.offset));
+  const summary = personnelSummary(workshopView(branch),gameTime(state.day,state.clock?.offset));
   byId('staff-overview').replaceChildren(metric('Görevde',summary.onDuty),
     metric('Eğitimde',summary.inTraining),metric('Transferde',summary.inTransit));
   byId('staff-queue').replaceChildren(...(summary.queues.length ? summary.queues.map(queue=>{
@@ -1321,11 +1323,11 @@ function render(action, animationBike) {
   }
   if (currentPage === 'market-analysis') marketAnalysis.refresh();
   if (currentPage === 'business') renderBusiness();
-  if (currentPage === 'gallery-profile') galleryView.detail();
+  if (currentPage === 'gallery-profile') {galleryView.detail();serviceCRM(byId('service-crm'),state);}
   if (currentPage === 'competition') competitionView.render();
   if (currentPage === 'marketing') marketingView.render();
   if (currentPage === 'staff') renderPersonnel();
-  if (currentPage === 'finance') { renderFinance(state,worth); saleUI.finance(state); }
+  if (currentPage === 'finance') { renderFinance(state,worth); saleUI.finance(state); serviceAccounts(byId('service-accounts'),state,loadArchiveHistory); }
   renderComplaints();
   updateSave();
 }
@@ -1518,7 +1520,7 @@ function updateMeeting() {
   const concealed = isSale && bike.disclosureMode==='conceal';
   const reports = bike.inspections?.filter(report=>report.result) ?? [];
   const verified = !isSale ? verifiedFindings(bike) : [];
-  evidence.hidden = isSale ? !meeting.request && (concealed || !historicalIssues(bike).length) : !reports.length;
+  evidence.hidden = isSale ? !meeting.request && (concealed || !historicalIssues(visibleDamageBike(bike)).length) : !reports.length;
   const wasOpen=evidence.querySelector('details')?.open && byId('meeting').open;
   evidence.replaceChildren();
   if (!evidence.hidden) {
@@ -1549,7 +1551,7 @@ function updateMeeting() {
   byId('meeting-image').setAttribute('aria-label',bike.name);
   renderSprite(byId('meeting-image'),byId('meeting-image-missing'),bike,byId('meeting-representative'),{damage:true,compact:true});
   const forecast = isSale ? null : purchaseAnalysis(bike,meeting,branchProvince(state.branches.find(branch=>branch.id===view.branchId)),state.economy);
-  const value = isSale ? roadValue(bike) : forecast.beforeValue;
+  const value = isSale ? roadValue(visibleDamageBike(bike)) : forecast.beforeValue;
   byId('meeting-price-label').textContent = isSale && meeting.promotion ? `Müşteri teklifi · %${meeting.promotion.discount} kampanya indirimi`
     : isSale ? 'Müşteri teklifi' : 'Satıcının fiyatı';
   byId('live-seller-price').textContent = money(meeting.price);
@@ -1573,7 +1575,7 @@ function updateMeeting() {
   negotiateButton.hidden = !isSale && !canNegotiate;
   byId('meeting-actions').classList.toggle('without-negotiation',negotiateButton.hidden);
   if (!isSale) showOfferEditor(view,forecast,meeting,canNegotiate);
-  saleUI.show(view,bike,meeting,isSale,active,state);
+  saleUI.show(view,visibleDamageBike(bike),meeting,isSale,active,state);
   const histPanel = byId('meeting-history-panel');
   const histList = byId('meeting-history-list');
   if (histPanel && histList) {
@@ -1816,7 +1818,7 @@ if (isServiceDevMode) {
 }
 
 const serviceDesk=createServiceDesk(byId('service-desk'),{
-  element,actionButton,repairControls,timedText,money,activeBranch,elapsed:()=>projectedOffset(state.clock,Date.now())-state.clock.offset
+  element,actionButton,repairControls,timedText,money,activeBranch:()=>workshopView(activeBranch()),inspection:b=>renderGarageInspectionControls(b,activeBranch(),state.cash,{actionButton,money}),elapsed:()=>projectedOffset(state.clock,Date.now())-state.clock.offset
 });
 const serviceCanvas = document.getElementById('service-workshop-canvas');
 const serviceStage = serviceCanvas ? createServiceWorkshopStage({
@@ -1858,6 +1860,8 @@ async function loadWorkshop(branch) {
 
 async function renderServicePage(branch) {
   if (!serviceStage) return;
+  renderOrders(byId('service-orders'),branch,state.day,runAction);
+  branch=workshopView(branch);
   serviceDesk.render(branch);
   if (!await loadWorkshop(branch)) return;
   serviceStage.setBranch(branch);

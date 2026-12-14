@@ -1,3 +1,5 @@
+import {sample,accept,jobOf,warranty} from './service-fixture.mjs';
+import {moveService,schedule} from '../service-runtime.mjs';
 // Run against the opt-in build-transfer-test directory, never a player's profile.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -12,6 +14,7 @@ const root=process.argv[2], previous=process.argv[3], wall=1800000000000;
 const {webkit,chromium,devices}=createRequire(import.meta.url)('playwright');
 import {makeEmployee} from '../business.mjs';
 const workshop=process.env.WORKSHOP_JOBS==='1';
+const running=workshop&&!previous&&process.env.SERVICE_RUNNING==='1';
 const sourceEngine=previous && workshop ? await import(previous+'/game.mjs') : {perform,newGame,synchronize};
 function career(){
   let s=sourceEngine.synchronize({...sourceEngine.newGame(),cash:1200000,debt:50000,listings:[]},wall).state;
@@ -39,6 +42,26 @@ function career(){
     });
     for(let i=1;i<=4;i++)s=sourceEngine.perform(s,i===4?'internal-inspect':'internal-repair','j'+i,
       previous ? undefined : {motor:'aftermarket',grenaj:'used',yag:'oem'}).state;
+  }
+  if(workshop&&!previous){
+    const b=s.branches[0];
+    const live=accept(sample(2),1);
+    const claim=warranty();
+    const old=jobOf(claim);
+    s.ledger.push(...claim.ledger.filter(r=>r.category.startsWith('service_')));
+    s.cash+=8400;
+    const waiting=jobOf(live,1);
+    const closed={...jobOf(sample()),id:'service:1:1:2',status:'closed',closedDay:2};
+    b.service.jobs=[old,waiting,closed];
+    b.service.customers=claim.branches[0].service.customers;
+    if(running){
+      b.workers.push(makeEmployee('P6','master'),makeEmployee('P7','master'));
+      s.employeeSequence=7;
+      moveService(s,b,500,schedule(b,s.day,s.cash));
+      assert.equal(s.ledger.filter(r=>r.category==='service_warranty').length,1);
+      assert.equal(s.ledger.filter(r=>r.category==='service_parts').length,2);
+    }
+    schedule(b,s.day,s.cash);
   }
   s.clock.paused=true;
   s.financeSnapshots=Array.from({length:399},(_,i)=>({day:i+1,cash:500000+i,netWorth:700000+i}));
@@ -73,6 +96,13 @@ function verify(s){
     assert.equal(loaded.branches[0].workshopLevel,previous?1:5);
     assert.equal(loaded.branches[0].garage.filter(b=>b.internalJob?.leadWorkerId).length,previous?1:2);
     assert.deepEqual(jobs(loaded),jobs(source));
+    if(!previous){
+      const active=source.branches[0].service.jobs.slice(0,2);
+      assert.deepEqual(s.branches[0].service.jobs,active);
+      assert.deepEqual(loaded.branches[0].service.jobs,active);
+      assert.equal(active[0].status,running?'warrantyWorking':'warrantyQueued');
+      assert.equal(active[1].status,running?'working':'queued');
+    }
     if (!previous) assert.deepEqual(jobs(s)[0][6],{motor:'aftermarket',grenaj:'used',yag:'oem'});
   }
   assert.deepEqual(s.branches[0].garage[0].reservation,source.branches[0].garage[0].reservation);
@@ -80,7 +110,8 @@ function verify(s){
   for(const period of periods){
     const report=financeReport(s,assets(s),period);
     assert.deepEqual(report.periodTotals,financeReport(source,assets(source),period).periodTotals);
-    assert.equal(report.periodTotals.profit,(period||400)*20000);
+    const contribution=workshop&&!previous&&period===0?8400:0;
+    assert.equal(report.periodTotals.profit,(period||400)*20000+contribution-(running?16380:0));
     assert.equal(report.series.length,period||400);
     assert.ok(report.series.every(row=>Number.isFinite(row.netWorth)));
   }
@@ -91,6 +122,7 @@ const second=pack({...first.activeState,day:400});
 const state={...second.activeState,version:10};
 const records=[...first.chunks,...second.chunks].map(encodeArchiveChunk);
 assert.equal(records.length,2);
+if(workshop&&!previous)assert.equal(first.chunks[0].serviceJobs[0].status,'closed');
 assert.equal(pack(state).changed,false);
 if (!previous) verify(loadGame({getItem:k=>k===STORAGE_KEY?encodeSave(state,{force:true}):null}));
 for(const engine of ['WebKit','Chromium']){
@@ -164,7 +196,7 @@ for(const engine of ['WebKit','Chromium']){
       await page.waitForFunction(()=>window.__motorEmpireServiceStage?.getSnapshot()?.staticCacheActive);
       const snap=await page.evaluate(()=>window.__motorEmpireServiceStage.getSnapshot());
       assert.equal(snap.activeLevel,previous?1:5);
-      assert.equal(snap.liveAllocation.workingCount,previous?1:2);
+      assert.equal(snap.liveAllocation.workingCount,running?4:previous?1:2);
       console.log(engine,snap.activeLevel,snap.liveAllocation);
     }
     await page.tap('.bottom-nav [data-page=finance]');
@@ -173,8 +205,15 @@ for(const engine of ['WebKit','Chromium']){
     await page.tap('.sale-finance details:first-of-type summary');
     assert.match(await page.innerText('#payout-due'),/Gün 401/);
     await page.selectOption('#finance-period','0');
-    assert.match(await page.innerText('#finance-summary'),/8\.000\.000 TL/);
-    assert.match(await page.innerText('#finance-period-summary'),/39\.940\.000 TL/);
+    assert.match(await page.innerText('#finance-summary'),running?/7\.992\.020 TL/:workshop&&!previous?/8\.008\.400 TL/:/8\.000\.000 TL/);
+    assert.match(await page.innerText('#finance-period-summary'),workshop&&!previous?/39\.963\.800 TL/:/39\.940\.000 TL/);
+    if(workshop&&!previous){
+      // Gross inflow includes 23,800 TL. Profit includes only 23,800 minus 15,400 TL.
+      assert.match(await page.innerText('#finance-period-summary'),running?/Nakit çıkışı\s+69\.510 TL/:/Nakit çıkışı\s+53\.130 TL/);
+      await page.tap('#service-accounts summary');
+      await page.locator('#service-accounts h4').last().waitFor();
+      assert.match(await page.innerText('#service-accounts'),running?/7\.980/:/8\.400/);
+    }
     await page.tap('#chart-panel summary');
     const chart=page.locator('.finance-chart').filter({hasText:'Net servet gelişimi'});
     await chart.locator('input').evaluate(el=>{el.value='99';el.dispatchEvent(new Event('input'));});

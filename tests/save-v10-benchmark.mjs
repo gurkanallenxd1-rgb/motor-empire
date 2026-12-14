@@ -18,7 +18,7 @@ const wall = 1_800_000_000_000;
 
 const startPhase = Number(process.argv[2] ?? 0);
 const endPhase = Number(process.argv[3] ?? 2000);
-const reportSet = new Set([100,365,1000,2000,5000,10000]);
+const reportSet = new Set([30,90,100,365,500,1000,2000,5000,10000]);
 if (dir) for (const day of [2100,3000,4000,6000,7000,8000,9000]) reportSet.add(day);
 const targets = [...new Set([...reportSet,endPhase])].filter(d=>d>startPhase && d<=endPhase).sort((a,b)=>a-b);
 let state;
@@ -154,7 +154,7 @@ for (const target of targets) {
   const mem = process.memoryUsage();
 
   if (reportSet.has(state.day)) console.log(JSON.stringify({
-    day: state.day,
+    day: state.day,service:state.branches.map(b=>({jobs:b.service.jobs.length,crm:b.service.customers.length,claims:b.service.jobs.filter(j=>j.claim).length})),
     totalSales: totalSalesRecords(state),
     activeSales: state.sales.length,
     activeLedger: state.ledger.length,

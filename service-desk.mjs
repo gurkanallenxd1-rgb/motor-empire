@@ -1,19 +1,20 @@
-import {availableStaff,firstWorkshopJob,workshopLiftCount,jobWork,repairSchedule,repairTeamRate,STAFF_ROLES,workshopRate,workers} from './business.mjs?v=0.26-521';
+import {workerRate,availableStaff,firstWorkshopJob,workshopLiftCount,jobWork,repairSchedule,repairTeamRate,STAFF_ROLES,workshopRate,workers} from './business.mjs?v=0.26-521';
 import {repairQuote} from './damage.mjs?v=0.26-521';
 import {HOUR_MS} from './clock.mjs?v=0.26-521';
 
 const roles=['master','technician','apprentice','inspector'];
 const stages={unchecked:'Ekspertiz',inspected:'Tamir',internalInspection:'Ekspertiz',internalRepair:'Tamir'};
-const label=b=>b.name+' · '+b.year+' · Bölme '+(b.slot+1);
+const label=b=>b.name+' · '+b.year+' · '+(b.serviceKind??('Bölme '+(b.slot+1)));
 function duration(ms){
   const minutes=Math.ceil(ms*60/HOUR_MS);
   return Math.floor(minutes/60)+' sa '+minutes%60+' dk';
 }
 
-export function createServiceDesk(root,{element,actionButton,repairControls,timedText,money,activeBranch,elapsed}){
-  let selected,office,progress;
+export function createServiceDesk(root,{element,actionButton,repairControls,timedText,money,activeBranch,inspection,elapsed}){
+  let selected,office,progress,view;
   const note=text=>element('p',text,'spec');
   function refresh(branch,delta){
+    if(view?.id===branch.id)branch=view;
     if(!progress || office!==branch.id)return;
     const bike=branch.garage.find(b=>b.id===selected);
     if(!bike?.internalJob)return;
@@ -31,6 +32,7 @@ export function createServiceDesk(root,{element,actionButton,repairControls,time
     root.querySelector('.order-detail')?.scrollIntoView({block:'nearest'});
   }
   function render(branch){
+    view=branch;
     const prior=root.querySelector('[data-part-selections]');
     const draft=prior && office===branch.id && prior.dataset.id===selected
       ?JSON.parse(prior.dataset.partSelections):{};
@@ -46,13 +48,13 @@ export function createServiceDesk(root,{element,actionButton,repairControls,time
     selected=bike?.id;
     const busy=new Set(), running=[],waiting=[];
     const inspections=workshopRate(branch,'internalInspection');
-    const first=firstWorkshopJob(branch,'internalInspection');
+
     const flow=new Map();
     for(const b of jobs){
       const j=b.internalJob,repair=b.stage==='internalRepair';
-      const rate=repair?repairTeamRate(branch,b):b===first?inspections:0;
-      const ids=repair?[j.leadWorkerId,...(j.helperIds??[])]:free.filter(w=>w.role==='inspector').map(w=>w.id);
-      const reason=repair?(j.liftNo?'Usta bekliyor':'Lift bekliyor'):inspections?'Sırada':'Uzman bekliyor';
+      const rate=repair?repairTeamRate(branch,b):workerRate(free.find(w=>w.id===j.inspectorId));
+      const ids=repair?[j.leadWorkerId,...(j.helperIds??[])]:[j.inspectorId];
+      const reason=b.blocked?'Kasa yetersiz':repair?(j.liftNo?'Usta bekliyor':'Lift bekliyor'):inspections?'Sırada':'Uzman bekliyor';
       const status=rate?'Çalışıyor':reason;
       if(rate)for(const id of ids)busy.add(id);
       const names=team.filter(w=>rate && ids.includes(w.id)).map(w=>w.name);
@@ -77,27 +79,23 @@ export function createServiceDesk(root,{element,actionButton,repairControls,time
       if(bike.internalJob){
         const {rate,status,names}=flow.get(bike.id);
         const j=bike.internalJob;
-        const hours=bike.stage==='internalInspection'?4:repairQuote(bike,j.partSelections).hours;
+        const total=j.totalWork??(bike.stage==='internalInspection'?j.remaining:jobWork(repairQuote(bike,j.partSelections).hours));
         const bar=element('progress'),text=note('');
         bar.max=100;
         bar.setAttribute('aria-label','İşlem ilerlemesi');
         detail.append(note([stages[bike.stage],j.liftNo?'Lift '+j.liftNo:'',status,...names].filter(Boolean).join(' · ')),bar,text);
         if(bike.stage==='internalRepair') {
-          detail.append(note('Ödenen parça bedeli · '+money(j.cost)));
-          if(!rate){
+          detail.append(note((bike.serviceKind&&!j.prepaid?'Bekleyen parça bedeli · ':'Ödenen parça bedeli · ')+money(j.cost)));
+          if(!rate&&!bike.blocked){
             const forecast=repairSchedule(branch).get(bike.id);
             if(forecast)detail.append(note('Sıra dahil tahmini süre · '+duration(forecast.time)));
           }
         }
-        progress={bar,text,rate,total:jobWork(hours)};
+        progress={bar,text,rate,total};
         refresh(branch,elapsed());
       }else if(bike.stage==='unchecked'){
         if(!inspections)detail.append(note('Uygun ekspertiz uzmanı yok. Personel ekranını kontrol edin.'));
-        else{
-          const ahead=jobs.filter(b=>b.stage==='internalInspection').reduce((n,b)=>n+b.internalJob.remaining,0);
-          detail.append(note('Ek ücret yok · '+(ahead?'Sıra dahil ':'')+'Tahmini süre '+duration((ahead+jobWork(4))/inspections)),
-            actionButton('Şirket içi ekspertiz','internal-inspect',bike.id));
-        }
+        detail.append(inspection(bike));
       }else if(!workshopRate(branch,'internalRepair')){
         detail.append(note('Uygun usta yok. Teknisyen veya çırak tek başına tamir başlatamaz.'));
       }else{

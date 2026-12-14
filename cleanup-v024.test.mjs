@@ -8,6 +8,7 @@ const part = {uid:'p',partId:'x',source:'used_market',productCode:'A',brand:'B',
 const purchase = {day:1,branchId:1,kind:'expense',category:'mod_part_purchase',amount:1200,label:'B A parça siparişi',model:'X'};
 function fixture(){
   const s=newGame();
+  delete s.branches[0].service; // The v0.24 source save predates per-office service.
   s.branches.push({...structuredClone(s.branches[0]),id:2,partsInventory:[part]});
   s.ledger.push(purchase);
   return s;

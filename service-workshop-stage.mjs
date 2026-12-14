@@ -1,6 +1,6 @@
 import { activeIssues } from './damage.mjs?v=0.26-521';
 import { availableStaff, workshopLevel, isWorkerAuthorizedForOp, repairOperation } from './business.mjs?v=0.26-521';
-import { PACKAGES } from './risk.mjs?v=0.26-521';
+import { PACKAGES } from './risk.mjs?v=0.26-550';
 import { HOUR_MS } from './clock.mjs?v=0.16.1';
 import { damageLayers, drawVisualDamage } from './visual-damage.mjs?v=0.26-521';
 import { watchSprite } from './sprite-display.mjs?v=0.26-521';
@@ -459,7 +459,9 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
 
     // Ekspertiz sırasına yalnızca inspector atanır (aynı personel birden fazla işte gösterilmez)
     const inspectionSlots = activeInspections.map((bike, i) => {
-      const inspector = i === 0 ? hiredWorkers.find(w => w.role === 'inspector') ?? null : null;
+      const assigned=bike.internalJob.inspectorId;
+      const inspector=assigned?takeWorkerById(assigned):
+        takeFirstEligible(w=>w.role==='inspector'&&!activeInspections.some(x=>x.internalJob.inspectorId===w.id));
       return {
         bike,
         inspector,
@@ -1121,6 +1123,17 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
             drawScaledAsset(bikeEntry.canvas, bikeX, bikeY, bScale * bikeEntry.scaleAdjust, [0.5, 0.5], true);
           }
 
+          if(occupancyMode==='live'){
+            ctx.save();
+            ctx.translate(bikeX,bikeY-134*bScale);
+            ctx.scale(bScale,bScale);
+            ctx.fillStyle='#151515';
+            ctx.fillRect(-72,-25,144,33);
+            ctx.fillStyle=bike.serviceKind==='Garanti'?'#8ae3cb':bike.serviceKind?'#ffad62':'#ffffff';
+            ctx.font='bold 23px sans-serif';ctx.textAlign='center';
+            ctx.fillText(bike.serviceKind??'Galeri',0,0);
+            ctx.restore();
+          }
           if (inspectionMode && idx === selectedLiftIndex) {
             const zones = computeBikeInspectionZones(bike);
             for (const z of zones) {

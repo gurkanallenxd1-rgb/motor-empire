@@ -1,9 +1,9 @@
 import { modelOf } from './bikes.mjs?v=0.26-521';
-import { availableStaff, repairTeamRate, firstWorkshopJob, hasManager, workshopRate } from './business.mjs?v=0.26-521';
+import { availableInspectors, workerRate, availableStaff, repairTeamRate, firstWorkshopJob, hasManager, workshopRate } from './business.mjs?v=0.26-521';
 import { DAY_MS, gameTime } from './clock.mjs?v=0.16.1';
 import { normalizePartSelections, repairQuote, roadValue } from './damage.mjs?v=0.26-521';
 import { isYusufListing } from './easter-eggs.mjs?v=0.26-521';
-import { visibleListing } from './risk.mjs?v=0.26-521';
+import { visibleListing } from './risk.mjs?v=0.26-550';
 
 export const AUTO_STEPS = {
   buy:'Alım',inspect:'Ekspertiz',repair:'Tamir',list:'İlan açma',negotiate:'Müşteri görüşmesi',sell:'Satış',
@@ -76,7 +76,7 @@ export function nextOfficeAction(branch,state) {
     if (speed) deadlines.push(now + Math.ceil(bike.internalJob.remaining / speed));
   }
   for (const bike of branch.garage) {
-    const speed=repairTeamRate(branch,bike);
+    const speed=repairTeamRate(branch,visibleListing(bike));
     if (speed) deadlines.push(now+Math.ceil(bike.internalJob.remaining/speed));
   }
   return Math.max(0,Math.min(...deadlines)-now);

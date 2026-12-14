@@ -1,5 +1,11 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.26 · A5.5 fiziksel kabul öncesi
+
+Ortak kaynak planı, ekspertiz paketleri, dış müşteri servis işlemleri, garanti, teslimat, servis finansı ve aktarım kontrolleri birleştirildi. Düşük doluluk ve uzun marjinal geri dönüş [ölçüm raporunda](docs/a55-metrics.md) izleniyor. Talep, fiyat, kadro, yatırım ve garanti katsayıları sabit tutuldu.
+
+Sırada [fiziksel iPhone kontrolü](docs/a55-acceptance.md) ile Gemini ve Business denetimleri var. Bulgu varsa aynı entegrasyon dalında düzeltilmeli. A5.6 başlatılmadı. Ek iş onayı ve ekonomik değişiklikler ayrıca değerlendirilecek. Ana dal ve canlı yayın ayrı onay gerektiriyor.
+
 ## v0.26 · Aşama 5.2.2 mobil servis
 
 A5.2.2, fiziksel iPhone Safari testinde 15/15 başarıyla kullanıcı onayı aldı. A5.3 gelişmiş ekspertiz ve A5.4 dış müşteri servisi teslimatları bekleniyor. A5.5 entegrasyonu henüz başlamadı.

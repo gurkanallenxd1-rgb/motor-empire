@@ -1,5 +1,13 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · A5.5 test sürümü
+
+- Şubeye bağlı servis talepleri, randevu, kalite ve teklif sürümü, müşteri kararı, iş sırası, manuel teslimat, garanti ve tam iade bağlandı.
+- Lift planı iş bitişlerinde kalan zamanı yeniden dağıtır. Kasa yetersizse uygun diğer işler sürebilir. Ekspertiz uzmanları bağımsız ilerler.
+- Görünür hasar kapsamı tamir, teklif, otomasyon ve kullanıcı ekranlarına uygulandı. Bilinmeyen parçalar tamir edilmiş sayılmaz.
+- Servis defteri, CRM görünümü, arşiv ve .mec mutabakatı eklendi. Mevcut motor saati ve grafikler korundu.
+- [Kabul senaryoları](docs/a55-acceptance.md) ve [ölçümler](docs/a55-metrics.md) eklendi. Bu sürüm bağımsız ve fiziksel denetim bekliyor.
+
 ## v0.26 · Aşama 5.2.2 mobil servis
 
 13 Aralık 2026 · Kullanıcı, `7719aa0` sürümünü fiziksel iPhone üzerinde Safari ile test etti ve 15/15 sonuçla onayladı.

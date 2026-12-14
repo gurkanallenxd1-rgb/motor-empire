@@ -1,4 +1,5 @@
-import { entryDetails } from './finance.mjs?v=0.26-521';
+import {archiveCustomerJobs} from './customer-service.mjs?v=0.26-550';
+import { entryDetails } from './finance.mjs?v=0.26-550';
 import { isRisky } from './characters.mjs?v=0.26-521';
 
 export const ACTIVE_WINDOW_DAYS = 90;
@@ -178,7 +179,15 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
     }
   }
 
+  const serviceJobs=[];
+  const branches=state.branches?.map(b=>{
+    if(!b.service)return b;
+    const service={...b.service};
+    serviceJobs.push(...archiveCustomerJobs(service,state.day));
+    return {...b,service};
+  });
   if (
+    !serviceJobs.length &&
     !archivedSales.length &&
     !archivedLedger.length &&
     !archivedTradeHistory.length &&
@@ -225,6 +234,7 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
   const chunkIndex = (summary.chunkIds.length) + 1;
   const chunkId = `chunk:${chunkIndex}`;
   const days = [
+    ...serviceJobs.map(j=>j.closedDay??j.deliveredDay),
     ...archivedSales.map(s => s.day),
     ...archivedLedger.map(e => e.day),
     ...archivedTradeHistory.map(h => h.day),
@@ -254,6 +264,7 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
     id: chunkId,
     minDay,
     maxDay,
+    ...(serviceJobs.length?{serviceJobs}:{}),
     sales: archivedSales,
     ledger: archivedLedger,
     tradeHistory: archivedTradeHistory,
@@ -265,6 +276,7 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
 
   const activeState = {
     ...state,
+    ...(serviceJobs.length?{branches}:{}),
     sales: activeSales,
     ledger: activeLedger,
     ...(state.financeSnapshots !== undefined ? { financeSnapshots: activeSnapshots } : {}),

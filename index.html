@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#111415">
   <title>MOTOR EMPIRE — Garaj Yönetimi</title>
-  <link rel="stylesheet" href="./style.css?v=0.26-522">
-  <link rel="modulepreload" href="./game.mjs?v=0.26-521">
-  <link rel="modulepreload" href="./time-store.mjs?v=0.26-521">
+  <link rel="stylesheet" href="./style.css?v=0.26-550">
+  <link rel="modulepreload" href="./game.mjs?v=0.26-550">
+  <link rel="modulepreload" href="./time-store.mjs?v=0.26-550">
   <link rel="modulepreload" href="./bikes.mjs?v=0.26-521">
-  <script type="module" src="./app.mjs?v=0.26-522"></script>
+  <script type="module" src="./app.mjs?v=0.26-550"></script>
 </head>
 <body>
   <header class="top">
@@ -102,7 +102,7 @@
       </section>
       <section class="service-workshop page" id="service-page" aria-labelledby="service-title" hidden>
         <header class="section-head">
-          <div><p class="eyebrow">ATÖLYE · v0.26</p><h2 id="service-title">Servis yönetimi</h2></div>
+          <div><p class="eyebrow">ATÖLYE · v0.26 · A5.5</p><h2 id="service-title">Servis yönetimi</h2></div>
           <button type="button" data-page="garage">Garaj →</button>
         </header>
         <div class="service-toolbar" role="toolbar" aria-label="Atölye seviyesi ve kamera">
@@ -149,6 +149,7 @@
             <button type="button" data-svc-op="delivery">Teslimat</button>
           </div>
         </div>
+        <div id="service-orders"></div>
         <div id="service-desk"></div>
         <p id="service-status-line" class="spec" aria-live="polite">Seviye 1 · 1 Lift, 2 Bekleme Alanı</p>
       </section>
@@ -277,6 +278,7 @@
       </section>
       <section id="customer-panel" class="analysis-chart-panel" aria-label="Müşteriler" hidden>
         <div id="customer-crm-stats" class="management-stats" aria-label="Müşteri istatistikleri"></div>
+        <details id="service-crm" class="risk-panel"></details>
         <div id="customer-controls" class="market-analysis-controls customer-controls">
           <label class="customer-filter" id="customer-filter-label">Müşteri seçimi
             <select id="customer-filter"><option value="">Tüm müşteriler</option>
@@ -405,6 +407,7 @@
       <details class="card finance-section" open>
         <summary>Varlıklar, borçlar ve maliyetler</summary>
         <div id="finance-summary" class="metrics"></div>
+        <details id="service-accounts" class="risk-panel"></details>
       </details>
       <section class="finance-analysis" aria-labelledby="finance-analysis-title">
         <div class="finance-toolbar">

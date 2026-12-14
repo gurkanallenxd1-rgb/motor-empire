@@ -1,3 +1,4 @@
+import {visibleListing} from './risk.mjs?v=0.26-550';
 import { evaluateSale } from './reviews.mjs?v=0.26-521';
 import { isYusufListing, yusufMeeting, yusufReply, YUSUF_ID, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-521';
 import { ANSWERS, CUSTOMER_ARCHETYPES, QUESTIONS, characterFor, chance, clamp, hasDocuments, isRisky,
@@ -178,6 +179,7 @@ export function findRivalBenchmark(world, bike, province = 34) {
 }
 
 export function createBuyer(bike,day,index,reputation,value,legacy,trade,context = null) {
+  bike=visibleListing(bike);
   const id = `buyer:${bike.id}:${day}:${index}`;
   const seed = stableNumber(id);
   const memory = context?.followProfile ? trade?.customers?.[context.followProfile.id] : bike.tradeStrategy ? recallCustomer(trade,bike,day,index) : null;
@@ -404,7 +406,7 @@ export function arrive(bike,day,reputation,value,trade,accept,prepare,context = 
 
   if (day < bike.nextVisit) return arrived;
   const classDemand = (modelOf(bike)?.demand ?? .08) - .07;
-  const demand = clamp(.76 + classDemand + (reputation - 50) * .006 + (bike.condition - 85) * .008
+  const demand = clamp(.76 + classDemand + (reputation - 50) * .006 + (visibleListing(bike).condition - 85) * .008
     - Math.max(0,bike.ask / value - 1) * .72 - Math.min(.24,bike.km / 250000),.10,1);
   const adjusted = clamp(demand*(bike.marketTerms?.demand ?? 1),.05,1);
   if (bike.marketTerms) bike.nextVisit = day+Math.max(1,Math.round(bike.marketTerms.days/3));

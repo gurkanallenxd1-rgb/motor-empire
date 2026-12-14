@@ -1,6 +1,6 @@
 import { DAY_MS, HOUR_MS } from './clock.mjs?v=0.16.1';
 import { PARTS, roadValue, repairQuote, repairPartCost } from './damage.mjs?v=0.26-521';
-import { stableNumber } from './trade.mjs?v=0.26-521';
+import { stableNumber } from './trade.mjs?v=0.26-550';
 
 export const SYSTEMS = Object.freeze({
   engine: 'Motor',
@@ -357,6 +357,7 @@ export function legacyDamageRecords(bike) {
 }
 
 export function policyQuote(bike, type) {
+  bike=visibleListing(bike);
   const policy = POLICY_TYPES[type];
   if (!policy) return null;
   const value = roadValue(bike);

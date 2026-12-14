@@ -906,3 +906,9 @@ body[data-view="gallery-profile"] main > :is(.intro,.stats,.branch-bar) { displa
 @media (max-width: 420px) {
   .insp-system-row { grid-template-columns: 1fr; gap: 2px; }
 }
+
+#service-orders, #service-accounts, #service-crm {min-width:0;overflow-wrap:anywhere}
+#service-orders details {margin:.45rem 0;padding:.55rem;border:1px solid #594133;border-radius:12px;background:#181818}
+:is(#service-orders,#service-accounts,#service-crm,#service-desk) :is(summary,select,button) {min-height:44px;min-width:44px;max-width:100%;white-space:normal}
+:is(#service-orders,#service-accounts,#service-crm,#service-desk) summary {padding:.7rem 0;color:#ffab61;cursor:pointer}
+#service-orders :is(button,select) {width:100%;margin-top:.4rem}

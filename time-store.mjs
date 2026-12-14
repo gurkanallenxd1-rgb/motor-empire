@@ -1,7 +1,7 @@
 import { needsCleanBackup } from './cleanup-v024.mjs';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-521';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-550';
 import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.21.1-stage1';
-import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-521';
+import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-550';
 
 const DB_NAME = 'motor-empire-clock';
 const DB_VERSION = 2;

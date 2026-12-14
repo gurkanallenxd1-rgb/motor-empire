@@ -1,5 +1,13 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.26 · A5.5 entegrasyon adayı
+
+A5.2.2 kamera ve servis masası, A5.3 ekspertiz paketleri ve A5.4 müşteri servisi `feature/v0.26-stage5.5` dalında birleşti. Şubeler kendi servis kaydını, şirket tek TL kasasını kullanır. Galeri, müşteri ve garanti onarımları ortak lift ve çalışan planında yürür. İç ekspertiz ayrı uzman kapasitesini kullanır. Teslimat ve teklif oyuncu işlemidir. Yeni bir ek iş fiyatlandırması veya otomatik teslimat yoktur.
+
+Test paketi manuel .mec aktarımını içerir. Gerçek dışa ve içe aktarımda eski v0.25 ve v0.26 kayıtları, aktif ve bekleyen müşteri/garanti işleri, galeri tamiri, uzman sırası, rezervasyon ve banka geçmişi iki tarayıcı motorunda kontrol edildi. Kayıt kilidi, ayrı arşiv ve mevcut yedekleme politikası korunur.
+
+[A5.5 teknik not ve fiziksel kabul listesi](docs/a55-acceptance.md) · [Ekonomi ve performans](docs/a55-metrics.md). 1.000. gün çok şubeli koşuda 8.096 satış, 363.415.591 TL kasa, sıfır borç. 2.000 günlük hızlandırılmış servis testinde 6.058 benzersiz ödeme ve gider. Fiziksel iPhone ve bağımsız denetim bekleniyor. Eski bölüm başlıkları kendi sürümlerinin durumunu kaydeder.
+
 ## v0.26 · Aşama 5.2.2 mobil servis
 
 **13 Aralık 2026 · Fiziksel iPhone Safari onayı — 15/15**
