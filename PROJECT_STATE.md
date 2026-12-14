@@ -1,5 +1,13 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.26 · 5.6.2 günlük arşiv finans mutabakatı
+
+A561-F05 için günlük arşiv özeti ve toplamlar, soğuk açılışta ve manuel aktarımda aynı sıralı okuma boyunca doğrulanıyor. Test sitesi ayrı bir origin kullanıyor. Mevcut 0.26-561 modül anahtarı korunuyor.
+
+Chromium ve WebKit aktarımında 5.008.400 TL kasa, 8.400 TL gerçekleşen kâr ve tek CRM ziyareti doğrulandı. Geliri 23.800 TL artırılan dosya reddedildi ve sağlam kayıt değişmedi. A5.5, A5.6 ve A5.6.1 için satış, bekleyen garanti, devam eden onarım ve iade dosyaları iki tarayıcıda geçti.
+
+2.000 günlük hızlandırılmış servis testinde her iki sürümde 6.058 hareket, 10.860.461,95 TL kasa, 101.425 bayt aktif kayıt ve 823.588 bayt arşiv ölçüldü. Beş okumanın medyanında A5.6.1 → A5.6.2 mutabakat süresi 75,11 → 78,43 ms, çözümleme dahil açılış 169,66 → 155,21 ms oldu. Süreler ortama bağlıdır.
+
 ## v0.26 · 5.6.1 finans güvenliği ve kabul
 
 A5.6 tabanında servis kapanışı, tarihsel tarife, maaş payı ve olay günleri aktif defter ve arşivle mutabık tutuluyor. Bağımsız Business ve Gemini denetimi ile fiziksel iPhone kabulü bekleniyor. Main için onay verilmedi. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)

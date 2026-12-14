@@ -1,5 +1,4 @@
 import {serviceAudit} from '../service-audit.mjs?v=0.26-561';
-import {legacyFinanceReader} from '../save-archive.mjs?v=0.26-561';
 import {readStoredSave,saveGame} from '../game.mjs?v=0.26-561';
 import {checksumString,encodeSave} from '../save-codec.mjs?v=0.26-561';
 import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.26-561';
@@ -33,7 +32,6 @@ async function inspect(file) {
   const state=validateSaveFile(input,{completeArchive:packed});
   const ids=idsOf(state), records=[];
   check((packed || !ids.length) && new Set(ids).size===ids.length);
-  const reader=legacyFinanceReader(state.archiveSummary);
   let sales=0,snapshots=0,paidCents=0;
   const paid=new Set();
   const audit=serviceAudit(state);
@@ -42,7 +40,6 @@ async function inspect(file) {
     const payload=await next(),chunk=decodeSaveFile(payload);
     check(typeof id==='string' && chunk.id===id && ['sales','ledger','reviews','tradeHistory'].every(k=>Array.isArray(chunk[k])));
     audit.read(chunk);
-    reader?.read(chunk);
     sales+=chunk.sales.length;
     check(Array.isArray(chunk.settledPayouts??[]) && Array.isArray(chunk.financeSnapshots??[]));
     for(const payout of chunk.settledPayouts??[]){
@@ -64,7 +61,6 @@ async function inspect(file) {
   check((summary?.settledPayoutsCount??paid.size)===paid.size &&
     (summary?.settledPayoutsAmountCents??paidCents)===paidCents &&
     (summary?.archivedSnapshotsCount??snapshots)===snapshots);
-  if (reader) state.archiveSummary=reader.finish();
   return {state,records};
 }
 

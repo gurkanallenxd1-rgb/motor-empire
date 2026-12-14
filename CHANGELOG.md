@@ -1,5 +1,9 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.26 · 5.6.2 günlük arşiv finans mutabakatı
+
+A561-F05 kapsamında günlük arşiv satırları ve dönem hesaplarına kaynak olan finans toplamları arşiv hareketleri ve satışlarla karşılaştırılıyor. Güncel kayıtlardaki tutarsız özetler reddediliyor. Eski özetler mevcut arşiv verilerinden taşınıyor. Kasa, ekonomik katsayılar ve grafikler değişmedi.
+
 ## v0.26 · 5.6.1 finans güvenliği ve kabul
 
 Tekrar teslimat koruması, arşiv parça özetleri, tarihsel teklif kontrolü ve maaş payı doğrulaması eklendi. Eski kayıtlar doğrulanmış kapanışlardan taşınır. Uygulama ve test modülleri 0.26-561 sürümünde birleşti. Ekonomi ve grafikler değişmedi. [Bulgular ve iPhone listesi](docs/a561-audit.md) · [Test ve performans](docs/a561-tests.md)

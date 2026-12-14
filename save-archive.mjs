@@ -297,25 +297,44 @@ export function compactState(state, { minWindowDays = ACTIVE_WINDOW_DAYS } = {})
 
 // Keep the original ledger and archive chunks immutable. Older rollups counted
 // financed receipts as extra revenue and split sales as missing cash receipts.
-export function legacyFinanceReader(summary) {
-  if (!summary?.chunkIds?.length || summary.archivedSnapshotsCount!=null ||
-      !summary.dailyRollups?.length) return null;
-  const totals=createEmptyArchiveSummary();
-  const days=new Map();
-  let count=0;
+export function archiveFinanceReader(summary,lastDay) {
+  if (!summary) return null;
+  const legacy=summary.archivedSnapshotsCount==null;
+  const totals=createEmptyArchiveSummary(), days=new Map();
+  const verify=ok=>{if(!ok)throw Error('Arşiv finans özeti tutarsız. Kayıt korunuyor.');};
   return {
     read(chunk) {
+      verify(Array.isArray(chunk.ledger)&&Array.isArray(chunk.sales));
       accumulateFinance(totals,days,chunk.ledger,chunk.sales);
-      count++;
     },
     finish() {
-      if (count!==summary.chunkIds.length || totals.salesRecords!==summary.salesRecords)
-        throw new Error('Eksik finans arşivi.');
-      const result={...summary,archivedSnapshotsCount:0};
-      for (const key of ['cashIn','cashOut','revenue','operatingCost','hasLegacyArchivedSale'])
-        result[key]=totals[key];
-      result.dailyRollups=[...days.values()].sort((a,b)=>a[0]-b[0]);
-      return result;
+      // The caller verifies chunk identity and completeness. Never fold in active entries.
+      const rows=summary.dailyRollups;
+      verify(Array.isArray(rows)&&totals.salesRecords===summary.salesRecords);
+      for(const row of days.values())
+        verify(row.every(Number.isSafeInteger)&&row[0]>=1&&row[0]<=lastDay);
+      const keys=['cashIn','cashOut','revenue','operatingCost','salesRevenue','salesCost',
+        'salesCount','rentalRevenue','rentalDays','afterSaleCost','interest','principalPaid',
+        'honestProfit','riskyProfit','refund','compensation','complaintRepair','complaintLoss',
+        '_returnedDiffCents'];
+      for(const key of keys)verify(Number.isSafeInteger(totals[key]??0));
+      if(legacy&&summary.chunkIds.length){
+        for(const key of keys)summary[key]=totals[key]??0;
+        summary.hasLegacyArchivedSale=totals.hasLegacyArchivedSale;
+        summary.dailyRollups=[...days.values()].sort((a,b)=>a[0]-b[0]);
+        summary.archivedSnapshotsCount=0;
+        return;
+      }
+      verify(rows.length===days.size);
+      let previous=0;
+      for(const row of rows){
+        verify(Array.isArray(row)&&row[0]>previous);
+        const expected=days.get(row[0]);
+        verify(expected&&row.length===expected.length&&expected.every((n,i)=>row[i]===n));
+        previous=row[0];
+      }
+      for(const key of keys)verify((summary[key]??0)===(totals[key]??0));
+      verify((summary.hasLegacyArchivedSale??false)===totals.hasLegacyArchivedSale);
     }
   };
 }

@@ -58,7 +58,8 @@ import {schedule} from './service-runtime.mjs?v=0.26-561';
 import {makeEmployee} from './business.mjs?v=0.26-561';
 test('A56 cold load reads a split journal once, rejects archived 23800 before any write',()=>{
   const s=delivered(),row=s.ledger.find(r=>r.category==='service_income');
-  s.version=10;s.archiveSummary={...createEmptyArchiveSummary(),chunkIds:['chunk']};
+  s.version=10;s.archiveSummary={...createEmptyArchiveSummary(),chunkIds:['chunk'],cashIn:row.cents,revenue:row.cents,
+    dailyRollups:[[row.day,row.cents,0,row.cents,0,0,0,0,0,0,0,0,0]]};
   s.ledger=s.ledger.filter(r=>r!==row);
   let reads=0;
   const store=()=>{
@@ -66,7 +67,7 @@ test('A56 cold load reads a split journal once, rejects archived 23800 before an
     return createTimeStore({},task=>{
       const ctx={raw,write(){assert.fail('unexpected write');},readReceipts(ids,reader){
         assert.deepEqual(ids,['chunk']);reads++;
-        reader.read({id:'chunk',ledger:[row]});
+        reader.read({id:'chunk',sales:[],ledger:[row]});
         ctx.reconciled=reader.finish();
         return task(ctx);
       }};

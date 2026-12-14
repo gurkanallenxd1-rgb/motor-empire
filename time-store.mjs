@@ -2,7 +2,7 @@ import {serviceAudit} from './service-audit.mjs?v=0.26-561';
 import { needsCleanBackup } from './cleanup-v024.mjs?v=0.26-561';
 import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-561';
 import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.26-561';
-import { ACTIVE_WINDOW_DAYS, compactState, legacyFinanceReader } from './save-archive.mjs?v=0.26-561';
+import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs?v=0.26-561';
 
 const DB_NAME = 'motor-empire-clock';
 const DB_VERSION = 2;
@@ -213,16 +213,15 @@ export function createTimeStore(storage, lock, now = Date.now) {
     if (!loaded.cached && source.archiveSummary?.chunkIds?.length && !overflow?.readReceipts && !overflow?.reconciled)
       throw Error("Servis finansı için arşiv okunamadı.");
     if (!loaded.cached && overflow?.readReceipts && !overflow.reconciled) {
-      const reader=legacyFinanceReader(source.archiveSummary);
       const ids=source.archiveSummary?.chunkIds??[];
       if(ids.length){
         if(new Set(ids).size!==ids.length)throw Error('Yinelenen arşiv.');
         const audit=serviceAudit(source);
         return overflow.readReceipts(ids,{
-          read(chunk){audit.read(chunk);reader?.read(chunk);},
+          read(chunk){audit.read(chunk);},
           finish(){
             audit.finish();
-            return {summary:reader?.finish()??source.archiveSummary,branches:source.branches};
+            return {summary:source.archiveSummary,branches:source.branches};
           }
         });
       }
