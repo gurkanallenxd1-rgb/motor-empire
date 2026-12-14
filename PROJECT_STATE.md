@@ -1,5 +1,15 @@
 # MOTOR EMPIRE proje durumu
 
+## v0.27 · A3.4 bayilik altyapısı — test dalı
+
+Taban `b1bb4704bc880edec60c65bfbed4e24deef023bf`. A3.4 test dalında 104 hedefli Node testi geçti. Chromium ve WebKit üzerinde normal ve yalnız IndexedDB kilidiyle çift sekme, v0.26’dan sekiz aktarım ve sağlam/bozuk finans arşivi denetlendi. 120 şirket motosikleti seri kayıt ve yeniden yükleme testinden geçti. Fiziksel iPhone ve Gemini sahnesi kabulü yapılmadı. A1.3 ve A2.5 özgün API listeleri bekleniyor.
+
+[Gemini entegrasyon sözleşmesi](docs/a34-dealer-contract.md)
+
+---
+
+Aşağıdaki kayıtlar önceki sürümlere aittir.
+
 ## v0.26 · A5.6.2 final
 
 Gemini teknik kabulü ve kullanıcı tarafından yapılan fiziksel iPhone testi tamamlandı. Onaylanan kaynak `146a7e5858c521ae6c138d330206127c41e46870`, önceki main `e8276e18377ac968a0da05d6a693d1447b540ed4`. Katalogda 102 model ve 520 model-yılı, atölyede 37 görsel korunuyor.

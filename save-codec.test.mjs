@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {decodeSave,encodeSave} from './save-codec.mjs?v=0.26-562';
-import {CLOCK_STORAGE_KEY,loadGame,newGame,readStoredSave,saveGame,STORAGE_KEY,synchronize} from './game.mjs?v=0.26-562';
+import {decodeSave,encodeSave} from './save-codec.mjs?v=0.27-34';
+import {CLOCK_STORAGE_KEY,loadGame,newGame,readStoredSave,saveGame,STORAGE_KEY,synchronize} from './game.mjs?v=0.27-34';
 import {decodeSaveFile,validateSaveFile} from './_private/save-files.mjs';
-import {createTimeStore} from './time-store.mjs?v=0.26-562';
-import {garageLayout,garageParking,garageStock} from './garage-layout.mjs?v=0.26-562';
+import {createTimeStore} from './time-store.mjs?v=0.27-34';
+import {garageLayout,garageParking,garageStock} from './garage-layout.mjs?v=0.27-34';
 
 const wall=1800000000000;
 test('a large Unicode save round-trips all structured records with lossless compression',()=>{

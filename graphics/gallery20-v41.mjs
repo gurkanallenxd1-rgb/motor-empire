@@ -1,8 +1,8 @@
 import * as T from './vendor/three.module.min.js';
-import { garageBays, serviceBayCount } from './config.mjs?v=0.26-562';
-import { cutaway } from './camera.mjs?v=0.26-562';
-import { mergeSpareProps } from './static-props.mjs?v=0.26-562';
-import { brushedMetalMap, marbleSurface, tiledSurface, woodSurface } from './surfaces.mjs?v=0.26-562';
+import { garageBays, serviceBayCount } from './config.mjs?v=0.27-34';
+import { cutaway } from './camera.mjs?v=0.27-34';
+import { mergeSpareProps } from './static-props.mjs?v=0.27-34';
+import { brushedMetalMap, marbleSurface, tiledSurface, woodSurface } from './surfaces.mjs?v=0.27-34';
 
 function signTexture(title, subtitle, bg='#18202a', accent='#ffb569') {
   const canvas=document.createElement('canvas');

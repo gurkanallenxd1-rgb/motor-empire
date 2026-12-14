@@ -10,13 +10,13 @@ import {
   repairPartCost,
   repairQuote,
   roadValue,
-} from './damage.mjs?v=0.26-562';
-import { WORKSHOP_LEVELS, makeEmployee, workshopLevel, workshopLiftCount, workshopUpgradeOption } from './business.mjs?v=0.26-562';
-import { resolveAutomationPartTier } from './automation.mjs?v=0.26-562';
-import { buyerComplaint, serviceQuote } from './risk.mjs?v=0.26-562';
-import { newGame, perform, synchronize } from './game.mjs?v=0.26-562';
-import { decodeSave, encodeSave } from './save-codec.mjs?v=0.26-562';
-import { HOUR_MS } from './clock.mjs?v=0.26-562';
+} from './damage.mjs?v=0.27-34';
+import { WORKSHOP_LEVELS, makeEmployee, workshopLevel, workshopLiftCount, workshopUpgradeOption } from './business.mjs?v=0.27-34';
+import { resolveAutomationPartTier } from './automation.mjs?v=0.27-34';
+import { buyerComplaint, serviceQuote } from './risk.mjs?v=0.27-34';
+import { newGame, perform, synchronize } from './game.mjs?v=0.27-34';
+import { decodeSave, encodeSave } from './save-codec.mjs?v=0.27-34';
+import { HOUR_MS } from './clock.mjs?v=0.27-34';
 
 function makeBike(id, faults, extra = {}) {
   return {

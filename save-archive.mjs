@@ -1,7 +1,7 @@
-import {chunkProof} from './service-proof.mjs?v=0.26-562';
-import {archiveCustomerJobs} from './customer-service.mjs?v=0.26-562';
-import { entryDetails } from './finance.mjs?v=0.26-562';
-import { isRisky } from './characters.mjs?v=0.26-562';
+import {chunkProof} from './service-proof.mjs?v=0.27-34';
+import {archiveCustomerJobs} from './customer-service.mjs?v=0.27-34';
+import { entryDetails } from './finance.mjs?v=0.27-34';
+import { isRisky } from './characters.mjs?v=0.27-34';
 
 export const ACTIVE_WINDOW_DAYS = 90;
 export const ECONOMY_MIN_SALES = 250;

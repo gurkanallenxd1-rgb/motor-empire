@@ -1,4 +1,4 @@
-import {checksumString} from './save-codec.mjs?v=0.26-562';
+import {checksumString} from './save-codec.mjs?v=0.27-34';
 
 // Frozen A5.5–A5.6.1 service tariff. Older untagged quotes used this exact
 // revision. Future price changes must add a revision rather than edit this one.

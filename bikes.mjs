@@ -1,6 +1,6 @@
-import { ISTANBUL, provinceName } from './provinces.mjs?v=0.26-562';
-import { additions } from './catalog-data.mjs?v=0.26-562';
-import { damageGrade, GRADE_LABELS } from './damage.mjs?v=0.26-562';
+import { ISTANBUL, provinceName } from './provinces.mjs?v=0.27-34';
+import { additions } from './catalog-data.mjs?v=0.27-34';
+import { damageGrade, GRADE_LABELS } from './damage.mjs?v=0.27-34';
 
 const models = [
   // Model ID, display name, category, displacement, PS, years, base buy and sale values (TL).

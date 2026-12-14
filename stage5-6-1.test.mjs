@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadGame,STORAGE_KEY,synchronize} from './game.mjs?v=0.26-562';
-import {serviceAudit} from './service-audit.mjs?v=0.26-562';
-import {compactState} from './save-archive.mjs?v=0.26-562';
+import {loadGame,STORAGE_KEY,synchronize} from './game.mjs?v=0.27-34';
+import {serviceAudit} from './service-audit.mjs?v=0.27-34';
+import {compactState} from './save-archive.mjs?v=0.27-34';
 import {sample,accept,jobOf,run,warranty} from './tests/service-fixture.mjs';
-import {createTimeStore} from './time-store.mjs?v=0.26-562';
+import {createTimeStore} from './time-store.mjs?v=0.27-34';
 const load=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const sold=()=>run(synchronize(accept(sample()),55000).state,'deliver');
 function rewind(s){
@@ -107,7 +107,7 @@ test('P3 Node test entries and helpers use the application cache key',()=>{
       for(const [,path] of readFileSync(file,'utf8').matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.{1,2}\/[^'"]+\.mjs(?:\?[^'"]*)?)['"]/g)){
         const url=new URL(path,file);
         if(new URL('.',url).href===root.href&&existsSync(url)&&!url.pathname.endsWith('.test.mjs'))
-          assert.equal(url.search,'?v=0.26-562',name+' -> '+path);
+          assert.equal(url.search,'?v=0.27-34',name+' -> '+path);
       }
     }
   }

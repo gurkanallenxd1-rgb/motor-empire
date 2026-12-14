@@ -1,12 +1,12 @@
-import { PARTS } from './damage.mjs?v=0.26-562';
-import { availableInspectors, workshopLevel } from './business.mjs?v=0.26-562';
+import { PARTS } from './damage.mjs?v=0.27-34';
+import { availableInspectors, workshopLevel } from './business.mjs?v=0.27-34';
 import {
   INSPECTION_STATUS_META,
   PACKAGES,
   SYSTEMS,
   isReportStale,
   systemSeverityStatus,
-} from './risk.mjs?v=0.26-562';
+} from './risk.mjs?v=0.27-34';
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);

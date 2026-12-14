@@ -12,7 +12,7 @@ const {DAY_MS}=await import(new URL('clock.mjs',root));
 const {isYusufListing}=await import(new URL('easter-eggs.mjs',root));
 const {rivalValue,createCompetition}=await import(new URL('rivals.mjs',root));
 const {createEconomy,marketRandom,observeMarket}=await import(new URL('economy.mjs',root));
-const {encodeSave}=await import('../save-codec.mjs?v=0.26-562');
+const {encodeSave}=await import('../save-codec.mjs?v=0.27-34');
 const phase=Number(process.env.MOTOR_SIM_SEED??1);
 const seed=()=>{
   const economy=createEconomy(phase);

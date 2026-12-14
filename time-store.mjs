@@ -1,8 +1,8 @@
-import {serviceAudit} from './service-audit.mjs?v=0.26-562';
-import { needsCleanBackup } from './cleanup-v024.mjs?v=0.26-562';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.26-562';
-import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.26-562';
-import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs?v=0.26-562';
+import {serviceAudit} from './service-audit.mjs?v=0.27-34';
+import { needsCleanBackup } from './cleanup-v024.mjs?v=0.27-34';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.27-34';
+import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.27-34';
+import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs?v=0.27-34';
 
 const DB_NAME = 'motor-empire-clock';
 const DB_VERSION = 2;
@@ -207,6 +207,7 @@ export function createTimeStore(storage, lock, now = Date.now) {
       ? { cached: true, state: lastState, raw: lastRaw, recoveredFromBackup: false }
       : loadWithFallback(storage, overflow);
     const raw = loaded.raw;
+    let committedEvent;
     let source = loaded.state;
 
     // Reuse the locked, sequential archive reader. No extra save or backup.
@@ -257,6 +258,7 @@ export function createTimeStore(storage, lock, now = Date.now) {
     } else if (action) {
       try {
         const result = perform(state, action, id, amount, branchId);
+        committedEvent=result.event;
         state = result.state;
         message = result.message;
       } catch (failure) { error = failure; }
@@ -277,6 +279,7 @@ export function createTimeStore(storage, lock, now = Date.now) {
       summary,
       message,
       error,
+      event: committedEvent,
       indexedWrite: saved.indexed === true,
       recoveredFromBackup: loaded.recoveredFromBackup,
     };

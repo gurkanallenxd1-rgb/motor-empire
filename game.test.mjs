@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {
   LEGACY_STORAGE_KEY, STORAGE_KEY, assets, branchCapacity, dailyTotals, generateMarket, loadGame, realizedSales, repairQuote,
   newGame, perform, rentalRate, repairCapacity, saveGame,
-} from './game.mjs?v=0.26-562';
+} from './game.mjs?v=0.27-34';
 
-import { catalog, filterListings, gradeLabel, listingGrade, modelOf, paintOptions } from './bikes.mjs?v=0.26-562';
+import { catalog, filterListings, gradeLabel, listingGrade, modelOf, paintOptions } from './bikes.mjs?v=0.27-34';
 
 function legacyMarket() {
   const listings = [

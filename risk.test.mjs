@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-562';
-import { assets,CLOCK_STORAGE_KEY,loadGame,newGame,perform,realizedSales,synchronize } from './game.mjs?v=0.26-562';
-import { repairQuote,roadValue } from './damage.mjs?v=0.26-562';
-import { financeReport } from './finance.mjs?v=0.26-562';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.27-34';
+import { assets,CLOCK_STORAGE_KEY,loadGame,newGame,perform,realizedSales,synchronize } from './game.mjs?v=0.27-34';
+import { repairQuote,roadValue } from './damage.mjs?v=0.27-34';
+import { financeReport } from './finance.mjs?v=0.27-34';
 import { accidentAt,activePolicy,buyerComplaint,examine,legacyDamageRecords,PACKAGES,policyQuote,
-  seedRisk,serviceQuote,visibleListing } from './risk.mjs?v=0.26-562';
-import { createBuyer } from './trade.mjs?v=0.26-562';
+  seedRisk,serviceQuote,visibleListing } from './risk.mjs?v=0.27-34';
+import { createBuyer } from './trade.mjs?v=0.27-34';
 
 const START = 1_800_000_000_000;
 const stock = {id:'audit1',name:'Yamaha R25',year:2021,km:22000,price:28000,value:99000,

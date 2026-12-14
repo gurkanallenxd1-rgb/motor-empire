@@ -1,8 +1,8 @@
 // Deterministic market-only stress test. Full company simulation lives in save-v10-benchmark.
 import assert from 'node:assert/strict';
-import {createEconomy, nextEconomy, observeMarket, marketRandom, marketMovers} from '../economy.mjs?v=0.26-562';
-import {generateMarket} from '../market-generation.mjs?v=0.26-562';
-import {encodeSave,decodeSave} from '../save-codec.mjs?v=0.26-562';
+import {createEconomy, nextEconomy, observeMarket, marketRandom, marketMovers} from '../economy.mjs?v=0.27-34';
+import {generateMarket} from '../market-generation.mjs?v=0.27-34';
+import {encodeSave,decodeSave} from '../save-codec.mjs?v=0.27-34';
 let economy=createEconomy(1);
 for(let day=1;day<=10000;day++){
   const next=nextEconomy({economy,sales:[]},day);

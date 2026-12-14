@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CUSTOMER_ARCHETYPES, chance, characterFor } from './characters.mjs?v=0.26-562';
-import { arrive, createBuyer, findRivalBenchmark, finishTrade, isActive } from './trade.mjs?v=0.26-562';
-import { newGame, perform } from './game.mjs?v=0.26-562';
-import { createCompetition } from './rivals.mjs?v=0.26-562';
-import { createEconomy } from './economy.mjs?v=0.26-562';
+import { CUSTOMER_ARCHETYPES, chance, characterFor } from './characters.mjs?v=0.27-34';
+import { arrive, createBuyer, findRivalBenchmark, finishTrade, isActive } from './trade.mjs?v=0.27-34';
+import { newGame, perform } from './game.mjs?v=0.27-34';
+import { createCompetition } from './rivals.mjs?v=0.27-34';
+import { createEconomy } from './economy.mjs?v=0.27-34';
 
 const act = (state, type, id, amount, branchId = 1) => perform(state, type, id, amount, branchId).state;
 

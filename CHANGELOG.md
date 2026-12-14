@@ -1,5 +1,15 @@
 # MOTOR EMPIRE sürüm geçmişi
 
+## v0.27 · A3.4 bayilik altyapısı — test dalı
+
+Şube, showroom, depo ve atölye ayrı yatırım alanlarıdır. Depo uygunluğu yalnız şubeye bağlıdır. Test tarifesi, 19 marka için manuel sözleşme akışı, tekil yer rezervasyonu, değiştirilemeyen görünüm modeli ve arşiv yatırım denetimi eklendi. Modül anahtarı 0.27-34 oldu. Taban şube ve atölye fiyatları korunuyor.
+
+[Gemini entegrasyon sözleşmesi](docs/a34-dealer-contract.md)
+
+---
+
+Aşağıdaki kayıtlar önceki sürümlere aittir.
+
 ## v0.26 · A5.6.2 final
 
 Güncel sürüm **v0.26 · A5.6.2**. Servis, ekspertiz, garanti ve finans düzeltmeleri ana dalda birleşti.

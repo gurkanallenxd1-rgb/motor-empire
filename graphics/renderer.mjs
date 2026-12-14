@@ -1,14 +1,14 @@
-import { contactMap } from './surfaces.mjs?v=0.26-562';
-import { garageCamera,tapGesture } from './camera.mjs?v=0.26-562';
+import { contactMap } from './surfaces.mjs?v=0.27-34';
+import { garageCamera,tapGesture } from './camera.mjs?v=0.27-34';
 import * as T from './vendor/three.module.min.js';
 import { OrbitControls,RoomEnvironment } from './vendor/addons.mjs';
-import { createAssets,DISPLAY_PLINTH,LIFT_10,LIFT_20,PAD_10,PAD_20,spriteTexture } from './assets.mjs?v=0.26-562';
-import { garageBays,initialQuality,qualityProfile,serviceBayCount } from './config.mjs?v=0.26-562';
-import { buildWorkshop } from './garage.mjs?v=0.26-562';
-import { buildWorkshop as buildWorkshopLegacy } from './garage-v41.mjs?v=0.26-562';
-import { motorcycleAsset } from './registry.mjs?v=0.26-562';
-import { modelOf } from '../bikes.mjs?v=0.26-562';
-import { watchSprite,spriteKey } from '../sprite-display.mjs?v=0.26-562';
+import { createAssets,DISPLAY_PLINTH,LIFT_10,LIFT_20,PAD_10,PAD_20,spriteTexture } from './assets.mjs?v=0.27-34';
+import { garageBays,initialQuality,qualityProfile,serviceBayCount } from './config.mjs?v=0.27-34';
+import { buildWorkshop } from './garage.mjs?v=0.27-34';
+import { buildWorkshop as buildWorkshopLegacy } from './garage-v41.mjs?v=0.27-34';
+import { motorcycleAsset } from './registry.mjs?v=0.27-34';
+import { modelOf } from '../bikes.mjs?v=0.27-34';
+import { watchSprite,spriteKey } from '../sprite-display.mjs?v=0.27-34';
 
 const offset = new T.Vector3(15,17,21);
 const inspectOffset = new T.Vector3(2.6,1.5,3.4);

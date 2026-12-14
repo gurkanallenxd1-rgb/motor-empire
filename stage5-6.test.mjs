@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadGame,STORAGE_KEY,synchronize,perform} from './game.mjs?v=0.26-562';
-import {serviceAudit} from './service-audit.mjs?v=0.26-562';
+import {loadGame,STORAGE_KEY,synchronize,perform} from './game.mjs?v=0.27-34';
+import {serviceAudit} from './service-audit.mjs?v=0.27-34';
 import {sample,warranty,run,accept,jobOf} from './tests/service-fixture.mjs';
-import {DAY_MS} from './clock.mjs?v=0.26-562';
+import {DAY_MS} from './clock.mjs?v=0.27-34';
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const delivered=()=>run(synchronize(accept(sample()),55000).state,'deliver');
 test('A56 local duplicate 23800 and forged entries rejected',()=>{
@@ -52,10 +52,10 @@ test('A56 CRM never synthesizes a buyer and priorities persist',()=>{
   }
   assert.throws(()=>perform(s,'svc-priority',null,{priority:'invalid'}));
 });
-import {createTimeStore} from './time-store.mjs?v=0.26-562';
-import {createEmptyArchiveSummary} from './save-archive.mjs?v=0.26-562';
-import {schedule} from './service-runtime.mjs?v=0.26-562';
-import {makeEmployee} from './business.mjs?v=0.26-562';
+import {createTimeStore} from './time-store.mjs?v=0.27-34';
+import {createEmptyArchiveSummary} from './save-archive.mjs?v=0.27-34';
+import {schedule} from './service-runtime.mjs?v=0.27-34';
+import {makeEmployee} from './business.mjs?v=0.27-34';
 test('A56 cold load reads a split journal once, rejects archived 23800 before any write',()=>{
   const s=delivered(),row=s.ledger.find(r=>r.category==='service_income');
   s.version=10;s.archiveSummary={...createEmptyArchiveSummary(),chunkIds:['chunk'],cashIn:row.cents,revenue:row.cents,
@@ -138,7 +138,7 @@ test('A56 one cache key across public, private and lazy graphics module graph',(
     for(const [,path] of source.matchAll(/(?:from\s*|import\s*\(\s*|import\s*)['"](\.{1,2}\/[^'"]+\.mjs(?:\?[^'"]*)?)['"]/g)){
       const next=new URL(path,url);
       if(next.pathname.includes('/vendor/'))continue;
-      assert.equal(next.search,'?v=0.26-562',url.pathname+' -> '+path);
+      assert.equal(next.search,'?v=0.27-34',url.pathname+' -> '+path);
       visit(next);
     }
   }
@@ -147,7 +147,7 @@ test('A56 one cache key across public, private and lazy graphics module graph',(
     assert.ok(seen.has(new URL('./'+f+'.mjs',import.meta.url).pathname),f);
   console.log(seen.size,'application modules');
 });
-import {customerDirectory} from './customer-view.mjs?v=0.26-562';
+import {customerDirectory} from './customer-view.mjs?v=0.27-34';
 test('A56 sales and service histories join by persistent identity only',()=>{
   const s=delivered(),id=jobOf(s).customerId;
   s.trade.customers={[id]:{id,purchases:2,name:'Ada'},other:{id:'other',purchases:0,name:'Ada'}};

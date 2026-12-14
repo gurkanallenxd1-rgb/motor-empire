@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {performance} from 'node:perf_hooks';
-import {assets,newGame,perform,purchaseForecast,synchronize} from '../game.mjs?v=0.26-562';
-import {DAY_MS} from '../clock.mjs?v=0.26-562';
-import {isYusufListing} from '../easter-eggs.mjs?v=0.26-562';
-import {rivalValue} from '../rivals.mjs?v=0.26-562';
+import {assets,newGame,perform,purchaseForecast,synchronize} from '../game.mjs?v=0.27-34';
+import {DAY_MS} from '../clock.mjs?v=0.27-34';
+import {isYusufListing} from '../easter-eggs.mjs?v=0.27-34';
+import {rivalValue} from '../rivals.mjs?v=0.27-34';
 
 const WALL=1800000000000;
 const action=(s,name,id,value,branch=1)=>perform(s,name,id,value,branch).state;

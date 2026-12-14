@@ -37,7 +37,7 @@ export async function buildRelease(target,destination) {
       throw new Error('Private release injection anchors are missing.');
     }
     index = index.replace(notice,panel+notice).replace('</head>',
-      '  <script type="module" src="./_private/save-tools.mjs?v=0.26-562"></script>\n</head>');
+      '  <script type="module" src="./_private/save-tools.mjs?v=0.27-34"></script>\n</head>');
     index = index.replace(market,market+'\n        <p class="market-foot"><a class="jump" href="./visual-audit.html?dev=1">Geliştirici · Görsel denetimi</a></p>\n        <p class="market-foot"><a class="jump" href="./damage-preview.html">2D hasar karşılaştırması</a></p>\n        <p class="market-foot"><a class="jump" href="./garage-preview.html">Garaj test merkezi</a></p>');
     await mkdir(join(out,'_private'));
     await Promise.all([

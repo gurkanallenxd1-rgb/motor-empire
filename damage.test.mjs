@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {
   PARTS, DAMAGE_DISCOUNTS, cleanValue, damageGrade, historicalIssues, askingPrice,
   permanentDiscount, repairForecast, listingForecast, roadValue,
-} from './damage.mjs?v=0.26-562';
+} from './damage.mjs?v=0.27-34';
 import {
   INSPECTION_FEE, MARKET_STORAGE_KEY, STORAGE_KEY, loadGame, newGame, perform, realizedSales,
-} from './game.mjs?v=0.26-562';
+} from './game.mjs?v=0.27-34';
 
 const stock = {id:'work',name:'Yamaha R25',year:2021,km:20000,condition:90,price:30000,
   value:96000,cleanBase:100000,serviceFactor:1,urgency:'normal',faults:[],damageHistory:[]};

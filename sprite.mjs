@@ -1,7 +1,7 @@
-import { modelOf, paintOptions } from './bikes.mjs?v=0.26-562';
-import { approvedSprites } from './sprite-catalog.mjs?v=0.26-562';
-import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.26-562';
-import { generationFor } from './generations.mjs?v=0.26-562';
+import { modelOf, paintOptions } from './bikes.mjs?v=0.27-34';
+import { approvedSprites } from './sprite-catalog.mjs?v=0.27-34';
+import { atlasFor, legacySprite } from './model-atlas.mjs?v=0.27-34';
+import { generationFor } from './generations.mjs?v=0.27-34';
 
 export function spriteFor(bike, entries = approvedSprites) {
   const model = modelOf(bike);

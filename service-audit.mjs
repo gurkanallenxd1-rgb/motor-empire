@@ -1,6 +1,7 @@
-import {archiveFinanceReader} from './save-archive.mjs?v=0.26-562';
-import {validService} from './service-runtime.mjs?v=0.26-562';
-import {chunkProof,receipt} from './service-proof.mjs?v=0.26-562';
+import {dealerAudit} from './dealer-core.mjs?v=0.27-34';
+import {archiveFinanceReader} from './save-archive.mjs?v=0.27-34';
+import {validService} from './service-runtime.mjs?v=0.27-34';
+import {chunkProof,receipt} from './service-proof.mjs?v=0.27-34';
 
 function check(ok){if(!ok)throw Error('Servis finansı tutarsız. Kayıt korunuyor.');}
 
@@ -10,6 +11,7 @@ export function serviceAudit(state){
   const branches=new Set(state.branches.map(b=>b.id));
   const date=d=>Number.isSafeInteger(d)&&d>=1&&d<=state.day;
   const summary=state.archiveSummary,ids=summary?.chunkIds??[],seals=summary?.serviceProofs;
+  const dealer=dealerAudit(state);
   const finance=archiveFinanceReader(summary,state.day);
   const chunks=new Map(),active=new Map();
   check(new Set(ids).size===ids.length);
@@ -68,6 +70,7 @@ export function serviceAudit(state){
   }
   function entries(rows){
     for(const r of rows){
+      dealer.entry(r);
       if(Object.hasOwn(r,'serviceShare')){
         check(r.category==='wages'&&r.kind==='expense'&&branches.has(r.branchId)&&date(r.day)&&
           Number.isSafeInteger(r.serviceShare)&&r.serviceShare>=0&&Number.isFinite(r.amount)&&
@@ -118,6 +121,7 @@ export function serviceAudit(state){
         const v=visits.get(c.id);
         check(v?.last===c.day&&v.count>=c.visits);
       }
+      dealer.finish();
       finance?.finish();
       // Upgrade only from both sides of a verified transaction. No money or dates are added.
       for(const b of state.branches)if(b.service&&Object.keys(active.get(b.id)).length)b.service.settled=active.get(b.id);

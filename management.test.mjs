@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { characterFor } from './characters.mjs?v=0.26-562';
-import { DAY_MS, HOUR_MS, gameTime } from './clock.mjs?v=0.26-562';
-import { customerDirectory } from './customer-view.mjs?v=0.26-562';
-import { generateMarket, loadGame, newGame, perform, purchaseForecast, saveGame, synchronize } from './game.mjs?v=0.26-562';
-import { marketRandom, nextEconomy } from './economy.mjs?v=0.26-562';
-import { personnelSummary } from './personnel-view.mjs?v=0.26-562';
-import { shippingQuote } from './provinces.mjs?v=0.26-562';
+import { characterFor } from './characters.mjs?v=0.27-34';
+import { DAY_MS, HOUR_MS, gameTime } from './clock.mjs?v=0.27-34';
+import { customerDirectory } from './customer-view.mjs?v=0.27-34';
+import { generateMarket, loadGame, newGame, perform, purchaseForecast, saveGame, synchronize } from './game.mjs?v=0.27-34';
+import { marketRandom, nextEconomy } from './economy.mjs?v=0.27-34';
+import { personnelSummary } from './personnel-view.mjs?v=0.27-34';
+import { shippingQuote } from './provinces.mjs?v=0.27-34';
 
 const wall = 1800000000000;
 const act = (state,...args)=>perform(state,...args).state;

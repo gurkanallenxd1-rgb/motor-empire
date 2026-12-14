@@ -1,9 +1,9 @@
-import {receipt} from './service-proof.mjs?v=0.26-562';
-import { catalog, normalizePaint } from './bikes.mjs?v=0.26-562';
-import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.26-562';
-import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.26-562';
+import {receipt} from './service-proof.mjs?v=0.27-34';
+import { catalog, normalizePaint } from './bikes.mjs?v=0.27-34';
+import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.27-34';
+import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.27-34';
 
-import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.26-562';
+import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.27-34';
 
 const maintenance = [['yag', 'fren'], ['yag'], ['lastik'], ['zincir'], ['fren']];
 const repairs = [['akü'], ['sinyal'], ['masa'], ['motor'], ['sanziman']];

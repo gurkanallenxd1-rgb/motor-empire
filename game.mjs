@@ -1,5 +1,6 @@
-import {serviceAudit} from './service-audit.mjs?v=0.26-562';
-import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.26-562';
+import {applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-34';
+import {serviceAudit} from './service-audit.mjs?v=0.27-34';
+import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-34';
 
 function prepareService(state){
   for(const b of state.branches){
@@ -8,40 +9,40 @@ function prepareService(state){
   }
 }
 
-import { cleanModifications } from './cleanup-v024.mjs?v=0.26-562';
-import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.26-562';
-import { generateMarket } from './market-generation.mjs?v=0.26-562';
-import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.26-562';
+import { cleanModifications } from './cleanup-v024.mjs?v=0.27-34';
+import { applyPromotion, campaignStock, chargeCampaign, marketingPressure, promotionFor, validCampaign, validMarketing } from './marketing.mjs?v=0.27-34';
+import { generateMarket } from './market-generation.mjs?v=0.27-34';
+import { INTAKE_FEE,managedAsking,managedOffer,nextManagedVisit,shouldNegotiate,purchaseForecast } from './commerce.mjs?v=0.27-34';
 export {generateMarket,purchaseForecast};
-import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.26-562';
-import { totalSalesRecords } from './save-archive.mjs?v=0.26-562';
-import { migrateRivalIdentities } from './rival-identity.mjs?v=0.26-562';
-import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.26-562';
-import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.26-562';
-import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.26-562';
-import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.26-562';
+import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.27-34';
+import { totalSalesRecords } from './save-archive.mjs?v=0.27-34';
+import { migrateRivalIdentities } from './rival-identity.mjs?v=0.27-34';
+import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.27-34';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-34';
+import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.27-34';
+import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
-  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-562';
-import { modelOf } from './bikes.mjs?v=0.26-562';
-import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.26-562';
-import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.26-562';
+  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-34';
+import { modelOf } from './bikes.mjs?v=0.27-34';
+import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.27-34';
+import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.27-34';
 import { RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, isRisky, rememberSale, reviewComplaint,
-  setReputation } from './characters.mjs?v=0.26-562';
-import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.26-562';
+  setReputation } from './characters.mjs?v=0.27-34';
+import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
   markNewDamageOnBike, markRepairedInArchive, policyEnd, policyQuote, recordInspectionArchive,
-  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-562';
-import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.26-562';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.26-562';
-import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.26-562';
-import { normalizePaint } from './bikes.mjs?v=0.26-562';
-import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.26-562';
-import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.26-562';
-export { BANKS } from './trade-finance.mjs?v=0.26-562';
+  serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
+import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.27-34';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.27-34';
+import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.27-34';
+import { normalizePaint } from './bikes.mjs?v=0.27-34';
+import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.27-34';
+import { BANKS, settlementAmounts, DEFAULT_RESERVATION_TERMS, paymentContext, paymentBlock, reservationRefund, reservationEvent, appraiseTradeIn, evaluateCreditApplication, negotiateTradeInOffer, round2 } from './trade-finance.mjs?v=0.27-34';
+export { BANKS } from './trade-finance.mjs?v=0.27-34';
 
 import { allowedPartTiers, PART_TIERS, PARTS, SELLER_URGENCY, appendServiceHistory, completeRepair, historicalIssues,
-  knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.26-562';
-export { PARTS, repairPartCost, repairQuote, roadValue } from './damage.mjs?v=0.26-562';
+  knownPart, repairForecast, repairQuote, roadValue } from './damage.mjs?v=0.27-34';
+export { PARTS, repairPartCost, repairQuote, roadValue } from './damage.mjs?v=0.27-34';
 
 export const INSPECTION_FEE = INTAKE_FEE;
 export const LEGACY_STORAGE_KEY = 'motor-empire.v1';
@@ -105,11 +106,11 @@ export function newGame() {
     branches:[initial],sales:[],ledger:[],financeSnapshots:[],trade:createTrade()};
 }
 
-export const branchCapacity = branch => branch.tier===undefined ? GARAGE_LEVELS[branch.level-1].capacity : BRANCH_TIERS[branch.tier].capacity;
+export const branchCapacity = stockCapacity;
 export const branchInvestment = branch => branch.tier===undefined
   ? (branch.id===1 ? 0 : BRANCH_COST)+GARAGE_LEVELS.slice(0,branch.level).reduce((total,level)=>total+level.cost,0)
   : BRANCH_TIERS[branch.tier].cost;
-export const nextBranchTier = branch=>upgradeOption(branch,branchCapacity(branch),branchInvestment(branch));
+export const nextBranchTier = branch=>upgradeOption(branch,baseStock(branch),branchInvestment(branch));
 export const repairCapacity = branch => 8 * (1 + branch.staff);
 export const operatingCost = branch => DAILY_OVERHEAD + branch.staff*DAILY_WAGE
   +workers(branch).reduce((sum,worker)=>sum+STAFF_ROLES[worker.role].wage,0);
@@ -131,7 +132,7 @@ export function assets(state) {
   let equipment = 0;
   let inventory = 0;
   for (const branch of state.branches) {
-    equipment += branchInvestment(branch);
+    equipment += branchInvestment(branch)+dealerInvestment(branch);
     for (const bike of branch.garage) {
       inventory += roadValue(visibleListing(bike));
     }
@@ -387,7 +388,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
   function purchase(price) {
     if (!listing) throw new Error('Bu ilan artık açık değil.');
     if (isYusufListing(listing)) price = YUSUF_PRICE;
-    if (branch.garage.length >= branchCapacity(branch)) throw new Error('Bu şubenin garajı dolu.');
+    if (usedSlots(branch) >= branchCapacity(branch)) throw new Error('Bu şubenin garajı dolu.');
     const slot = Array.from({length:branchCapacity(branch)},(_,index)=>index)
       .find(index=>!branch.garage.some(item=>item.slot === index));
     if (listing.inspections?.some(report=>!report.result)) throw new Error('Ekspertiz raporu henüz hazır değil.');
@@ -453,6 +454,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
   }
 
   function placeReturn(item,office) {
+    if(usedSlots(office)>=branchCapacity(office))return false;
     const slot = Array.from({length:branchCapacity(office)},(_,index)=>index)
       .find(index=>!office.garage.some(bike=>bike.slot===index));
     if (slot === undefined) return false;
@@ -620,8 +622,13 @@ function applyAction(next, action, id, amount, branchId, worker) {
     return settledCount;
   }
 
-  let message;
+  let message,transferEvent;
   if(action.startsWith('svc-'))return {state:next,message:serviceAction(next,branch,action,id,amount)};
+  if(action==='dealer'){
+    if(amount?.action==='consume')throw Error('Rezervasyon yalnızca transferle kullanılabilir.');
+    const event=applyDealer(next,branch,amount,pay);
+    return {state:next,message:'İşletme kaydı güncellendi.',event};
+  }
   switch (action) {
     case 'notice-read': case 'notices-read-all': case 'notices-clear': case 'notice-type': case 'notice-sound':
       if (['notices-read-all','notices-clear'].includes(action) && id!==undefined && typeof id!=='string') throw new Error('Geçersiz bildirim filtresi.');
@@ -1078,7 +1085,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
         if (!ti || ti.settled || !['open', 'agreed'].includes(ti.status)) {
           throw new Error('Geçerli bir takas teklifi bulunamadı.');
         }
-        if (branch.garage.length > branchCapacity(branch)) {
+        if (usedSlots(branch) > branchCapacity(branch)) {
           throw new Error('Şube garaj kapasitesi aşılmış durumda.');
         }
         tradeInCredit = round2(ti.agreedValue ?? ti.offeredValue);
@@ -1302,8 +1309,10 @@ function applyAction(next, action, id, amount, branchId, worker) {
       break;
     }
     case 'transfer-bike': {
-      const office = next.branches.find(item=>item.id===amount && item.id!==branch.id);
+      const office = next.branches.find(item=>item.id===(amount?.branchId??amount) && item.id!==branch.id);
       if (!office || !bike || !['unchecked','inspected','ready'].includes(bike.stage)) throw new Error('Bu motosiklet transfer edilemiyor.');
+      if(amount?.action==='consume')transferEvent=applyDealer(next,office,amount,pay);
+      if(usedSlots(office)>=branchCapacity(office))throw Error('Hedef şubenin garajı dolu.');
       const slot = Array.from({length:branchCapacity(office)},(_,i)=>i).find(i=>!office.garage.some(item=>item.slot===i));
       if (slot===undefined) throw new Error('Hedef şubenin garajı dolu.');
       const origin = branchProvince(branch);
@@ -1415,6 +1424,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       message = 'Bir usta işten çıkarıldı.';
       break;
     case 'upgrade': {
+      if(branch.tier!==undefined)throw Error('Şube yükseltmesini kullanın.');
       const upgrade = GARAGE_LEVELS[branch.level];
       if (!upgrade) throw new Error('Garaj en yüksek seviyede.');
       pay(upgrade.cost, 'Garaj geliştirme');
@@ -1657,7 +1667,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       throw new Error('Geçersiz işlem.');
   }
   if (!validMoney(next.cash) || !validMoney(next.debt)) throw new Error('Nakit veya borç sınırı aşıldı.');
-  return { state: next, message };
+  return { state: next, message, ...(transferEvent?{event:transferEvent}:{}) };
 }
 
 function automate(state,{daily=true,refillBranch}={}) {
@@ -1737,7 +1747,7 @@ function automate(state,{daily=true,refillBranch}={}) {
     if ((daily || refillBranch===branch.id) && stepEnabled(config,'buy')) {
       // A legacy same-day scan has no durable spend counter. Start on the following day.
       if(!daily && branch.lastAutomationDay===state.day && branch.autoBuyBudget?.day!==state.day)continue;
-      if(!daily && branch.garage.length>=branchCapacity(branch))continue;
+      if(!daily && usedSlots(branch)>=branchCapacity(branch))continue;
       const buying=branch.autoBuyBudget?.day===state.day
         ? branch.autoBuyBudget : (branch.autoBuyBudget={day:state.day,committed:0});
       let budget = Math.max(0,config.budget-buying.committed);
@@ -1746,7 +1756,7 @@ function automate(state,{daily=true,refillBranch}={}) {
       let bought = 0;
       const addRejection = (item,reason)=>rejected.push({id:item.id,name:item.name,reason});
       for (const {item,total} of candidates) {
-        if (branch.garage.length>=branchCapacity(branch)) addRejection(item,'Garaj kapasitesi dolu');
+        if (usedSlots(branch)>=branchCapacity(branch)) addRejection(item,'Garaj kapasitesi dolu');
         else if (total>budget) addRejection(item,'Günlük alım bütçesi');
         else if (total>state.cash-reserve) addRejection(item,'Nakit rezervi');
         else {
@@ -1764,7 +1774,7 @@ function automate(state,{daily=true,refillBranch}={}) {
       const sampled = {};
       report.rejections = rejected.filter(({reason})=>(sampled[reason]=(sampled[reason] ?? 0)+1)<=3);
       report.rejectionCounts = counts;
-      if (!bought) statuses.add(branch.garage.length>=branchCapacity(branch) ? 'Garaj kapasitesi dolu'
+      if (!bought) statuses.add(usedSlots(branch)>=branchCapacity(branch) ? 'Garaj kapasitesi dolu'
         : counts['Nakit rezervi'] ? 'Nakit rezervi korunuyor'
         : counts['Günlük alım bütçesi'] ? 'Günlük alım bütçesi yetersiz' : 'Kurallara uyan ilan bulunamadı');
     }
@@ -2346,7 +2356,7 @@ function validSave(saved) {
   if (!validMarketing(saved.marketing,saved.branches,saved.day)) return false;
   if (saved.employeeSequence !== undefined && (!Number.isSafeInteger(saved.employeeSequence) || saved.employeeSequence<0)) return false;
   const employeeIds=new Set();
-  const ids = [...saved.listings.map(item => item.id)];
+  const ids = [...saved.listings.map(item => item.id),...(saved.waitingReturns??[]).map(r=>r.bike.id)];
   return saved.branches.every((branch,index) => {
     if (!branch || !validCustomerService(branch,saved.day) || branch.id !== index + 1 || typeof branch.name !== 'string'
         || !Number.isInteger(branch.level) || !GARAGE_LEVELS[branch.level - 1]
@@ -2363,6 +2373,7 @@ function validSave(saved) {
           && validWorkerStats(worker)
           && ['travel','training'].every(key=>worker[key]===undefined || Number.isSafeInteger(worker[key]) && worker[key]>=0))))
         || !Array.isArray(branch.garage)) return false;
+    validateDealer(branch,saved.day);
     const slots = [];
     for (const bike of branch.garage) {
       if (!validGarageBike(bike,saved.day,saved.clock?.offset ?? 0) || ids.includes(bike.id) || !Number.isInteger(bike.slot)

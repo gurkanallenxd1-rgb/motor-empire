@@ -1,5 +1,5 @@
-import { modelOf } from './bikes.mjs?v=0.26-562';
-import { chance, characterFor, stableNumber } from './characters.mjs?v=0.26-562';
+import { modelOf } from './bikes.mjs?v=0.27-34';
+import { chance, characterFor, stableNumber } from './characters.mjs?v=0.27-34';
 
 export const MAX_CUSTOMER_RECORDS = 250;
 export const MAX_PURCHASE_HISTORY = 8;

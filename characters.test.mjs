@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { characterFor, chance, complaintCost, recallCustomer, reputationTier } from './characters.mjs?v=0.26-562';
-import { conditionBreakdown, repairQuote, roadValue } from './damage.mjs?v=0.26-562';
-import { financeReport, saleNet } from './finance.mjs?v=0.26-562';
-import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-562';
-import { assets,loadGame,newGame,perform,realizedSales,saveGame,synchronize } from './game.mjs?v=0.26-562';
-import { buyerComplaint, serviceQuote } from './risk.mjs?v=0.26-562';
-import { createBuyer,createSeller,negotiate,observeBuyer } from './trade.mjs?v=0.26-562';
+import { characterFor, chance, complaintCost, recallCustomer, reputationTier } from './characters.mjs?v=0.27-34';
+import { conditionBreakdown, repairQuote, roadValue } from './damage.mjs?v=0.27-34';
+import { financeReport, saleNet } from './finance.mjs?v=0.27-34';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.27-34';
+import { assets,loadGame,newGame,perform,realizedSales,saveGame,synchronize } from './game.mjs?v=0.27-34';
+import { buyerComplaint, serviceQuote } from './risk.mjs?v=0.27-34';
+import { createBuyer,createSeller,negotiate,observeBuyer } from './trade.mjs?v=0.27-34';
 
 const START=1_800_000_000_000;
 const fixture={id:'workshop',name:'Yamaha R25',year:2021,km:22000,condition:71,price:25000,value:90000,

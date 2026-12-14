@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadGame,newGame,perform,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,saveGame,STORAGE_KEY } from './game.mjs?v=0.26-562';
-import { arrive,createBuyer,isActive,negotiate,stableNumber,tradeSummary } from './trade.mjs?v=0.26-562';
+import { loadGame,newGame,perform,BUSINESS_STORAGE_KEY,PREVIOUS_STORAGE_KEY,saveGame,STORAGE_KEY } from './game.mjs?v=0.27-34';
+import { arrive,createBuyer,isActive,negotiate,stableNumber,tradeSummary } from './trade.mjs?v=0.27-34';
 
 const stock = {id:'demo',name:'Honda PCX 125',year:2023,km:19000,condition:93,price:20000,value:35000,faults:['akü']};
 function fixture() {

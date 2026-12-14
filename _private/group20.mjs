@@ -1,4 +1,4 @@
-import {startBodyReview} from './group19.mjs?v=0.26-562';
+import {startBodyReview} from './group19.mjs?v=0.27-34';
 
 const cases = [
   {id:'cfmoto-250nk',art:2022,years:[2022,2023,2024,2025],

@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeEmployee } from './business.mjs?v=0.26-562';
-import { createEconomy, macroFor } from './economy.mjs?v=0.26-562';
-import { encodeSave, decodeSave } from './save-codec.mjs?v=0.26-562';
-import { createCompetition } from './rivals.mjs?v=0.26-562';
-import { createBuyer } from './trade.mjs?v=0.26-562';
-import { reservationEvent, BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan, createTradeInForMeeting } from './trade-finance.mjs?v=0.26-562';
-import { assets, branchCapacity, newGame, perform } from './game.mjs?v=0.26-562';
+import { makeEmployee } from './business.mjs?v=0.27-34';
+import { createEconomy, macroFor } from './economy.mjs?v=0.27-34';
+import { encodeSave, decodeSave } from './save-codec.mjs?v=0.27-34';
+import { createCompetition } from './rivals.mjs?v=0.27-34';
+import { createBuyer } from './trade.mjs?v=0.27-34';
+import { reservationEvent, BANKS, MAX_MONTHLY_RATE, MIN_MONTHLY_RATE, bankMonthlyRate, calculateCreditPlan, createTradeInForMeeting } from './trade-finance.mjs?v=0.27-34';
+import { assets, branchCapacity, newGame, perform } from './game.mjs?v=0.27-34';
 
 const act = (state, type, id, amount, branchId = 1) => perform(state, type, id, amount, branchId).state;
 

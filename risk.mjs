@@ -1,6 +1,6 @@
-import { DAY_MS, HOUR_MS } from './clock.mjs?v=0.26-562';
-import { PARTS, roadValue, repairQuote, repairPartCost } from './damage.mjs?v=0.26-562';
-import { stableNumber } from './trade.mjs?v=0.26-562';
+import { DAY_MS, HOUR_MS } from './clock.mjs?v=0.27-34';
+import { PARTS, roadValue, repairQuote, repairPartCost } from './damage.mjs?v=0.27-34';
+import { stableNumber } from './trade.mjs?v=0.27-34';
 
 export const SYSTEMS = Object.freeze({
   engine: 'Motor',

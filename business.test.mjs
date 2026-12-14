@@ -1,11 +1,11 @@
-import { marketRandom,nextEconomy } from './economy.mjs?v=0.26-562';
+import { marketRandom,nextEconomy } from './economy.mjs?v=0.27-34';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { BRANCH_TIERS,STAFF_ROLES,TRAINING_COST,TRAINING_TIME } from './business.mjs?v=0.26-562';
-import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.26-562';
-import { assets,branchCapacity,generateMarket,loadGame,newGame,perform,purchaseForecast,repairQuote,saveGame,synchronize } from './game.mjs?v=0.26-562';
-import { PROVINCES,shippingQuote } from './provinces.mjs?v=0.26-562';
-import { createBuyer } from './trade.mjs?v=0.26-562';
+import { BRANCH_TIERS,STAFF_ROLES,TRAINING_COST,TRAINING_TIME } from './business.mjs?v=0.27-34';
+import { DAY_MS,HOUR_MS } from './clock.mjs?v=0.27-34';
+import { assets,branchCapacity,generateMarket,loadGame,newGame,perform,purchaseForecast,repairQuote,saveGame,synchronize } from './game.mjs?v=0.27-34';
+import { PROVINCES,shippingQuote } from './provinces.mjs?v=0.27-34';
+import { createBuyer } from './trade.mjs?v=0.27-34';
 
 const start = 1800000000000;
 const act = (state,...args)=>perform(state,...args).state;

@@ -1,6 +1,6 @@
-import {workerRate,availableStaff,firstWorkshopJob,workshopLiftCount,jobWork,repairSchedule,repairTeamRate,STAFF_ROLES,workshopRate,workers} from './business.mjs?v=0.26-562';
-import {repairQuote} from './damage.mjs?v=0.26-562';
-import {HOUR_MS} from './clock.mjs?v=0.26-562';
+import {workerRate,availableStaff,firstWorkshopJob,workshopLiftCount,jobWork,repairSchedule,repairTeamRate,STAFF_ROLES,workshopRate,workers} from './business.mjs?v=0.27-34';
+import {repairQuote} from './damage.mjs?v=0.27-34';
+import {HOUR_MS} from './clock.mjs?v=0.27-34';
 
 const roles=['master','technician','apprentice','inspector'];
 const stages={unchecked:'Ekspertiz',inspected:'Tamir',internalInspection:'Ekspertiz',internalRepair:'Tamir'};

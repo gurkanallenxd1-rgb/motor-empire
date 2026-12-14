@@ -1,8 +1,8 @@
-import {catalog} from './bikes.mjs?v=0.26-562';
-import {generationFor} from './generations.mjs?v=0.26-562';
-import {ktmEvidenceFor} from './ktm-group18.mjs?v=0.26-562';
-import {isRepresentativePilotYear} from './sprite-pilot.mjs?v=0.26-562';
-import {displaySpriteSources} from './sprite-display.mjs?v=0.26-562';
+import {catalog} from './bikes.mjs?v=0.27-34';
+import {generationFor} from './generations.mjs?v=0.27-34';
+import {ktmEvidenceFor} from './ktm-group18.mjs?v=0.27-34';
+import {isRepresentativePilotYear} from './sprite-pilot.mjs?v=0.27-34';
+import {displaySpriteSources} from './sprite-display.mjs?v=0.27-34';
 
 export const sourceLabels = {
   pilot:'Yeni pilot', original:'Özgün KTM', verified:'Onaylı çizim',

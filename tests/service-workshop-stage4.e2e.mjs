@@ -146,7 +146,7 @@ const report = {
   // 2. Stage 4.2 Kuralları: workshopLevel bağımsızlığı, yetki matrisi, çırak engeli, harici repairing ayrımı
   const ruleCheck = await page.evaluate(async () => {
     const stage = window.__motorEmpireServiceStage;
-    const mod = await import('./service-workshop-stage.mjs?v=0.26-562');
+    const mod = await import('./service-workshop-stage.mjs?v=0.27-34');
 
     // İşlem eşleştirme testleri
     const opMap = {

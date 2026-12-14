@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { newGame, perform, synchronize } from './game.mjs?v=0.26-562';
-import { roadValue } from './damage.mjs?v=0.26-562';
-import { createBuyer } from './trade.mjs?v=0.26-562';
-import { BANKS } from './trade-finance.mjs?v=0.26-562';
+import { newGame, perform, synchronize } from './game.mjs?v=0.27-34';
+import { roadValue } from './damage.mjs?v=0.27-34';
+import { createBuyer } from './trade.mjs?v=0.27-34';
+import { BANKS } from './trade-finance.mjs?v=0.27-34';
 
 const T = 1800000000000;
 

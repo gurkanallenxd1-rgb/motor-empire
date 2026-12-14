@@ -1,5 +1,5 @@
-import { inbox, NOTICE_TYPES, noticeTime, SALE_TOAST_MS } from './notifications.mjs?v=0.26-562';
-import { renderSprite } from './sprite-display.mjs?v=0.26-562';
+import { inbox, NOTICE_TYPES, noticeTime, SALE_TOAST_MS } from './notifications.mjs?v=0.27-34';
+import { renderSprite } from './sprite-display.mjs?v=0.27-34';
 
 export function createNotifications({byId,element,money,signed,dispatch}) {
   const dialog = byId('notification-dialog');

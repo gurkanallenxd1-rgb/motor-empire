@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {perform,synchronize,assets,STORAGE_KEY,loadGame,newGame} from './game.mjs?v=0.26-562';
-import {DAY_MS,HOUR_MS} from './clock.mjs?v=0.26-562';
-import {compactState} from './save-archive.mjs?v=0.26-562';
-import {encodeSave} from './save-codec.mjs?v=0.26-562';
-import {makeEmployee,workerRate} from './business.mjs?v=0.26-562';
-import {createTimeStore,persistGame} from './time-store.mjs?v=0.26-562';
+import {perform,synchronize,assets,STORAGE_KEY,loadGame,newGame} from './game.mjs?v=0.27-34';
+import {DAY_MS,HOUR_MS} from './clock.mjs?v=0.27-34';
+import {compactState} from './save-archive.mjs?v=0.27-34';
+import {encodeSave} from './save-codec.mjs?v=0.27-34';
+import {makeEmployee,workerRate} from './business.mjs?v=0.27-34';
+import {createTimeStore,persistGame} from './time-store.mjs?v=0.27-34';
 import {sample,warranty,run,accept,jobOf} from './tests/service-fixture.mjs';
-import {schedule} from './service-runtime.mjs?v=0.26-562';
-import {visibleListing} from './risk.mjs?v=0.26-562';
+import {schedule} from './service-runtime.mjs?v=0.27-34';
+import {visibleListing} from './risk.mjs?v=0.27-34';
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?encodeSave(s):null});
 test('A55 · service isolation, scope and version locks, cash reconciliation and two stores',()=>{
   const s=sample();

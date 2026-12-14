@@ -1,10 +1,10 @@
-import {macroFor} from './economy.mjs?v=0.26-562';
+import {macroFor} from './economy.mjs?v=0.27-34';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,perform,synchronize,saveGame,loadGame} from './game.mjs?v=0.26-562';
-import {createBuyer} from './trade.mjs?v=0.26-562';
-import {reservationEvent,paymentContext} from './trade-finance.mjs?v=0.26-562';
-import {DAY_MS} from './clock.mjs?v=0.26-562';
+import {newGame,perform,synchronize,saveGame,loadGame} from './game.mjs?v=0.27-34';
+import {createBuyer} from './trade.mjs?v=0.27-34';
+import {reservationEvent,paymentContext} from './trade-finance.mjs?v=0.27-34';
+import {DAY_MS} from './clock.mjs?v=0.27-34';
 
 const wall=1800000000000;
 const bike=s=>s.branches[0].garage[0];

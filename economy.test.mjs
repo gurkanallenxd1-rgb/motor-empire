@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { catalog } from './bikes.mjs?v=0.26-562';
-import { DAY_MS } from './clock.mjs?v=0.26-562';
-import { economyQuote, macroFor, marketSeries, nextEconomy, provinceEconomy, regionalEstimates } from './economy.mjs?v=0.26-562';
-import { STORAGE_KEY,newGame,loadGame,saveGame,perform,purchaseForecast,synchronize } from './game.mjs?v=0.26-562';
-import { roadValue,repairQuote } from './damage.mjs?v=0.26-562';
+import { catalog } from './bikes.mjs?v=0.27-34';
+import { DAY_MS } from './clock.mjs?v=0.27-34';
+import { economyQuote, macroFor, marketSeries, nextEconomy, provinceEconomy, regionalEstimates } from './economy.mjs?v=0.27-34';
+import { STORAGE_KEY,newGame,loadGame,saveGame,perform,purchaseForecast,synchronize } from './game.mjs?v=0.27-34';
+import { roadValue,repairQuote } from './damage.mjs?v=0.27-34';
 import { simulateEconomy } from './tests/economy-simulation.mjs';
-import { createBuyer } from './trade.mjs?v=0.26-562';
+import { createBuyer } from './trade.mjs?v=0.27-34';
 
 const T = 1800000000000;
 const model = catalog.find(item=>item.id==='yamaha-r25');

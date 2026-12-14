@@ -1,7 +1,7 @@
-import {catalog,paintOptions} from './bikes.mjs?v=0.26-562';
-import {pilotSpriteFor} from './sprite-pilot.mjs?v=0.26-562';
-import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.26-562';
-import {renderSprite as renderLegacy} from './sprite.mjs?v=0.26-562';
+import {catalog,paintOptions} from './bikes.mjs?v=0.27-34';
+import {pilotSpriteFor} from './sprite-pilot.mjs?v=0.27-34';
+import {paintPilot,renderSprite} from './sprite-display.mjs?v=0.27-34';
+import {renderSprite as renderLegacy} from './sprite.mjs?v=0.27-34';
 
 const cases = {
   'ktm-duke125': [

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
-import { DAY_MS } from '../clock.mjs?v=0.26-562';
-import { assets, loadGame, newGame, perform, synchronize } from '../game.mjs?v=0.26-562';
-import { financeReport, reputationFinance } from '../finance.mjs?v=0.26-562';
-import { encodeArchiveChunk, decodeArchiveChunk, encodeSave, decodeSave } from '../save-codec.mjs?v=0.26-562';
-import { compactState, totalSalesRecords } from '../save-archive.mjs?v=0.26-562';
+import { DAY_MS } from '../clock.mjs?v=0.27-34';
+import { assets, loadGame, newGame, perform, synchronize } from '../game.mjs?v=0.27-34';
+import { financeReport, reputationFinance } from '../finance.mjs?v=0.27-34';
+import { encodeArchiveChunk, decodeArchiveChunk, encodeSave, decodeSave } from '../save-codec.mjs?v=0.27-34';
+import { compactState, totalSalesRecords } from '../save-archive.mjs?v=0.27-34';
 
 // Opt in to the full three-workshop run, e.g. WORKSHOP_BENCH_DIR=/tmp/run node tests/save-v10-benchmark.mjs 0 10000
 const dir=process.env.WORKSHOP_BENCH_DIR;

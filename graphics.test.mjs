@@ -5,8 +5,8 @@ import test from 'node:test';
 import { DEFAULT_GRAPHICS,GRAPHICS_KEY,QUALITY,garageBays,graphicsOptions,initialQuality,prototypeAllowed,
   qualityProfile,readGraphics,serviceBayCount,worldBays,worldBays20,writeGraphics } from './graphics/config.mjs';
 import { MOTORCYCLE_3D,motorcycleAsset } from './graphics/registry.mjs';
-import { loadGame,newGame,STORAGE_KEY } from './game.mjs?v=0.26-562';
-import { catalog } from './bikes.mjs?v=0.26-562';
+import { loadGame,newGame,STORAGE_KEY } from './game.mjs?v=0.27-34';
+import { catalog } from './bikes.mjs?v=0.27-34';
 
 test('3D is opt-in, respects only ten bays and saves its settings separately',()=>{
   const seed=newGame();
@@ -49,7 +49,7 @@ test('target model mappings verify catalog IDs and never substitute an unlicense
 
 test('the new body drawings preserve every previously approved mapping and cover only verified matching years',async()=>{
   const baseline=JSON.parse(await readFile(new URL('./docs/v0211-approved-2d-map.json',import.meta.url),'utf8'));
-  const {displayPilotSpriteFor,isRepresentativePilotYear,pilotModelYears}=await import('./sprite-pilot.mjs?v=0.26-562');
+  const {displayPilotSpriteFor,isRepresentativePilotYear,pilotModelYears}=await import('./sprite-pilot.mjs?v=0.27-34');
   const changedYears=new Set([
     'honda-cbr250r:2014','honda-cbr250r:2015','honda-cbr250r:2016',
     'bajaj-pulsar-ns200:2023','bajaj-pulsar-ns200:2024','bajaj-pulsar-ns200:2025',
@@ -180,7 +180,7 @@ test('original 2D catalogue and every previously tracked graphic asset match the
       file.isDirectory() ? entries(prefix+'/'+file.name) : [prefix+'/'+file.name]));
     return nested.flat();
   }
-  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs?v=0.26-562');
+  const {pilotModelYears,pilotSpriteFor} = await import('./sprite-pilot.mjs?v=0.27-34');
   const allowed = pilotModelYears.flatMap(([modelId,year])=>Object.values(pilotSpriteFor(modelId,year)).map(path=>'assets/'+path));
   const protectedAssets = Object.keys(manifest.sha256).filter(name=>name.startsWith('assets/'));
   const auditPreview = 'assets/2d-preview/yamaha-tmax560-2025.webp';

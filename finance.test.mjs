@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { debtSummary,dailyCashMovement,filterTransactions,financeReport,pendingCosts } from './finance.mjs?v=0.26-562';
+import { debtSummary,dailyCashMovement,filterTransactions,financeReport,pendingCosts } from './finance.mjs?v=0.27-34';
 import { assets,INSPECTION_FEE,LEGACY_STORAGE_KEY,LOAN_LIMIT,STORAGE_KEY,TURKEY_STORAGE_KEY,
-  loadGame,newGame,perform,saveGame } from './game.mjs?v=0.26-562';
-import { repairForecast } from './damage.mjs?v=0.26-562';
-import { shippingQuote } from './provinces.mjs?v=0.26-562';
+  loadGame,newGame,perform,saveGame } from './game.mjs?v=0.27-34';
+import { repairForecast } from './damage.mjs?v=0.27-34';
+import { shippingQuote } from './provinces.mjs?v=0.27-34';
 
 const act = (state,...args)=>perform(state,...args).state;
 const stock = {id:'stock',name:'Yamaha R25',year:2021,km:22000,price:21000,value:98000,condition:80,

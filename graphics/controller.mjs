@@ -1,5 +1,5 @@
-import { graphicsOptions,prototypeAllowed,readGraphics,writeGraphics } from './config.mjs?v=0.26-562';
-import { motorcycleAsset } from './registry.mjs?v=0.26-562';
+import { graphicsOptions,prototypeAllowed,readGraphics,writeGraphics } from './config.mjs?v=0.27-34';
+import { motorcycleAsset } from './registry.mjs?v=0.27-34';
 
 const levelNames={low:'Düşük',medium:'Orta',high:'Yüksek',ultra:'Ultra'};
 
@@ -83,7 +83,7 @@ export function createGraphicsController({byId,select,refresh}) {
   }
 
   function module() {
-    engine ??= import('./renderer.mjs?v=0.26-562').catch(error=>{engine=null;throw error;});
+    engine ??= import('./renderer.mjs?v=0.27-34').catch(error=>{engine=null;throw error;});
     return engine;
   }
 

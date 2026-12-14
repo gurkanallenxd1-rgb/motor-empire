@@ -1,4 +1,4 @@
-import { generationFor } from './generations.mjs?v=0.26-562';
+import { generationFor } from './generations.mjs?v=0.27-34';
 
 // Each entry names the production year used for the drawing.
 export const pilotModelYears = Object.freeze([

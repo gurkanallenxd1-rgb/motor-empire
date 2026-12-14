@@ -1,5 +1,15 @@
 # MOTOR EMPIRE yol haritası
 
+## v0.27 · A3.4 bayilik altyapısı — test dalı
+
+A3.4 test dalında bayi çekirdeği ve İşletmeler paneli hazır. Gemini alan eşleştirmesi, fiziksel mobil kabul ve ekonomik tarife onayı bekleniyor. Fabrika finansmanı, faiz, marjlar, satış hedefleri, primler ve PDI katsayıları kapsam dışında. v0.26 final main korunuyor.
+
+[Gemini entegrasyon sözleşmesi](docs/a34-dealer-contract.md)
+
+---
+
+Aşağıdaki kayıtlar önceki sürümlere aittir.
+
 ## v0.26 · A5.6.2 final
 
 Gemini teknik kabulü ve kullanıcının fiziksel iPhone testi tamamlandı. v0.26 A5.6.2 için ana dal birleştirmesi ve final yayın onaylandı. v0.27 ayrı talimat bekliyor.

@@ -1,30 +1,31 @@
-import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.26-562';
-import {inspectionSchedule} from './business.mjs?v=0.26-562';
-import { createMarketingView } from './marketing-view.mjs?v=0.26-562';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.26-562';
-import { createServiceDesk } from './service-desk.mjs?v=0.26-562';
-import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.26-562';
-import { SaveWriteError } from './save-codec.mjs?v=0.26-562';
-import { personnelSummary } from './personnel-view.mjs?v=0.26-562';
-import { createGalleryView } from './gallery-view.mjs?v=0.26-562';
-import { createCompetitionView } from './competition-view.mjs?v=0.26-562';
-import { createGraphicsController } from './graphics/controller.mjs?v=0.26-562';
-import { createMarketAnalysis } from './market-view.mjs?v=0.26-562';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.26-562';
-import { drawGaragePreview } from './garage-scene.mjs?v=0.26-562';
-import { createNotifications } from './notification-view.mjs?v=0.26-562';
-import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.26-562';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-34';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-34';
+import {inspectionSchedule} from './business.mjs?v=0.27-34';
+import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-34';
+import { createServiceDesk } from './service-desk.mjs?v=0.27-34';
+import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
+import { SaveWriteError } from './save-codec.mjs?v=0.27-34';
+import { personnelSummary } from './personnel-view.mjs?v=0.27-34';
+import { createGalleryView } from './gallery-view.mjs?v=0.27-34';
+import { createCompetitionView } from './competition-view.mjs?v=0.27-34';
+import { createGraphicsController } from './graphics/controller.mjs?v=0.27-34';
+import { createMarketAnalysis } from './market-view.mjs?v=0.27-34';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-34';
+import { drawGaragePreview } from './garage-scene.mjs?v=0.27-34';
+import { createNotifications } from './notification-view.mjs?v=0.27-34';
+import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.26-562';
-import { hasReturned } from './trade-finance.mjs?v=0.26-562';
-import { createSaleUI } from './sale-ui.mjs?v=0.26-562';
-import { financeReport } from './finance.mjs?v=0.26-562';
-import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.26-562';
-import { purchasePreview } from './valuation.mjs?v=0.26-562';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-34';
+import { hasReturned } from './trade-finance.mjs?v=0.27-34';
+import { createSaleUI } from './sale-ui.mjs?v=0.27-34';
+import { financeReport } from './finance.mjs?v=0.27-34';
+import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.27-34';
+import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
-  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.26-562';
-import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.26-562';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.26-562';
+  policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
+import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-34';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -46,23 +47,23 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.26-562';
-import { dailyCashMovement } from './finance.mjs?v=0.26-562';
-import { PROVINCES, provinceName } from './provinces.mjs?v=0.26-562';
+import { createFinanceView } from './finance-view.mjs?v=0.27-34';
+import { dailyCashMovement } from './finance.mjs?v=0.27-34';
+import { PROVINCES, provinceName } from './provinces.mjs?v=0.27-34';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.26-562';
-import { createGarageRenderer } from './art.mjs?v=0.26-562';
-import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.26-562';
+} from './game.mjs?v=0.27-34';
+import { createGarageRenderer } from './art.mjs?v=0.27-34';
+import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
-import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.26-562';
-import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.26-562';
-import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.26-562';
+import { MAX_ROUNDS, avatarForName, buyerQuestion, isActive, tradeSummary } from './trade.mjs?v=0.27-34';
+import { visualDamageDescription, visibleDamageBike } from './visual-damage.mjs?v=0.27-34';
+import { loadSprite, renderSprite, spriteFor } from './sprite-display.mjs?v=0.27-34';
 
 import { ISSUE_KIND_LABELS, PART_TIERS, SELLER_URGENCY, activeIssues, allowedPartTiers, conditionBreakdown, historicalIssues,
-  repairForecast } from './damage.mjs?v=0.26-562';
+  repairForecast } from './damage.mjs?v=0.27-34';
 
 const byId = id => document.getElementById(id);
 let drawGarage;
@@ -936,7 +937,7 @@ function openListing(id) {
   byId('listing-damage').replaceChildren(issueDetails(previous));
   inspectionControls(listing);
   const branch = activeBranch();
-  const reason = pending ? 'Ekspertiz bekleniyor' : branch.garage.length >= branchCapacity(branch) ? 'Garaj dolu'
+  const reason = pending ? 'Ekspertiz bekleniyor' : usedSlots(branch) >= branchCapacity(branch) ? 'Garaj dolu'
     : state.cash < payable ? 'Yetersiz bakiye' : '';
   const buy = actionButton(reason || 'Satın al · '+money(payable),'buy',id,Boolean(reason));
   buy.classList.add('primary');
@@ -1022,12 +1023,13 @@ function renderGarage(branch, action, bike) {
   const stock=garageStock(branch.garage,capacity);
   const cardList = byId('garage');
   cardList.dataset.occupied = Boolean(branch.garage.length);
-  const layout = garageLayout(capacity);
-  const parking = garageParking(layout,branch.garage);
+  const floor=baseStock(branch);
+  const layout = garageLayout(floor);
+  const parking = garageParking(layout,branch.garage.filter(v=>v.slot<floor));
   document.querySelector('.garage-overview').textContent =
-    `${layout.name} · ${layout.area.toLocaleString('tr-TR')} m² · ${stock.physical}/${stock.capacity} parkta`;
+    `${layout.name} · ${layout.area.toLocaleString('tr-TR')} m² · ${parking.length}/${floor} parkta`;
   byId('garage-stock-summary').textContent =
-    `Kapasite ${stock.capacity} · Parkta ${stock.physical} · Nakliyede ${stock.shipping} · Rezerve ${stock.reserved} · Boş ${stock.free} · Serviste ${stock.service} · Satışa hazır ${stock.ready}`;
+    `Kapasite ${stock.capacity} · Parkta ${parking.length} · Depoda ${stock.physical-parking.length} · Nakliyede ${stock.shipping} · Rezerve ${stock.reserved} · Yer ayrılan ${usedSlots(branch)-branch.garage.length} · Boş ${capacity-usedSlots(branch)} · Serviste ${stock.service} · Satışa hazır ${stock.ready}`;
   const assigned = new Map(parking.map(({bike,bay})=>[bike.id,bay.index]));
   if (capacity===2) {
     const byBay = new Map(branch.garage.map(item=>[assigned.get(item.id) ?? item.slot,item]));
@@ -1052,8 +1054,8 @@ function renderGarage(branch, action, bike) {
     }));
   }
   byId('garage-returns').replaceChildren(...(state.waitingReturns ?? []).filter(item=>item.branchId===branch.id)
-    .map(item=>actionButton(`İade bekliyor · ${item.bike.name}`,'take-return',item.bike.id,branch.garage.length>=capacity)));
-  const webgl = garageGraphics.show(parking,capacity,branch.id);
+    .map(item=>actionButton(`İade bekliyor · ${item.bike.name}`,'take-return',item.bike.id,usedSlots(branch)>=capacity)));
+  const webgl = garageGraphics.show(parking,floor,branch.id);
   if (!webgl) drawGarage(parking,action,bike,layout,branch.id);
 }
 
@@ -1109,7 +1111,14 @@ function destinationForm(action,id,source) {
   form.dataset.branch = source;
   const select = element('select','');
   select.name = 'destination';
-  for (const branch of state.branches) if (branch.id!==source) select.append(new Option(branch.name,String(branch.id)));
+  for (const branch of state.branches) if (branch.id!==source) {
+    select.append(new Option(branch.name,String(branch.id)));
+    if(action==='transfer-bike')for(const reservationId of getShowroomSnapshot(branch).reservations){
+      const choice=new Option(branch.name+' · ayrılan yer #'+reservationId.split(':')[2],String(branch.id));
+      choice.dataset.command=JSON.stringify(dealerCommand(branch,'consume',{reservationId}));
+      select.append(choice);
+    }
+  }
   form.append(field('Hedef şube',select),submitButton('Transfer et'));
   return form;
 }
@@ -1196,6 +1205,42 @@ function automationReport(branch) {
   return box;
 }
 
+const brandSelection=new Map();
+function dealerPanel(b){
+  const vm=getShowroomSnapshot(b);
+  const panel=element('section','','dealer-panel');
+  const button=(title,action,fields,disabled=false)=>actionButton(title,'dealer',b.id,disabled,
+    JSON.stringify(dealerCommand(b,action,fields)));
+  panel.append(element('h4','Showroom S'+vm.showroomLevel+' · Depo D'+vm.warehouseLevel),
+    element('p',vm.displayCapacity+' teşhir · '+vm.deliveryCapacity+' teslimat · '+vm.baseStockCapacity+
+      ' taban + '+vm.extraStockCapacity+' depo · '+vm.availableStockSlots+' boş yer','spec'),
+    element('p','Test tarifesi · Yalnızca yatırım farkı ödenir.','spec'));
+  for(const [key,name] of [['showroom','Showroom'],['warehouse','Depo']]){
+    const q=vm.investmentQuotes.find(item=>item.assetType===key);
+    if(!q)continue;
+    panel.append(button(name+' '+q.targetLevel+' · '+money(q.amountCents/100),'invest',q,
+      !q.eligible||state.cash-(state.depositLiabilities??0)<q.amountCents/100));
+    if(!q.eligible)panel.append(element('small',BRANCH_TIERS[q.targetLevel-1].name+' şube gerekli.'));
+  }
+  panel.append(button('Transfer için yer ayır · '+vm.incomingReservations+' ayrıldı','reserve',{},!vm.availableStockSlots));
+  if(vm.incomingReservations)panel.append(button('Son ayrılan yeri bırak','release',{reservationId:vm.reservations.at(-1)}));
+  const select=element('select','');
+  select.setAttribute('aria-label','Bayilik markası · '+b.name);
+  for(const c of vm.contracts)select.add(new Option(c.brandId+' · '+statusNames[c.status],c.brandId));
+  select.value=brandSelection.get(b.id)??vm.contracts[0].brandId;
+  const controls=element('div','','dealer-controls');
+  const labels={apply:'Başvur',approve:'Onayla',reject:'Reddet',activate:'Etkinleştir',suspend:'Askıya al',
+    resume:'Devam ettir',terminate:'Feshet',expire:'Süreyi sonlandır'};
+  function refresh(){
+    brandSelection.set(b.id,select.value);
+    const c=vm.contracts.find(x=>x.brandId===select.value);
+    controls.replaceChildren(...c.allowedActions.map(a=>button(labels[a],a,{brandId:c.brandId})));
+  }
+  select.addEventListener('change',refresh);refresh();
+  panel.append(element('h4','Bayilik · test yönetimi'),element('p','Marka kararları manuel denenir. Satış ve finansman kapalı.','spec'),select,controls);
+  return panel;
+}
+
 function renderBusiness() {
   const open = new Set([...document.querySelectorAll('.automation-report[open]')].map(item=>item.dataset.reportBranch));
   const cards = state.branches.map(branch=>{
@@ -1222,7 +1267,7 @@ function renderBusiness() {
     } else {
       card.append(element('p','En yüksek atölye seviyesi (8 Lift)','spec'));
     }
-    card.append(automationForm(branch));
+    card.append(dealerPanel(branch),automationForm(branch));
     const automation = automationReport(branch);
     automation.open = open.has(String(branch.id));
     card.append(automation);
@@ -1295,7 +1340,8 @@ document.addEventListener('submit',event=>{
   const data = new FormData(form);
   const branch = Number(form.dataset.branch) || branchId;
   const value = name=>Number(data.get(name));
-  const amount = action==='open-office' ? {province:value('province'),tier:value('tier')}
+  const reserved=action==='transfer-bike'&&form.elements.destination.selectedOptions[0]?.dataset.command;
+  const amount = reserved ? JSON.parse(reserved) : action==='open-office' ? {province:value('province'),tier:value('tier')}
     : action==='hire-worker' ? data.get('role')
     : action==='set-automation' ? {maxPrice:value('maxPrice'),minProfit:value('minProfit'),budget:value('budget'),
       reserve:value('reserve'),minCc:value('minCc'),maxCc:value('maxCc'),brand:data.get('brand'),
@@ -1378,6 +1424,7 @@ async function runAction(action, id, amount, targetBranch = branchId) {
       return true;
     }
     state = result.state;
+    if(result.event)window.dispatchEvent(new CustomEvent("motor:dealer",{detail:result.event}));
     updateNotifications(state);
     const isPurchase = ['buy','buy-negotiated'].includes(action);
     const animationBike = isPurchase
@@ -1423,6 +1470,10 @@ document.addEventListener('click', async event => {
   } else if (action === 'more-inspections') {
     archiveLimit += 20;
     renderMarket();
+  } else if (action === 'dealer') {
+    const command=JSON.parse(index);
+    if(['terminate','expire'].includes(command.action)&&!confirm(command.brandId+' sözleşmesi sona ersin mi?'))return;
+    await runAction('dealer',undefined,command,Number(id));
   } else if (action === 'preview-upgrade') {
     previewUpgrade(Number(id));
   } else if (action === 'open-listing') {

@@ -1,8 +1,8 @@
-import {customerServicePeriods} from './customer-service.mjs?v=0.26-562';
-import {pending} from './service-runtime.mjs?v=0.26-562';
-import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.26-562';
-import {visibleListing} from './risk.mjs?v=0.26-562';
-import {jobWork} from './business.mjs?v=0.26-562';
+import {customerServicePeriods} from './customer-service.mjs?v=0.27-34';
+import {pending} from './service-runtime.mjs?v=0.27-34';
+import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.27-34';
+import {visibleListing} from './risk.mjs?v=0.27-34';
+import {jobWork} from './business.mjs?v=0.27-34';
 
 export function workshopView(b){
   const garage=b.garage.map(x=>visibleListing(x));

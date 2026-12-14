@@ -1,4 +1,4 @@
-import { fitGarage } from './garage-layout.mjs?v=0.26-562';
+import { fitGarage } from './garage-layout.mjs?v=0.27-34';
 
 let original;
 let equipment;

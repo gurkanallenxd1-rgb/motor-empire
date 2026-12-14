@@ -1,10 +1,11 @@
 import {sample,accept,run,jobOf} from './service-fixture.mjs';
-import {synchronize} from '../game.mjs?v=0.26-562';
-import {compactState} from '../save-archive.mjs?v=0.26-562';
+import {dealerCommand,getInvestmentQuote} from '../dealer-core.mjs?v=0.27-34';
+import {perform,synchronize} from '../game.mjs?v=0.27-34';
+import {compactState} from '../save-archive.mjs?v=0.27-34';
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {decodeSave,checksumString} from '../save-codec.mjs?v=0.26-562';
-import {STORAGE_KEY} from '../game.mjs?v=0.26-562';
+import {decodeSave,checksumString} from '../save-codec.mjs?v=0.27-34';
+import {STORAGE_KEY} from '../game.mjs?v=0.27-34';
 const {chromium,webkit,devices}=createRequire(import.meta.url)('playwright');
 const origin='https://motor.test';
 function frame(x){
@@ -26,7 +27,11 @@ for(const type of [chromium,webkit]){
     return page;
   }
   try{
-    const sold=run(synchronize(accept(sample()),55000).state,'deliver');
+    let sold=run(synchronize(accept(sample()),55000).state,'deliver');
+    if(process.env.DEALER_ARCHIVE){
+      const branch=sold.branches[0];
+      sold=perform(sold,'dealer',undefined,dealerCommand(branch,'invest',getInvestmentQuote(branch,'showroom'))).state;
+    }
     const {activeState:s,chunks}=compactState({...sold,day:500});
     s.version=10;s.clock.paused=true;
     const p=await open(process.argv[2]);
@@ -49,13 +54,21 @@ for(const type of [chromium,webkit]){
     assert.match(report,/Toplam gerçekleşen net kâr\s*\+?\s*₺?\s*8\.400/);
     await p.goto(origin+'/transfer.html');
     const good=await restore();
-    assert.equal(good.cash,5008400);
+    assert.equal(good.cash,process.env.DEALER_ARCHIVE?4908400:5008400);
     assert.equal(good.trade.serviceContacts[jobOf(sold).customerId].visits,1);
     s.archiveSummary.dailyRollups[0][3]+=2380000;
     await select();
     assert.equal(await p.isVisible('#confirm'),false);
     assert.match(await p.innerText('#status'),/Arşiv finans/);
     assert.deepEqual(await restore(),good);
-    console.log(type.name(),'PASS 8400 profit, 5008400 cash, 1 visit, rejected, unchanged');
+    if(process.env.DEALER_ARCHIVE){
+      s.archiveSummary.dailyRollups[0][3]-=2380000;
+      chunks.flatMap(c=>c.ledger).find(r=>r.dealerOp).dealerOp='dealer:1:88';
+      await select();
+      assert.equal(await p.isVisible('#confirm'),false);
+      assert.match(await p.innerText('#status'),/Bayilik yatırım/);
+      assert.deepEqual(await restore(),good);
+    }
+    console.log(type.name(),'PASS 8400 profit,',good.cash,'cash, 1 visit, rejected, unchanged');
   }finally{await browser.close();}
 }

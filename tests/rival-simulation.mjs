@@ -1,10 +1,10 @@
-import {encodeSave} from '../save-codec.mjs?v=0.26-562';
+import {encodeSave} from '../save-codec.mjs?v=0.27-34';
 import assert from 'node:assert/strict';
 import {performance} from 'node:perf_hooks';
-import {createEconomy,marketRandom,nextEconomy,observeMarket} from '../economy.mjs?v=0.26-562';
-import {generateMarket} from '../game.mjs?v=0.26-562';
-import {advanceCompetition,createCompetition,rivalValue} from '../rivals.mjs?v=0.26-562';
-import {BRANCH_TIERS} from '../business.mjs?v=0.26-562';
+import {createEconomy,marketRandom,nextEconomy,observeMarket} from '../economy.mjs?v=0.27-34';
+import {generateMarket} from '../game.mjs?v=0.27-34';
+import {advanceCompetition,createCompetition,rivalValue} from '../rivals.mjs?v=0.27-34';
+import {BRANCH_TIERS} from '../business.mjs?v=0.27-34';
 
 export function rivalSimulation(days,{insolvent=false}={}) {
   let market=createEconomy(1);
