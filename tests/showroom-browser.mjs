@@ -1,0 +1,42 @@
+import {chromium,webkit} from 'playwright';
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {extname,resolve,sep} from 'node:path';
+import assert from 'node:assert/strict';
+const server=createServer(async(req,res)=>{
+  const path=resolve('.'+new URL(req.url,'http://localhost').pathname);
+  try{
+    if(!path.startsWith(process.cwd()+sep))throw Error();
+    const data=await readFile(path);
+    res.setHeader('Content-Type',({'.html':'text/html','.css':'text/css','.webp':'image/webp','.json':'application/json'})[extname(path)]??'text/javascript');
+    res.end(data);
+  }catch{res.writeHead(404);res.end();}
+});
+await new Promise(done=>server.listen(0,'127.0.0.1',done));
+for(const engine of [chromium,webkit]){
+  let browser;
+  try{
+    browser=await engine.launch();
+    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
+    await page.locator('button[data-page="business"]:visible').last().tap();
+    await page.getByText('Showroom’u aç',{exact:true}).first().tap();
+    const canvas=page.locator('#live-showroom canvas');
+    await canvas.waitFor();
+    await page.waitForFunction(()=>document.querySelector('#live-showroom canvas').getContext('2d').getImageData(200,160,1,1).data[3]>0);
+    await page.locator('#live-showroom button').first().tap();
+    await canvas.tap();
+    await page.locator('#live-showroom button').last().tap();
+    await page.locator('#live-showroom').waitFor({state:'detached'});
+    assert.equal(await page.evaluate(async()=>{
+      const {check}=await import('./showroom-check.mjs');
+      return check();
+    }),true);
+    assert.deepEqual(errors,[]);
+    console.log(engine.name(),'PASS');
+  }catch(error){console.error(engine.name(),error);process.exitCode=1;}
+  finally{await browser?.close();}
+}
+server.close();

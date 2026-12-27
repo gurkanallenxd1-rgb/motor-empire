@@ -1215,6 +1215,13 @@ function dealerPanel(b){
     element('p',vm.displayCapacity+' teşhir · '+vm.deliveryCapacity+' teslimat · '+vm.baseStockCapacity+
       ' taban + '+vm.extraStockCapacity+' depo · '+vm.availableStockSlots+' boş yer','spec'),
     element('p','Test tarifesi · Yalnızca yatırım farkı ödenir.','spec'));
+  const tour=element('button','Showroom’u aç');
+  tour.type='button';
+  tour.onclick=async()=>{
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-41');
+    openShowroom(()=>state.branches.find(x=>x.id===b.id),brandSelection.get(b.id));
+  };
+  panel.append(tour);
   for(const [key,name] of [['showroom','Showroom'],['warehouse','Depo']]){
     const q=vm.investmentQuotes.find(item=>item.assetType===key);
     if(!q)continue;

@@ -1,0 +1,439 @@
+{
+  "Honda": {
+    "slug": "honda",
+    "accentColor": "#D9232E",
+    "motif": "wing_chevrons",
+    "emblemAsset": "03_brands/brand_honda.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Bajaj": {
+    "slug": "bajaj",
+    "accentColor": "#005BAC",
+    "motif": "hex_pulse",
+    "emblemAsset": "03_brands/brand_bajaj.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Yamaha": {
+    "slug": "yamaha",
+    "accentColor": "#1D4ED8",
+    "motif": "tri_star",
+    "emblemAsset": "03_brands/brand_yamaha.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Suzuki": {
+    "slug": "suzuki",
+    "accentColor": "#2563EB",
+    "motif": "angular_s",
+    "emblemAsset": "03_brands/brand_suzuki.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "TVS": {
+    "slug": "tvs",
+    "accentColor": "#DC2626",
+    "motif": "twin_bolt",
+    "emblemAsset": "03_brands/brand_tvs.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Mondial": {
+    "slug": "mondial",
+    "accentColor": "#E11D48",
+    "motif": "orbit_ring",
+    "emblemAsset": "03_brands/brand_mondial.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "KTM": {
+    "slug": "ktm",
+    "accentColor": "#FF6600",
+    "motif": "split_wedge",
+    "emblemAsset": "03_brands/brand_ktm.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Kawasaki": {
+    "slug": "kawasaki",
+    "accentColor": "#22C55E",
+    "motif": "twin_blade",
+    "emblemAsset": "03_brands/brand_kawasaki.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "RKS": {
+    "slug": "rks",
+    "accentColor": "#F59E0B",
+    "motif": "hex_shield",
+    "emblemAsset": "03_brands/brand_rks.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "BMW": {
+    "slug": "bmw",
+    "accentColor": "#0284C7",
+    "motif": "quad_ring",
+    "emblemAsset": "03_brands/brand_bmw.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Ducati": {
+    "slug": "ducati",
+    "accentColor": "#B91C1C",
+    "motif": "shield_stripe",
+    "emblemAsset": "03_brands/brand_ducati.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "CFMoto": {
+    "slug": "cfmoto",
+    "accentColor": "#06B6D4",
+    "motif": "prism_arrow",
+    "emblemAsset": "03_brands/brand_cfmoto.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Aprilia": {
+    "slug": "aprilia",
+    "accentColor": "#EF4444",
+    "motif": "tri_ribbon",
+    "emblemAsset": "03_brands/brand_aprilia.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Triumph": {
+    "slug": "triumph",
+    "accentColor": "#64748B",
+    "motif": "crest_arch",
+    "emblemAsset": "03_brands/brand_triumph.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Harley-Davidson": {
+    "slug": "harley-davidson",
+    "accentColor": "#EA580C",
+    "motif": "bar_shield",
+    "emblemAsset": "03_brands/brand_harley-davidson.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Kuba": {
+    "slug": "kuba",
+    "accentColor": "#10B981",
+    "motif": "diamond_grid",
+    "emblemAsset": "03_brands/brand_kuba.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Benelli": {
+    "slug": "benelli",
+    "accentColor": "#16A34A",
+    "motif": "emerald_crest",
+    "emblemAsset": "03_brands/brand_benelli.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Royal Enfield": {
+    "slug": "royal-enfield",
+    "accentColor": "#D97706",
+    "motif": "crown_wheel",
+    "emblemAsset": "03_brands/brand_royal-enfield.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  },
+  "Vespa": {
+    "slug": "vespa",
+    "accentColor": "#38BDF8",
+    "motif": "retro_oval",
+    "emblemAsset": "03_brands/brand_vespa.webp",
+    "states": {
+      "active": {
+        "opacity": 1.0,
+        "showAccent": true,
+        "badge": null
+      },
+      "suspended": {
+        "opacity": 0.55,
+        "showAccent": true,
+        "badge": "04_markers/suspended_badge.webp"
+      },
+      "ended": {
+        "opacity": 0.0,
+        "showAccent": false,
+        "badge": null
+      }
+    }
+  }
+}

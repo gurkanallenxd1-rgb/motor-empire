@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MOTOR EMPIRE — Showroom A2.7.1 Demo</title>
+  <style>
+    :root { --bg: #111415; --panel: #1a1e20; --line: #333a3e; --accent: #ff7a1a; --text: #f1f5f9; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; }
+    .wrap { display: grid; gap: 10px; padding: 10px; max-width: 1200px; margin: 0 auto; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); padding: 10px; border-radius: 10px; border: 1px solid var(--line); }
+    button, select { min-height: 44px; min-width: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: #22272a; color: var(--text); font-size: 14px; cursor: pointer; }
+    button.primary { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .stage-box { position: relative; width: 100%; height: min(65vh, 620px); background: #111415; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); touch-action: none; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .panel { background: var(--panel); padding: 12px; border-radius: 10px; border: 1px solid var(--line); display: grid; gap: 8px; }
+    .alt-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="bar">
+      <label>Seviye:
+        <select id="lvl">
+          <option value="1">L1 (2 Teşhir)</option>
+          <option value="2">L2 (4 Teşhir + 1 Teslimat)</option>
+          <option value="3">L3 (6 Teşhir + 1 Teslimat)</option>
+          <option value="4">L4 (10 Teşhir + 2 Teslimat)</option>
+          <option value="5" selected>L5 (16 Teşhir + 2 Teslimat / 120 Stok)</option>
+        </select>
+      </label>
+      <label>Marka (19): <select id="brand"></select></label>
+      <label>Sözleşme:
+        <select id="contract">
+          <option value="active">Aktif</option>
+          <option value="suspended">Askıda</option>
+          <option value="ended">Sona Erdi</option>
+        </select>
+      </label>
+      <button id="zoom-reset" class="primary" type="button">Genel</button>
+      <button id="zoom-in" type="button">+</button>
+      <button id="zoom-out" type="button">-</button>
+      <span id="stock-info" class="muted"></span>
+    </div>
+    <div class="stage-box"><canvas id="showroom-canvas"></canvas></div>
+    <section class="panel" aria-live="polite">
+      <div id="selection-title">Bir motosiklete veya bölgeye dokunun.</div>
+      <div id="alt-container" class="alt-list"></div>
+      <div id="perf-info" class="muted"></div>
+    </section>
+  </main>
+  <script type="module" src="./showroom-demo.mjs"></script>
+</body>
+</html>
