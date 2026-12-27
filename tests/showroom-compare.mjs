@@ -63,6 +63,14 @@ export async function compare(engine,url){
       await page.waitForTimeout(450);
       const shot=label=>page.screenshot({path:'comparison/'+engine.name()+'-'+version+'-'+label+'.png'});
       await shot('portrait');
+      if(version==='after'){
+        const full=page.locator('#live-showroom header button').last();
+        await full.tap();
+        await page.locator('#live-showroom.immersive').waitFor({timeout:4000});
+        await page.waitForTimeout(350);
+        await full.tap();
+        await page.locator('#live-showroom:not(.immersive)').waitFor({timeout:4000});
+      }
       await page.setViewportSize({width:844,height:390});
       await page.waitForTimeout(300);
       await shot('landscape');
@@ -75,6 +83,10 @@ export async function compare(engine,url){
         assert.equal(await page.locator('#live-showroom aside section').count(),6);
         await shot('dealer');
         await page.getByRole('button',{name:'Kapat',exact:true}).last().tap();
+        await tap(713,390);
+        await page.locator('#live-showroom .sr-warning').waitFor({timeout:4000});
+        await shot('suspended');
+        await page.locator('#live-showroom aside button').first().tap();
         await tap(1345,375);
         await page.locator('#live-showroom aside').getByText('Depo yönetimi').waitFor({timeout:4000});
         await page.getByRole('button',{name:'Kapat',exact:true}).last().tap();
