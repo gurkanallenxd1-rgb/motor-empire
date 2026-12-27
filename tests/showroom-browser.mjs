@@ -1,3 +1,4 @@
+import {factoryBrowser} from './factory-browser.mjs';
 import {compare} from './showroom-compare.mjs';
 import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
@@ -5,6 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {extname,resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
 const server=createServer(async(req,res)=>{
+  if(req.url==='/setup.html'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Factory QA</title>');return;}
   const path=resolve('.'+new URL(req.url,'http://localhost').pathname);
   try{
     if(!path.startsWith(process.cwd()+sep))throw Error();
@@ -38,6 +40,7 @@ for(const engine of [chromium,webkit]){
       const {check}=await import('./showroom-check.mjs');
       return check();
     }),true);
+    await factoryBrowser(page,url,engine.name());
     assert.deepEqual(errors,[]);
     console.log(engine.name(),'PASS');
   }catch(error){console.error(engine.name(),error);process.exitCode=1;}

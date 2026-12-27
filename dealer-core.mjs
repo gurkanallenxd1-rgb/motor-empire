@@ -1,4 +1,5 @@
 // A3.4 test tariff, cumulative TL. No factory credit or brand pricing.
+import {held} from './factory.mjs?v=0.27-42';
 import {catalog,modelOf} from './bikes.mjs?v=0.27-34';
 import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-34';
 
@@ -24,7 +25,7 @@ function data(b){
 export const baseStock=b=>b.tier===undefined?[0,2,4,6,10][b.level]:BRANCH_TIERS[b.tier].capacity;
 const branchLevel=b=>b.tier===undefined?BRANCH_TIERS.filter(t=>t.capacity<=baseStock(b)).length:b.tier+1;
 export const stockCapacity=b=>baseStock(b)+storage[data(b).warehouse];
-export const usedSlots=b=>b.garage.length+data(b).reservations.length;
+export const usedSlots=b=>b.garage.length+data(b).reservations.length+held(b);
 export const dealerInvestment=b=>prices.showroom[data(b).showroom]+prices.warehouse[data(b).warehouse];
 const opId=(b,n)=>'dealer:'+b.id+':'+n;
 export function getInvestmentQuote(b,assetType){
@@ -41,8 +42,8 @@ function freeze(x){
 }
 export function getShowroomSnapshot(b){
   const d=data(b),s=d.showroom;
-  const vehicles=b.garage.map(v=>({vehicleId:v.id,modelId:modelOf(v)?.id??null,brandId:modelOf(v)?.brand??null,modelYear:v.year,name:v.name,
-    ownerType:'company',branchId:b.id,slotId:v.slot,stage:v.stage,location:v.stage==='shipping'?'shipping':
+  const vehicles=b.garage.map(v=>({vehicleId:v.id,modelId:modelOf(v)?.id??null,brandId:modelOf(v)?.brand??null,modelYear:v.year,color:v.color,name:v.name,
+    ownerType:'company',branchId:b.id,slotId:v.slot,stage:v.stage,location:v.stage==='pdi'?'delivery':v.stage==='shipping'?'shipping':
       v.stage==='rented'?'rented':v.stage==='riding'?'riding':['internalRepair','internalInspection'].includes(v.stage)?'workshop':v.slot>=baseStock(b)?'warehouse':'garage'}));
   const show=vehicles.filter(v=>v.location==='garage').sort((a,b)=>a.slotId-b.slotId);
   return freeze({schemaVersion:1,branchId:b.id,revision:d.revision,branchTier:branchLevel(b),
@@ -50,10 +51,10 @@ export function getShowroomSnapshot(b){
     investmentQuotes:['showroom','warehouse'].map(key=>getInvestmentQuote(b,key)).filter(Boolean),
     showroomLevel:s,warehouseLevel:d.warehouse,workshopLevel:workshopLevel(b),
     baseStockCapacity:baseStock(b),extraStockCapacity:storage[d.warehouse],totalStockCapacity:stockCapacity(b),
-    occupiedStock:b.garage.length,incomingReservations:d.reservations.length,availableStockSlots:stockCapacity(b)-usedSlots(b),
+    occupiedStock:b.garage.length,incomingReservations:d.reservations.length+held(b),availableStockSlots:stockCapacity(b)-usedSlots(b),
     displayCapacity:display[s],deliveryCapacity:delivery[s],brandZoneRange:[...zones[s]],vehicles,
     displaySlots:Array.from({length:display[s]},(_,i)=>show[i]?.vehicleId??null),
-    deliverySlots:Array(delivery[s]).fill(null),reservations:[...d.reservations],
+    deliverySlots:Array.from({length:delivery[s]},(_,i)=>vehicles.filter(v=>v.location==='delivery')[i]?.vehicleId??null),reservations:[...d.reservations],
     contracts:dealerBrands.map(brandId=>{
       const c=d.contracts.find(x=>x.brandId===brandId);
       const status=c?.status??'eligible';

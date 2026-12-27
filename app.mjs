@@ -1,4 +1,4 @@
-import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-34';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-42';
 import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-34';
 import {inspectionSchedule} from './business.mjs?v=0.27-34';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
@@ -25,7 +25,7 @@ import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-34';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-42';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -54,7 +54,7 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-34';
+} from './game.mjs?v=0.27-42';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -71,6 +71,7 @@ const numeric = new Intl.NumberFormat('tr-TR');
 const money = value => `${numeric.format(value)} TL`;
 const signed = value => value > 0 ? `+${money(value)}` : money(value);
 const stages = {
+  pdi:'Teslimat öncesi kontrol bekliyor',
   unchecked: 'Ekspertiz bekliyor', inspected: 'Tamir bekliyor',
   repairing: 'Tamirde', ready: 'Satışa hazır', listed: 'Satışta', reserved: 'Rezerve', rented: 'Kirada', shipping: 'Yolda', claiming:'Kasko onayı bekliyor', riding:'Test sürüşünde', internalInspection:'Şirket içi ekspertiz', internalRepair:'Şirket içi tamir',
 };
@@ -526,6 +527,13 @@ function garageCard(bike, slot) {
 
   card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${visibleDamageBike(bike).condition}`, 'spec'),
     element('p', `Toplam maliyet · ${money(bike.spent)}`, 'spec'));
+  if(bike.stage==='pdi'){
+    card.append(element('p',bike.factoryId+' · '+bike.colorName+' · Satış kapalı','spec'));
+    const detail=element('button','Motosiklet detayı');
+    detail.onclick=()=>openBike(bike);
+    card.append(detail);
+    return card;
+  }
   appendCondition(card,bike);
   if (activeBranch().automation) card.append(actionButton(bike.autoPaused ? 'Otomasyona bırak' : 'Manuel yönet',
     'pause-bike-automation',bike.id));
@@ -1218,9 +1226,11 @@ function dealerPanel(b){
   const tour=element('button','Showroom’u aç');
   tour.type='button';
   tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-412');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-42');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
+      state:()=>state,
+      factory:command=>runAction('factory',undefined,command,b.id),
       bike(id){
         const bike=read()?.garage.find(v=>v.id===id);
         if(bike)openBike(bike);
@@ -1247,8 +1257,8 @@ function dealerPanel(b){
       !q.eligible||state.cash-(state.depositLiabilities??0)<q.amountCents/100));
     if(!q.eligible)panel.append(element('small',BRANCH_TIERS[q.targetLevel-1].name+' şube gerekli.'));
   }
-  panel.append(button('Transfer için yer ayır · '+vm.incomingReservations+' ayrıldı','reserve',{},!vm.availableStockSlots));
-  if(vm.incomingReservations)panel.append(button('Son ayrılan yeri bırak','release',{reservationId:vm.reservations.at(-1)}));
+  panel.append(button('Transfer için yer ayır · '+vm.reservations.length+' ayrıldı','reserve',{},!vm.availableStockSlots));
+  if(vm.reservations.length)panel.append(button('Son ayrılan yeri bırak','release',{reservationId:vm.reservations.at(-1)}));
   const select=element('select','');
   select.setAttribute('aria-label','Bayilik markası · '+b.name);
   for(const c of vm.contracts)select.add(new Option(c.brandId+' · '+statusNames[c.status],c.brandId));

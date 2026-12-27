@@ -1,5 +1,7 @@
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-34';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-412';
+import {factoryView} from './factory-view.mjs?v=0.27-42';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-42';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-42';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-42';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -13,10 +15,7 @@ export function liveSnapshot(branch, preferred){
 }
 
 const locked=[
-  ['Fabrika motosiklet kataloğu','Üreticinin güncel modelleri ve bayi fiyatları henüz bağlı değil.'],
-  ['Sıfır motosiklet siparişleri','Fabrika sipariş sistemi henüz açılmadı.'],
   ['Fabrika finansmanı','Marka kredileri ve ödeme planları henüz tanımlanmadı.'],
-  ['Sevkiyat ve teslimat takibi','Fabrika teslimat takvimi henüz bağlı değil.'],
   ['Satış hedefleri ve primler','Marka kotaları ve prim koşulları henüz tanımlanmadı.'],
   ['Marka garantisi','Üretici garanti işlemleri henüz desteklenmiyor.']
 ];
@@ -87,7 +86,7 @@ export function openShowroom(readBranch,preferred,actions){
     const b=readBranch();
     if(!b)return close();
     const data=liveSnapshot(b,preferred);
-    active={kind,brand};
+    active={kind,brand:brand??preferred};
     sheet.hidden=false;
     sheet.replaceChildren();
     const row=add(sheet,'div','','sr-row');
@@ -111,6 +110,7 @@ export function openShowroom(readBranch,preferred,actions){
       add(sheet,'p',contract.contractId?'Sözleşme · Şube '+b.id+' / No. '+contract.contractId.split(':').at(-1).padStart(4,'0'):'Henüz sözleşme yok.');
       if(contract.status==='suspended')add(sheet,'p','Bayilik askıda. Aktif bayilik hakları kapalı. Yönetimden devam ettirebilir veya sözleşmeyi sonlandırabilirsin.','sr-warning');
       button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
+      if(actions.state)factoryView({sheet,add,button,actions,b,contract,data,refresh:()=>{last=null;nextCheck=0;}});
       for(const [label,reason] of locked){
         const line=add(sheet,'section');
         add(line,'small','KİLİTLİ');
@@ -131,7 +131,8 @@ export function openShowroom(readBranch,preferred,actions){
     const b=readBranch();
     if(!b)return close();
     const data=liveSnapshot(b,preferred);
-    const key=JSON.stringify(data);
+    const now=actions.state?factoryTime(actions.state()):0;
+    const key=JSON.stringify([data,orders(b).map(o=>[o.id,orderStep(o,now)])]);
     if(last===key)return;
     loading=true;
     title.textContent=b.name+' · L'+data.showroomLevel;

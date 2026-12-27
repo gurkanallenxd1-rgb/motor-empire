@@ -1,5 +1,6 @@
-import {applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-34';
-import {serviceAudit} from './service-audit.mjs?v=0.27-34';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-42';
+import {applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-42';
+import {serviceAudit} from './service-audit.mjs?v=0.27-42';
 import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-34';
 
 function prepareService(state){
@@ -132,9 +133,10 @@ export function assets(state) {
   let equipment = 0;
   let inventory = 0;
   for (const branch of state.branches) {
+    inventory+=advances(branch);
     equipment += branchInvestment(branch)+dealerInvestment(branch);
     for (const bike of branch.garage) {
-      inventory += roadValue(visibleListing(bike));
+      inventory += bike.stage==='pdi'?bike.spent:roadValue(visibleListing(bike));
     }
   }
   for (const {bike} of state.waitingReturns ?? []) inventory += roadValue(visibleListing(bike));
@@ -623,6 +625,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
   }
 
   let message,transferEvent;
+  if(action==='factory')return factoryAction(next,branch,amount,pay,branchCapacity(branch)-usedSlots(branch));
+  if(bike?.stage==='pdi')throw Error('Teslimat öncesi kontrol tamamlanmadan araç kullanılamaz.');
   if(action.startsWith('svc-'))return {state:next,message:serviceAction(next,branch,action,id,amount)};
   if(action==='dealer'){
     if(amount?.action==='consume')throw Error('Rezervasyon yalnızca transferle kullanılabilir.');
@@ -1983,6 +1987,7 @@ function workInternal(state,branch,elapsed,day,time) {
 
 function deliver(state, time) {
   let count = 0;
+  for(const b of state.branches)count+=receiveFactory(b,time,branchCapacity(b));
   for (const branch of state.branches) for (const bike of branch.garage) {
     if (bike.stage !== 'shipping' || deliveryTime(bike) > time) continue;
     notify(state,'delivery',deliveryTime(bike),{title:bike.name,branch:branch.name});
@@ -2081,6 +2086,7 @@ export function nextRiskEvent(state) {
   for (const branch of state.branches) {
     for (const worker of workers(branch)) due = Math.min(due,worker.travel ?? Infinity,worker.training ?? Infinity);
     const now = gameTime(state.day,state.clock?.offset);
+    due=Math.min(due,nextFactoryEvent(branch,now));
     for(const bike of branch.garage)if(bike.stage==='internalInspection'){
       const rate=workerRate(availableInspectors(branch).find(w=>w.id===bike.internalJob.inspectorId));
       if(rate)due=Math.min(due,now+Math.ceil(bike.internalJob.remaining/rate));
@@ -2259,6 +2265,7 @@ function validGarageBike(bike, day, offset) {
   if (!validBike(bike) || !validService(bike) || !validMoney(bike.spent)
       || !Number.isInteger(bike.condition) || bike.condition < 25 || bike.condition > 100) return false;
   switch (bike.stage) {
+    case 'pdi':return typeof bike.factoryId==='string';
     case 'unchecked': case 'inspected': case 'ready': return true;
     case 'claiming': return Number.isSafeInteger(bike.claim?.due) && bike.claim.due>gameTime(day,offset)
       && validAmount(bike.claim.payout) && bike.claim.payout<=bike.spent && Number.isSafeInteger(bike.claim.hours)
