@@ -528,6 +528,7 @@ function garageCard(bike, slot) {
   card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${visibleDamageBike(bike).condition}`, 'spec'),
     element('p', `Toplam maliyet · ${money(bike.spent)}`, 'spec'));
   if(bike.stage==='pdi'){
+    card.append(element('span','SIFIR · PDI BEKLİYOR','tag'));
     card.append(element('p',bike.factoryId+' · '+bike.colorName+' · Satış kapalı','spec'));
     const detail=element('button','Motosiklet detayı');
     detail.onclick=()=>openBike(bike);
@@ -1226,7 +1227,7 @@ function dealerPanel(b){
   const tour=element('button','Showroom’u aç');
   tour.type='button';
   tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-42');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-421');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       state:()=>state,

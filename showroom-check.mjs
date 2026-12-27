@@ -1,7 +1,7 @@
 import {newGame,perform} from './game.mjs?v=0.27-42';
 import {dealerCommand,getInvestmentQuote} from './dealer-core.mjs?v=0.27-42';
 import {liveSnapshot} from './showroom-live.mjs';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-42';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-421';
 export async function check(){
   const canvas=document.createElement('canvas');
   canvas.style.cssText='width:360px;height:205px;touch-action:none';

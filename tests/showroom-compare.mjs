@@ -84,7 +84,7 @@ export async function compare(engine,url){
         const tap=(x,y)=>page.touchscreen.tap(box.x+box.width/2+(x-960)*scale,box.y+box.height/2+(y-540)*scale);
         await tap(464,479);
         await page.getByText('KTM · Aktif',{exact:true}).filter({visible:true}).first().waitFor({timeout:4000});
-        assert.equal(await page.locator('#live-showroom aside section').count(),3);
+        assert.equal(await page.locator('.sr-tabs button').count(),4);
         await shot('dealer');
         await page.getByRole('button',{name:'Kapat',exact:true}).last().tap();
         await tap(713,390);

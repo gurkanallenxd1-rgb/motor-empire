@@ -1,7 +1,7 @@
-import {factoryView} from './factory-view.mjs?v=0.27-42';
+import {factoryView} from './factory-view.mjs?v=0.27-421';
 import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-42';
 import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-42';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-42';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-421';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -82,11 +82,11 @@ export function openShowroom(readBranch,preferred,actions){
   let frame,last,loading=false,nextCheck=0,active=null;
   function dismiss(){sheet.hidden=true;active=null;back.focus();}
   function go(page,brand){close();actions.navigate(page,brand);}
-  function panel(kind,brand){
+  function panel(kind,brand,tab='Katalog'){
     const b=readBranch();
     if(!b)return close();
     const data=liveSnapshot(b,preferred);
-    active={kind,brand:brand??preferred};
+    active={kind,brand:brand??preferred,tab};
     sheet.hidden=false;
     sheet.replaceChildren();
     const row=add(sheet,'div','','sr-row');
@@ -107,16 +107,21 @@ export function openShowroom(readBranch,preferred,actions){
       select.value=contract.brandId;
       select.onchange=()=>{preferred=select.value;panel('brand',preferred);};
       add(sheet,'h2',contract.brandId+' · '+statusNames[contract.status]);
-      add(sheet,'p',contract.contractId?'Sözleşme · Şube '+b.id+' / No. '+contract.contractId.split(':').at(-1).padStart(4,'0'):'Henüz sözleşme yok.');
-      if(contract.status==='suspended')add(sheet,'p','Bayilik askıda. Aktif bayilik hakları kapalı. Yönetimden devam ettirebilir veya sözleşmeyi sonlandırabilirsin.','sr-warning');
-      button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
-      if(actions.state)factoryView({sheet,add,button,actions,b,contract,data,refresh:()=>{last=null;nextCheck=0;}});
-      for(const [label,reason] of locked){
-        const line=add(sheet,'section');
-        add(line,'small','KİLİTLİ');
-        add(line,'strong',label);
-        add(line,'p',reason);
+      const tabs=add(sheet,'nav','','sr-tabs');
+      tabs.setAttribute('aria-label','Bayilik bölümleri');
+      for(const label of ['Katalog','Siparişler','Sevkiyat','Sözleşme']){
+        const item=button(tabs,label,()=>panel('brand',contract.brandId,label));
+        item.setAttribute('aria-pressed',String(label===tab));
       }
+      if(contract.status==='suspended')add(sheet,'p','Bayilik askıda. Yeni sipariş ve ödeme kapalı.','sr-warning');
+      if(tab==='Sözleşme'){
+        add(sheet,'p',contract.contractId?'Sözleşme · Şube '+b.id+' / No. '+contract.contractId.split(':').at(-1).padStart(4,'0'):'Henüz sözleşme yok.');
+        button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
+        for(const [label,reason] of locked){
+          const line=add(sheet,'section');
+          add(line,'small','KİLİTLİ');add(line,'strong',label);add(line,'p',reason);
+        }
+      }else if(actions.state)factoryView({sheet,tab,add,button,actions,b,contract,data,refresh:()=>{active.tab='Siparişler';last=null;nextCheck=0;}});
     }
     sheet.scrollTop=0;
     hide.focus({preventScroll:true});
@@ -151,12 +156,12 @@ export function openShowroom(readBranch,preferred,actions){
     if(!ids.length)add(list,'span','Garajdaki uygun motosikletler burada görünür.');
     for(const id of ids){
       const bike=data.vehicles.find(v=>v.vehicleId===id);
-      if(bike)button(list,bike.name+' · '+bike.modelYear+'  ›',()=>actions.bike(id));
+      if(bike)button(list,(bike.stage==='pdi'?'Sıfır · PDI bekliyor · ':'')+bike.name+' · '+bike.modelYear+'  ›',()=>actions.bike(id));
     }
     stock.textContent='Stok '+data.occupiedStock+' / '+data.totalStockCapacity;
     try{
       await stage.loadLevel(data);
-      if(active)panel(active.kind,active.brand);
+      if(active)panel(active.kind,active.brand,active.tab);
       last=key;
     }catch{stock.textContent='Bağlantı bekleniyor…';}
     finally{loading=false;}

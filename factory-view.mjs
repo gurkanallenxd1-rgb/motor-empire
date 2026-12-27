@@ -5,7 +5,7 @@ import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 
 const money=n=>n.toLocaleString('tr-TR')+' TL';
 const date=t=>'Gün '+(1+Math.floor(t/DAY_MS))+' · '+String(Math.floor(t%DAY_MS/HOUR_MS)).padStart(2,'0')+':'+String(Math.floor(t%HOUR_MS*60/HOUR_MS)).padStart(2,'0');
-export function factoryView({sheet,add,button,actions,b,contract,data,refresh}){
+export function factoryView({sheet,tab,add,button,actions,b,contract,data,refresh}){
   const brandId=contract.brandId;
   const state=actions.state();
   const cash=state.cash-(state.depositLiabilities??0);
@@ -26,9 +26,11 @@ export function factoryView({sheet,add,button,actions,b,contract,data,refresh}){
     }finally{busy=false;}
   }
   const history=orders(b).filter(o=>o.brandId===brandId).reverse();
-  if(history.length){
-    add(area,'h3','Siparişler ve sevkiyat');
-    for(const o of history){
+  if(tab!=='Katalog'){
+    const visible=history.filter(o=>tab==='Siparişler'||o.paidAt!=null);
+    if(!visible.length)add(area,'p',tab==='Sevkiyat'?'Henüz sevkiyat yok.':'Henüz sipariş yok.');
+    add(area,'h3',tab);
+    for(const o of visible){
       const box=add(area,'article','','factory-order');
       const step=orderStep(o,factoryTime(state));
       const model=catalog.find(m=>m.id===o.modelId);
@@ -56,20 +58,38 @@ export function factoryView({sheet,add,button,actions,b,contract,data,refresh}){
       }
     }
   }
-  if(contract.status!=='active')return;
+  if(tab!=='Katalog')return;
+  if(contract.status!=='active'){add(area,'p','Katalog için aktif bayilik gerekiyor.');return;}
   add(area,'h3','Fabrika kataloğu');
   if(!rows.length){
     add(area,'p','Bu markada 2025 test listesine alınmış model yok. Eski yıllar siparişe kapalı.');
     return;
   }
   add(area,'p','Oyun içi test fiyatları ve stoklarıdır. Üretici teklifi değildir.','sr-warning');
-  const model=add(area,'select');
-  model.setAttribute('aria-label','Fabrika modeli');
-  for(const p of rows)model.add(new Option(p.name+' · '+p.year,p.modelId));
-  const product=add(area,'div');
+  const filters=add(area,'div','','factory-filters');
+  function filter(label,options){
+    const el=add(filters,'select');el.setAttribute('aria-label',label);
+    el.add(new Option(label,''));
+    for(const [value,name] of options)el.add(new Option(name,value));
+    el.onchange=show;
+    return el;
+  }
+  const model=filter('Fabrika modeli',rows.map(p=>[p.modelId,p.name]));
+  const palette=filter('Renk',[...new Set(rows.flatMap(p=>p.colors.map(c=>c.name)))].map(n=>[n,n]));
+  const year=filter('Model yılı',[...new Set(rows.map(p=>p.year))].map(y=>[y,y]));
+  const max=add(filters,'input');max.type='number';max.min=0;max.placeholder='En çok ₺';max.setAttribute('aria-label','En yüksek alış fiyatı');max.oninput=show;
+  const cards=add(area,'div','','factory-cards');
   function show(){
-    product.replaceChildren();
-    const p=rows.find(x=>x.modelId===model.value);
+    cards.replaceChildren();
+    for(const p of rows){
+      if(model.value&&p.modelId!==model.value||year.value&&p.year!==Number(year.value)||max.value&&p.unit>Number(max.value)||palette.value&&!p.colors.some(c=>c.name===palette.value))continue;
+      card(p);
+    }
+    if(!cards.childElementCount)add(cards,'p','Bu filtrelere uyan motosiklet bulunamadı.');
+  }
+  function card(p){
+    const product=add(cards,'article','','factory-card');
+    add(product,'h3',p.name+' · '+p.year);
     const image=add(product,'canvas');
     image.setAttribute('aria-label',p.name);
     const fallback=add(product,'p','Görsel yükleniyor…');
@@ -77,9 +97,12 @@ export function factoryView({sheet,add,button,actions,b,contract,data,refresh}){
     const color=add(product,'select');
     color.setAttribute('aria-label','Fabrika rengi');
     for(const c of p.colors)color.add(new Option(c.name,c.hex));
+    if(palette.value)color.value=p.colors.find(c=>c.name===palette.value).hex;
+    let generation=0;
     function draw(){
+      const token=++generation;image.hidden=true;fallback.hidden=false;fallback.textContent='Görsel yükleniyor…';
       const hex=color.value;
-      const current=()=>image.isConnected&&color.value===hex;
+      const current=()=>image.isConnected&&color.value===hex&&token===generation;
       watchSprite({name:p.name,year:p.year,color:hex},sprite=>{
         if(!current())return;
         image.hidden=!sprite;
@@ -111,5 +134,5 @@ export function factoryView({sheet,add,button,actions,b,contract,data,refresh}){
     }
     qty.onchange=update;update();
   }
-  model.onchange=show;show();
+  show();
 }

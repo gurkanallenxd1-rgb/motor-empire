@@ -21,11 +21,12 @@ export async function factoryBrowser(page,url,engine){
   await page.getByLabel('Fabrika rengi').selectOption({index:1});
   await page.getByLabel('Sipariş adedi').selectOption('2');
   await page.waitForFunction(()=>document.querySelector('.factory-area canvas')?.width>300);
-  await page.locator('.factory-area h3').first().evaluate(el=>el.scrollIntoView({block:'start'}));
+  await page.locator('.factory-card').first().evaluate(el=>el.scrollIntoView({block:'start'}));
   await shot('catalog');
   await page.getByText('Stok yeri ayır',{exact:true}).tap();
   await page.getByText('Rezervasyonu iptal et',{exact:true}).tap();
   await page.getByText(/F1-0001 · İptal edildi/).waitFor();
+  await page.getByRole('button',{name:'Katalog',exact:true}).tap();
   await page.getByLabel('Fabrika modeli').selectOption('yamaha-mt25');
   await page.getByLabel('Sipariş adedi').selectOption('2');
   await page.getByText('Stok yeri ayır',{exact:true}).tap();
@@ -34,6 +35,7 @@ export async function factoryBrowser(page,url,engine){
   await shot('payment');
   await page.reload();
   await open();
+  await page.getByRole('button',{name:'Siparişler',exact:true}).tap();
   await page.getByText(/F1-0002 · Ödeme onaylandı/).waitFor();
   await page.goto(url.replace('index.html','setup.html'));
   const proof=await page.evaluate(async()=>{
@@ -49,6 +51,7 @@ export async function factoryBrowser(page,url,engine){
   await page.waitForFunction(()=>document.querySelector('#clock-time')?.textContent.includes('Gün 3'));
   await page.evaluate(()=>document.querySelector('#offline-summary[open]')?.close());
   await open();
+  await page.getByRole('button',{name:'Sevkiyat',exact:true}).tap();
   await page.getByText(/F1-0002 · Teslimat öncesi kontrol bekliyor/).waitFor();
   await shot('pdi');
   assert.deepEqual(await page.evaluate(async()=>{

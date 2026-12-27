@@ -886,6 +886,10 @@ export function createShowroomStage({
           ctx.drawImage(bikeImg, -sw * anchor[0], -sh * anchor[1], sw, sh);
           ctx.restore();
         }
+        if(s.bike.stage==='pdi'){
+          ctx.save();ctx.fillStyle='#f9b775';ctx.fillRect(s.x-50,s.y-7,100,22);
+          ctx.fillStyle='#211910';ctx.font='bold 14px system-ui';ctx.fillText('SIFIR · PDI',s.x-41,s.y+9);ctx.restore();
+        }
       } else {
         const {x,y,role,index}=item.data;
         const h=plan.height*(1+(y-620)*.00022);
