@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {newGame,perform,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-34';
-import {dealerCommand,getInvestmentQuote} from './dealer-core.mjs?v=0.27-34';
+import {testDealerCommand,getInvestmentQuote} from './dealer-core.mjs?v=0.27-34';
 import {liveSnapshot} from './showroom-live.mjs';
 import {adaptShowroomSnapshot,selectVisibleShowroomSlots,resolveBrandZoneVisual} from './showroom-stage.mjs?v=0.27-41';
 const {levels}=JSON.parse(readFileSync('assets/showroom/design_manifest.json'));
@@ -12,7 +12,7 @@ test('A4.1 real branch investment, reload and display projection',()=>{
   const branch=()=>state.branches[0];
   branch().tier=4;
   function command(action,fields){
-    state=perform(state,'dealer',undefined,dealerCommand(branch(),action,fields)).state;
+    state=perform(state,'dealer',undefined,testDealerCommand(branch(),action,fields)).state;
   }
   const invest=key=>command('invest',getInvestmentQuote(branch(),key));
   for(let i=0;i<5;i++)invest('warehouse');
@@ -51,7 +51,7 @@ test('A4.1.1 termination removes the wall sign after reload without touching the
   let state=newGame();
   const before=structuredClone(state.branches[0].garage);
   for(const action of ['apply','approve','activate','suspend','terminate']){
-    const c=dealerCommand(state.branches[0],action,{brandId:'KTM'});
+    const c=testDealerCommand(state.branches[0],action,{brandId:'KTM'});
     state=perform(state,'dealer',undefined,c).state;
     const save=JSON.stringify(state);
     state=loadGame({getItem:k=>k===STORAGE_KEY?save:null});

@@ -1,5 +1,6 @@
+import {risk,review} from './dealer-economy.mjs';
 // A3.4 test tariff, cumulative TL. No factory credit or brand pricing.
-import {held} from './factory.mjs?v=0.27-42';
+import {held} from './factory.mjs?v=0.27-43';
 import {catalog,modelOf} from './bikes.mjs?v=0.27-34';
 import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-34';
 
@@ -58,12 +59,43 @@ export function getShowroomSnapshot(b){
     contracts:dealerBrands.map(brandId=>{
       const c=d.contracts.find(x=>x.brandId===brandId);
       const status=c?.status??'eligible';
-      return {brandId,contractId:c?.contractId??null,status,allowedActions:Object.keys(transitions[status])};
+      return {brandId,reason:c?.reason,contractId:c?.contractId??null,status,allowedActions:Object.keys(transitions[status])};
     })});
 }
 export function dealerCommand(b,action,fields={}){
   const expectedRevision=data(b).revision;
   return Object.freeze({...fields,branchId:b.id,action,expectedRevision,commandId:opId(b,expectedRevision+1)});
+}
+const manual=Symbol.for('motor-empire.fixture');
+export const testDealerCommand=(...args)=>({...dealerCommand(...args),[manual]:true});
+export function careerDealer(s,b,c,pay){
+  if(c[manual]||['invest','reserve','release'].includes(c.action))return applyDealer(s,b,c,pay);
+  const {action,brandId}=c;
+  requireValid(dealerBrands.includes(brandId)&&['request','restore','terminate','evaluate','accept'].includes(action));
+  const {reason}=review(s,b,brandId,getShowroomSnapshot(b));
+  const run=a=>applyDealer(s,b,dealerCommand(b,a,{brandId}),pay);
+  let event;
+  if(action==='terminate')event=applyDealer(s,b,c,pay);
+  else if(action==='restore'||action==='accept'){
+    requireValid(!reason,reason);
+    event=applyDealer(s,b,{...c,action:action==='restore'?'resume':'activate'},pay);
+  }else{
+    if(action==='request')applyDealer(s,b,{...c,action:'apply'},pay);
+    else requireValid(c.expectedRevision===data(b).revision&&c.commandId===opId(b,data(b).revision+1)&&c.branchId===b.id);
+    event=run(reason?'reject':'approve');
+    if(!reason)event=run('activate');
+  }
+  b.dealer.contracts.at(-1).reason=action==='terminate'?'Bayi talebiyle feshedildi.':reason||'Tüm başvuru koşulları sağlandı.';
+  return event;
+}
+export function monitorDealer(s){
+  if(!risk(s).late)return;
+  for(const b of s.branches)for(const c of data(b).contracts){
+    const late=Math.max(0,...(b.factoryOrders??[]).filter(o=>o.brandId===c.brandId&&o.term&&o.paidAt!=null&&!o.settledDay).map(o=>s.day-o.payDay-o.term));
+    if(!late||!['active','suspended'].includes(c.status)||c.status==='suspended'&&late<31)continue;
+    applyDealer(s,b,dealerCommand(b,late>=31?'terminate':'suspend',{brandId:c.brandId}));
+    b.dealer.contracts.at(-1).reason=late>=31?'Fabrika borcu 30 günden fazla gecikti.':'Fabrika borcunun vadesi geçti.';
+  }
 }
 export function applyDealer(state,b,c,pay){
   const old=data(b);

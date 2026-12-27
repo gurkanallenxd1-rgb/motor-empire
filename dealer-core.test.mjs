@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newGame,perform,loadGame,assets,branchCapacity,nextBranchTier,STORAGE_KEY} from './game.mjs?v=0.27-34';
-import {dealerBrands,dealerCommand,getInvestmentQuote,getShowroomSnapshot,usedSlots} from './dealer-core.mjs?v=0.27-34';
+import {dealerBrands,testDealerCommand,getInvestmentQuote,getShowroomSnapshot,usedSlots} from './dealer-core.mjs?v=0.27-34';
 import {compactState} from './save-archive.mjs?v=0.27-34';
 import {serviceAudit} from './service-audit.mjs?v=0.27-34';
 import {financeReport} from './finance.mjs?v=0.27-34';
 
 const load=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const fresh=()=>({...newGame(),cash:30000000});
-const cmd=(s,a,fields)=>dealerCommand(s.branches[0],a,fields);
+const cmd=(s,a,fields)=>testDealerCommand(s.branches[0],a,fields);
 const act=(s,c)=>perform(s,'dealer',undefined,c);
 const invest=(s,key)=>cmd(s,'invest',getInvestmentQuote(s.branches[0],key));
 const vm=s=>getShowroomSnapshot(s.branches[0]);

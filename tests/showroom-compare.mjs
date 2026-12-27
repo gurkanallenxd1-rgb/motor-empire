@@ -20,13 +20,13 @@ export async function compare(engine,url){
         }
         const {openShowroom}=await import(version==='before'?'./before-live.mjs':'./showroom-live.mjs');
         const {newGame,perform}=await import('./game.mjs?v=0.27-34');
-        const {dealerCommand,getInvestmentQuote}=await import('./dealer-core.mjs?v=0.27-34');
+        const {testDealerCommand,getInvestmentQuote}=await import('./dealer-core.mjs?v=0.27-34');
         let state={...newGame(),cash:30000000};
         const branch=()=>state.branches[0];
         branch().tier=4;
         branch().workers=['manager','sales'].map((role,i)=>({role,id:'w'+i,name:role}));
         function act(action,fields){
-          state=perform(state,'dealer',undefined,dealerCommand(branch(),action,fields)).state;
+          state=perform(state,'dealer',undefined,testDealerCommand(branch(),action,fields)).state;
         }
         for(const key of ['showroom','warehouse'])for(let i=0;i<(key==='warehouse'?5:4);i++)act('invest',getInvestmentQuote(branch(),key));
         for(const brandId of ['KTM','Honda','Yamaha','Suzuki'])for(const action of ['apply','approve','activate'])act(action,{brandId});

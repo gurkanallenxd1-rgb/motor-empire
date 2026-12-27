@@ -1,4 +1,5 @@
-import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-42';
+import {profile,terms,balance,risk} from './dealer-economy.mjs';
+import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-43';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
 import {catalog,paintOptions} from './bikes.mjs?v=0.27-34';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
@@ -9,6 +10,7 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
   const brandId=contract.brandId;
   const state=actions.state();
   const cash=state.cash-(state.depositLiabilities??0);
+  const credit=risk(state,brandId);
   const rows=factoryCatalog(state,b,brandId);
   const area=add(sheet,'div','','factory-area');
   const feedback=add(area,'p','','sr-warning');
@@ -39,21 +41,35 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
       add(box,'p',o.qty+' × '+model.name+' · '+o.year+' · '+paint.name);
       const total=o.qty*o.unit;
       add(box,'b',money(total));
+      const v=terms(total,brandId,o.term);
+      if(o.term){
+        add(box,'p',o.term+' gün · Peşinat '+money(v.down)+' · Anapara '+money(v.principal)+' · Faiz '+money(v.fee));
+        if(o.paidAt!=null){
+          const debt=balance(o,o.settledDay??state.day);
+          add(box,'p','Vade günü '+debt.due+' · '+debt.late+' gün gecikme · Ek faiz '+money(debt.penalty));
+          if(o.settledDay)add(box,'p','Borç kapandı · Gün '+o.settledDay);
+          else if(tab==='Siparişler'){
+            const settle=button(box,'Borcu kapat · '+money(debt.total),()=>send(factoryCommand(b,'settle',{brandId,id:o.id,total:debt.total})));
+            settle.disabled=cash<debt.total;
+            if(settle.disabled)add(box,'p','Serbest nakit yetersiz.');
+          }
+        }
+      }
       if(step===0){
         add(box,'p','Yer ayrıldı. Ödeme öncesi ücretsiz iptal edebilirsin. Ödemeden sonra iptal kapalı.');
         const valid=contract.status==='active'&&contract.contractId===o.contractId;
         if(valid){
-          const pay=button(box,'Onayla ve nakit öde · '+money(total),()=>send(factoryCommand(b,'pay',{brandId,id:o.id,total})));
+          const pay=button(box,(o.term?'Onayla ve peşinat öde · ':'Onayla ve nakit öde · ')+money(v.down),()=>send(factoryCommand(b,'pay',{brandId,id:o.id,total})));
           pay.className='factory-primary';
-          pay.disabled=total>cash;
-          if(pay.disabled)add(box,'p','Serbest nakit yetersiz.');
+          pay.disabled=v.down>cash||!!credit.late||v.principal+v.fee>credit.room;
+          if(pay.disabled)add(box,'p','Nakit veya kredi yetersiz ya da gecikmiş borç var.');
         }else add(box,'p','İlk sözleşme aktif olmadığı için ödeme kapalı. Rezervasyonu iptal edebilirsin.');
         button(box,'Rezervasyonu iptal et',()=>send(factoryCommand(b,'cancel',{brandId,id:o.id})));
       }else if(step>0){
-        add(box,'p','Ödendi · '+date(o.paidAt));
+        add(box,'p',(o.term?'Peşinat ödendi · ':'Ödendi · ')+date(o.paidAt));
         const progress=add(box,'progress');
         progress.max=6;progress.value=step+1;progress.setAttribute('aria-label',orderStates[step]);
-        add(box,'p',(step>=4?'Varış · ':'Beklenen varış · ')+date(o.paidAt+48*HOUR_MS));
+        add(box,'p',(step>=4?'Varış · ':'Beklenen varış · ')+date(o.paidAt+(o.eta??48)*HOUR_MS));
         if(step>=4)add(box,'p','PDI tamamlanana kadar satış kapalı.','sr-warning');
       }
     }
@@ -66,6 +82,8 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
     return;
   }
   add(area,'p','Oyun içi test fiyatları ve stoklarıdır. Üretici teklifi değildir.','sr-warning');
+  add(area,'p','Kullanılabilir kredi '+money(credit.room)+' / '+money(profile(brandId).credit)+' · Şirket tavanı 2.000.000 TL');
+  add(area,'p','Vadeli alımda %30 peşinat. Her 30 gün için %'+profile(brandId).bp/100+' basit faiz. Erken kapamada indirim yok. Gecikmede günlük ‰1, en çok 100 gün. İlk gecikmede askı, 31. günde fesih.');
   const filters=add(area,'div','','factory-filters');
   function filter(label,options){
     const el=add(filters,'select');el.setAttribute('aria-label',label);
@@ -121,18 +139,24 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
     const qty=add(product,'select');
     qty.setAttribute('aria-label','Sipariş adedi');
     for(let n=1;n<=p.remaining;n++)qty.add(new Option(n+' adet',n));
-    add(product,'p','Nakit onayından sonra 12 oyun saatinde çıkış, 48 saatte varış. PDI bekleyen araç satılamaz.');
+    add(product,'p','Brüt marj %'+p.margin+' · 12 saatte çıkış, '+p.eta+' oyun saatinde varış. PDI bekleyen araç satılamaz.');
+    const plan=add(product,'select');plan.setAttribute('aria-label','Ödeme planı');
+    for(const n of [0,30,60,90])plan.add(new Option(n?n+' gün':'Peşin',n));
+    const cost=add(product,'p');
     const total=add(product,'strong');
     const note=add(product,'p','','sr-warning');
-    const reserve=button(product,'Stok yeri ayır',()=>send(factoryCommand(b,'create',{brandId,modelId:p.modelId,color:color.value,qty:Number(qty.value)})));
+    const reserve=button(product,'Stok yeri ayır',()=>send(factoryCommand(b,'create',{brandId,modelId:p.modelId,term:Number(plan.value),color:color.value,qty:Number(qty.value)})));
     reserve.className='factory-primary';
     function update(){
       const n=Number(qty.value);
       total.textContent='Toplam alış · '+money(p.unit*n);
-      note.textContent=!n?'Fabrika stoğu tükendi.':n>data.availableStockSlots?'Şube ve depo kapasitesi yetersiz.':p.unit*n>cash?'Serbest nakit yetersiz.':'Rezervasyonda para çekilmez.';
-      reserve.disabled=!n||n>data.availableStockSlots||n*p.unit>cash;
+      const v=terms(p.unit*n,brandId,Number(plan.value));
+      cost.textContent=v.principal?'Şimdi '+money(v.down)+' · Faiz '+money(v.fee)+' · Vadede '+money(v.principal+v.fee)+' · Toplam '+money(p.unit*n+v.fee):'Peşin';
+      const blocked=credit.late||v.principal+v.fee>credit.room;
+      note.textContent=!n?'Fabrika stoğu tükendi.':n>data.availableStockSlots?'Şube ve depo kapasitesi yetersiz.':blocked?'Limit yetersiz veya gecikme var.':v.down>cash?'Serbest nakit yetersiz.':'Rezervasyonda para çekilmez.';
+      reserve.disabled=!n||n>data.availableStockSlots||!!blocked||v.down>cash;
     }
-    qty.onchange=update;update();
+    plan.onchange=qty.onchange=update;update();
   }
   show();
 }

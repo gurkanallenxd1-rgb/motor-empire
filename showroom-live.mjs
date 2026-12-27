@@ -1,7 +1,8 @@
-import {factoryView} from './factory-view.mjs?v=0.27-421';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-42';
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-42';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-421';
+import {profile,risk,performanceFor} from './dealer-economy.mjs';
+import {factoryView} from './factory-view.mjs?v=0.27-43';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-43';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-43';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-43';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -15,8 +16,6 @@ export function liveSnapshot(branch, preferred){
 }
 
 const locked=[
-  ['Fabrika finansmanı','Marka kredileri ve ödeme planları henüz tanımlanmadı.'],
-  ['Satış hedefleri ve primler','Marka kotaları ve prim koşulları henüz tanımlanmadı.'],
   ['Marka garantisi','Üretici garanti işlemleri henüz desteklenmiyor.']
 ];
 
@@ -116,6 +115,17 @@ export function openShowroom(readBranch,preferred,actions){
       if(contract.status==='suspended')add(sheet,'p','Bayilik askıda. Yeni sipariş ve ödeme kapalı.','sr-warning');
       if(tab==='Sözleşme'){
         add(sheet,'p',contract.contractId?'Sözleşme · Şube '+b.id+' / No. '+contract.contractId.split(':').at(-1).padStart(4,'0'):'Henüz sözleşme yok.');
+        if(contract.reason)add(sheet,'p',contract.reason);
+        if(actions.state){
+          const s=actions.state(),id=contract.brandId,p=profile(id),r=risk(s,id);
+          const result=performanceFor(id,s.day,s.sales,new Set());
+          add(sheet,'h3','Fabrika finansmanı · Deneme');
+          add(sheet,'p','Marka borcu '+r.used+' / '+p.credit+' TL · Kullanılabilir '+r.room+' TL · Şirket borcu '+(s.debt+r.debt)+' TL');
+          add(sheet,'p','Ödemeler için Siparişler sekmesini kullan.');
+          add(sheet,'h3','Satış hedefleri · '+result.score+' / 100');
+          add(sheet,'p','Ay '+result.month+'/'+p.monthly+' (%'+Math.round(100*result.month/p.monthly)+') · Yıl '+result.year+'/'+p.annual+' (%'+Math.round(100*result.year/p.annual)+')');
+          add(sheet,'p','Aylık %1 ve yıllık %0,5 prim · '+result.bonus+' TL. Aylık kampanya desteği %0,25 · '+result.support+' TL. Yalnızca PDI sonrası sıfır satışlar sayılır. Bu sürümde ödeme yok.');
+        }
         button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
         for(const [label,reason] of locked){
           const line=add(sheet,'section');
@@ -137,7 +147,7 @@ export function openShowroom(readBranch,preferred,actions){
     if(!b)return close();
     const data=liveSnapshot(b,preferred);
     const now=actions.state?factoryTime(actions.state()):0;
-    const key=JSON.stringify([data,orders(b).map(o=>[o.id,orderStep(o,now)])]);
+    const key=JSON.stringify([actions.state?.().day,data,orders(b).map(o=>[o.id,o.settledDay,orderStep(o,now)])]);
     if(last===key)return;
     loading=true;
     title.textContent=b.name+' · L'+data.showroomLevel;

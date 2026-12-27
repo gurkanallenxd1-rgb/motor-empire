@@ -1,7 +1,7 @@
-import {newGame,perform} from './game.mjs?v=0.27-42';
-import {dealerCommand,getInvestmentQuote} from './dealer-core.mjs?v=0.27-42';
+import {newGame,perform} from './game.mjs?v=0.27-43';
+import {testDealerCommand,getInvestmentQuote} from './dealer-core.mjs?v=0.27-43';
 import {liveSnapshot} from './showroom-live.mjs';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-421';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-43';
 export async function check(){
   const canvas=document.createElement('canvas');
   canvas.style.cssText='width:360px;height:205px;touch-action:none';
@@ -18,7 +18,7 @@ export async function check(){
   let s={...newGame(),cash:30000000};
   const branch=()=>s.branches[0];
   function act(action,fields){
-    s=perform(s,'dealer',undefined,dealerCommand(branch(),action,fields)).state;
+    s=perform(s,'dealer',undefined,testDealerCommand(branch(),action,fields)).state;
   }
   const verify=(ok,msg)=>{if(!ok)throw Error(msg);};
   try{

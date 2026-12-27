@@ -1,6 +1,7 @@
-import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-42';
-import {applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-42';
-import {serviceAudit} from './service-audit.mjs?v=0.27-42';
+import {risk} from './dealer-economy.mjs';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-43';
+import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-43';
+import {serviceAudit} from './service-audit.mjs?v=0.27-43';
 import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-34';
 
 function prepareService(state){
@@ -141,7 +142,7 @@ export function assets(state) {
   }
   for (const {bike} of state.waitingReturns ?? []) inventory += roadValue(visibleListing(bike));
   const total = state.cash + equipment + inventory;
-  return { equipment, inventory, total, net: total - state.debt - (state.depositLiabilities ?? 0) };
+  return { equipment, inventory, total, net: total - risk(state).debt - state.debt - (state.depositLiabilities ?? 0) };
 }
 
 export function regionalPlayerValue(state,province) {
@@ -630,7 +631,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
   if(action.startsWith('svc-'))return {state:next,message:serviceAction(next,branch,action,id,amount)};
   if(action==='dealer'){
     if(amount?.action==='consume')throw Error('Rezervasyon yalnızca transferle kullanılabilir.');
-    const event=applyDealer(next,branch,amount,pay);
+    const event=careerDealer(next,branch,amount,pay);
     return {state:next,message:'İşletme kaydı güncellendi.',event};
   }
   switch (action) {
@@ -1472,7 +1473,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       break;
     }
     case 'borrow':
-      if (!validAmount(amount) || amount > decimal(LOAN_LIMIT - next.debt)) throw new Error('Borç tutarı kredi limitini aşıyor veya geçersiz.');
+      if (!validAmount(amount) || risk(next).late || amount > decimal(Math.min(LOAN_LIMIT,2000000-risk(next).debt) - next.debt)) throw new Error('Borç tutarı kredi limitini aşıyor veya geçersiz.');
       next.debt = decimal(next.debt + amount);
       next.cash = decimal(next.cash + amount);
       record('loan', amount, 'Alınan borç', null);
@@ -1554,6 +1555,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       next.financeSnapshots ??= [];
       next.financeSnapshots.push({day:next.day,cash:next.cash,netWorth:assets(next).net});
       next.day = tomorrow;
+      monitorDealer(next);
       for(const b of next.branches)serviceDay(b,tomorrow);
       if (next.clock) next.clock.offset = 0;
       next.listings = next.listings.filter(item=>{

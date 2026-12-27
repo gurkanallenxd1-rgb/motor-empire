@@ -1,3 +1,4 @@
+import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
 import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
@@ -5,20 +6,20 @@ const production=new Set(`bajaj-pulsar-ns200 yamaha-delight125 yamaha-mt25 yamah
 const year=2025;
 const products=catalog.filter(m=>production.has(m.id)&&m.firstYear<=year&&m.lastYear>=year).map(m=>({
   modelId:m.id,brandId:m.brand,name:m.name,year,colors:paintOptions(m,year),
-  ...specsFor({name:m.name,year}),unit:Math.round(m.value*.9),retail:m.value,limit:6
+  ...specsFor({name:m.name,year}),...quote(m,specsFor({name:m.name,year}).cc)
 })).filter(p=>p.colors.length);
 const byId=new Map(products.map(p=>[p.modelId,p]));
 export const factoryTime=s=>gameTime(s.day,s.clock?.offset);
 export const orderStates=['Sipariş oluşturuldu','Ödeme onaylandı','Fabrikada hazırlanıyor','Sevkiyatta','Şubeye ulaştı','Teslimat öncesi kontrol bekliyor'];
-const milestones=[2,12,48,50].map(t=>t*HOUR_MS);
-export const orderStep=(o,time)=>o.cancelledAt!=null?-1:o.paidAt==null?0:1+milestones.filter(t=>time>=o.paidAt+t).length;
+const milestones=({eta=48})=>[2,12,eta,eta+2].map(t=>t*HOUR_MS);
+export const orderStep=(o,time)=>o.cancelledAt!=null?-1:o.paidAt==null?0:1+milestones(o).filter(t=>time>=o.paidAt+t).length;
 export const orders=b=>b.factoryOrders??[];
 export const held=b=>orders(b).reduce((n,o)=>n+(o.cancelledAt==null&&o.arrivedAt==null?o.qty:0),0);
 export const advances=b=>orders(b).reduce((n,o)=>n+(o.paidAt!=null&&o.arrivedAt==null?o.unit*o.qty:0),0);
 export function nextFactoryEvent(b,now){
   let due=Infinity;
   for(const o of orders(b))if(o.paidAt!=null){
-    const t=milestones.find(t=>o.paidAt+t>now);
+    const t=milestones(o).find(t=>o.paidAt+t>now);
     if(t)due=Math.min(due,o.paidAt+t);
   }
   return due;
@@ -27,7 +28,7 @@ const active=(b,brand)=>b.dealer?.contracts.find(c=>c.brandId===brand&&c.status=
 export function remainingStock(state,p){
   let left=p.limit;
   for(const b of state.branches)for(const o of orders(b))if(o.modelId===p.modelId&&o.cancelledAt==null)left-=o.qty;
-  return left;
+  return Math.max(0,left);
 }
 export function factoryCatalog(state,b,brand){
   if(!active(b,brand))return [];
@@ -35,7 +36,7 @@ export function factoryCatalog(state,b,brand){
 }
 function check(ok,message='Fabrika sipariş kaydı tutarsız.'){if(!ok)throw Error(message);}
 const number=(b,index)=>'F'+b.id+'-'+String(index+1).padStart(4,'0');
-const label=o=>'Fabrika alımı · '+o.id;
+const label=o=>'Fabrika alımı · '+o.id+(o.term?' · '+o.term+' gün':'');
 export function factoryCommand(b,type,fields){
   return {...fields,type,branchId:b.id,revision:b.dealer?.revision,sequence:orders(b).length};
 }
@@ -45,6 +46,16 @@ export function factoryAction(s,b,c,pay,free){
   const index=list.findIndex(o=>o.id===c.id);
   const old=list[index];
   const creating=c.type==='create';
+  if(c.type==='settle'){
+    check(old?.term&&old.brandId===c.brandId&&old.paidAt!=null&&old.settledDay==null);
+    const v=balance(old,s.day),model=byId.get(old.modelId).name;
+    check(c.total===v.total&&s.cash-(s.depositLiabilities??0)>=v.total,'Güncel borcu ve nakdi kontrol et.');
+    pay(v.principal,'Fabrika anapara · '+old.id,b,false,{category:'purchase',model,factoryId:old.id+':p'});
+    pay(v.fee+v.penalty,'Fabrika faizi · '+old.id,b,false,{category:'interest',model,factoryId:old.id+':i'});
+    list[index]={...old,settledDay:s.day};
+    b.factoryOrders=list;
+    return {state:s,message:'Fabrika borcu kapatıldı.'};
+  }
   if(!creating)check(old&&old.paidAt==null&&old.cancelledAt==null&&old.brandId===c.brandId,'Bu sipariş artık değiştirilemez.');
   if(c.type==='cancel'){
     list[index]={...old,cancelledAt:time};
@@ -55,26 +66,30 @@ export function factoryAction(s,b,c,pay,free){
     const {modelId,color,qty}=creating?c:old;
     const p=byId.get(modelId);
     check(p?.brandId===c.brandId&&p.colors.some(x=>x.hex===color)&&Number.isSafeInteger(qty)&&qty>0,'Model, renk veya adet geçersiz.');
-    check(s.cash-(s.depositLiabilities??0)>=p.unit*qty,'Serbest nakit yetersiz.');
+    const term=creating?(c.term??0):(old.term??0);
+    const v=terms((creating?p.unit:old.unit)*qty,p.brandId,term);
+    const r=risk(s,p.brandId);
+    check(!r.late&&v.principal+v.fee<=r.room,'Vade gecikmesi veya marka ve şirket risk limiti.');
+    check(s.cash-(s.depositLiabilities??0)>=v.down,'Serbest nakit yetersiz.');
     if(creating){
       check(qty<=free,'Şube ve depo kapasitesi yetersiz.');
       check(qty<=remainingStock(s,p),'Fabrika stoğu yetersiz.');
-      list.push({id:number(b,list.length),contractId:contract.contractId,brandId:p.brandId,modelId,year,color,qty,unit:p.unit,createdAt:time});
+      list.push({id:number(b,list.length),contractId:contract.contractId,brandId:p.brandId,modelId,year,color,qty,unit:p.unit,tariff:43,eta:p.eta,term,createdAt:time});
     }else{
-      check(old.unit===p.unit&&c.total===old.unit*qty,'Fiyat değişti. Yeniden onayla.');
-      pay(old.unit*qty,label(old),b,false,{category:'purchase',model:p.name,factoryId:old.id});
-      list[index]={...old,paidAt:time};
+      check(old.unit===(old.tariff?p.unit:p.legacy)&&c.total===old.unit*qty,'Fiyat değişti. Yeniden onayla.');
+      pay(v.down,label(old),b,false,{category:'purchase',model:p.name,factoryId:old.id});
+      list[index]={...old,paidAt:time,...(term?{payDay:s.day}:{})};
     }
   }
   b.factoryOrders=list;
-  return {state:s,message:creating?'Stok yeri ayrıldı. Ödeme bekleniyor.':c.type==='pay'?'Nakit ödeme onaylandı.':'Rezervasyon iptal edildi.'};
+  return {state:s,message:creating?'Stok yeri ayrıldı. Ödeme bekleniyor.':c.type==='pay'?'Sipariş ödemesi onaylandı.':'Rezervasyon iptal edildi.'};
 }
 export function receiveFactory(b,time,capacity){
   let count=0;
-  if(!orders(b).some(o=>o.paidAt!=null&&o.arrivedAt==null&&time>=o.paidAt+milestones[2]))return 0;
+  if(!orders(b).some(o=>o.paidAt!=null&&o.arrivedAt==null&&time>=o.paidAt+milestones(o)[2]))return 0;
   const taken=new Set(b.garage.map(v=>v.slot));
   b.factoryOrders=orders(b).map(o=>{
-    if(o.paidAt==null||o.arrivedAt!=null||time<o.paidAt+milestones[2])return o;
+    if(o.paidAt==null||o.arrivedAt!=null||time<o.paidAt+milestones(o)[2])return o;
     const p=byId.get(o.modelId);
     for(let i=0;i<o.qty;i++){
       let slot=0;while(taken.has(slot))slot++;
@@ -85,7 +100,7 @@ export function receiveFactory(b,time,capacity){
         condition:100,stage:'pdi',slot,faults:[],damageHistory:[]});
       count++;
     }
-    return {...o,arrivedAt:o.paidAt+milestones[2]};
+    return {...o,arrivedAt:o.paidAt+milestones(o)[2]};
   });
   return count;
 }
@@ -98,7 +113,9 @@ export function factoryAudit(s){
     for(const [index,o] of orders(b).entries()){
       const p=byId.get(o.modelId);
       check(p&&o.id===number(b,index)&&o.brandId===p.brandId&&o.year===year&&p.colors.some(c=>c.hex===o.color)
-        &&Number.isSafeInteger(o.qty)&&o.qty>=1&&o.qty<=p.limit&&o.unit===p.unit);
+        &&Number.isSafeInteger(o.qty)&&o.qty>=1&&o.qty<=(o.tariff?p.limit:6)&&o.unit===(o.tariff?p.unit:p.legacy));
+      check(o.tariff===43?o.eta===p.eta&&[0,30,60,90].includes(o.term):o.tariff===undefined&&o.eta===undefined&&o.term===undefined);
+      check(o.term&&o.paidAt!=null?o.payDay===1+Math.floor(o.paidAt/DAY_MS):o.payDay===undefined&&o.settledDay===undefined);
       const rev=Number(o.contractId?.split(':')[2]);
       check(Number.isSafeInteger(rev)&&rev>=1&&rev+2<=b.dealer.revision&&o.contractId==='dealer:'+b.id+':'+rev
         &&b.dealer.contracts.some(c=>c.brandId===o.brandId&&Number(c.contractId.split(':')[2])>=rev));
@@ -106,10 +123,16 @@ export function factoryAudit(s){
       for(const t of [o.paidAt,o.cancelledAt,o.arrivedAt])check(t===undefined||Number.isSafeInteger(t)&&t>=o.createdAt&&t<=now);
       if(o.cancelledAt!=null){check(o.paidAt==null&&o.arrivedAt==null);continue;}
       stock.set(p.modelId,(stock.get(p.modelId)??0)+o.qty);
-      check(stock.get(p.modelId)<=p.limit);
+      check(stock.get(p.modelId)<=(o.tariff?p.limit:Math.max(6,p.limit)));
       if(o.paidAt==null){check(o.arrivedAt==null);continue;}
-      due.set(o.id,{branchId:b.id,day:1+Math.floor(o.paidAt/DAY_MS),model:p.name,amount:o.unit*o.qty,label:label(o)});
-      const arrival=o.paidAt+milestones[2];
+      due.set(o.id,{branchId:b.id,day:1+Math.floor(o.paidAt/DAY_MS),model:p.name,amount:terms(o.unit*o.qty,o.brandId,o.term).down,label:label(o)});
+      if(o.settledDay!==undefined){
+        check(Number.isSafeInteger(o.settledDay)&&o.settledDay>=o.payDay&&o.settledDay<=s.day);
+        const v=balance(o,o.settledDay),fields={branchId:b.id,day:o.settledDay,model:p.name};
+        due.set(o.id+':p',{...fields,amount:v.principal,label:'Fabrika anapara · '+o.id});
+        due.set(o.id+':i',{...fields,amount:v.fee+v.penalty,label:'Fabrika faizi · '+o.id,category:'interest'});
+      }
+      const arrival=o.paidAt+milestones(o)[2];
       check(o.arrivedAt===(now>=arrival?arrival:undefined));
       if(o.arrivedAt!=null)for(let i=0;i<o.qty;i++){
         const v=bikes.get(o.id+':'+i);
@@ -119,10 +142,17 @@ export function factoryAudit(s){
     }
     check(!bikes.size);
   }
+  for(const brand of new Set(s.branches.flatMap(b=>orders(b).filter(o=>o.term).map(o=>o.brandId)))){
+    let exposure=0;
+    for(const b of s.branches)for(const o of orders(b))if(o.brandId===brand&&o.term&&o.paidAt!=null&&!o.settledDay){
+      const v=terms(o.unit*o.qty,brand,o.term);exposure+=v.principal+v.fee;
+    }
+    check(exposure<=profile(brand).credit);
+  }
   return {entry(r){
-    if(r.factoryId===undefined&&!r.label?.startsWith('Fabrika alımı · '))return;
+    if(r.factoryId===undefined&&!r.label?.startsWith('Fabrika '))return;
     const e=due.get(r.factoryId);
-    check(e&&r.category==='purchase'&&r.kind==='expense'&&Object.keys(e).every(k=>e[k]===r[k]));
+    check(e&&r.category===(e.category??'purchase')&&r.kind==='expense'&&Object.keys(e).every(k=>e[k]===r[k]));
     due.delete(r.factoryId);
   },finish(){check(!due.size);}};
 }

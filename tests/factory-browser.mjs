@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 export async function factoryBrowser(page,url,engine){
   page.setDefaultTimeout(8000);
+  const seed=async()=>{
   await page.goto(url.replace('index.html','setup.html'));
   await page.evaluate(async()=>{
-    const {newGame,perform,saveGame}=await import('./game.mjs?v=0.27-42');
-    const {dealerCommand}=await import('./dealer-core.mjs?v=0.27-42');
+    const {newGame,perform,saveGame}=await import('./game.mjs?v=0.27-43');
+    const {testDealerCommand}=await import('./dealer-core.mjs?v=0.27-43');
     let s={...newGame(),clock:{offset:0,wall:Date.now(),paused:true},cash:1000000};
-    for(const action of ['apply','approve','activate'])s=perform(s,'dealer',undefined,dealerCommand(s.branches[0],action,{brandId:'Yamaha'})).state;
+    for(const action of ['apply','approve','activate'])s=perform(s,'dealer',undefined,testDealerCommand(s.branches[0],action,{brandId:'Yamaha'})).state;
     saveGame(localStorage,s);
   });
+  };
+  await seed();
   const open=async()=>{
     await page.locator('button[data-page="business"]:visible').last().tap();
     await page.getByText('Showroom’u aç',{exact:true}).first().tap();
@@ -39,14 +42,14 @@ export async function factoryBrowser(page,url,engine){
   await page.getByText(/F1-0002 · Ödeme onaylandı/).waitFor();
   await page.goto(url.replace('index.html','setup.html'));
   const proof=await page.evaluate(async()=>{
-    const {loadGame,saveGame}=await import('./game.mjs?v=0.27-42');
+    const {loadGame,saveGame}=await import('./game.mjs?v=0.27-43');
     const s=loadGame(localStorage);
     const b=s.branches[0];
     s.clock.wall=Date.now()-130000;s.clock.paused=false;
     saveGame(localStorage,s);
     return [b.garage.length,s.ledger.filter(r=>r.factoryId).length,s.cash];
   });
-  assert.deepEqual(proof,[0,1,746200]);
+  assert.deepEqual(proof,[0,1,743380]);
   await page.goto(url);
   await page.waitForFunction(()=>document.querySelector('#clock-time')?.textContent.includes('Gün 3'));
   await page.evaluate(()=>document.querySelector('#offline-summary[open]')?.close());
@@ -55,9 +58,27 @@ export async function factoryBrowser(page,url,engine){
   await page.getByText(/F1-0002 · Teslimat öncesi kontrol bekliyor/).waitFor();
   await shot('pdi');
   assert.deepEqual(await page.evaluate(async()=>{
-    const {loadGame}=await import('./game.mjs?v=0.27-42');
+    const {loadGame}=await import('./game.mjs?v=0.27-43');
     const s=loadGame(localStorage);
     return [s.branches[0].garage.map(v=>v.stage),s.ledger.filter(r=>r.factoryId).length];
   }),[['pdi','pdi'],1]);
+  await seed();
+  await page.goto(url);
+  await open();
+  await page.getByLabel('Fabrika modeli').selectOption('yamaha-mt25');
+  await page.getByLabel('Ödeme planı').selectOption('60');
+  await page.getByText('Stok yeri ayır',{exact:true}).tap();
+  await page.getByText(/Onayla ve peşinat öde/).tap();
+  await page.getByText(/Borcu kapat ·/).waitFor();
+  await shot('credit');
+  await page.reload();
+  await open();
+  await page.getByRole('button',{name:'Siparişler',exact:true}).tap();
+  await page.getByText(/Borcu kapat ·/).tap();
+  await page.getByText(/Borç kapandı ·/).waitFor();
+  await page.getByRole('button',{name:'Sözleşme',exact:true}).tap();
+  await page.getByText(/Marka borcu 0 /).waitFor();
+  await shot('targets');
+  console.log(engine,'60-day credit and settlement PASS');
   console.log(engine,'factory reload + offline PDI PASS');
 }

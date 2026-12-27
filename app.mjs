@@ -1,4 +1,5 @@
-import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-42';
+import {review,risk} from './dealer-economy.mjs';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-43';
 import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-34';
 import {inspectionSchedule} from './business.mjs?v=0.27-34';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
@@ -25,7 +26,7 @@ import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-42';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-43';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -54,7 +55,7 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-42';
+} from './game.mjs?v=0.27-43';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -1227,7 +1228,7 @@ function dealerPanel(b){
   const tour=element('button','Showroom’u aç');
   tour.type='button';
   tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-421');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-43');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       state:()=>state,
@@ -1265,12 +1266,14 @@ function dealerPanel(b){
   for(const c of vm.contracts)select.add(new Option(c.brandId+' · '+statusNames[c.status],c.brandId));
   select.value=brandSelection.get(b.id)??vm.contracts[0].brandId;
   const controls=element('div','','dealer-controls');
-  const labels={apply:'Başvur',approve:'Onayla',reject:'Reddet',activate:'Etkinleştir',suspend:'Askıya al',
-    resume:'Devam ettir',terminate:'Feshet',expire:'Süreyi sonlandır'};
+  const choices={apply:['Başvur','request'],approve:['Değerlendir','evaluate'],activate:['Etkinleştir','accept'],resume:['Yeniden değerlendir','restore'],terminate:['Feshet','terminate']};
   function refresh(){
     brandSelection.set(b.id,select.value);
     const c=vm.contracts.find(x=>x.brandId===select.value);
-    controls.replaceChildren(...c.allowedActions.map(a=>button(labels[a],a,{brandId:c.brandId})));
+    const check=review(state,b,c.brandId,vm);
+    controls.replaceChildren(element('p',check.criteria+' · Teminat başvuru anında kontrol edilir.','spec'),
+      element('p',c.reason||check.reason||'Koşullar uygun.','spec'),
+      ...c.allowedActions.filter(a=>choices[a]).map(a=>button(...choices[a],{brandId:c.brandId})));
   }
   select.addEventListener('change',refresh);refresh();
   panel.append(element('h4','Bayilik · test yönetimi'),element('p','Marka kararları manuel denenir. Satış ve finansman kapalı.','spec'),select,controls);
@@ -1407,7 +1410,7 @@ function render(action, animationBike) {
   if (currentPage === 'home') {
     galleryView.overview();
     byId('home-summary').replaceChildren(metric('Toplam varlık', money(worth.total)),
-      metric('Borç bakiyesi', money(state.debt)), metric('Aktif şube iş kapasitesi', `${repairCapacity(branch)} saat/gün`),
+      metric('Banka borcu',money(state.debt)), metric('Fabrika borcu',money(risk(state).debt)), metric('Aktif şube iş kapasitesi', `${repairCapacity(branch)} saat/gün`),
       metric('Toplam şube sayısı', state.branches.length),metric('İşletme itibarı',`${state.trade.reputation} / 100`));
   }
   if (currentPage === 'garage') renderGarage(branch, action, animationBike);
