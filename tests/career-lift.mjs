@@ -42,7 +42,7 @@ export async function lifts(page,url,engine){
     canvas.style='width:100vw;height:100vh;display:block';
     document.body.style='margin:0';document.body.append(canvas);
     const b=perform(newGame(),'hire-worker',undefined,'master').state.branches[0];
-    window.stage=createServiceWorkshopStage({canvas});
+    window.stage=createServiceWorkshopStage({canvas,devMode:true});
     window.worker=b.workers[0].id;
     await stage.init(b);
   });
@@ -51,9 +51,16 @@ export async function lifts(page,url,engine){
     await page.waitForFunction(()=>stage.getSnapshot().liftGeometry[0].customerWidth>0);
     const width=await page.evaluate(()=>stage.getSnapshot().liftGeometry[0].customerWidth);
     assert.ok(width>170&&width<290);
-    await page.waitForTimeout(700);
+    await page.waitForFunction(()=>Math.abs(stage.getSnapshot().liftGeometry[0].progress-.5)<.01);
+    await page.waitForTimeout(350);
     await page.screenshot({path:'comparison/'+engine+'-lift-'+kind+'.png'});
     console.log(engine,kind,width,'PASS');
+  }
+  for(const [height,target] of [['lowered',0],['raised',1]]){
+    await page.evaluate(height=>stage.setLiftState(0,height),height);
+    await page.waitForFunction(t=>Math.abs(stage.getSnapshot().liftGeometry[0].progress-t)<.01,target);
+    await page.waitForTimeout(350);
+    await page.screenshot({path:'comparison/'+engine+'-lift-'+height+'.png'});
   }
   await page.evaluate(()=>stage.leave());
 }

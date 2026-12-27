@@ -829,6 +829,12 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
   }
 
   // Measure once per loaded sprite. Ignore transparent margins and soft shadows.
+  function deckCenter(lift,progress){
+    // Deck centre measured in the three 1024px lift layers relative to their base.
+    const offset=progress<=.5 ? -55-304*progress : -207-332*(progress-.5);
+    return lift.base_anchor[1]+offset*lift.lift_scale;
+  }
+
   function placement(lift,progress,bike,entry){
     const low=lift.states.lowered, high=lift.states.raised;
     const x=low.bike_anchor[0],y=low.bike_anchor[1]+progress*(high.bike_anchor[1]-low.bike_anchor[1]);
@@ -854,10 +860,11 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
     const kind=modelOf(bike)?.category;
     const width=({scooter:665,naked:700,sport:705,adventure:740})[kind]??690;
     const factor=scale*Math.min(width/Math.max(1,a.right-a.left),540/Math.max(1,Math.max(a.front,a.rear)-a.top),1100/a.w);
-    const deck=y+31*scale;
+    const deck=deckCenter(lift,progress),center=lift.base_anchor[0]-22*scale;
+    const slope=Math.min(0.30,Math.max(0,0.32-(a.front-a.rear)/(.66*(a.right-a.left))));
     // The drawing code mirrors the sprite, so horizontal trim is reversed.
-    return {x:x+((a.left+a.right)-a.w)*factor/2,y:deck+(a.h-a.front-a.rear)*factor/2,
-      scale:factor/entry.scaleAdjust,w:a.w*factor,h:a.h*factor,deck,center:x,
+    return {x:center+((a.left+a.right)-a.w)*factor/2,y:deck+(a.h-a.front-a.rear)*factor/2,
+      scale:factor/entry.scaleAdjust,w:a.w*factor,h:a.h*factor,deck,center,slope,
       labelY:deck+(a.top-(a.front+a.rear)/2)*factor-22*scale};
   }
 
@@ -1131,7 +1138,7 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
           const deckEntry = getDrawableAsset('lift_platform_deck');
           if (baseEntry) drawScaledAsset(baseEntry.canvas, bx, by + 20 * scale, scale * baseEntry.scaleAdjust, [0.5, 0.5]);
           drawScissorLinkage(bx, by, scale, currentDy);
-          if (deckEntry) drawScaledAsset(deckEntry.canvas, bx, by - 120 * scale + currentDy, scale * deckEntry.scaleAdjust, [0.5, 0.5]);
+          if (deckEntry) drawScaledAsset(deckEntry.canvas, bx, bike?.serviceKind?deckCenter(lift,st.progress)-65*scale:by - 120 * scale + currentDy, scale * deckEntry.scaleAdjust, [0.5, 0.5]);
         }
 
         if (idx === selectedLiftIndex) {
@@ -1150,9 +1157,17 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
           const {x:bikeX,y:bikeY,scale:bScale}=pos;
           const baseScale=lift.states.lowered.bike_scale;
           if (bikeEntry) {
-            if(pos.deck!=null)drawShadow(pos.center,pos.deck,265*baseScale,42*baseScale);
+            ctx.save();
+            if(pos.deck!=null){
+              ctx.transform(1,-pos.slope,0,1,0,pos.slope*pos.center);
+              for(const side of [-1,1]){
+                const dx=side*pos.w*.29;
+                drawShadow(pos.center+dx,pos.deck-dx*(.32-pos.slope),95*baseScale,20*baseScale);
+              }
+            }
             else drawShadow(bikeX,bikeY+68*bScale,160*bScale,46*bScale);
             drawScaledAsset(bikeEntry.canvas, bikeX, bikeY, bScale * bikeEntry.scaleAdjust, [0.5, 0.5], true);
+            ctx.restore();
           }
 
           if(occupancyMode==='live'){
@@ -1170,7 +1185,7 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
             const zones = computeBikeInspectionZones(bike);
             for (const z of zones) {
               const zx = bikeX + (1 - z.ui_anchor_norm[0] - 0.5) * pos.w;
-              const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * pos.h;
+              const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * pos.h-(pos.slope??0)*(zx-(pos.center??bikeX));
               const r = z.hit_radius_px * 0.45;
               ctx.save();
               ctx.strokeStyle = z.color;
@@ -1248,7 +1263,7 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
         const zones = computeBikeInspectionZones(bike);
         for (const z of zones) {
           const zx = bikeX + (1 - z.ui_anchor_norm[0] - 0.5) * pos.w;
-          const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * pos.h;
+          const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * pos.h-(pos.slope??0)*(zx-(pos.center??bikeX));
           if (Math.hypot(pt.x - zx, pt.y - zy) <= z.hit_radius_px * 0.65) {
             selectedZoneId = z.id;
             scheduleRender();
