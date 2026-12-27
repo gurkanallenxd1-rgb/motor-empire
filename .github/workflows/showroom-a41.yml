@@ -1,4 +1,4 @@
-name: Showroom A4.1
+name: Showroom A4.1.1
 on:
   push:
     branches: [feature/v0.27-a41-integration]
@@ -13,6 +13,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 5bbcc8c996c8deed8824c1945a9de2fccd7780aa
+          persist-credentials: false
+          path: baseline
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /showroom-stage.mjs
+            /showroom-live.mjs
       - run: |
+          cp baseline/showroom-stage.mjs before-stage.mjs
+          sed "s/showroom-stage.mjs/before-stage.mjs/g" baseline/showroom-live.mjs > before-live.mjs
           npm install --ignore-scripts --no-save playwright@1.55.0
           node tests/showroom-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: showroom-comparison
+          path: comparison/

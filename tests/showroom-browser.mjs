@@ -1,3 +1,4 @@
+import {compare} from './showroom-compare.mjs';
 import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -16,6 +17,8 @@ await new Promise(done=>server.listen(0,'127.0.0.1',done));
 for(const engine of [chromium,webkit]){
   let browser;
   try{
+    const url='http://127.0.0.1:'+server.address().port+'/index.html';
+    await compare(engine,url);
     browser=await engine.launch();
     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
     const errors=[];
@@ -25,10 +28,11 @@ for(const engine of [chromium,webkit]){
     await page.getByText('Showroom’u aç',{exact:true}).first().tap();
     const canvas=page.locator('#live-showroom canvas');
     await canvas.waitFor();
-    await page.waitForFunction(()=>document.querySelector('#live-showroom canvas').getContext('2d').getImageData(200,160,1,1).data[3]>0);
-    await page.locator('#live-showroom button').first().tap();
-    await canvas.tap();
-    await page.locator('#live-showroom button').last().tap();
+    await page.waitForFunction(()=>{const c=document.querySelector('#live-showroom canvas');return c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0});
+    await page.locator('#live-showroom').getByLabel('Yakınlaştır',{exact:true}).last().tap();
+    await page.locator('#live-showroom').getByText('%125').waitFor({timeout:4000});
+    await canvas.tap({position:{x:12,y:12}});
+    await page.locator('#live-showroom header button').first().tap();
     await page.locator('#live-showroom').waitFor({state:'detached'});
     assert.equal(await page.evaluate(async()=>{
       const {check}=await import('./showroom-check.mjs');

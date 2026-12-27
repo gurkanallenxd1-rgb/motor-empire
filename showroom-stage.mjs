@@ -331,7 +331,7 @@ export function computeCoverScale(canvasWidth, canvasHeight) {
 export function computeCameraBounds(cam, viewport = {}) {
   const vw = Math.max(1, Number(viewport.canvasWidth ?? viewport.width) || 390);
   const vh = Math.max(1, Number(viewport.canvasHeight ?? viewport.height) || 844);
-  const coverScale = computeCoverScale(vw, vh);
+  const coverScale = cam.overview ? Math.min(vw / 1840, vh / 1020) : computeCoverScale(vw, vh);
 
   const targetZoom = clamp(Number(cam.targetZoom ?? cam.zoom) || 1, 1.0, 2.4);
   const targetEff = coverScale * targetZoom;
@@ -400,6 +400,9 @@ export function hitTestShowroom(sceneX, sceneY, slots = [], zones = [], viewport
   const bounds = computeCameraBounds(cam, { canvasWidth: canvasW, canvasHeight: canvasH });
   const hitRadiusScene = ((MIN_TOUCH_TARGET_CSS_PX * 0.5) * dpr) / bounds.effectiveScale;
 
+  const near = zones.map(zone=>({zone,dist:Math.hypot(sceneX-zone.x,sceneY-zone.y)}))
+    .filter(({zone,dist})=>dist<=hitRadiusScene || (Math.abs(sceneX-zone.x)<=zone.w/2 && Math.abs(sceneY-zone.y)<=zone.h/2))
+    .sort((a,b)=>a.dist-b.dist)[0];
   const slotHits = [];
   for (const s of slots) {
     if (!s.bike) continue;
@@ -408,12 +411,14 @@ export function hitTestShowroom(sceneX, sceneY, slots = [], zones = [], viewport
     const bikeH = 480 * (s.scale ?? 0.18) * bodyScale;
     const centerY = s.y - bikeH * (anchor[1] - 0.5);
     const dist = Math.hypot(sceneX - s.x, sceneY - centerY);
-    if (dist <= hitRadiusScene) {
+    if (dist <= hitRadiusScene || (Math.abs(sceneX-s.x)<bikeH*.59 && Math.abs(sceneY-centerY)<bikeH*.42)) {
       slotHits.push({ slot: s, dist, depthY: s.depthY ?? s.y });
     }
   }
   slotHits.sort((a, b) => a.dist - b.dist || b.depthY - a.depthY);
 
+  if(near && (!slotHits.length || near.dist<slotHits[0].dist))
+    return {kind:'zone',primary:near.zone,alternatives:[],hitRadiusScene};
   if (slotHits.length > 0) {
     return {
       kind: 'slot',
@@ -508,6 +513,7 @@ export function createShowroomStage({
   canvas,
   onSelectSlot,
   onSelectZone,
+  overview = false,
   assetBase = SHOWROOM_ASSET_BASE,
   spriteResolver = watchSprite,
   createImage = () => (typeof Image !== 'undefined' ? new Image() : null),
@@ -532,7 +538,7 @@ export function createShowroomStage({
   let rafId = 0;
   let disposed = false;
 
-  const cam = { x: 960, y: 540, zoom: 1, targetX: 960, targetY: 540, targetZoom: 1 };
+  const cam = { overview, x: 960, y: 540, zoom: 1, targetX: 960, targetY: 540, targetZoom: 1 };
   const activePointers = new Map();
   let dragMoved = false;
   let dragStart = null;
@@ -544,8 +550,9 @@ export function createShowroomStage({
     const cssW = canvas.clientWidth || canvas.getBoundingClientRect?.().width || 390;
     const cssH = canvas.clientHeight || canvas.getBoundingClientRect?.().height || 844;
     const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
-    const targetW = clamp(Math.ceil(cssW * dpr), 320, 1920);
-    const targetH = clamp(Math.ceil(cssH * dpr), 320, 1920);
+    const ratio = Math.min(dpr,1920/cssW,1920/cssH);
+    const targetW = Math.ceil(cssW * ratio);
+    const targetH = Math.ceil(cssH * ratio);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
@@ -679,6 +686,7 @@ export function createShowroomStage({
     const lvl = manifest?.levels?.[String(activeLevel)];
     if (lvl) {
       const assetPromises = [
+        loadAsset('../../showroom-people.webp', gen),
         loadAsset(lvl.background, gen),
         loadAsset(lvl.overlay, gen),
         loadAsset('02_overlays/bike_contact_shadow_512x256.webp', gen),
@@ -719,6 +727,36 @@ export function createShowroomStage({
     return { refreshRequired };
   }
 
+  // Floor positions and wall planes are in the same coordinates as the backgrounds.
+  function layout(lvl){
+    const [height,people,walls] = [
+      null,
+      [164,[[875,616],[772,741]],[[820,341,-.37]]],
+      [133,[[1120,505],[791,678]],[[665,296,-.40],[1245,268,.41]]],
+      [110,[[872,757],[744,670]],[[595,369,-.41],[791,285,-.41],[992,203,-.41]]],
+      [99,[[615,801],[844,663],[980,754]],[[330,479,-.38],[634,365,-.38],[939,245,-.38],[1215,211,-.38]]],
+      [90,[[889,855],[1190,701],[1270,652],[1382,731]],[[464,479,-.36],[713,390,-.36],[995,305,-.36],[1470,368,.36]]]
+    ][activeLevel];
+    const staff=lvl.staffAnchors.map((a,i)=>({...a,x:people[i][0],y:people[i][1]}));
+    const customers=lvl.customerAnchors.map((a,i)=>{
+      const [x,y]=people[staff.length+i];
+      return {...a,x,y,index:i};
+    });
+    const zones=staff.map(a=>({zoneId:'staff',x:a.x,y:a.y-height*.5,w:height*.5,h:height}));
+    const signs=[];
+    lvl.brandZones.forEach((z,i)=>{
+      const vis=resolveBrandZoneVisual(viewModel.brandZones.find(b=>b.zoneId===z.zoneId),brandThemes);
+      if(!vis?.visible)return;
+      const [x,y,slope]=walls[i];
+      const sign={zoneId:z.zoneId,x,y,slope,w:Math.max(144,310*z.scale),h:68,brandId:vis.brandId,vis};
+      signs.push(sign);
+      zones.push(sign);
+    });
+    const portals=Object.entries(lvl.portals??{}).map(([zoneId,pt])=>({...pt,zoneId,w:115,h:46}));
+    zones.push(...portals);
+    return {height,staff,customers,signs,portals,zones};
+  }
+
   function renderFrame(ts = performance.now()) {
     if (disposed) return;
     if (lastFrameTs > 0 && ts > lastFrameTs) {
@@ -746,27 +784,38 @@ export function createShowroomStage({
     const bg = levelAssets.get(lvl.background);
     if (bg) ctx.drawImage(bg, 0, 0, 1920, 1080);
 
-    const zoneById = new Map((viewModel?.brandZones ?? []).map((z) => [z.zoneId, z]));
-    for (const bz of lvl.brandZones ?? []) {
-      const vis = resolveBrandZoneVisual(zoneById.get(bz.zoneId), brandThemes);
-      if (!vis?.visible || !vis.emblemAsset) continue;
-      const em = levelAssets.get(vis.emblemAsset);
-      if (!em) continue;
-      const ew = 256 * (bz.scale ?? 0.5);
-      const eh = 128 * (bz.scale ?? 0.5);
+    const plan=layout(lvl);
+    for(const {x,y,w,slope,vis} of plan.signs){
+      const em=levelAssets.get(vis.emblemAsset);
+      if(!em)continue;
       ctx.save();
-      ctx.globalAlpha = vis.opacity;
-      ctx.drawImage(em, bz.x - ew * 0.5, bz.y - eh * 0.5, ew, eh);
+      ctx.translate(x,y);
+      ctx.transform?.(1,slope,0,1,0,0);
+      ctx.globalAlpha=vis.opacity;
+      ctx.shadowColor=vis.accentColor;
+      ctx.shadowBlur=10;
+      ctx.fillStyle='#242728';
+      ctx.fillRect?.(-w/2,-29,w,58);
+      ctx.shadowBlur=0;
+      ctx.fillStyle=vis.accentColor;
+      ctx.fillRect?.(-w/2,26,w,4);
+      ctx.drawImage(em,-w/2+2,-17,58,32);
+      ctx.fillStyle='#fff8ec';
+      ctx.font='bold 23px system-ui';
+      ctx.fillText?.(vis.brandId,-w/2+63,8,w-69);
       ctx.restore();
-      if (vis.badgeAsset) {
-        const badge = levelAssets.get(vis.badgeAsset);
-        if (badge) ctx.drawImage(badge, bz.x - 44, bz.y + eh * 0.5 - 10, 88, 30);
+      if(vis.badgeAsset){
+        const badge=levelAssets.get(vis.badgeAsset);
+        if(badge)ctx.drawImage(badge,x-44,y+29,88,30);
+        ctx.fillStyle='#ffe0a3';
+        ctx.font='bold 15px system-ui';
+        ctx.fillText?.('ASKIDA',x-18,y+49);
       }
     }
 
     const selected = selectVisibleShowroomSlots(viewModel, lvl);
     const shadow = levelAssets.get('02_overlays/bike_contact_shadow_512x256.webp');
-    const drawables = depthSortDrawables(selected.slots, lvl.staffAnchors ?? [], lvl.customerAnchors ?? []);
+    const drawables = depthSortDrawables(selected.slots, plan.staff, plan.customers);
 
     for (const item of drawables) {
       if (item.type === 'bike') {
@@ -777,8 +826,8 @@ export function createShowroomStage({
         const sw = 640 * (s.scale ?? 0.18) * bodyScale;
         const sh = 480 * (s.scale ?? 0.18) * bodyScale;
         if (shadow) {
-          const shW = sw * 0.88;
-          const shH = Math.max(10, sh * 0.34);
+          const shW = sw * 0.94;
+          const shH = Math.max(10, sh * 0.26);
           ctx.drawImage(shadow, s.x - shW * 0.5, s.y - shH * 0.55, shW, shH);
         }
         if (bikeImg) {
@@ -788,23 +837,17 @@ export function createShowroomStage({
           ctx.drawImage(bikeImg, -sw * anchor[0], -sh * anchor[1], sw, sh);
           ctx.restore();
         }
-      } else if (item.type === 'staff') {
-        const st = item.data;
-        const chSpec = manifest.characters?.[st.role];
-        const chImg = chSpec ? levelAssets.get(chSpec.file) : null;
-        if (chImg) {
-          const cw = 192 * (chSpec.scale ?? 0.28);
-          const ch = 384 * (chSpec.scale ?? 0.28);
-          ctx.drawImage(chImg, st.x - cw * 0.5, st.y - ch * 0.94, cw, ch);
-        }
-      } else if (item.type === 'customer') {
-        const cu = item.data;
-        const chSpec = manifest.characters?.customer_browsing;
-        const chImg = chSpec ? levelAssets.get(chSpec.file) : null;
-        if (chImg) {
-          const cw = 192 * (chSpec.scale ?? 0.28);
-          const ch = 384 * (chSpec.scale ?? 0.28);
-          ctx.drawImage(chImg, cu.x - cw * 0.5, cu.y - ch * 0.94, cw, ch);
+      } else {
+        const {x,y,role,index}=item.data;
+        const h=plan.height*(1+(y-620)*.00022);
+        const sprite=levelAssets.get('../../showroom-people.webp');
+        const cell=item.type==='customer'?2+index:role==='sales'?0:1;
+        if(shadow)ctx.drawImage(shadow,x-h*.28,y-h*.09,h*.62,h*.18);
+        if(sprite){
+          ctx.drawImage(sprite,cell%2*512,cell>=2?512:0,512,512,x-h*.5,y-h*.985,h,h);
+        }else{
+          const fallback=levelAssets.get(manifest.characters[role??'customer_browsing'].file);
+          if(fallback)ctx.drawImage(fallback,x-h*.25,y-h*.94,h*.5,h);
         }
       }
     }
@@ -812,10 +855,14 @@ export function createShowroomStage({
     const ov = levelAssets.get(lvl.overlay);
     if (ov) ctx.drawImage(ov, 0, 0, 1920, 1080);
 
-    const dm = levelAssets.get('04_markers/depot_portal_marker.webp');
-    const sm = levelAssets.get('04_markers/service_portal_marker.webp');
-    if (dm && lvl.portals?.depot) ctx.drawImage(dm, lvl.portals.depot.x - 44, lvl.portals.depot.y - 15, 88, 30);
-    if (sm && lvl.portals?.service) ctx.drawImage(sm, lvl.portals.service.x - 44, lvl.portals.service.y - 15, 88, 30);
+    for(const {zoneId,x,y} of plan.portals){
+      const marker=levelAssets.get('04_markers/'+zoneId+'_portal_marker.webp');
+      if(!marker)continue;
+      ctx.drawImage(marker,x-59,y-21,118,42);
+      ctx.font='bold 21px system-ui';
+      ctx.fillStyle='#fff';
+      ctx.fillText?.(zoneId==='depot'?'Depo':'Servis',x-25,y+7);
+    }
 
     ctx.restore();
   }
@@ -826,13 +873,8 @@ export function createShowroomStage({
     const { sceneX, sceneY } = screenToScene(clientX, clientY, rect, canvas.width, canvas.height, cam);
     const lvl = manifest.levels?.[String(activeLevel)];
     const selected = selectVisibleShowroomSlots(viewModel, lvl);
-    const zones = [
-      ...(lvl?.brandZones ?? []),
-      ...(lvl?.portals ? [
-        { zoneId: 'depot', x: lvl.portals.depot.x, y: lvl.portals.depot.y },
-        { zoneId: 'service', x: lvl.portals.service.x, y: lvl.portals.service.y },
-      ] : []),
-    ];
+    if(!lvl)return null;
+    const {zones}=layout(lvl);
     const hit = hitTestShowroom(sceneX, sceneY, selected.slots, zones, { width: rect.width, height: rect.height, canvasWidth: canvas.width, canvasHeight: canvas.height }, cam);
     if (hit.kind === 'slot' && onSelectSlot) {
       onSelectSlot({
@@ -845,7 +887,7 @@ export function createShowroomStage({
         alternatives: hit.alternatives,
       });
     } else if (hit.kind === 'zone' && onSelectZone) {
-      onSelectZone({ branchId: activeBranchId, revision: activeRevision, zoneId: hit.primary.zoneId });
+      onSelectZone({ branchId: activeBranchId, revision: activeRevision, zoneId: hit.primary.zoneId, brandId: hit.primary.brandId });
     }
     return hit;
   }
@@ -875,7 +917,8 @@ export function createShowroomStage({
     if (activePointers.size === 1 && dragStart) {
       const dxCss = e.clientX - dragStart.x;
       const dyCss = e.clientY - dragStart.y;
-      if (Math.hypot(dxCss, dyCss) > DRAG_THRESHOLD_CSS_PX) dragMoved = true;
+      if (!dragMoved && Math.hypot(dxCss,dyCss)<=DRAG_THRESHOLD_CSS_PX)return;
+      dragMoved=true;
       cam.targetX = dragStart.camX - (dxCss * dpr) / bounds.effectiveScale;
       cam.targetY = dragStart.camY - (dyCss * dpr) / bounds.effectiveScale;
       syncBounds();
@@ -888,6 +931,8 @@ export function createShowroomStage({
   }
 
   function onPointerUp(e) {
+    if(!activePointers.has(e.pointerId))return;
+    if(dragStart && Math.hypot(e.clientX-dragStart.x,e.clientY-dragStart.y)>DRAG_THRESHOLD_CSS_PX)dragMoved=true;
     const wasSingle = activePointers.size === 1;
     activePointers.delete(e.pointerId);
     if (activePointers.size === 1) {

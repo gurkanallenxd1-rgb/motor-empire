@@ -1218,8 +1218,26 @@ function dealerPanel(b){
   const tour=element('button','Showroom’u aç');
   tour.type='button';
   tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-41');
-    openShowroom(()=>state.branches.find(x=>x.id===b.id),brandSelection.get(b.id));
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-411');
+    const read=()=>state.branches.find(x=>x.id===b.id);
+    openShowroom(read,brandSelection.get(b.id),{
+      bike(id){
+        const bike=read()?.garage.find(v=>v.id===id);
+        if(bike)openBike(bike);
+      },
+      navigate(page,brand){
+        if(!read())return;
+        branchId=b.id;
+        if(brand)brandSelection.set(b.id,brand);
+        showPage(page);
+        render();
+        if(page==='business'){
+          const target=byId('business').children[state.branches.indexOf(read())]?.querySelector('.dealer-panel');
+          target?.scrollIntoView({block:'center'});
+          if(brand)target?.querySelector('select')?.focus({preventScroll:true});
+        }
+      }
+    });
   };
   panel.append(tour);
   for(const [key,name] of [['showroom','Showroom'],['warehouse','Depo']]){

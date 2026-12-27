@@ -1,5 +1,5 @@
 import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-34';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-41';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-411';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -10,59 +10,154 @@ export function liveSnapshot(branch, preferred){
   return {...snapshot,brandZones:snapshot.brandZones.map((z,i)=>({...z,brandId:brands[i]?.brandId??null}))};
 }
 
-export function openShowroom(readBranch,preferred){
+const locked=[
+  ['Fabrika motosiklet kataloğu','Üreticinin güncel modelleri ve bayi fiyatları henüz bağlı değil.'],
+  ['Sıfır motosiklet siparişleri','Fabrika sipariş sistemi henüz açılmadı.'],
+  ['Fabrika finansmanı','Marka kredileri ve ödeme planları henüz tanımlanmadı.'],
+  ['Sevkiyat ve teslimat takibi','Fabrika teslimat takvimi henüz bağlı değil.'],
+  ['Satış hedefleri ve primler','Marka kotaları ve prim koşulları henüz tanımlanmadı.'],
+  ['Marka garantisi','Üretici garanti işlemleri henüz desteklenmiyor.']
+];
+
+export function openShowroom(readBranch,preferred,actions){
   if(document.getElementById('live-showroom') || !readBranch())return;
-  const dialog=document.createElement('dialog');
-  dialog.id='live-showroom';
-  dialog.setAttribute('aria-label','Showroom');
-  dialog.style.cssText='width:min(94vw,1050px);max-width:96vw;padding:12px;max-height:94dvh;overflow:auto';
-  const add=(tag,text='')=>{
+  const root=document.createElement('section');
+  root.id='live-showroom';
+  root.setAttribute('aria-label','Showroom');
+  const add=(parent,tag,text='',cls='')=>{
     const node=document.createElement(tag);
+    node.className=cls;
     node.textContent=text;
-    dialog.append(node);
+    parent.append(node);
     return node;
   };
-  const title=add('strong');
-  const canvas=add('canvas');
-  canvas.style.cssText='display:block;width:100%;height:min(56dvh,54vw);touch-action:none;margin:10px 0;border-radius:12px';
-  canvas.setAttribute('aria-label','Showroom görünümü');
-  const detail=add('p','Sürükle veya iki parmakla yakınlaştır. Motosiklete dokunarak ayrıntıları gör.');
-  const stage=createShowroomStage({canvas,onSelectSlot:({bike,slotId})=>{
-    detail.textContent=slotId+' · '+(bike?bike.name+' · '+bike.year:'Boş alan');
-  }});
-  for(const [label,action] of [['−',()=>stage.zoomBy(-.25)],['+',()=>stage.zoomBy(.25)],
-    ['Ortala',()=>stage.resetCamera()],['Kapat',()=>dialog.close()]]){
-    const button=add('button',label);
-    button.type='button';
-    button.style.cssText='min-width:44px;min-height:44px;margin:2px;padding:6px';
-    button.onclick=action;
+  const button=(p,label,fn)=>{
+    const el=add(p,'button',label);
+    el.type='button';
+    el.onclick=fn;
+    return el;
+  };
+  const previous=document.activeElement;
+  const header=add(root,'header');
+  const back=button(header,'‹ Geri',close);
+  const title=add(header,'strong');
+  const full=button(header,'Tam ekran',async()=>{
+    if(document.fullscreenElement===root)await document.exitFullscreen();
+    else if(root.classList.contains('immersive'))root.classList.remove('immersive');
+    else {
+      root.classList.add('immersive');
+      try{await root.requestFullscreen?.();}catch{/* iOS uses the viewport layout. */}
+    }
+    syncFull();
+  });
+  function syncFull(){
+    full.textContent=root.classList.contains('immersive')?'Küçült':'Tam ekran';
   }
-  const dealers=add('p');
-  let frame,last,loading=false,nextCheck=0;
+  root.onfullscreenchange=()=>{
+    root.classList.toggle('immersive',document.fullscreenElement===root);
+    syncFull();
+  };
+  const view=add(root,'div','','sr-view');
+  const canvas=add(view,'canvas');
+  canvas.setAttribute('aria-label','Showroom görünümü');
+  const controls=add(view,'div','','sr-camera');
+  button(controls,'−',()=>stage.zoomBy(-.25)).setAttribute('aria-label','Uzaklaştır');
+  const zoom=button(controls,'%100',()=>stage.resetCamera());
+  zoom.setAttribute('aria-label','Kamerayı ortala');
+  button(controls,'+',()=>stage.zoomBy(.25)).setAttribute('aria-label','Yakınlaştır');
+  const footer=add(root,'footer');
+  const stock=add(footer,'strong');
+  const nav=add(footer,'div','','sr-nav');
+  button(nav,'Depo',()=>panel('depot'));
+  button(nav,'Servis',()=>go('service'));
+  button(nav,'Personel',()=>go('staff'));
+  button(nav,'Bayilik',()=>panel('brand',preferred));
+  const sheet=add(root,'aside');
+  sheet.hidden=true;
+  let frame,last,loading=false,nextCheck=0,active=null;
+  function dismiss(){sheet.hidden=true;active=null;back.focus();}
+  function go(page,brand){close();actions.navigate(page,brand);}
+  function panel(kind,brand){
+    const b=readBranch();
+    if(!b)return close();
+    const data=liveSnapshot(b,preferred);
+    active={kind,brand};
+    sheet.hidden=false;
+    sheet.replaceChildren();
+    const row=add(sheet,'div','','sr-row');
+    add(row,'strong',kind==='depot'?'Depo yönetimi':'Bayilik yönetimi');
+    const hide=button(row,'Kapat',dismiss);
+    if(kind==='depot'){
+      add(sheet,'h2',b.name+' · D'+data.warehouseLevel);
+      add(sheet,'p',data.occupiedStock+' / '+data.totalStockCapacity+' stok · '+data.availableStockSlots+' boş yer');
+      add(sheet,'p',data.extraStockCapacity+' ek kapasite · '+data.incomingReservations+' ayrılan yer');
+      button(sheet,'Kapasite ve rezervasyonları yönet',()=>go('business'));
+      for(const v of data.vehicles.filter(v=>v.location==='warehouse'))
+        button(sheet,v.name+' · '+v.modelYear,()=>actions.bike(v.vehicleId));
+    }else{
+      const contract=data.contracts.find(c=>c.brandId===brand)??data.contracts.find(c=>c.status==='active')??data.contracts[0];
+      const select=add(sheet,'select');
+      select.setAttribute('aria-label','Marka');
+      for(const c of data.contracts)select.add(new Option(c.brandId+' · '+statusNames[c.status],c.brandId));
+      select.value=contract.brandId;
+      select.onchange=()=>{preferred=select.value;panel('brand',preferred);};
+      add(sheet,'h2',contract.brandId+' · '+statusNames[contract.status]);
+      add(sheet,'p',contract.contractId?'Sözleşme · '+contract.contractId:'Henüz sözleşme yok.');
+      if(contract.status==='suspended')add(sheet,'p','Bayilik askıda. Aktif bayilik hakları kapalı. Yönetimden devam ettirebilir veya sözleşmeyi sonlandırabilirsin.','sr-warning');
+      button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
+      for(const [label,reason] of locked){
+        const line=add(sheet,'section');
+        add(line,'small','KİLİTLİ');
+        add(line,'strong',label);
+        add(line,'p',reason);
+      }
+    }
+    sheet.scrollTop=0;
+    hide.focus({preventScroll:true});
+  }
+  const stage=createShowroomStage({canvas,overview:true,
+    onSelectSlot:({vehicleId})=>actions.bike(vehicleId),
+    onSelectZone:({zoneId,brandId})=>{
+      if(zoneId==='service'||zoneId==='staff')go(zoneId);
+      else panel(brandId?'brand':'depot',brandId);
+    }});
   async function update(){
-    const branch=readBranch();
-    if(!branch){dialog.close();return;}
-    const data=liveSnapshot(branch,preferred);
+    const b=readBranch();
+    if(!b)return close();
+    const data=liveSnapshot(b,preferred);
     const key=JSON.stringify(data);
-    if(key===last)return;
+    if(last===key)return;
     loading=true;
-    title.textContent=branch.name+' · L'+data.showroomLevel+' · Stok '+data.occupiedStock+'/'+data.totalStockCapacity;
-    dealers.textContent=data.contracts.filter(c=>c.contractId).map(c=>c.brandId+' · '+statusNames[c.status]).join(' • ');
+    title.textContent=b.name+' · L'+data.showroomLevel;
+    stock.textContent='Stok '+data.occupiedStock+' / '+data.totalStockCapacity;
     try{
       await stage.loadLevel(data);
+      if(active)panel(active.kind,active.brand);
       last=key;
-    }catch{
-      detail.textContent='Showroom yüklenemedi. Bağlantını kontrol et.';
-    }finally{loading=false;}
+    }catch{stock.textContent='Bağlantı bekleniyor…';}
+    finally{loading=false;}
   }
   function draw(time){
-    if(!dialog.open)return;
+    if(!root.isConnected)return;
     if(!loading && time>=nextCheck){nextCheck=time+1000;void update();}
+    if(!sheet.hidden || document.querySelector('dialog[open]')){frame=requestAnimationFrame(draw);return;}
     stage.renderFrame(time);
+    const pct='%'+Math.round(stage.getCamera().zoom*100);
+    if(zoom.textContent!==pct)zoom.textContent=pct;
     frame=requestAnimationFrame(draw);
   }
-  dialog.onclose=()=>{cancelAnimationFrame(frame);stage.dispose();dialog.remove();};
-  document.body.append(dialog);
-  dialog.showModal();
+  function close(){
+    cancelAnimationFrame(frame);
+    stage.dispose();
+    root.remove();
+    document.body.classList.remove('sr-open');
+    previous?.focus({preventScroll:true});
+  }
+  root.onkeydown=e=>{
+    if(e.key==='Escape'&&!document.fullscreenElement)active?dismiss():close();
+  };
+  document.body.classList.add('sr-open');
+  document.body.append(root);
+  back.focus({preventScroll:true});
   frame=requestAnimationFrame(draw);
 }

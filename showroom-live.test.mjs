@@ -46,3 +46,17 @@ test('A4.1 real branch investment, reload and display projection',()=>{
     assert.equal(branch().garage.length,120);
   }
 });
+
+test('A4.1.1 termination removes the wall sign after reload without touching the garage',()=>{
+  let state=newGame();
+  const before=structuredClone(state.branches[0].garage);
+  for(const action of ['apply','approve','activate','suspend','terminate']){
+    const c=dealerCommand(state.branches[0],action,{brandId:'KTM'});
+    state=perform(state,'dealer',undefined,c).state;
+    const save=JSON.stringify(state);
+    state=loadGame({getItem:k=>k===STORAGE_KEY?save:null});
+    const snap=liveSnapshot(state.branches[0],'KTM');
+    assert.equal(snap.brandZones.some(z=>z.brandId==='KTM'),['activate','suspend'].includes(action));
+    assert.deepEqual(state.branches[0].garage,before);
+  }
+});
