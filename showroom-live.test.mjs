@@ -60,3 +60,8 @@ test('A4.1.1 termination removes the wall sign after reload without touching the
     assert.deepEqual(state.branches[0].garage,before);
   }
 });
+test('Only available sales staff and managers are projected',()=>{
+ const branch=newGame().branches[0];
+ branch.workers=[{id:'a',role:'sales'},{id:'b',role:'manager',travel:1},{id:'c',role:'sales',training:1},{id:'d',role:'master'}];
+ assert.deepEqual(liveSnapshot(branch).staff.map(w=>w.id),['a']);
+});

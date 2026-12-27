@@ -1,5 +1,5 @@
 import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-34';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-411';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-412';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -7,7 +7,9 @@ export function liveSnapshot(branch, preferred){
   const snapshot=getShowroomSnapshot(branch);
   const brands=snapshot.contracts.filter(c=>['active','suspended'].includes(c.status))
     .sort((a,b)=>Number(b.brandId===preferred)-Number(a.brandId===preferred));
-  return {...snapshot,brandZones:snapshot.brandZones.map((z,i)=>({...z,brandId:brands[i]?.brandId??null}))};
+  const staff=(branch.workers??[]).filter(w=>!w.travel&&!w.training&&['sales','manager'].includes(w.role))
+    .map(({id,name,role})=>({id,name,role}));
+  return {...snapshot,staff,brandZones:snapshot.brandZones.map((z,i)=>({...z,brandId:brands[i]?.brandId??null}))};
 }
 
 const locked=[
@@ -51,6 +53,7 @@ export function openShowroom(readBranch,preferred,actions){
     syncFull();
   });
   function syncFull(){
+    stage.setImmersive(root.classList.contains('immersive'));
     full.textContent=root.classList.contains('immersive')?'Küçült':'Tam ekran';
   }
   root.onfullscreenchange=()=>{
@@ -65,7 +68,8 @@ export function openShowroom(readBranch,preferred,actions){
   const controls=add(view,'div','','sr-camera');
   button(controls,'−',()=>stage.zoomBy(-.25)).setAttribute('aria-label','Uzaklaştır');
   const zoom=button(controls,'%100',()=>stage.resetCamera());
-  zoom.setAttribute('aria-label','Kamerayı ortala');
+  button(controls,'Ortala',()=>stage.centerCamera());
+  zoom.setAttribute('aria-label','Yüzde 100 ve ortala');
   button(controls,'+',()=>stage.zoomBy(.25)).setAttribute('aria-label','Yakınlaştır');
   const footer=add(root,'footer');
   const stock=add(footer,'strong');
@@ -104,7 +108,7 @@ export function openShowroom(readBranch,preferred,actions){
       select.value=contract.brandId;
       select.onchange=()=>{preferred=select.value;panel('brand',preferred);};
       add(sheet,'h2',contract.brandId+' · '+statusNames[contract.status]);
-      add(sheet,'p',contract.contractId?'Sözleşme · '+contract.contractId:'Henüz sözleşme yok.');
+      add(sheet,'p',contract.contractId?'Sözleşme · Şube '+b.id+' / No. '+contract.contractId.split(':').at(-1).padStart(4,'0'):'Henüz sözleşme yok.');
       if(contract.status==='suspended')add(sheet,'p','Bayilik askıda. Aktif bayilik hakları kapalı. Yönetimden devam ettirebilir veya sözleşmeyi sonlandırabilirsin.','sr-warning');
       button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
       for(const [label,reason] of locked){

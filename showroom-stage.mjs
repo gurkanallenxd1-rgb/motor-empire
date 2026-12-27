@@ -235,6 +235,7 @@ export function adaptShowroomSnapshot(snapshot) {
     brandZoneRange: snapshot.brandZoneRange ?? [1, 1],
     slots,
     brandZones,
+    staff: snapshot.staff,
     contracts: snapshot.contracts ?? [],
     reservations: snapshot.reservations ?? [],
   });
@@ -331,7 +332,7 @@ export function computeCoverScale(canvasWidth, canvasHeight) {
 export function computeCameraBounds(cam, viewport = {}) {
   const vw = Math.max(1, Number(viewport.canvasWidth ?? viewport.width) || 390);
   const vh = Math.max(1, Number(viewport.canvasHeight ?? viewport.height) || 844);
-  const coverScale = cam.overview ? Math.min(vw / 1840, vh / 1020) : computeCoverScale(vw, vh);
+  const coverScale = cam.overview ? Math.min(vw / 1840, vh / 1020)*(cam.immersive?(vw<vh?1.75:1.13):1) : computeCoverScale(vw, vh);
 
   const targetZoom = clamp(Number(cam.targetZoom ?? cam.zoom) || 1, 1.0, 2.4);
   const targetEff = coverScale * targetZoom;
@@ -553,7 +554,7 @@ export function createShowroomStage({
     if (!canvas) return { canvasWidth: 390, canvasHeight: 844 };
     const cssW = canvas.clientWidth || canvas.getBoundingClientRect?.().width || 390;
     const cssH = canvas.clientHeight || canvas.getBoundingClientRect?.().height || 844;
-    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, overview && cssH>cssW ? 1.6 : 2) : 1;
     const ratio = Math.min(dpr,1920/cssW,1920/cssH);
     const targetW = Math.ceil(cssW * ratio);
     const targetH = Math.ceil(cssH * ratio);
@@ -745,12 +746,17 @@ export function createShowroomStage({
       [99,[[806,824],[844,663],[980,712]],[[330,479,-.38],[634,365,-.38],[939,245,-.38],[1215,211,-.38]]],
       [90,[[889,855],[1190,701],[1270,652],[1338,610]],[[464,479,-.36],[713,390,-.36],[995,305,-.36],[1620,340,.36]]]
     ][activeLevel];
-    const staff=lvl.staffAnchors.map((a,i)=>({...a,x:people[i][0],y:people[i][1]}));
+    const roster=viewModel.staff;
+    const staff=lvl.staffAnchors.flatMap((anchor,i)=>{
+      const worker=roster?.find(w=>w.role===anchor.role);
+      if(roster&&!worker)return [];
+      return [{...anchor,worker,x:people[i][0],y:people[i][1]}];
+    });
     const customers=lvl.customerAnchors.map((a,i)=>{
-      const [x,y]=people[staff.length+i];
+      const [x,y]=people[lvl.staffAnchors.length+i];
       return {...a,x,y,index:i};
     });
-    const zones=staff.map(a=>({zoneId:'staff',x:a.x,y:a.y-height*.5,w:height*.5,h:height}));
+    const zones=staff.map(a=>({zoneId:'staff',workerId:a.worker?.id,x:a.x,y:a.y-height*.5,w:height*.5,h:height}));
     const signs=[];
     lvl.brandZones.forEach((z,i)=>{
       const vis=resolveBrandZoneVisual(viewModel.brandZones.find(b=>b.zoneId===z.zoneId),brandThemes);
@@ -780,6 +786,7 @@ export function createShowroomStage({
     });
   }
 
+  let previousFrame;
   function renderFrame(ts = performance.now()) {
     if (disposed) return;
     if (lastFrameTs > 0 && ts > lastFrameTs) {
@@ -798,6 +805,11 @@ export function createShowroomStage({
     const lvl = manifest.levels?.[String(activeLevel)];
     if (!lvl) return;
 
+    if(layer){
+      const key=[canvasWidth,canvasHeight,bounds.x.toFixed(2),bounds.y.toFixed(2),bounds.effectiveScale.toFixed(5)].join('/');
+      if(!dirty && key===previousFrame)return;
+      previousFrame=key;
+    }
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
     ctx.save();
     ctx.translate(canvasWidth * 0.5, canvasHeight * 0.5);
@@ -920,7 +932,7 @@ export function createShowroomStage({
         alternatives: hit.alternatives,
       });
     } else if (hit.kind === 'zone' && onSelectZone) {
-      onSelectZone({ branchId: activeBranchId, revision: activeRevision, zoneId: hit.primary.zoneId, brandId: hit.primary.brandId });
+      onSelectZone({ branchId: activeBranchId, revision: activeRevision, zoneId: hit.primary.zoneId, workerId:hit.primary.workerId, brandId: hit.primary.brandId });
     }
     return hit;
   }
@@ -1034,6 +1046,8 @@ export function createShowroomStage({
     onWheel,
     getCamera: () => ({ ...cam }),
     getStateSummary: () => ({ branchId: activeBranchId, revision: activeRevision, showroomLevel: activeLevel }),
+    setImmersive(value){cam.immersive=value;syncBounds();},
+    centerCamera(){cam.targetX=960;cam.targetY=540;syncBounds();},
     resetCamera() {
       cam.targetX = 960;
       cam.targetY = 540;

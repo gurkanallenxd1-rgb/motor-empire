@@ -669,7 +669,7 @@ function openBike(bike,from3d=false) {
     .map(record=>({...record,method:undefined}));
   const previousDamage = visualDamageDescription(beforeRepair);
   const reference = byId('detail-reference');
-  reference.hidden = !currentDamage && !previousDamage;
+  reference.hidden = !bike.lastRepair?.fixed?.length || !currentDamage && !previousDamage;
   byId('detail-image-label').hidden = reference.hidden;
   const currentLabel = currentDamage ? 'Hasarlı' : 'Tamir sonrası';
   byId('detail-image-label').textContent = currentLabel;
@@ -1218,7 +1218,7 @@ function dealerPanel(b){
   const tour=element('button','Showroom’u aç');
   tour.type='button';
   tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-411');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-412');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       bike(id){

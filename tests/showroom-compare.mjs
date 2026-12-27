@@ -14,13 +14,17 @@ export async function compare(engine,url){
       await page.goto(url);
       const base=rss();
       const metrics=await page.evaluate(async version=>{
-        if(version==='before')document.querySelector('link[href*="showroom.css"]').remove();
+        if(version==='before'){
+          const css=document.querySelector('link[href*="showroom.css"]');
+          await new Promise(done=>{css.onload=done;css.href='./before.css';});
+        }
         const {openShowroom}=await import(version==='before'?'./before-live.mjs':'./showroom-live.mjs');
         const {newGame,perform}=await import('./game.mjs?v=0.27-34');
         const {dealerCommand,getInvestmentQuote}=await import('./dealer-core.mjs?v=0.27-34');
         let state={...newGame(),cash:30000000};
         const branch=()=>state.branches[0];
         branch().tier=4;
+        branch().workers=['manager','sales'].map((role,i)=>({role,id:'w'+i,name:role}));
         function act(action,fields){
           state=perform(state,'dealer',undefined,dealerCommand(branch(),action,fields)).state;
         }

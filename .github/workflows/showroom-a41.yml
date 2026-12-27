@@ -1,4 +1,4 @@
-name: Showroom A4.1.1
+name: Showroom A4.1.2
 on:
   push:
     branches: [feature/v0.27-a41-integration]
@@ -15,14 +15,16 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 5bbcc8c996c8deed8824c1945a9de2fccd7780aa
+          ref: 12b6c25b8e305b11cd7831b96e5e00331a424fbc
           persist-credentials: false
           path: baseline
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /showroom-stage.mjs
             /showroom-live.mjs
+            /showroom.css
       - run: |
+          cp baseline/showroom.css before.css
           cp baseline/showroom-stage.mjs before-stage.mjs
           sed "s/showroom-stage.mjs/before-stage.mjs/g" baseline/showroom-live.mjs > before-live.mjs
           npm install --ignore-scripts --no-save playwright@1.55.0

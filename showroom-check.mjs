@@ -1,7 +1,7 @@
 import {newGame,perform} from './game.mjs?v=0.27-34';
 import {dealerCommand,getInvestmentQuote} from './dealer-core.mjs?v=0.27-34';
 import {liveSnapshot} from './showroom-live.mjs';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-411';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-412';
 export async function check(){
   const canvas=document.createElement('canvas');
   canvas.style.cssText='width:360px;height:205px;touch-action:none';
@@ -23,6 +23,7 @@ export async function check(){
   const verify=(ok,msg)=>{if(!ok)throw Error(msg);};
   try{
     branch().tier=4;
+        branch().workers=['manager','sales'].map((role,i)=>({role,id:'w'+i,name:role}));
     for(let i=0;i<5;i++)act('invest',getInvestmentQuote(branch(),'warehouse'));
     branch().garage=Array.from({length:120},(_,slot)=>({id:'owned-'+slot,name:'Yamaha MT-07',year:2022,
       km:100,price:100000,value:150000,spent:100000,condition:95,slot,stage:'ready',faults:[],damageHistory:[]}));
