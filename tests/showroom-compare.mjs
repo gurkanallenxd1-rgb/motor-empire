@@ -88,7 +88,7 @@ export async function compare(engine,url){
         await shot('dealer');
         await page.getByRole('button',{name:'Kapat',exact:true}).last().tap();
         await tap(713,390);
-        await page.locator('#live-showroom .sr-warning').waitFor({timeout:4000});
+        await page.locator('#live-showroom aside').getByText(/Bayilik askıda./).waitFor({timeout:4000});
         await shot('suspended');
         await page.locator('#live-showroom aside button').first().tap();
         await tap(1345,375);
