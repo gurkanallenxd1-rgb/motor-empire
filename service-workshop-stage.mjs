@@ -1173,9 +1173,12 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
           if(occupancyMode==='live'){
             ctx.save();
             ctx.translate(pos.center??bikeX,pos.labelY??bikeY-134*bScale);
-            ctx.scale(baseScale,baseScale);
+            // Keep the PDI badge legible on portrait phones without scaling the bike.
+            const badge=bike.serviceKind==='PDI'?Math.max(baseScale,Math.min(2.5,900/(Math.max(1,canvas.clientWidth)*cam.zoom))):baseScale;
+            ctx.scale(badge,badge);
             ctx.fillStyle='#151515';
-            ctx.fillRect(-72,-25,144,33);
+            if(bike.serviceKind==='PDI')ctx.fillRect(-35,-25,70,33);
+            else ctx.fillRect(-72,-25,144,33);
             ctx.fillStyle=bike.serviceKind==='Garanti'?'#8ae3cb':bike.serviceKind?'#ffad62':'#ffffff';
             ctx.font='bold 23px sans-serif';ctx.textAlign='center';
             ctx.fillText(bike.serviceKind??'Galeri',0,0);

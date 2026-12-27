@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGame,perform,synchronize,loadGame,assets,STORAGE_KEY} from './game.mjs?v=0.27-441';
-import {dealerBrands,testDealerCommand,getInvestmentQuote,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-441';
-import {factoryCatalog,factoryCommand,orderStep,factoryTime} from './factory.mjs?v=0.27-441';
+import {newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-441';
+import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-441';
+import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-441';
 import {HOUR_MS,startClock} from './clock.mjs?v=0.27-34';
-import {financeReport} from './finance.mjs?v=0.27-34';
 import {compactState} from './save-archive.mjs?v=0.27-34';
 import {serviceAudit} from './service-audit.mjs?v=0.27-441';
 const branch=s=>s.branches[0];
@@ -28,7 +27,6 @@ function update(s,type='pay',i=0){
 import {pdiStatus,pdiPlan} from './pdi.mjs';
 import {risk} from './dealer-economy.mjs';
 import {workshopView} from './service-view.mjs';
-import {schedule} from './service-runtime.mjs';
 const act=(s,...args)=>perform(s,...args).state;
 const advance=(s,h)=>synchronize(s,s.clock.wall+h*HOUR_MS).state;
 const start=(s,i=0)=>act(s,'start-pdi',branch(s).garage[i].id);
@@ -116,4 +114,24 @@ test('occupied inspection lift holds PDI until release',()=>{
  assert.equal(advance(s,.1).branches[0].garage[0].internalJob.remaining,pdiPlan(branch(s).garage[0]).totalWork);
  s=reload(advance(s,24));
  assert.ok(branch(s).garage[0].pdi.completedAt);
+});
+test('active PDI survives archive import, duplicate receipt and missing receipt fail',()=>{
+ const s=advance(start(hire(arrival())),.25);
+ const {activeState,chunks}=compactState({...s,day:200});
+ const restore=records=>{
+   const copy=reload({...activeState,version:10});
+   const audit=serviceAudit(copy);
+   for(const chunk of records)audit.read(chunk);
+   audit.finish();
+   return copy;
+ };
+ const restored=restore(chunks);
+ assert.deepEqual(branch(restored).garage,branch(s).garage);
+ assert.deepEqual(branch(restored).factoryOrders,branch(s).factoryOrders);
+ const record=chunks.find(c=>c.ledger.some(r=>r.factoryId?.endsWith(':pdi')));
+ const payment=record.ledger.find(r=>r.factoryId?.endsWith(':pdi'));
+ record.ledger.push(payment);
+ assert.throws(()=>restore(chunks));
+ record.ledger=record.ledger.filter(row=>row!==payment);
+ assert.throws(()=>restore(chunks));
 });

@@ -292,7 +292,7 @@ test('4. hidden faults never leak via visibleListing, repairQuote, serviceQuote,
   assert.equal(val.findings.length, 0);
 });
 
-test('5. parallel inspectors independent of lifts, FIFO reassignment on fire/train/transfer, and live=offline parity', () => {
+test('5. inspectors share lift capacity, FIFO reassignment on fire/train/transfer, and live=offline parity', () => {
   let s = synchronize({ ...newGame(), cash: 2_000_000 }, WALL).state;
   s.branches[0].level = 3;
   s.branches[0].workshopLevel = 1; // 1 lift only!
@@ -308,13 +308,20 @@ test('5. parallel inspectors independent of lifts, FIFO reassignment on fire/tra
   s = run(s, 'internal-inspect', 'p2', 'basic');
   s = run(s, 'internal-inspect', 'p3', 'basic');
 
-  // 2 inspectors -> 2 active parallel inspections, 3rd waits in FIFO queue, lifts unaffected
+  // One lift admits one inspection, even with two inspectors.
+  const one=s.branches[0];
+  assert.equal(workshopLiftCount(one),1);
+  assert.deepEqual(one.garage.map(v=>v.internalJob.liftNo),[1,undefined,undefined]);
+  assert.deepEqual(one.garage.map(v=>v.internalJob.inspectorId),['P1',undefined,undefined]);
+  // Adding the second lift admits the second inspector without resetting the first.
+  one.workshopLevel=2;
+  reconcileInspectionAssignments(one);
   const b5 = s.branches[0];
-  assert.equal(workshopLiftCount(b5), 1);
+  assert.equal(workshopLiftCount(b5), 2);
   assert.equal(b5.garage[0].internalJob.inspectorId, 'P1');
   assert.equal(b5.garage[1].internalJob.inspectorId, 'P2');
   assert.equal(b5.garage[2].internalJob.inspectorId, undefined);
-  assert.equal(b5.garage[0].internalJob.liftNo, undefined);
+  assert.deepEqual(b5.garage.map(v=>v.internalJob.liftNo),[1,2,undefined]);
 
   // Train P1 -> P1 unassigned, p1 keeps remaining & cost, waits when only P2 is on p2
   const remBefore = b5.garage[0].internalJob.remaining;

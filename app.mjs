@@ -4,7 +4,7 @@ import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from 
 import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-441';
 import {inspectionSchedule} from './business.mjs?v=0.27-441';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-431';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-441';
 import { createServiceDesk } from './service-desk.mjs?v=0.27-441';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
 import { SaveWriteError } from './save-codec.mjs?v=0.27-34';
@@ -185,6 +185,19 @@ function clockDisplay(now = Date.now()) {
     node.textContent = `Sonraki otomatik kontrol · ${gameDuration(live)}`;
   }
   if (currentPage==='staff') updatePersonnelClock(now);
+  if(currentPage==='garage'||currentPage==='service'){
+    const scope=byId(currentPage+'-page');
+    for(const node of scope.querySelectorAll('[data-pdi-progress]')){
+      const b=activeBranch(),v=b.garage.find(x=>x.id===node.dataset.pdiProgress);
+      if(!v?.internalJob)continue;
+      const j=v.internalJob,remaining=j.remaining-Math.max(0,offset-state.clock.offset)*repairTeamRate(b,v);
+      const count=Math.min(6,Math.floor(7*(1-remaining/j.totalWork)));
+      if(node.dataset.count===String(count))continue;
+      node.dataset.count=String(count);
+      node.querySelector('summary').textContent='Kontrol listesi · '+count+' / 7';
+      node.querySelectorAll('p').forEach((line,i)=>line.textContent=(i<count?'✓ ':'○ ')+line.textContent.slice(2));
+    }
+  }
   if (currentPage==='service') serviceDesk.refresh(activeBranch(),offset-state.clock.offset);
   const inspection = byId('listing-inspections').querySelector('[data-due]');
   if (inspection) inspection.textContent = countdownText(Number(inspection.dataset.due));
@@ -527,6 +540,7 @@ function pdiPanel(bike){
   const done=!!bike.pdi?.completedAt;
   const progress=done?1:bike.internalJob?1-bike.internalJob.remaining/totalWork:0;
   const details=element('details','');
+  if(bike.internalJob)details.dataset.pdiProgress=bike.id;
   details.append(element('summary','Kontrol listesi · '+Math.floor(progress*checks.length)+' / '+checks.length));
   for(const [i,title] of checks.entries())details.append(element('p',(i<Math.floor(progress*checks.length)?'✓ ':'○ ')+title,'spec'));
   box.append(element('p',(bike.pdi?'Ödendi · ':'Geçici tarife · ')+money(cost)+' · '+hours+' oyun saati (ekip hızına bağlı)','spec'),details);
@@ -1062,8 +1076,9 @@ function renderGarage(branch, action, bike) {
   const parking = garageParking(layout,branch.garage.filter(v=>v.slot<floor));
   document.querySelector('.garage-overview').textContent =
     `${layout.name} · ${layout.area.toLocaleString('tr-TR')} m² · ${parking.length}/${floor} parkta`;
+  const onLift=branch.garage.filter(v=>v.factoryId&&v.internalJob?.liftNo).length;
   byId('garage-stock-summary').textContent =
-    `Kapasite ${stock.capacity} · Parkta ${parking.length} · Depoda ${stock.physical-parking.length} · Nakliyede ${stock.shipping} · Rezerve ${stock.reserved} · Yer ayrılan ${usedSlots(branch)-branch.garage.length} · Boş ${capacity-usedSlots(branch)} · Serviste ${stock.service} · Satışa hazır ${stock.ready}`;
+    `Kapasite ${stock.capacity} · Parkta ${parking.length} · Depoda ${stock.physical-parking.length-onLift} · Nakliyede ${stock.shipping} · Rezerve ${stock.reserved} · Yer ayrılan ${usedSlots(branch)-branch.garage.length} · Boş ${capacity-usedSlots(branch)} · Serviste ${stock.service} · Satışa hazır ${stock.ready}`;
   const assigned = new Map(parking.map(({bike,bay})=>[bike.id,bay.index]));
   if (capacity===2) {
     const byBay = new Map(branch.garage.map(item=>[assigned.get(item.id) ?? item.slot,item]));
