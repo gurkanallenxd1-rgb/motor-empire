@@ -1,9 +1,9 @@
 import {historicalQuote} from './service-proof.mjs?v=0.27-34';
-import * as api from './customer-service.mjs?v=0.27-34';
+import * as api from './customer-service.mjs?v=0.27-441';
 import {examine, visibleListing} from './risk.mjs?v=0.27-34';
 import {FINANCE_CATEGORIES} from './finance.mjs?v=0.27-34';
 import {DAY_MS} from './clock.mjs?v=0.27-34';
-import {isWorkerAuthorizedForOp,repairOperation,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.27-34';
+import {isWorkerAuthorizedForOp,repairOperation,reconcileInspectionAssignments,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.27-441';
 
 export const pending = j=>['queued','working','warrantyQueued','warrantyWorking'].includes(j.status);
 export function serviceDay(b,day){
@@ -28,10 +28,10 @@ function transaction(state,b,fn){
 }
 
 // Exclude at least one unaffordable order on each retry. No money moves during planning.
-function allocate(b,day,cash,jobs,garage){
+function allocate(b,day,cash,jobs,garage,reserved){
   let candidates=jobs.filter(j=>!['queued','warrantyQueued'].includes(j.status)||(j.claim?.cost??j.quote.cost)<=Math.round(cash*100));
   for(;;){
-    const rows=api.planServiceWorkshop(b,{...b.service,jobs:candidates},day,garage);
+    const rows=api.planServiceWorkshop(b,{...b.service,jobs:candidates},day,garage,reserved);
     let budget=Math.round(cash*100);
     const blocked=new Set();
     for(const r of rows){
@@ -50,9 +50,11 @@ function allocate(b,day,cash,jobs,garage){
 export function schedule(b,day,cash){
   const jobs=b.service?.jobs.filter(pending)??[];
   const garage=b.garage.filter(x=>x.stage==='internalRepair').map(x=>({...x,faults:visibleListing(x).faults}));
+  reconcileInspectionAssignments(b);
+  const reserved=new Set(b.garage.filter(x=>x.stage==='internalInspection'&&x.internalJob?.inspectorId).map(x=>x.internalJob.liftNo));
   if(!garage.length&&!jobs.length)return [];
-  if(!jobs.length){reconcileWorkshopAssignments({...b,garage});return [];}
-  const plan=allocate(b,day,cash,jobs,garage);
+  const plan=jobs.length?allocate(b,day,cash,jobs,garage,reserved):[];
+  if(!jobs.length)reconcileWorkshopAssignments({...b,garage},reserved);
   for(const j of jobs){delete j.assignment;delete j.blocked;}
   for(const r of plan){
     const j=r.kind==='internal'?r.bike.internalJob:(jobs.find(x=>x.id===r.id).assignment={});
@@ -62,6 +64,7 @@ export function schedule(b,day,cash){
     }
   }
   for(const j of jobs)if(!j.assignment)j.blocked=true;
+  for(const bike of garage)if(bike.factoryId&&!bike.internalJob.leadWorkerId)delete bike.internalJob.liftNo;
   return plan;
 }
 

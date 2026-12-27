@@ -1,10 +1,11 @@
+import {pdiPlan,pdiStatus} from './pdi.mjs';
 import {review,risk} from './dealer-economy.mjs';
-import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-43';
-import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-34';
-import {inspectionSchedule} from './business.mjs?v=0.27-34';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-441';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-441';
+import {inspectionSchedule} from './business.mjs?v=0.27-441';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
 import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-431';
-import { createServiceDesk } from './service-desk.mjs?v=0.27-34';
+import { createServiceDesk } from './service-desk.mjs?v=0.27-441';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
 import { SaveWriteError } from './save-codec.mjs?v=0.27-34';
 import { personnelSummary } from './personnel-view.mjs?v=0.27-34';
@@ -12,12 +13,12 @@ import { createGalleryView } from './gallery-view.mjs?v=0.27-34';
 import { createCompetitionView } from './competition-view.mjs?v=0.27-34';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.27-34';
 import { createMarketAnalysis } from './market-view.mjs?v=0.27-34';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-34';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-441';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.27-34';
 import { createNotifications } from './notification-view.mjs?v=0.27-34';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-34';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-441';
 import { hasReturned } from './trade-finance.mjs?v=0.27-34';
 import { createSaleUI } from './sale-ui.mjs?v=0.27-34';
 import { financeReport } from './finance.mjs?v=0.27-34';
@@ -26,7 +27,7 @@ import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-43';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-441';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -55,7 +56,7 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-43';
+} from './game.mjs?v=0.27-441';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -518,6 +519,30 @@ function repairControls(bike,estimate,initial={},onQuote) {
   return partWrap;
 }
 
+function pdiPanel(bike){
+  const box=element('div','','order-detail');
+  const {hours,cost,checks,totalWork}=pdiPlan(bike);
+  box.append(element('strong','Sıfır · '+pdiStatus(bike)),
+    element('p',bike.factoryId+' · '+bike.colorName+' · Sıfır satışları henüz kapalı','spec'));
+  const done=!!bike.pdi?.completedAt;
+  const progress=done?1:bike.internalJob?1-bike.internalJob.remaining/totalWork:0;
+  const details=element('details','');
+  details.append(element('summary','Kontrol listesi · '+Math.floor(progress*checks.length)+' / '+checks.length));
+  for(const [i,title] of checks.entries())details.append(element('p',(i<Math.floor(progress*checks.length)?'✓ ':'○ ')+title,'spec'));
+  box.append(element('p',(bike.pdi?'Ödendi · ':'Geçici tarife · ')+money(cost)+' · '+hours+' oyun saati (ekip hızına bağlı)','spec'),details);
+  if(!bike.pdi){
+    const poor=state.cash-(state.depositLiabilities??0)<cost;
+    box.append(actionButton('Teslimat öncesi kontrolü başlat','start-pdi',bike.id,poor));
+    if(poor)box.append(element('p','Serbest nakit yetersiz.','spec'));
+  }else if(!done){
+    const j=bike.internalJob;
+    box.append(element('p',j.leadWorkerId?'Lift '+j.liftNo:'Boş lift ve uygun usta bekleniyor.','spec'));
+    const time=element('p',timedText(bike),'spec');
+    time.dataset.timedBike=bike.id;box.append(time);
+  }
+  return box;
+}
+
 function garageCard(bike, slot) {
   const card = element('article', '', bike ? 'card' : 'empty');
   card.append(element('p', `BÖLME ${String(slot + 1).padStart(2, '0')}`, 'slot'));
@@ -526,11 +551,10 @@ function garageCard(bike, slot) {
     return card;
   }
 
-  card.append(element('h3', bike.name), element('p', `${stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${visibleDamageBike(bike).condition}`, 'spec'),
+  card.append(element('h3', bike.name), element('p', `${pdiStatus(bike)||stages[bike.stage]} · ${numeric.format(bike.km)} km · Kondisyon %${visibleDamageBike(bike).condition}`, 'spec'),
     element('p', `Toplam maliyet · ${money(bike.spent)}`, 'spec'));
-  if(bike.stage==='pdi'){
-    card.append(element('span','SIFIR · PDI BEKLİYOR','tag'));
-    card.append(element('p',bike.factoryId+' · '+bike.colorName+' · Satış kapalı','spec'));
+  if(bike.factoryId){
+    card.append(pdiPanel(bike));
     const detail=element('button','Motosiklet detayı');
     detail.onclick=()=>openBike(bike);
     card.append(detail);
@@ -695,7 +719,7 @@ function openBike(bike,from3d=false) {
   }
   byId('detail-name').textContent = bike.name;
   byId('detail-class').textContent = categoryLabel[model?.category] ?? '';
-  byId('detail-spec').textContent = `${bikeSpecs(bike)} · ${stages[bike.stage]}`;
+  byId('detail-spec').textContent = `${bikeSpecs(bike)} · ${pdiStatus(bike)||stages[bike.stage]}`;
   const facts = byId('graphics-detail-facts');
   facts.hidden = !from3d;
   if (from3d) {
@@ -1052,7 +1076,7 @@ function renderGarage(branch, action, bike) {
       if (capacity<=10) return garageCard(item,bay);
       const group = element('details','','card stock-card');
       group.dataset.stockKey = `${branch.id}:${item.id}`;
-      const summary = element('summary',`${item.name} · ${stages[item.stage]}`);
+      const summary = element('summary',`${item.name} · ${pdiStatus(item)||stages[item.stage]}`);
       group.append(summary);
       const populate = ()=>{
         if (group.open && group.children.length===1) group.append(garageCard(item,bay));
@@ -1228,7 +1252,7 @@ function dealerPanel(b){
   const tour=element('button','Showroom’u aç');
   tour.type='button';
   tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-43');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-441');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       state:()=>state,
@@ -1964,6 +1988,18 @@ async function loadWorkshop(branch) {
 async function renderServicePage(branch) {
   if (!serviceStage) return;
   renderOrders(byId('service-orders'),branch,state.day,runAction,state.cash);
+  const orders=byId('service-orders');
+  const factory=branch.garage.filter(v=>v.factoryId);
+  if(factory.length){
+    const section=element('section','');
+    section.append(element('h3','Teslimat öncesi kontroller'));
+    for(const v of factory){
+      const row=element('details','');
+      row.append(element('summary',v.name+' · '+pdiStatus(v)),pdiPanel(v));
+      section.append(row);
+    }
+    orders.prepend(section);
+  }
   branch=workshopView(branch);
   serviceDesk.render(branch);
   if (!await loadWorkshop(branch)) return;

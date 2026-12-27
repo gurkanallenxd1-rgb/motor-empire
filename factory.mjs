@@ -1,3 +1,4 @@
+import {pdiPlan,pdiLabel} from './pdi.mjs';
 import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
@@ -136,7 +137,16 @@ export function factoryAudit(s){
       check(o.arrivedAt===(now>=arrival?arrival:undefined));
       if(o.arrivedAt!=null)for(let i=0;i<o.qty;i++){
         const v=bikes.get(o.id+':'+i);
-        check(v&&v.factoryId===o.id&&v.stage==='pdi'&&v.name===p.name&&v.year===year&&v.color===o.color&&v.km===0&&v.spent===o.unit&&v.price===o.unit);
+        check(v&&v.factoryId===o.id&&v.name===p.name&&v.year===year&&v.color===o.color&&v.km===0&&v.price===o.unit);
+        if(v.pdi===undefined)check(v.stage==='pdi'&&!v.internalJob&&v.spent===o.unit);
+        else{
+          const {cost,totalWork}=pdiPlan(v),q=v.pdi,j=v.internalJob;
+          check(q&&q.cost===cost&&v.spent===o.unit+cost&&Number.isSafeInteger(q.day)&&q.day>=1+Math.floor(arrival/DAY_MS)&&q.day<=s.day);
+          if(q.completedAt===undefined)check(v.stage==='internalRepair'&&j?.cost===cost&&j.prepaid===true&&j.totalWork===totalWork&&
+            j.remaining>0&&j.remaining<=totalWork&&j.queuedDay===q.day);
+          else check(v.stage==='pdi'&&!j&&Number.isSafeInteger(q.completedAt)&&q.completedAt>=Math.max(arrival,(q.day-1)*DAY_MS)&&q.completedAt<=now);
+          due.set(v.id+':pdi',{branchId:b.id,day:q.day,amount:cost,model:v.name,label:pdiLabel(v),category:'inspection'});
+        }
         bikes.delete(v.id);
       }
     }
@@ -150,7 +160,7 @@ export function factoryAudit(s){
     check(exposure<=profile(brand).credit);
   }
   return {entry(r){
-    if(r.factoryId===undefined&&!r.label?.startsWith('Fabrika '))return;
+    if(r.factoryId===undefined&&!r.label?.startsWith('Fabrika ')&&!r.label?.startsWith('PDI · '))return;
     const e=due.get(r.factoryId);
     check(e&&r.category===(e.category??'purchase')&&r.kind==='expense'&&Object.keys(e).every(k=>e[k]===r[k]));
     due.delete(r.factoryId);

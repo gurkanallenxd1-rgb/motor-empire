@@ -159,7 +159,7 @@ export function adaptShowroomSnapshot(snapshot) {
         ownerType: v.ownerType,
         branchId: v.branchId,
         economySlotId: v.slotId,
-        stage: v.stage,
+        stage: v.stage,pdiStatus:v.pdiStatus,
         location: v.location,
         bodyClass: inferBodyClass(v),
         wheelAnchorOverride: null,
@@ -191,7 +191,7 @@ export function adaptShowroomSnapshot(snapshot) {
         ownerType: v.ownerType,
         branchId: v.branchId,
         economySlotId: v.slotId,
-        stage: v.stage,
+        stage: v.stage,pdiStatus:v.pdiStatus,
         location: v.location,
         bodyClass: inferBodyClass(v),
         wheelAnchorOverride: null,
@@ -888,7 +888,7 @@ export function createShowroomStage({
         }
         if(s.bike.stage==='pdi'){
           ctx.save();ctx.fillStyle='#f9b775';ctx.fillRect(s.x-50,s.y-7,100,22);
-          ctx.fillStyle='#211910';ctx.font='bold 14px system-ui';ctx.fillText('SIFIR · PDI',s.x-41,s.y+9);ctx.restore();
+          ctx.fillStyle='#211910';ctx.font='bold 14px system-ui';ctx.fillText(s.bike.pdiStatus==='Satışa hazır'?'SIFIR · HAZIR':'SIFIR · PDI',s.x-41,s.y+9);ctx.restore();
         }
       } else {
         const {x,y,role,index}=item.data;

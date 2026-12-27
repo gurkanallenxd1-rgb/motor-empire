@@ -1,11 +1,12 @@
-import {customerServicePeriods} from './customer-service.mjs?v=0.27-34';
-import {pending} from './service-runtime.mjs?v=0.27-34';
+import {customerServicePeriods} from './customer-service.mjs?v=0.27-441';
+import {pending} from './service-runtime.mjs?v=0.27-441';
 import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.27-34';
 import {visibleListing} from './risk.mjs?v=0.27-34';
-import {jobWork} from './business.mjs?v=0.27-34';
+import {jobWork} from './business.mjs?v=0.27-441';
 
 export function workshopView(b){
-  const garage=b.garage.map(x=>visibleListing(x));
+  const garage=b.garage.map(x=>x.factoryId&&x.internalJob?
+    {...visibleListing(x),serviceKind:'PDI'}:visibleListing(x));
   for(const j of b.service?.jobs??[])if(pending(j)){
     const faults=j.claim?.codes??j.codes;
     const totalWork=jobWork(j.quote.lines.filter(l=>faults.includes(l.code)).reduce((n,l)=>n+l.hours,0));

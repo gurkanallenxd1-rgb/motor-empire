@@ -124,7 +124,7 @@ export function repairTeamRate(branch, bike) {
   return rate;
 }
 
-export function reconcileWorkshopAssignments(branch) {
+export function reconcileWorkshopAssignments(branch,reserved=new Set()) {
   if (!branch || !Array.isArray(branch.garage)) return;
   const repairs = branch.garage
     .filter(item => item?.stage === 'internalRepair' && item.internalJob && item.internalJob.remaining > 0);
@@ -139,7 +139,7 @@ export function reconcileWorkshopAssignments(branch) {
 
   for (const bike of repairs) {
     const ln = bike.internalJob.liftNo;
-    if (Number.isInteger(ln) && ln >= 1 && ln <= liftCount && !occupiedLifts.has(ln)) {
+    if (Number.isInteger(ln) && ln >= 1 && ln <= liftCount && !reserved.has(ln) && !occupiedLifts.has(ln)) {
       occupiedLifts.set(ln, bike);
     } else {
       delete bike.internalJob.liftNo;
@@ -150,7 +150,7 @@ export function reconcileWorkshopAssignments(branch) {
   for (const bike of needsLift) {
     let assigned = 0;
     for (let ln = 1; ln <= liftCount; ln++) {
-      if (!occupiedLifts.has(ln)) {
+      if (!reserved.has(ln) && !occupiedLifts.has(ln)) {
         assigned = ln;
         break;
       }
@@ -267,7 +267,11 @@ export function reconcileInspectionAssignments(branch) {
   if (!jobs.length) return;
   jobs.sort((a, b) => (a.internalJob.order ?? 0) - (b.internalJob.order ?? 0));
 
-  const inspectors = availableInspectors(branch);
+  const inUse=new Set();
+  for(const bike of branch.garage)if(bike.stage==='internalRepair'&&bike.internalJob?.leadWorkerId)inUse.add(bike.internalJob.liftNo);
+  for(const j of branch.service?.jobs??[])if(j.assignment?.leadWorkerId)inUse.add(j.assignment.liftNo);
+  const free=Array.from({length:workshopLiftCount(branch)},(_,i)=>i+1).filter(n=>!inUse.has(n));
+  const inspectors = availableInspectors(branch).slice(0,free.length);
   const byId = new Map(inspectors.map(w => [w.id, w]));
   const used = new Set();
 
@@ -287,6 +291,10 @@ export function reconcileInspectionAssignments(branch) {
       bike.internalJob.inspectorId = free.id;
       used.add(free.id);
     }
+  }
+  for(const {internalJob:j} of jobs){
+    if(j.inspectorId)j.liftNo=free.shift();
+    else delete j.liftNo;
   }
 }
 

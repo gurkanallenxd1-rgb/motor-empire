@@ -3,7 +3,7 @@ export async function career(page,url,engine){
   const setup=url.replace('index.html','setup.html');
   await page.goto(setup);
   const proof=async advance=>page.evaluate(async advance=>{
-    const {loadGame,saveGame,synchronize}=await import('./game.mjs?v=0.27-43');
+    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-441');
     const {DAY_MS}=await import('./clock.mjs');
     const {risk}=await import('./dealer-economy.mjs');
     let s=loadGame(localStorage);
@@ -11,13 +11,23 @@ export async function career(page,url,engine){
       s.clock.paused=false;
       s=synchronize(s,s.clock.wall+3*DAY_MS).state;
       s.clock.paused=true;
+      if(advance===true)s=perform(s,'hire-worker',undefined,'master').state;
       saveGame(localStorage,s);
     }
     const {garage,dealer,factoryOrders}=s.branches[0];
     return {garage,dealer,factoryOrders,cash:s.cash,debt:risk(s).debt,rows:s.ledger.filter(x=>x.factoryId)};
   },advance);
-  const original=await proof(true);
-  assert.equal(original.garage[0].stage,'pdi');
+  await proof(true);
+  await page.goto(url);
+  await page.locator('button[data-page=garage]:visible').last().tap();
+  await page.locator('#garage [data-action=start-pdi]').tap();
+  await page.locator('#garage').getByText(/PDI yapılıyor/).first().waitFor();
+  await page.locator('button[data-page=service]:visible').last().tap();
+  await page.waitForFunction(()=>window.__motorEmpireServiceStage?.getSnapshot().liftGeometry[0]?.customerWidth>0);
+  await page.waitForTimeout(550);
+  await page.screenshot({path:'comparison/'+engine+'-pdi-service.png'});
+  const original=await proof(false);
+  assert.equal(original.garage[0].stage,'internalRepair');
   assert.ok(original.debt>0);
   await page.goto(url);
   await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
@@ -30,6 +40,16 @@ export async function career(page,url,engine){
   await page.tap('#confirm');
   await page.waitForURL(new URL('/',url).href);
   assert.deepEqual(await proof(false),original);
+  await page.goto(setup);
+  const finished=await proof('offline');
+  assert.ok(finished.garage[0].pdi.completedAt);
+  assert.equal(finished.debt,original.debt);
+  assert.deepEqual(finished.rows,original.rows);
+  await page.goto(url);
+  await page.locator('button[data-page=garage]:visible').last().tap();
+  await page.locator('#garage').getByText(/Satışa hazır/).first().waitFor();
+  assert.equal(await page.locator('#garage [data-action=list]').count(),0);
+  await page.screenshot({path:'comparison/'+engine+'-pdi-ready.png'});
   console.log(engine,'MEC contract, order, receipt, credit and PDI PASS');
 }
 export async function lifts(page,url,engine){

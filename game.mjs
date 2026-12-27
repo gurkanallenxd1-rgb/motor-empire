@@ -1,8 +1,9 @@
+import {startPdi} from './pdi.mjs';
 import {risk} from './dealer-economy.mjs';
-import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-43';
-import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-43';
-import {serviceAudit} from './service-audit.mjs?v=0.27-43';
-import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-34';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-441';
+import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-441';
+import {serviceAudit} from './service-audit.mjs?v=0.27-441';
+import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-441';
 
 function prepareService(state){
   for(const b of state.branches){
@@ -24,7 +25,7 @@ import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, 
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.27-34';
 import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
-  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-34';
+  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-441';
 import { modelOf } from './bikes.mjs?v=0.27-34';
 import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.27-34';
 import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.27-34';
@@ -137,7 +138,7 @@ export function assets(state) {
     inventory+=advances(branch);
     equipment += branchInvestment(branch)+dealerInvestment(branch);
     for (const bike of branch.garage) {
-      inventory += bike.stage==='pdi'?bike.spent:roadValue(visibleListing(bike));
+      inventory += bike.factoryId?bike.spent:roadValue(visibleListing(bike));
     }
   }
   for (const {bike} of state.waitingReturns ?? []) inventory += roadValue(visibleListing(bike));
@@ -627,7 +628,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
 
   let message,transferEvent;
   if(action==='factory')return factoryAction(next,branch,amount,pay,branchCapacity(branch)-usedSlots(branch));
-  if(bike?.stage==='pdi')throw Error('Teslimat öncesi kontrol tamamlanmadan araç kullanılamaz.');
+  if(action==='start-pdi')return startPdi(next,branch,bike,pay);
+  if(bike?.factoryId)throw Error('Sıfır araç satış ve kullanım işlemleri henüz kapalı.');
   if(action.startsWith('svc-'))return {state:next,message:serviceAction(next,branch,action,id,amount)};
   if(action==='dealer'){
     if(amount?.action==='consume')throw Error('Rezervasyon yalnızca transferle kullanılabilir.');
@@ -1807,8 +1809,8 @@ function workInternal(state,branch,elapsed,day,time) {
   if (!branch.service?.jobs.some(pending) && !branch.garage.some(item => item.stage === 'internalInspection' || item.stage === 'internalRepair')) {
     return results;
   }
-  // 1. Paralel ekspertiz kuyruğu (liftleri bloke etmez, N ekspertiz personeli = en fazla N paralel iş)
-  reconcileInspectionAssignments(branch);
+  // Snapshot the assignment for this clock slice before completed inspections release lifts.
+  let initialPlan=schedule(branch,day,state.cash);
   let inspLeft = Math.max(0, elapsed);
   while (inspLeft > 0) {
     const inspectorsById = new Map(availableInspectors(branch).map(w => [w.id, w]));
@@ -1884,7 +1886,8 @@ function workInternal(state,branch,elapsed,day,time) {
   // 2. Paralel lift onarımları (her lift yalnızca kendi atanan ekibinin hızıyla ilerler)
   let left = Math.max(0,elapsed);
   while (left>0) {
-    const plan=schedule(branch,day,state.cash);
+    const plan=initialPlan??schedule(branch,day,state.cash);
+    initialPlan=null;
     const customers=plan.filter(r=>r.kind!=='internal'&&r.rate);
     const active = branch.garage
       .filter(item=>item.stage==='internalRepair' && item.internalJob?.liftNo && item.internalJob?.leadWorkerId && item.internalJob.remaining>0)
@@ -1919,6 +1922,15 @@ function workInternal(state,branch,elapsed,day,time) {
     const staffNow = availableStaff(branch);
     for (const item of finished) {
       if (item.stage !== 'internalRepair' || !item.internalJob) continue;
+      if(item.factoryId){
+        if(!item.pdi||item.pdi.completedAt!=null)throw Error('Geçersiz PDI iş emri.');
+        item.pdi={...item.pdi,completedAt:time-left};
+        delete item.internalJob;
+        item.stage='pdi';
+        results.completed++;
+        notify(state,'repair',time-left,{title:item.name+' · PDI tamamlandı',branch:branch.name});
+        continue;
+      }
       const lead = staffNow.find(person=>person.id===item.internalJob.leadWorkerId && person.role==='master');
       const masters = lead ? [lead] : staffNow.filter(person=>person.role==='master');
       const quality = masters.length ? Math.max(...masters.map(person=>person.quality)) : 50;

@@ -1,4 +1,5 @@
-import {workerRate,availableStaff,firstWorkshopJob,workshopLiftCount,jobWork,repairSchedule,repairTeamRate,STAFF_ROLES,workshopRate,workers} from './business.mjs?v=0.27-34';
+import {pdiStatus} from './pdi.mjs';
+import {workerRate,availableStaff,firstWorkshopJob,workshopLiftCount,jobWork,repairSchedule,repairTeamRate,STAFF_ROLES,workshopRate,workers} from './business.mjs?v=0.27-441';
 import {repairQuote} from './damage.mjs?v=0.27-34';
 import {HOUR_MS} from './clock.mjs?v=0.27-34';
 
@@ -83,8 +84,10 @@ export function createServiceDesk(root,{element,actionButton,repairControls,time
         const bar=element('progress'),text=note('');
         bar.max=100;
         bar.setAttribute('aria-label','İşlem ilerlemesi');
-        detail.append(note([stages[bike.stage],j.liftNo?'Lift '+j.liftNo:'',status,...names].filter(Boolean).join(' · ')),bar,text);
-        if(bike.stage==='internalRepair') {
+        detail.append(note([bike.factoryId?pdiStatus(bike):stages[bike.stage],j.liftNo?'Lift '+j.liftNo:'',status,...names].filter(Boolean).join(' · ')),bar,text);
+        if(bike.factoryId){
+          detail.append(note('Ödenen PDI bedeli · '+money(j.cost)));
+        }else if(bike.stage==='internalRepair') {
           detail.append(note((bike.serviceKind&&!j.prepaid?'Bekleyen parça bedeli · ':'Ödenen parça bedeli · ')+money(j.cost)));
           if(!rate&&!bike.blocked){
             const forecast=repairSchedule(branch).get(bike.id);

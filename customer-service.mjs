@@ -1,7 +1,7 @@
 import {receipt} from './service-proof.mjs?v=0.27-34';
 import { catalog, normalizePaint } from './bikes.mjs?v=0.27-34';
 import { PARTS, PART_TIERS, allowedPartTiers, repairPartCost, INTERNAL_LABOR_HOURLY_RATE } from './damage.mjs?v=0.27-34';
-import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.27-34';
+import { jobWork, reconcileWorkshopAssignments, workshopLiftCount, repairTeamRate } from './business.mjs?v=0.27-441';
 
 import { ACTIVE_WINDOW_DAYS } from './save-archive.mjs?v=0.27-34';
 
@@ -113,7 +113,7 @@ export function decideService(job, day, version) {
 }
 
 // Temporary scheduling records never enter the branch stock or the save.
-export function planServiceWorkshop(branch, service, day, internalJobs = branch.garage) {
+export function planServiceWorkshop(branch, service, day, internalJobs = branch.garage,reserved) {
   const internal = internalJobs.filter(bike => bike.stage === 'internalRepair' && bike.internalJob?.remaining > 0);
   const external = service.jobs.filter(job => ['queued', 'working', 'warrantyQueued', 'warrantyWorking'].includes(job.status));
   const records = [
@@ -131,7 +131,7 @@ export function planServiceWorkshop(branch, service, day, internalJobs = branch.
     internalJob: { ...(record.active ? record.work : { remaining: record.work.remaining }),
       helperIds: record.active ? [...(record.work.helperIds ?? [])] : [], order },
   }));
-  reconcileWorkshopAssignments({ ...branch, garage });
+  reconcileWorkshopAssignments({ ...branch, garage },reserved);
   return records.map((record, index) => ({
     id: record.item.id, kind: record.kind, bike: record.kind === 'internal' ? record.item : record.item.bike,
     liftNo: garage[index].internalJob.liftNo, leadWorkerId: garage[index].internalJob.leadWorkerId,

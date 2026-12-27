@@ -195,14 +195,14 @@ export function garageStock(inventory,capacity) {
     shipping:reserved.filter(bike=>bike.stage==='shipping').length,
     reserved:reserved.length,free:Math.max(0,capacity-inventory.length),
     service:inventory.filter(bike=>service.has(bike.stage)).length,
-    ready:inventory.filter(bike=>['ready','listed'].includes(bike.stage) && !bike.faults?.length).length,
+    ready:inventory.filter(bike=>(bike.pdi?.completedAt||['ready','listed'].includes(bike.stage)) && !bike.faults?.length).length,
   };
 }
 
 export function garageParking(plan,inventory) {
-  const garage = inventory.filter(bike=>!absent.has(bike.stage)).sort((a,b)=>a.slot-b.slot);
+  const garage = inventory.filter(bike=>!absent.has(bike.stage)&&!(bike.factoryId&&bike.internalJob?.liftNo)).sort((a,b)=>a.slot-b.slot);
   const free = new Set(plan.bays);
-  const reserved = new Set(inventory.filter(bike=>absent.has(bike.stage)).map(bike=>bike.slot));
+  const reserved = new Set(inventory.filter(bike=>absent.has(bike.stage)||bike.factoryId&&bike.internalJob?.liftNo).map(bike=>bike.slot));
   for (const bay of plan.bays) if (reserved.has(bay.index)) free.delete(bay);
   const parked = [];
   const waiting = [];

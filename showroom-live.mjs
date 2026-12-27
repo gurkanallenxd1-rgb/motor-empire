@@ -1,8 +1,8 @@
 import {profile,risk,performanceFor} from './dealer-economy.mjs';
-import {factoryView} from './factory-view.mjs?v=0.27-43';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-43';
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-43';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-43';
+import {factoryView} from './factory-view.mjs?v=0.27-441';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-441';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-441';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-441';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -160,13 +160,13 @@ export function openShowroom(readBranch,preferred,actions){
     }
     if(!links.childElementCount)button(links,'Bayilikleri incele',()=>panel('brand',preferred));
     display.replaceChildren();
-    const ids=[...data.displaySlots,...data.deliverySlots].filter(id=>id!=null);
+    const ids=[...new Set([...data.displaySlots,...data.deliverySlots,...data.vehicles.filter(v=>v.pdiStatus&&v.location!=='warehouse').map(v=>v.vehicleId)].filter(id=>id!=null))];
     add(display,'strong','TEŞHİR VE TESLİMAT  /  '+ids.length+' ARAÇ');
     const list=add(display,'div');
     if(!ids.length)add(list,'span','Garajdaki uygun motosikletler burada görünür.');
     for(const id of ids){
       const bike=data.vehicles.find(v=>v.vehicleId===id);
-      if(bike)button(list,(bike.stage==='pdi'?'Sıfır · PDI bekliyor · ':'')+bike.name+' · '+bike.modelYear+'  ›',()=>actions.bike(id));
+      if(bike)button(list,(bike.pdiStatus?'Sıfır · '+bike.pdiStatus+' · ':'')+bike.name+' · '+bike.modelYear+'  ›',()=>actions.bike(id));
     }
     stock.textContent='Stok '+data.occupiedStock+' / '+data.totalStockCapacity;
     try{
