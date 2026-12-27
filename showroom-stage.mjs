@@ -528,6 +528,10 @@ export function createShowroomStage({
   let loadGeneration = 0;
   let warmOpenMs = null;
 
+  // One composited layer while panning avoids resampling every source on each frame.
+  const layer=overview ? document.createElement('canvas') : null;
+  if(layer){layer.width=1920;layer.height=1080;}
+  let dirty=true;
   const levelAssets = new Map();
   const pendingLoads = new Map();
   const pendingImages = new Set();
@@ -614,6 +618,7 @@ export function createShowroomStage({
           return;
         }
         levelAssets.set(relPath, img);
+        dirty=true;
         resolve(img);
       };
       img.onerror = () => {
@@ -647,6 +652,7 @@ export function createShowroomStage({
             requested.delete(oldest);
           }
           bikeSpriteCache.set(key, img);
+          dirty=true;
         }
       }, () => !disposed && gen === loadGeneration);
     }
@@ -660,6 +666,7 @@ export function createShowroomStage({
     const branchChanged = (nextViewModel?.branchId ?? 1) !== activeBranchId;
     const levelChanged = (nextViewModel?.showroomLevel ?? 1) !== activeLevel;
     viewModel = nextViewModel;
+    dirty=true;
     activeBranchId = nextViewModel?.branchId ?? 1;
     activeRevision = nextViewModel?.revision ?? 0;
     activeLevel = clamp(Number(nextViewModel?.showroomLevel) || 1, 1, 5);
@@ -723,6 +730,7 @@ export function createShowroomStage({
     if (!viewModel || !event) return { refreshRequired: false };
     const { viewModel: updated, refreshRequired } = applyDealerEventToViewModel(viewModel, event);
     viewModel = updated;
+    dirty=true;
     activeRevision = viewModel.revision ?? activeRevision;
     return { refreshRequired };
   }
@@ -731,11 +739,11 @@ export function createShowroomStage({
   function layout(lvl){
     const [height,people,walls] = [
       null,
-      [164,[[875,616],[772,741]],[[820,341,-.37]]],
+      [164,[[878,655],[772,741]],[[820,341,-.37]]],
       [133,[[1120,505],[791,678]],[[665,296,-.40],[1245,268,.41]]],
-      [110,[[872,757],[744,670]],[[595,369,-.41],[791,285,-.41],[992,203,-.41]]],
-      [99,[[615,801],[844,663],[980,754]],[[330,479,-.38],[634,365,-.38],[939,245,-.38],[1215,211,-.38]]],
-      [90,[[889,855],[1190,701],[1270,652],[1382,731]],[[464,479,-.36],[713,390,-.36],[995,305,-.36],[1470,368,.36]]]
+      [110,[[851,769],[744,670]],[[595,369,-.41],[791,285,-.41],[992,203,-.41]]],
+      [99,[[806,824],[844,663],[980,712]],[[330,479,-.38],[634,365,-.38],[939,245,-.38],[1215,211,-.38]]],
+      [90,[[889,855],[1190,701],[1270,652],[1338,610]],[[464,479,-.36],[713,390,-.36],[995,305,-.36],[1620,340,.36]]]
     ][activeLevel];
     const staff=lvl.staffAnchors.map((a,i)=>({...a,x:people[i][0],y:people[i][1]}));
     const customers=lvl.customerAnchors.map((a,i)=>{
@@ -755,6 +763,21 @@ export function createShowroomStage({
     const portals=Object.entries(lvl.portals??{}).map(([zoneId,pt])=>({...pt,zoneId,w:115,h:46}));
     zones.push(...portals);
     return {height,staff,customers,signs,portals,zones};
+  }
+
+  // Align contact points with the actual floor, keeping economic slot IDs intact.
+  function floorSlots(lvl){
+    const positions=[
+      null,[[995,804],[1275,701]],
+      [[588,663],[805,574],[945,825],[1145,741],[1458,653]],
+      [[620,610],[704,569],[808,535],[898,495],[1003,452],[1090,414],[1340,672]],
+      [[348,683],[447,638],[616,608],[700,567],[792,538],[919,489],[1002,462],[1082,432],[1194,647],[1270,687],[1425,601],[1575,550]],
+      [[955,595],[865,635],[1045,635],[955,675],[420,682],[529,644],[655,590],[739,556],[815,527],[921,499],[1015,534],[1104,566],[1187,596],[777,797],[860,766],[751,706],[1425,665],[1575,610]]
+    ][activeLevel];
+    return selectVisibleShowroomSlots(viewModel,lvl).slots.map((slot,i)=>{
+      const [x,y]=positions[i]??[slot.x,slot.y];
+      return {...slot,x,y,depthY:y};
+    });
   }
 
   function renderFrame(ts = performance.now()) {
@@ -781,6 +804,19 @@ export function createShowroomStage({
     ctx.scale(bounds.effectiveScale, bounds.effectiveScale);
     ctx.translate(-bounds.x, -bounds.y);
 
+    if(layer){
+      if(dirty){
+        dirty=false;
+        const surface=layer.getContext('2d');
+        surface.clearRect(0,0,1920,1080);
+        paint(surface,lvl);
+      }
+      ctx.drawImage(layer,0,0);
+    }else paint(ctx,lvl);
+    ctx.restore();
+  }
+
+  function paint(ctx,lvl){
     const bg = levelAssets.get(lvl.background);
     if (bg) ctx.drawImage(bg, 0, 0, 1920, 1080);
 
@@ -813,9 +849,8 @@ export function createShowroomStage({
       }
     }
 
-    const selected = selectVisibleShowroomSlots(viewModel, lvl);
     const shadow = levelAssets.get('02_overlays/bike_contact_shadow_512x256.webp');
-    const drawables = depthSortDrawables(selected.slots, plan.staff, plan.customers);
+    const drawables = depthSortDrawables(floorSlots(lvl), plan.staff, plan.customers);
 
     for (const item of drawables) {
       if (item.type === 'bike') {
@@ -864,7 +899,6 @@ export function createShowroomStage({
       ctx.fillText?.(zoneId==='depot'?'Depo':'Servis',x-25,y+7);
     }
 
-    ctx.restore();
   }
 
   function handleTap(clientX, clientY) {
@@ -872,10 +906,9 @@ export function createShowroomStage({
     const rect = canvas.getBoundingClientRect();
     const { sceneX, sceneY } = screenToScene(clientX, clientY, rect, canvas.width, canvas.height, cam);
     const lvl = manifest.levels?.[String(activeLevel)];
-    const selected = selectVisibleShowroomSlots(viewModel, lvl);
     if(!lvl)return null;
     const {zones}=layout(lvl);
-    const hit = hitTestShowroom(sceneX, sceneY, selected.slots, zones, { width: rect.width, height: rect.height, canvasWidth: canvas.width, canvasHeight: canvas.height }, cam);
+    const hit = hitTestShowroom(sceneX, sceneY, floorSlots(lvl), zones, { width: rect.width, height: rect.height, canvasWidth: canvas.width, canvasHeight: canvas.height }, cam);
     if (hit.kind === 'slot' && onSelectSlot) {
       onSelectSlot({
         branchId: activeBranchId,
@@ -1014,6 +1047,7 @@ export function createShowroomStage({
     getPerformanceMetrics,
     dispose() {
       disposed = true;
+      if(layer)layer.width=layer.height=0;
       loadGeneration++;
       if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
       if (canvas?.removeEventListener) {

@@ -42,3 +42,18 @@ body.sr-open > :not(#live-showroom,dialog,script) {visibility:hidden}
  #live-showroom :is(header,footer){padding:3px 8px;flex-direction:row}
  #live-showroom .sr-camera {bottom:5px;right:5px;transform:none}
 }
+.sr-brands,.sr-display {display:none}
+#live-showroom button:focus:not(:focus-visible) {outline:0}
+@media (orientation:portrait) and (min-height:640px) and (max-width:650px) {
+ #live-showroom:not(.immersive) .sr-view {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+ #live-showroom:not(.immersive) canvas {position:relative;grid-row:2;min-height:0}
+ #live-showroom:not(.immersive) :is(.sr-brands,.sr-display) {display:block;overflow:hidden;padding:12px 14px;color:#c9b398;font-size:11px;letter-spacing:.09em}
+ .sr-brands {grid-row:1}
+ .sr-display {grid-row:3}
+ #live-showroom :is(.sr-brands,.sr-display) div {display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:7px;align-items:center;min-height:44px}
+ #live-showroom :is(.sr-brands,.sr-display) button {flex:none;background:#232928;border:1px solid #393f3e;font-weight:600}
+ #live-showroom .sr-brands button:before {content:"";display:inline-block;background:#a1d9ac;width:7px;height:7px;border-radius:50%;margin-right:7px}
+ #live-showroom .sr-brands button.sr-paused:before {background:#f5ba72}
+ #live-showroom .sr-display span {font-size:14px;letter-spacing:0;color:var(--muted)}
+ #live-showroom:not(.immersive) .sr-camera {bottom:96px}
+}

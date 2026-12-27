@@ -60,6 +60,8 @@ export function openShowroom(readBranch,preferred,actions){
   const view=add(root,'div','','sr-view');
   const canvas=add(view,'canvas');
   canvas.setAttribute('aria-label','Showroom görünümü');
+  const brands=add(view,'div','','sr-brands');
+  const display=add(view,'div','','sr-display');
   const controls=add(view,'div','','sr-camera');
   button(controls,'−',()=>stage.zoomBy(-.25)).setAttribute('aria-label','Uzaklaştır');
   const zoom=button(controls,'%100',()=>stage.resetCamera());
@@ -129,6 +131,23 @@ export function openShowroom(readBranch,preferred,actions){
     if(last===key)return;
     loading=true;
     title.textContent=b.name+' · L'+data.showroomLevel;
+    brands.replaceChildren();
+    add(brands,'strong','SHOWROOM  /  L'+data.showroomLevel);
+    const links=add(brands,'div');
+    for(const c of data.contracts.filter(c=>['active','suspended'].includes(c.status))){
+      const item=button(links,c.brandId,()=>panel('brand',c.brandId));
+      if(c.status==='suspended')item.className='sr-paused';
+    }
+    if(!links.childElementCount)button(links,'Bayilikleri incele',()=>panel('brand',preferred));
+    display.replaceChildren();
+    const ids=[...data.displaySlots,...data.deliverySlots].filter(id=>id!=null);
+    add(display,'strong','TEŞHİR VE TESLİMAT  /  '+ids.length+' ARAÇ');
+    const list=add(display,'div');
+    if(!ids.length)add(list,'span','Garajdaki uygun motosikletler burada görünür.');
+    for(const id of ids){
+      const bike=data.vehicles.find(v=>v.vehicleId===id);
+      if(bike)button(list,bike.name+' · '+bike.modelYear+'  ›',()=>actions.bike(id));
+    }
     stock.textContent='Stok '+data.occupiedStock+' / '+data.totalStockCapacity;
     try{
       await stage.loadLevel(data);

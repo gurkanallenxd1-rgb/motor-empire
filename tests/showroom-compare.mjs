@@ -14,6 +14,7 @@ export async function compare(engine,url){
       await page.goto(url);
       const base=rss();
       const metrics=await page.evaluate(async version=>{
+        if(version==='before')document.querySelector('link[href*="showroom.css"]').remove();
         const {openShowroom}=await import(version==='before'?'./before-live.mjs':'./showroom-live.mjs');
         const {newGame,perform}=await import('./game.mjs?v=0.27-34');
         const {dealerCommand,getInvestmentQuote}=await import('./dealer-core.mjs?v=0.27-34');
@@ -32,9 +33,12 @@ export async function compare(engine,url){
         const original=CanvasRenderingContext2D.prototype.drawImage;
         let count=0,frames=0;
         CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
-          if(this.canvas.closest('#live-showroom')){
-            if(image.src?.includes('clean_bg_')){count=0;frames++;}
-            if(image instanceof HTMLCanvasElement)count++;
+          if(this.canvas.closest('#live-showroom')||this.canvas.width===1920){
+            if(image.src?.includes('clean_bg_')){count=0;if(version==='before')frames++;}
+            if(image instanceof HTMLCanvasElement){
+              if(image.width===1920)frames++;
+              else count++;
+            }
           }
           return original.call(this,image,...args);
         };
@@ -44,12 +48,19 @@ export async function compare(engine,url){
         if(count!==16)throw Error('L5 bikes '+count);
         const ready=performance.now();
         frames=0;
-        while(performance.now()-ready<1500)await frame();
+        const screen=document.querySelector('#live-showroom canvas');
+        let i=0;
+        while(performance.now()-ready<1800){
+          if(i++%8===0)screen.dispatchEvent(new WheelEvent('wheel',{deltaY:i%16===1?-100:100}));
+          await frame();
+        }
         const fps=frames*1000/(performance.now()-ready);
+        screen.dispatchEvent(new WheelEvent('wheel',{deltaY:100}));
         CanvasRenderingContext2D.prototype.drawImage=original;
         return {fps:+fps.toFixed(1),openMs:Math.round(ready-start)};
       },version);
       console.log('MEASURE',engine.name(),version,JSON.stringify({...metrics,rssDeltaMiB:rss()-base}));
+      await page.waitForTimeout(450);
       const shot=label=>page.screenshot({path:'comparison/'+engine.name()+'-'+version+'-'+label+'.png'});
       await shot('portrait');
       await page.setViewportSize({width:844,height:390});
