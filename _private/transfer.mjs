@@ -1,7 +1,7 @@
-import {serviceAudit} from '../service-audit.mjs?v=0.27-34';
-import {readStoredSave,saveGame} from '../game.mjs?v=0.27-34';
-import {checksumString,encodeSave} from '../save-codec.mjs?v=0.27-34';
-import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.27-34';
+import {serviceAudit} from '../service-audit.mjs?v=0.27-431';
+import {readStoredSave,saveGame} from '../game.mjs?v=0.27-431';
+import {checksumString,encodeSave} from '../save-codec.mjs?v=0.27-431';
+import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.27-431';
 
 const magic='ME-CAREER-1\n';
 const backupKey='manual-before-import';
@@ -151,14 +151,30 @@ async function perform(task){
     'Depolama alanı yetersiz. Önceki kayıt korundu.':error.message;}
   finally{buttons.forEach(b=>b.disabled=false);}
 }
-for(const mode of ['export','backup']) el(mode).onclick=()=>perform(async()=>{
-  const blob=await transfer(mode);
+let prepared;
+function resetFile(){
   if(url) URL.revokeObjectURL(url);
+  url=null;prepared=null;
+  el('share').hidden=el('download').hidden=true;
+  el('download').removeAttribute('href');
+}
+el('share').onclick=async()=>{
+  if(!prepared)return;
+  try{await navigator.share({files:[prepared]});}
+  catch(error){if(error.name!=='AbortError')el('status').textContent='Paylaşım açılamadı. Hazır dosyayı indir bağlantısını kullan.';}
+};
+for(const mode of ['export','backup']) el(mode).onclick=()=>perform(async()=>{
+  resetFile();
+  const blob=await transfer(mode);
   url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
+  const a=el('download');
   a.href=url;
   a.download='motor-empire-'+(mode==='backup'?'yedek':'kariyer')+'-'+Date.now()+'.mec';
-  document.body.append(a);a.click();a.remove();
+  prepared=new File([blob],a.download,{type:blob.type});
+  a.hidden=false;
+  a.textContent=(mode==='backup'?'Önceki kariyeri':'Mevcut kariyeri')+' indir (.mec)';
+  el('share').hidden=!(navigator.share&&navigator.canShare?.({files:[prepared]}));
+  a.click();
   return 'Dosya hazır. İndirilenler klasörünü kontrol et.';
 });
 el('choose').onclick=()=>{clear();el('file').click();};

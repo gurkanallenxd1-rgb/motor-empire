@@ -3,7 +3,7 @@ import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from 
 import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-34';
 import {inspectionSchedule} from './business.mjs?v=0.27-34';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
-import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-34';
+import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-431';
 import { createServiceDesk } from './service-desk.mjs?v=0.27-34';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
 import { SaveWriteError } from './save-codec.mjs?v=0.27-34';

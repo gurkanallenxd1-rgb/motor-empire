@@ -1,3 +1,4 @@
+import {modelOf} from './bikes.mjs?v=0.27-34';
 import { activeIssues } from './damage.mjs?v=0.27-34';
 import { availableStaff, workshopLevel, isWorkerAuthorizedForOp, repairOperation } from './business.mjs?v=0.27-34';
 import { PACKAGES } from './risk.mjs?v=0.27-34';
@@ -827,6 +828,39 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
     setBranch({ ...(activeBranchData ?? {}), garage: Array.isArray(bikes) ? bikes : [] });
   }
 
+  // Measure once per loaded sprite. Ignore transparent margins and soft shadows.
+  function placement(lift,progress,bike,entry){
+    const low=lift.states.lowered, high=lift.states.raised;
+    const x=low.bike_anchor[0],y=low.bike_anchor[1]+progress*(high.bike_anchor[1]-low.bike_anchor[1]);
+    const scale=low.bike_scale;
+    if(!entry||!bike?.serviceKind)return {x,y,scale,w:640*scale,h:480*scale};
+    if(!entry.bounds){
+      const img=entry.canvas,w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+      const probe=document.createElement('canvas');
+      probe.width=w;probe.height=h;
+      const c=probe.getContext('2d');
+      c.drawImage(img,0,0);
+      const pixels=c.getImageData(0,0,w,h).data;
+      let left=w,right=0,front=0,rear=0,top=h;
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+        if(pixels[4*(j*w+i)+3]<155)continue;
+        left=Math.min(left,i);right=Math.max(right,i);top=Math.min(top,j);
+        if(i>w*.6)front=j;
+        if(i<w*.4)rear=j;
+      }
+      entry.bounds={left,right,top,front,rear,w,h};
+    }
+    const a=entry.bounds;
+    const kind=modelOf(bike)?.category;
+    const width=({scooter:665,naked:700,sport:705,adventure:740})[kind]??690;
+    const factor=scale*Math.min(width/Math.max(1,a.right-a.left),540/Math.max(1,Math.max(a.front,a.rear)-a.top),1100/a.w);
+    const deck=y+31*scale;
+    // The drawing code mirrors the sprite, so horizontal trim is reversed.
+    return {x:x+((a.left+a.right)-a.w)*factor/2,y:deck+(a.h-a.front-a.rear)*factor/2,
+      scale:factor/entry.scaleAdjust,w:a.w*factor,h:a.h*factor,deck,center:x,
+      labelY:deck+(a.top-(a.front+a.rear)/2)*factor-22*scale};
+  }
+
   function getBikeDrawable(bike) {
     if (!bike) return null;
     const key = spriteKey(bike);
@@ -1111,22 +1145,20 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
         }
 
         if (bike) {
-          const lowState = lift.states.lowered;
-          const highState = lift.states.raised;
-          const totalBikeTravel = highState.bike_anchor[1] - lowState.bike_anchor[1];
-          const bikeX = lowState.bike_anchor[0]; // Strictly invariant X
-          const bikeY = lowState.bike_anchor[1] + st.progress * totalBikeTravel;
-          const bScale = lowState.bike_scale; // Strictly invariant scale
           const bikeEntry = getBikeDrawable(bike);
+          const pos=placement(lift,st.progress,bike,bikeEntry);
+          const {x:bikeX,y:bikeY,scale:bScale}=pos;
+          const baseScale=lift.states.lowered.bike_scale;
           if (bikeEntry) {
-            drawShadow(bikeX, bikeY + 34 * bScale * 2, 160 * bScale, 46 * bScale);
+            if(pos.deck!=null)drawShadow(pos.center,pos.deck,265*baseScale,42*baseScale);
+            else drawShadow(bikeX,bikeY+68*bScale,160*bScale,46*bScale);
             drawScaledAsset(bikeEntry.canvas, bikeX, bikeY, bScale * bikeEntry.scaleAdjust, [0.5, 0.5], true);
           }
 
           if(occupancyMode==='live'){
             ctx.save();
-            ctx.translate(bikeX,bikeY-134*bScale);
-            ctx.scale(bScale,bScale);
+            ctx.translate(pos.center??bikeX,pos.labelY??bikeY-134*bScale);
+            ctx.scale(baseScale,baseScale);
             ctx.fillStyle='#151515';
             ctx.fillRect(-72,-25,144,33);
             ctx.fillStyle=bike.serviceKind==='Garanti'?'#8ae3cb':bike.serviceKind?'#ffad62':'#ffffff';
@@ -1137,8 +1169,8 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
           if (inspectionMode && idx === selectedLiftIndex) {
             const zones = computeBikeInspectionZones(bike);
             for (const z of zones) {
-              const zx = bikeX + (1 - z.ui_anchor_norm[0] - 0.5) * 640 * bScale;
-              const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * 480 * bScale;
+              const zx = bikeX + (1 - z.ui_anchor_norm[0] - 0.5) * pos.w;
+              const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * pos.h;
               const r = z.hit_radius_px * 0.45;
               ctx.save();
               ctx.strokeStyle = z.color;
@@ -1205,21 +1237,18 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
       const lift = lvlData.lifts[selectedLiftIndex];
       if (lift) {
         const st = getBayRuntimeState(activeLevel, selectedLiftIndex);
-        const lowY = lift.states.lowered.bike_anchor[1];
-        const highY = lift.states.raised.bike_anchor[1];
-        const bikeX = lift.states.lowered.bike_anchor[0];
-        const bikeY = lowY + st.progress * (highY - lowY);
-        const bScale = lift.states.lowered.bike_scale;
         let bike = null;
         if (occupancyMode === 'live') {
           bike = getLiveAllocation(lvlData).liftSlots[selectedLiftIndex]?.bike ?? null;
         } else {
           bike = getPreviewSlotBike(selectedLiftIndex);
         }
+        const pos=placement(lift,st.progress,bike,getBikeDrawable(bike));
+        const {x:bikeX,y:bikeY}=pos;
         const zones = computeBikeInspectionZones(bike);
         for (const z of zones) {
-          const zx = bikeX + (1 - z.ui_anchor_norm[0] - 0.5) * 640 * bScale;
-          const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * 480 * bScale;
+          const zx = bikeX + (1 - z.ui_anchor_norm[0] - 0.5) * pos.w;
+          const zy = bikeY + (z.ui_anchor_norm[1] - 0.5) * pos.h;
           if (Math.hypot(pt.x - zx, pt.y - zy) <= z.hit_radius_px * 0.65) {
             selectedZoneId = z.id;
             scheduleRender();
@@ -1236,12 +1265,13 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
     lvlData.lifts.forEach((lift, idx) => {
       const low=lift.states.lowered;
       const height=getBayRuntimeState(activeLevel,idx).progress;
-      const y=low.bike_anchor[1]+height*(lift.states.raised.bike_anchor[1]-low.bike_anchor[1]);
-      const dx=pt.x-low.bike_anchor[0], dy=pt.y-y;
+      const current=occupancyMode==='live'?getLiveAllocation(lvlData).liftSlots[idx]?.bike:null;
+      const pos=placement(lift,height,current,getBikeDrawable(current));
+      const dx=pt.x-pos.x, dy=pt.y-pos.y;
       const base=Math.hypot(pt.x-lift.base_anchor[0],pt.y-lift.base_anchor[1]);
       const bike=Math.hypot(dx,dy);
       if (base>Math.max(radius,140) && bike>radius &&
-          (Math.abs(dx)>320*low.bike_scale || Math.abs(dy)>240*low.bike_scale)) return;
+          (Math.abs(dx)>pos.w/2 || Math.abs(dy)>pos.h/2)) return;
       const d=Math.min(bike,base);
       if (d < bestDist) {
         bestDist = d;
@@ -1352,6 +1382,9 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
       const high = l.states.raised;
       const bikeY = low.bike_anchor[1] + st.progress * (high.bike_anchor[1] - low.bike_anchor[1]);
       const deckDy = st.progress * ((high.deck_offset_y ?? -117) - (low.deck_offset_y ?? 0));
+      const customer=alloc?.liftSlots[idx]?.bike;
+      const sprite=customer?.serviceKind?getBikeDrawable(customer):null;
+      const fit=sprite?placement(l,st.progress,customer,sprite):null;
       return {
         index: idx,
         operation: st.operation,
@@ -1360,6 +1393,7 @@ export function createServiceWorkshopStage({ canvas, devMode = false, onSelectBa
         bikeX: low.bike_anchor[0],
         bikeY,
         bikeScale: low.bike_scale,
+        customerWidth:fit?(sprite.bounds.right-sprite.bounds.left)*fit.w/sprite.bounds.w:0,
         deckDy,
       };
     }) ?? [];

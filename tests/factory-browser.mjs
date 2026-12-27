@@ -1,3 +1,4 @@
+import {career,lifts} from './career-lift.mjs';
 import assert from 'node:assert/strict';
 export async function factoryBrowser(page,url,engine){
   page.setDefaultTimeout(8000);
@@ -71,6 +72,7 @@ export async function factoryBrowser(page,url,engine){
   await page.getByText(/Onayla ve peşinat öde/).tap();
   await page.getByText(/Borcu kapat ·/).waitFor();
   await shot('credit');
+  await career(page,url,engine);
   await page.reload();
   await open();
   await page.getByRole('button',{name:'Siparişler',exact:true}).tap();
@@ -79,6 +81,7 @@ export async function factoryBrowser(page,url,engine){
   await page.getByRole('button',{name:'Sözleşme',exact:true}).tap();
   await page.getByText(/Marka borcu 0 /).waitFor();
   await shot('targets');
+  await lifts(page,url,engine);
   console.log(engine,'60-day credit and settlement PASS');
   console.log(engine,'factory reload + offline PDI PASS');
 }

@@ -7,6 +7,7 @@ import {extname,resolve,sep} from 'node:path';
 import assert from 'node:assert/strict';
 const server=createServer(async(req,res)=>{
   if(req.url==='/setup.html'){res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>Factory QA</title>');return;}
+  if(req.url==='/')req.url='/index.html';
   const path=resolve('.'+new URL(req.url,'http://localhost').pathname);
   try{
     if(!path.startsWith(process.cwd()+sep))throw Error();

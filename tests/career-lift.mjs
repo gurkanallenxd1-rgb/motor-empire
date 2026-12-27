@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+export async function career(page,url,engine){
+  const setup=url.replace('index.html','setup.html');
+  await page.goto(setup);
+  const proof=async advance=>page.evaluate(async advance=>{
+    const {loadGame,saveGame,synchronize}=await import('./game.mjs?v=0.27-43');
+    const {DAY_MS}=await import('./clock.mjs');
+    const {risk}=await import('./dealer-economy.mjs');
+    let s=loadGame(localStorage);
+    if(advance){
+      s.clock.paused=false;
+      s=synchronize(s,s.clock.wall+3*DAY_MS).state;
+      s.clock.paused=true;
+      saveGame(localStorage,s);
+    }
+    const {garage,dealer,factoryOrders}=s.branches[0];
+    return {garage,dealer,factoryOrders,cash:s.cash,debt:risk(s).debt,rows:s.ledger.filter(x=>x.factoryId)};
+  },advance);
+  const original=await proof(true);
+  assert.equal(original.garage[0].stage,'pdi');
+  assert.ok(original.debt>0);
+  await page.goto(url);
+  await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
+  await page.waitForSelector('#export');
+  const [d]=await Promise.all([page.waitForEvent('download'),page.tap('#export')]);
+  assert.match(d.suggestedFilename(),/\.mec$/);
+  await page.evaluate(()=>localStorage.clear());
+  await page.setInputFiles('#file',await d.path());
+  await page.waitForSelector('#confirm',{timeout:5000}).catch(async e=>{console.error(await page.textContent('#status'));throw e});
+  await page.tap('#confirm');
+  await page.waitForURL(new URL('/',url).href);
+  assert.deepEqual(await proof(false),original);
+  console.log(engine,'MEC contract, order, receipt, credit and PDI PASS');
+}
+export async function lifts(page,url,engine){
+  await page.goto(url.replace('index.html','setup.html'));
+  await page.setViewportSize({width:844,height:390});
+  await page.evaluate(async()=>{
+    const {createServiceWorkshopStage}=await import('./service-workshop-stage.mjs');
+    const {newGame,perform}=await import('./game.mjs');
+    const canvas=document.createElement('canvas');
+    canvas.style='width:100vw;height:100vh;display:block';
+    document.body.style='margin:0';document.body.append(canvas);
+    const b=perform(newGame(),'hire-worker',undefined,'master').state.branches[0];
+    window.stage=createServiceWorkshopStage({canvas});
+    window.worker=b.workers[0].id;
+    await stage.init(b);
+  });
+  for(const [name,year,kind] of [['Honda PCX 125',2025,'scooter'],['Yamaha MT-25',2025,'naked'],['Honda CBR600RR',2024,'sport'],['BMW R1300GS',2024,'adventure']]){
+    await page.evaluate(([name,year])=>stage.setBikes([{name,year,id:name,serviceKind:'Müşteri',color:'#111111',faults:[],condition:95,stage:'internalRepair',internalJob:{remaining:30000,totalWork:60000,liftNo:1,leadWorkerId:worker,prepaid:true}}]),[name,year]);
+    await page.waitForFunction(()=>stage.getSnapshot().liftGeometry[0].customerWidth>0);
+    const width=await page.evaluate(()=>stage.getSnapshot().liftGeometry[0].customerWidth);
+    assert.ok(width>170&&width<290);
+    await page.waitForTimeout(700);
+    await page.screenshot({path:'comparison/'+engine+'-lift-'+kind+'.png'});
+    console.log(engine,kind,width,'PASS');
+  }
+  await page.evaluate(()=>stage.leave());
+}
