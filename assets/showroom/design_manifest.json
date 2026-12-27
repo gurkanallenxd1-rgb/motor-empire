@@ -1,0 +1,769 @@
+{
+  "version": "v0.27-a2.6-final",
+  "perspective": "2.5D isometric three-quarter (camera fixed)",
+  "base_resolution": [
+    1920,
+    1080
+  ],
+  "max_visible_bikes": 18,
+  "max_branch_stock": 120,
+  "camera": {
+    "minZoom": 1.0,
+    "maxZoom": 2.4,
+    "defaultZoom": 1.0
+  },
+  "wheelAnchorNormDefault": [
+    0.5,
+    0.86
+  ],
+  "wheelAnchorJustification": "Empirical measurement on 640x480 2D isometric sprites shows lowest solid tire at 0.923-0.931 and rear wheel contact at ~0.80; 0.86 aligns the axle-midpoint flush on pedestal centers across KTM 1390, MT-25, R1300GS, Harley Iron 883, and Vespa Primavera 125.",
+  "characters": {
+    "sales": {
+      "file": "05_characters/staff_sales_advisor.webp",
+      "footAnchorNorm": [
+        0.5,
+        0.94
+      ],
+      "scale": 0.28
+    },
+    "manager": {
+      "file": "05_characters/staff_branch_manager.webp",
+      "footAnchorNorm": [
+        0.5,
+        0.94
+      ],
+      "scale": 0.28
+    },
+    "customer_browsing": {
+      "file": "05_characters/customer_browsing.webp",
+      "footAnchorNorm": [
+        0.5,
+        0.94
+      ],
+      "scale": 0.28
+    },
+    "customer_waiting": {
+      "file": "05_characters/customer_waiting.webp",
+      "footAnchorNorm": [
+        0.5,
+        0.94
+      ],
+      "scale": 0.28
+    }
+  },
+  "levels": {
+    "1": {
+      "status": "ready",
+      "label": "K\u00fc\u00e7\u00fck Motosiklet Galerisi",
+      "displayCapacity": 2,
+      "deliveryCapacity": 0,
+      "background": "01_backgrounds/showroom_l1_clean_bg_1920x1080.webp",
+      "overlay": "02_overlays/showroom_l1_glass_lighting_1920x1080.webp",
+      "slots": [
+        {
+          "slotId": "S1",
+          "kind": "display",
+          "x": 995,
+          "y": 785,
+          "scale": 0.36,
+          "flipX": false,
+          "depthY": 785,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S2",
+          "kind": "display",
+          "x": 1275,
+          "y": 665,
+          "scale": 0.34,
+          "flipX": false,
+          "depthY": 665,
+          "zoneId": "Z1"
+        }
+      ],
+      "brandZones": [
+        {
+          "zoneId": "Z1",
+          "x": 825,
+          "y": 355,
+          "scale": 0.6
+        }
+      ],
+      "portals": {
+        "depot": {
+          "x": 605,
+          "y": 470
+        },
+        "service": {
+          "x": 605,
+          "y": 535
+        }
+      },
+      "staffAnchors": [
+        {
+          "role": "sales",
+          "x": 935,
+          "y": 500
+        }
+      ],
+      "customerAnchors": [
+        {
+          "x": 835,
+          "y": 755
+        }
+      ]
+    },
+    "2": {
+      "status": "ready",
+      "label": "Modern \u015eehir Galerisi",
+      "displayCapacity": 4,
+      "deliveryCapacity": 1,
+      "background": "01_backgrounds/showroom_l2_clean_bg_1920x1080.webp",
+      "overlay": "02_overlays/showroom_l2_glass_lighting_1920x1080.webp",
+      "slots": [
+        {
+          "slotId": "S1",
+          "kind": "display",
+          "x": 580,
+          "y": 640,
+          "scale": 0.26,
+          "flipX": false,
+          "depthY": 640,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S2",
+          "kind": "display",
+          "x": 805,
+          "y": 535,
+          "scale": 0.26,
+          "flipX": false,
+          "depthY": 535,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S3",
+          "kind": "display",
+          "x": 945,
+          "y": 785,
+          "scale": 0.27,
+          "flipX": false,
+          "depthY": 785,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S4",
+          "kind": "display",
+          "x": 1145,
+          "y": 680,
+          "scale": 0.27,
+          "flipX": false,
+          "depthY": 680,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "D1",
+          "kind": "delivery",
+          "x": 1425,
+          "y": 640,
+          "scale": 0.26,
+          "flipX": true,
+          "depthY": 640,
+          "zoneId": "Z_DELIVERY"
+        }
+      ],
+      "brandZones": [
+        {
+          "zoneId": "Z1",
+          "x": 655,
+          "y": 295,
+          "scale": 0.56
+        },
+        {
+          "zoneId": "Z2",
+          "x": 1255,
+          "y": 285,
+          "scale": 0.56
+        }
+      ],
+      "portals": {
+        "depot": {
+          "x": 1070,
+          "y": 275
+        },
+        "service": {
+          "x": 1350,
+          "y": 405
+        }
+      },
+      "staffAnchors": [
+        {
+          "role": "sales",
+          "x": 1140,
+          "y": 435
+        }
+      ],
+      "customerAnchors": [
+        {
+          "x": 735,
+          "y": 680
+        }
+      ]
+    },
+    "3": {
+      "status": "ready",
+      "label": "\u00c7ok Markal\u0131 Showroom",
+      "displayCapacity": 6,
+      "deliveryCapacity": 1,
+      "background": "01_backgrounds/showroom_l3_clean_bg_1920x1080.webp",
+      "overlay": "02_overlays/showroom_l3_glass_lighting_1920x1080.webp",
+      "slots": [
+        {
+          "slotId": "S1",
+          "kind": "display",
+          "x": 635,
+          "y": 570,
+          "scale": 0.22,
+          "flipX": false,
+          "depthY": 570,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S2",
+          "kind": "display",
+          "x": 725,
+          "y": 530,
+          "scale": 0.22,
+          "flipX": false,
+          "depthY": 530,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S3",
+          "kind": "display",
+          "x": 820,
+          "y": 490,
+          "scale": 0.21,
+          "flipX": false,
+          "depthY": 490,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S4",
+          "kind": "display",
+          "x": 915,
+          "y": 450,
+          "scale": 0.21,
+          "flipX": false,
+          "depthY": 450,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S5",
+          "kind": "display",
+          "x": 1015,
+          "y": 410,
+          "scale": 0.2,
+          "flipX": false,
+          "depthY": 410,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S6",
+          "kind": "display",
+          "x": 1105,
+          "y": 375,
+          "scale": 0.2,
+          "flipX": false,
+          "depthY": 375,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "D1",
+          "kind": "delivery",
+          "x": 1335,
+          "y": 615,
+          "scale": 0.23,
+          "flipX": true,
+          "depthY": 615,
+          "zoneId": "Z_DELIVERY"
+        }
+      ],
+      "brandZones": [
+        {
+          "zoneId": "Z1",
+          "x": 590,
+          "y": 385,
+          "scale": 0.5
+        },
+        {
+          "zoneId": "Z2",
+          "x": 795,
+          "y": 295,
+          "scale": 0.5
+        },
+        {
+          "zoneId": "Z3",
+          "x": 995,
+          "y": 210,
+          "scale": 0.5
+        }
+      ],
+      "portals": {
+        "depot": {
+          "x": 1265,
+          "y": 345
+        },
+        "service": {
+          "x": 1525,
+          "y": 455
+        }
+      },
+      "staffAnchors": [
+        {
+          "role": "sales",
+          "x": 990,
+          "y": 695
+        }
+      ],
+      "customerAnchors": [
+        {
+          "x": 825,
+          "y": 645
+        }
+      ]
+    },
+    "4": {
+      "status": "ready",
+      "label": "B\u00fcy\u00fck Profesyonel Showroom",
+      "displayCapacity": 10,
+      "deliveryCapacity": 2,
+      "background": "01_backgrounds/showroom_l4_clean_bg_1920x1080.webp",
+      "overlay": "02_overlays/showroom_l4_glass_lighting_1920x1080.webp",
+      "slots": [
+        {
+          "slotId": "S1",
+          "kind": "display",
+          "x": 350,
+          "y": 640,
+          "scale": 0.2,
+          "flipX": false,
+          "depthY": 640,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S2",
+          "kind": "display",
+          "x": 445,
+          "y": 600,
+          "scale": 0.2,
+          "flipX": false,
+          "depthY": 600,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S3",
+          "kind": "display",
+          "x": 610,
+          "y": 555,
+          "scale": 0.19,
+          "flipX": false,
+          "depthY": 555,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S4",
+          "kind": "display",
+          "x": 705,
+          "y": 515,
+          "scale": 0.19,
+          "flipX": false,
+          "depthY": 515,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S5",
+          "kind": "display",
+          "x": 800,
+          "y": 475,
+          "scale": 0.18,
+          "flipX": false,
+          "depthY": 475,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S6",
+          "kind": "display",
+          "x": 925,
+          "y": 445,
+          "scale": 0.18,
+          "flipX": false,
+          "depthY": 445,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S7",
+          "kind": "display",
+          "x": 1020,
+          "y": 405,
+          "scale": 0.18,
+          "flipX": false,
+          "depthY": 405,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S8",
+          "kind": "display",
+          "x": 1115,
+          "y": 365,
+          "scale": 0.18,
+          "flipX": false,
+          "depthY": 365,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S9",
+          "kind": "display",
+          "x": 1185,
+          "y": 605,
+          "scale": 0.2,
+          "flipX": false,
+          "depthY": 605,
+          "zoneId": "Z4"
+        },
+        {
+          "slotId": "S10",
+          "kind": "display",
+          "x": 1275,
+          "y": 645,
+          "scale": 0.2,
+          "flipX": false,
+          "depthY": 645,
+          "zoneId": "Z4"
+        },
+        {
+          "slotId": "D1",
+          "kind": "delivery",
+          "x": 1425,
+          "y": 625,
+          "scale": 0.2,
+          "flipX": true,
+          "depthY": 625,
+          "zoneId": "Z_DELIVERY"
+        },
+        {
+          "slotId": "D2",
+          "kind": "delivery",
+          "x": 1575,
+          "y": 570,
+          "scale": 0.19,
+          "flipX": true,
+          "depthY": 570,
+          "zoneId": "Z_DELIVERY"
+        }
+      ],
+      "brandZones": [
+        {
+          "zoneId": "Z1",
+          "x": 330,
+          "y": 465,
+          "scale": 0.48
+        },
+        {
+          "zoneId": "Z2",
+          "x": 640,
+          "y": 345,
+          "scale": 0.48
+        },
+        {
+          "zoneId": "Z3",
+          "x": 945,
+          "y": 235,
+          "scale": 0.48
+        },
+        {
+          "zoneId": "Z4",
+          "x": 1215,
+          "y": 220,
+          "scale": 0.48
+        }
+      ],
+      "portals": {
+        "depot": {
+          "x": 820,
+          "y": 250
+        },
+        "service": {
+          "x": 1055,
+          "y": 165
+        }
+      },
+      "staffAnchors": [
+        {
+          "role": "manager",
+          "x": 685,
+          "y": 755
+        },
+        {
+          "role": "sales",
+          "x": 965,
+          "y": 685
+        }
+      ],
+      "customerAnchors": [
+        {
+          "x": 815,
+          "y": 745
+        }
+      ]
+    },
+    "5": {
+      "status": "ready",
+      "label": "Premium Motosiklet Sat\u0131\u015f Merkezi",
+      "displayCapacity": 16,
+      "deliveryCapacity": 2,
+      "background": "01_backgrounds/showroom_l5_clean_bg_1920x1080.webp",
+      "overlay": "02_overlays/showroom_l5_glass_lighting_1920x1080.webp",
+      "slots": [
+        {
+          "slotId": "S1",
+          "kind": "display",
+          "x": 955,
+          "y": 595,
+          "scale": 0.17,
+          "flipX": false,
+          "depthY": 595,
+          "zoneId": "Z_HERO"
+        },
+        {
+          "slotId": "S2",
+          "kind": "display",
+          "x": 865,
+          "y": 635,
+          "scale": 0.175,
+          "flipX": false,
+          "depthY": 635,
+          "zoneId": "Z_HERO"
+        },
+        {
+          "slotId": "S3",
+          "kind": "display",
+          "x": 1045,
+          "y": 635,
+          "scale": 0.175,
+          "flipX": true,
+          "depthY": 635,
+          "zoneId": "Z_HERO"
+        },
+        {
+          "slotId": "S4",
+          "kind": "display",
+          "x": 955,
+          "y": 675,
+          "scale": 0.18,
+          "flipX": false,
+          "depthY": 675,
+          "zoneId": "Z_HERO"
+        },
+        {
+          "slotId": "S5",
+          "kind": "display",
+          "x": 470,
+          "y": 655,
+          "scale": 0.165,
+          "flipX": false,
+          "depthY": 655,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S6",
+          "kind": "display",
+          "x": 555,
+          "y": 620,
+          "scale": 0.16,
+          "flipX": false,
+          "depthY": 620,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S7",
+          "kind": "display",
+          "x": 640,
+          "y": 585,
+          "scale": 0.16,
+          "flipX": false,
+          "depthY": 585,
+          "zoneId": "Z1"
+        },
+        {
+          "slotId": "S8",
+          "kind": "display",
+          "x": 735,
+          "y": 535,
+          "scale": 0.16,
+          "flipX": false,
+          "depthY": 535,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S9",
+          "kind": "display",
+          "x": 820,
+          "y": 500,
+          "scale": 0.155,
+          "flipX": false,
+          "depthY": 500,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S10",
+          "kind": "display",
+          "x": 905,
+          "y": 465,
+          "scale": 0.155,
+          "flipX": false,
+          "depthY": 465,
+          "zoneId": "Z2"
+        },
+        {
+          "slotId": "S11",
+          "kind": "display",
+          "x": 1005,
+          "y": 435,
+          "scale": 0.155,
+          "flipX": false,
+          "depthY": 435,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S12",
+          "kind": "display",
+          "x": 1090,
+          "y": 400,
+          "scale": 0.15,
+          "flipX": false,
+          "depthY": 400,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S13",
+          "kind": "display",
+          "x": 1175,
+          "y": 435,
+          "scale": 0.155,
+          "flipX": true,
+          "depthY": 435,
+          "zoneId": "Z3"
+        },
+        {
+          "slotId": "S14",
+          "kind": "display",
+          "x": 655,
+          "y": 805,
+          "scale": 0.18,
+          "flipX": false,
+          "depthY": 805,
+          "zoneId": "Z4"
+        },
+        {
+          "slotId": "S15",
+          "kind": "display",
+          "x": 740,
+          "y": 770,
+          "scale": 0.175,
+          "flipX": false,
+          "depthY": 770,
+          "zoneId": "Z4"
+        },
+        {
+          "slotId": "S16",
+          "kind": "display",
+          "x": 825,
+          "y": 735,
+          "scale": 0.17,
+          "flipX": false,
+          "depthY": 735,
+          "zoneId": "Z4"
+        },
+        {
+          "slotId": "D1",
+          "kind": "delivery",
+          "x": 1425,
+          "y": 665,
+          "scale": 0.18,
+          "flipX": true,
+          "depthY": 665,
+          "zoneId": "Z_DELIVERY"
+        },
+        {
+          "slotId": "D2",
+          "kind": "delivery",
+          "x": 1575,
+          "y": 610,
+          "scale": 0.175,
+          "flipX": true,
+          "depthY": 610,
+          "zoneId": "Z_DELIVERY"
+        }
+      ],
+      "brandZones": [
+        {
+          "zoneId": "Z1",
+          "x": 470,
+          "y": 445,
+          "scale": 0.5
+        },
+        {
+          "zoneId": "Z2",
+          "x": 740,
+          "y": 345,
+          "scale": 0.48
+        },
+        {
+          "zoneId": "Z3",
+          "x": 1020,
+          "y": 265,
+          "scale": 0.48
+        },
+        {
+          "zoneId": "Z4",
+          "x": 635,
+          "y": 580,
+          "scale": 0.52
+        }
+      ],
+      "portals": {
+        "depot": {
+          "x": 1345,
+          "y": 375
+        },
+        "service": {
+          "x": 1445,
+          "y": 410
+        }
+      },
+      "staffAnchors": [
+        {
+          "role": "manager",
+          "x": 1015,
+          "y": 845
+        },
+        {
+          "role": "sales",
+          "x": 1235,
+          "y": 765
+        }
+      ],
+      "customerAnchors": [
+        {
+          "x": 1170,
+          "y": 825
+        },
+        {
+          "x": 1320,
+          "y": 755
+        }
+      ]
+    }
+  }
+}

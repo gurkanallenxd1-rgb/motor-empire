@@ -1,0 +1,974 @@
+import { catalog, modelOf } from './bikes.mjs?v=0.27-34';
+import { watchSprite } from './sprite-display.mjs?v=0.27-34';
+
+export const MODULE_CACHE_KEY = '0.27-34';
+export const SHOWROOM_SCHEMA_VERSION = 1;
+export const SHOWROOM_ASSET_BASE = './assets/showroom/';
+export const MAX_VISIBLE_BIKES = 18;
+export const MAX_BRANCH_STOCK = 120;
+export const DEFAULT_WHEEL_ANCHOR = Object.freeze([0.5, 0.86]);
+export const MIN_TOUCH_TARGET_CSS_PX = 44;
+export const DRAG_THRESHOLD_CSS_PX = 8;
+export const TARGET_FPS = 60;
+export const MIN_ACCEPTABLE_FPS = 30;
+export const MAX_WARM_OPEN_MS = 350;
+export const MAX_EXTRA_MEMORY_BYTES = 65 * 1024 * 1024;
+
+export const DEALERSHIP_EVENTS = Object.freeze({
+  STATUS_CHANGED: 'DEALERSHIP_STATUS_CHANGED',
+  ENDED: 'DEALERSHIP_ENDED',
+});
+
+export const BODY_CLASS_SCALE = Object.freeze({
+  compact: 0.94,
+  standard: 1.0,
+  wide: 1.08,
+});
+
+export const OPERATIONAL_ZONES = Object.freeze({
+  Z_HERO: Object.freeze({
+    id: 'Z_HERO',
+    role: 'flagship_hero',
+    label: 'Merkez Ada',
+    interactive: true,
+    allowBrandOverride: false,
+  }),
+  Z_DELIVERY: Object.freeze({
+    id: 'Z_DELIVERY',
+    role: 'delivery_bay',
+    label: 'Teslimat Alanı',
+    interactive: true,
+    allowBrandOverride: false,
+  }),
+});
+
+export const BRAND_CATALOG_MAP = Object.freeze(
+  Object.fromEntries(
+    [...new Set(catalog.map((b) => b.brand))].map((brand) => {
+      const slug = brand.toLowerCase().replace(/\s+/g, '-');
+      return [
+        brand,
+        Object.freeze({
+          brand,
+          slug,
+          emblemAsset: `03_brands/brand_${slug}.webp`,
+        }),
+      ];
+    }),
+  ),
+);
+
+export function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+
+export function resolveWheelAnchor(bike) {
+  const anchor = bike?.wheelAnchorOverride;
+  if (Array.isArray(anchor) && anchor.length === 2 && Number.isFinite(anchor[0]) && Number.isFinite(anchor[1])) {
+    return [clamp(anchor[0], 0.1, 0.9), clamp(anchor[1], 0.5, 0.98)];
+  }
+  return DEFAULT_WHEEL_ANCHOR;
+}
+
+export function resolveBodyClassScale(bike) {
+  return BODY_CLASS_SCALE[bike?.bodyClass] ?? BODY_CLASS_SCALE.standard;
+}
+
+function inferBodyClass(vehicle) {
+  if (vehicle?.bodyClass) return vehicle.bodyClass;
+  const m = modelOf({ name: vehicle?.name }) ?? catalog.find((item) => item.id === vehicle?.modelId);
+  if (!m) return 'standard';
+  if (m.category === 'cruiser') return 'wide';
+  if (m.category === 'scooter') return 'compact';
+  return 'standard';
+}
+
+export function resolveBrandZoneVisual(brandZone, brandThemes = {}) {
+  if (!brandZone) return null;
+  if (OPERATIONAL_ZONES[brandZone.zoneId]) {
+    return {
+      zoneId: brandZone.zoneId,
+      operational: OPERATIONAL_ZONES[brandZone.zoneId],
+      visible: true,
+      opacity: 1,
+      emblemAsset: null,
+      badgeAsset: null,
+    };
+  }
+  const status = brandZone.contractStatus ?? 'none';
+  // 'terminated', 'expired', 'eligible', 'submitted', 'rejected', 'approved', 'none', or unknown neutralize brand decor
+  if (!brandZone.brandId || (status !== 'active' && status !== 'suspended')) {
+    return { zoneId: brandZone.zoneId, operational: null, visible: false, opacity: 0, emblemAsset: null, badgeAsset: null };
+  }
+  const catalogEntry = BRAND_CATALOG_MAP[brandZone.brandId];
+  const theme = brandThemes[brandZone.brandId];
+  const emblemAsset = theme?.emblemAsset ?? catalogEntry?.emblemAsset ?? null;
+  if (status === 'suspended') {
+    return {
+      zoneId: brandZone.zoneId,
+      brandId: brandZone.brandId,
+      accentColor: theme?.accentColor ?? '#f59e0b',
+      operational: null,
+      visible: Boolean(emblemAsset),
+      opacity: 0.55,
+      emblemAsset,
+      badgeAsset: '04_markers/suspended_badge.webp',
+    };
+  }
+  return {
+    zoneId: brandZone.zoneId,
+    brandId: brandZone.brandId,
+    accentColor: theme?.accentColor ?? '#ff7a1a',
+    operational: null,
+    visible: Boolean(emblemAsset),
+    opacity: 1.0,
+    emblemAsset,
+    badgeAsset: null,
+  };
+}
+
+// Read-only adapter for Business A3.4 getShowroomSnapshot(branch)
+export function adaptShowroomSnapshot(snapshot) {
+  if (!snapshot || typeof snapshot !== 'object') return null;
+  const branchId = snapshot.branchId ?? 1;
+  const revision = snapshot.revision ?? 0;
+  const vehiclesById = new Map((snapshot.vehicles ?? []).map((v) => [v.vehicleId, v]));
+  const contractsByBrand = new Map((snapshot.contracts ?? []).map((c) => [c.brandId, c]));
+
+  const slots = [];
+  const displaySlots = Array.isArray(snapshot.displaySlots) ? snapshot.displaySlots : [];
+  for (let i = 0; i < displaySlots.length; i++) {
+    const vehicleId = displaySlots[i];
+    const v = vehicleId ? vehiclesById.get(vehicleId) ?? null : null;
+    const slotId = `S${i + 1}`;
+    slots.push({
+      slotId,
+      slotKey: `${branchId}:${slotId}`,
+      kind: 'display',
+      vehicleId: vehicleId ?? null,
+      bike: v ? {
+        bikeId: v.vehicleId,
+        vehicleId: v.vehicleId,
+        modelId: v.modelId,
+        brand: v.brandId,
+        brandId: v.brandId,
+        year: v.modelYear,
+        modelYear: v.modelYear,
+        name: v.name,
+        ownerType: v.ownerType,
+        branchId: v.branchId,
+        economySlotId: v.slotId,
+        stage: v.stage,
+        location: v.location,
+        bodyClass: inferBodyClass(v),
+        wheelAnchorOverride: null,
+        reservation: 'none',
+      } : null,
+    });
+  }
+
+  const deliverySlots = Array.isArray(snapshot.deliverySlots) ? snapshot.deliverySlots : [];
+  for (let d = 0; d < deliverySlots.length; d++) {
+    const vehicleId = deliverySlots[d];
+    const v = vehicleId ? vehiclesById.get(vehicleId) ?? null : null;
+    const slotId = `D${d + 1}`;
+    slots.push({
+      slotId,
+      slotKey: `${branchId}:${slotId}`,
+      kind: 'delivery',
+      vehicleId: vehicleId ?? null,
+      bike: v ? {
+        bikeId: v.vehicleId,
+        vehicleId: v.vehicleId,
+        modelId: v.modelId,
+        brand: v.brandId,
+        brandId: v.brandId,
+        year: v.modelYear,
+        modelYear: v.modelYear,
+        name: v.name,
+        ownerType: v.ownerType,
+        branchId: v.branchId,
+        economySlotId: v.slotId,
+        stage: v.stage,
+        location: v.location,
+        bodyClass: inferBodyClass(v),
+        wheelAnchorOverride: null,
+        reservation: 'delivery',
+      } : null,
+    });
+  }
+
+  const brandZones = (snapshot.brandZones ?? []).map((bz, idx) => {
+    const manifestZoneId = bz.zoneId?.startsWith('Z') ? bz.zoneId : `Z${idx + 1}`;
+    const contract = bz.brandId ? contractsByBrand.get(bz.brandId) ?? null : null;
+    return {
+      zoneId: manifestZoneId,
+      economyZoneId: bz.zoneId,
+      brandId: bz.brandId ?? null,
+      contractId: contract?.contractId ?? null,
+      contractStatus: contract?.status ?? 'none',
+    };
+  });
+
+  const occupiedStock = Math.max(0, Number(snapshot.occupiedStock ?? 0));
+  const placedCount = slots.filter((s) => s.bike !== null).length;
+
+  return Object.freeze({
+    schemaVersion: snapshot.schemaVersion ?? SHOWROOM_SCHEMA_VERSION,
+    branchId,
+    revision,
+    branchTier: snapshot.branchTier ?? 1,
+    showroomLevel: clamp(Number(snapshot.showroomLevel) || 1, 1, 5),
+    warehouseLevel: clamp(Number(snapshot.warehouseLevel) || 0, 0, 5),
+    workshopLevel: clamp(Number(snapshot.workshopLevel) || 1, 1, 5),
+    capacities: {
+      display: snapshot.displayCapacity ?? displaySlots.length,
+      delivery: snapshot.deliveryCapacity ?? deliverySlots.length,
+      baseStockCapacity: snapshot.baseStockCapacity ?? 0,
+      extraStockCapacity: snapshot.extraStockCapacity ?? 0,
+      totalStockCapacity: snapshot.totalStockCapacity ?? 0,
+      occupiedStock,
+      incomingReservations: snapshot.incomingReservations ?? 0,
+      availableStockSlots: snapshot.availableStockSlots ?? 0,
+      depotOverflowCount: Math.max(0, occupiedStock - placedCount),
+    },
+    brandZoneRange: snapshot.brandZoneRange ?? [1, 1],
+    slots,
+    brandZones,
+    contracts: snapshot.contracts ?? [],
+    reservations: snapshot.reservations ?? [],
+  });
+}
+
+function normalizeViewModel(input) {
+  if (!input) return null;
+  if (Array.isArray(input.displaySlots) || Array.isArray(input.vehicles) || input.occupiedStock !== undefined) {
+    return adaptShowroomSnapshot(input);
+  }
+  return input;
+}
+
+export function selectVisibleShowroomSlots(viewModelOrSnapshot, levelManifest) {
+  const vm = normalizeViewModel(viewModelOrSnapshot);
+  const manifestSlots = Array.isArray(levelManifest?.slots) ? levelManifest.slots : [];
+  const branchId = vm?.branchId ?? 1;
+  const inputSlots = Array.isArray(vm?.slots) ? vm.slots : [];
+  const bySlotId = new Map();
+  for (const s of inputSlots) {
+    if (s?.slotId) bySlotId.set(s.slotId, s);
+  }
+
+  const displayCap = Math.min(MAX_VISIBLE_BIKES, vm?.capacities?.display ?? manifestSlots.filter((s) => s.kind === 'display').length);
+  const deliveryCap = Math.min(2, vm?.capacities?.delivery ?? manifestSlots.filter((s) => s.kind === 'delivery').length);
+
+  const visible = [];
+  let dispUsed = 0;
+  let delivUsed = 0;
+  for (const mSlot of manifestSlots) {
+    if (visible.length >= MAX_VISIBLE_BIKES) break;
+    if (mSlot.kind === 'display' && dispUsed >= displayCap) continue;
+    if (mSlot.kind === 'delivery' && delivUsed >= deliveryCap) continue;
+    if (mSlot.kind === 'display') dispUsed++;
+    else if (mSlot.kind === 'delivery') delivUsed++;
+
+    const stateSlot = bySlotId.get(mSlot.slotId) ?? null;
+    const bike = stateSlot?.bike ?? null;
+    visible.push({
+      ...mSlot,
+      slotKey: stateSlot?.slotKey ?? `${branchId}:${mSlot.slotId}`,
+      vehicleId: stateSlot?.vehicleId ?? bike?.vehicleId ?? bike?.bikeId ?? null,
+      reservation: bike?.reservation ?? 'none',
+      bike,
+      operationalZone: OPERATIONAL_ZONES[mSlot.zoneId] ?? null,
+    });
+  }
+
+  const occupiedStock = Math.max(0, Number(vm?.capacities?.occupiedStock ?? 0));
+  const placedCount = visible.filter((s) => s.bike !== null).length;
+  return {
+    branchId,
+    revision: vm?.revision ?? 0,
+    slots: visible,
+    placedCount,
+    occupiedStock,
+    totalStockCapacity: vm?.capacities?.totalStockCapacity ?? MAX_BRANCH_STOCK,
+    depotOverflowCount: Math.max(0, occupiedStock - placedCount),
+  };
+}
+
+export function applyDealerEventToViewModel(viewModelOrSnapshot, event) {
+  const vm = normalizeViewModel(viewModelOrSnapshot);
+  if (!vm || !event || event.branchId !== vm.branchId) return { viewModel: vm, refreshRequired: false };
+  const isDealershipEvent = event.type === DEALERSHIP_EVENTS.STATUS_CHANGED || event.type === DEALERSHIP_EVENTS.ENDED;
+  if (!isDealershipEvent) {
+    return { viewModel: vm, refreshRequired: (event.revision ?? 0) > (vm.revision ?? 0) };
+  }
+
+  const nextStatus = event.type === DEALERSHIP_EVENTS.ENDED ? (event.status ?? 'terminated') : event.status;
+  const brandZones = (vm.brandZones ?? []).map((bz) =>
+    bz.brandId === event.brandId
+      ? { ...bz, contractId: event.contractId ?? bz.contractId, contractStatus: nextStatus }
+      : bz,
+  );
+  const contracts = (vm.contracts ?? []).map((c) =>
+    c.brandId === event.brandId
+      ? { ...c, contractId: event.contractId ?? c.contractId, status: nextStatus }
+      : c,
+  );
+  return {
+    viewModel: { ...vm, revision: Math.max(vm.revision ?? 0, event.revision ?? 0), brandZones, contracts },
+    refreshRequired: (event.revision ?? 0) > (vm.revision ?? 0) + 1,
+  };
+}
+
+// Uniform coverScale avoids any aspect distortion and prevents letterbox gaps on vertical screens.
+export function computeCoverScale(canvasWidth, canvasHeight) {
+  const cw = Math.max(1, Number(canvasWidth) || 390);
+  const ch = Math.max(1, Number(canvasHeight) || 844);
+  return Math.max(cw / 1920, ch / 1080);
+}
+
+export function computeCameraBounds(cam, viewport = {}) {
+  const vw = Math.max(1, Number(viewport.canvasWidth ?? viewport.width) || 390);
+  const vh = Math.max(1, Number(viewport.canvasHeight ?? viewport.height) || 844);
+  const coverScale = computeCoverScale(vw, vh);
+
+  const targetZoom = clamp(Number(cam.targetZoom ?? cam.zoom) || 1, 1.0, 2.4);
+  const targetEff = coverScale * targetZoom;
+  const targetHalfW = Math.min(960, (vw * 0.5) / targetEff);
+  const targetHalfH = Math.min(540, (vh * 0.5) / targetEff);
+  const targetX = clamp(Number(cam.targetX ?? cam.x) || 960, targetHalfW, 1920 - targetHalfW);
+  const targetY = clamp(Number(cam.targetY ?? cam.y) || 540, targetHalfH, 1080 - targetHalfH);
+
+  const zoom = clamp(Number(cam.zoom) || targetZoom, 1.0, 2.4);
+  const eff = coverScale * zoom;
+  const halfW = Math.min(960, (vw * 0.5) / eff);
+  const halfH = Math.min(540, (vh * 0.5) / eff);
+  const x = clamp(Number(cam.x) || targetX, halfW, 1920 - halfW);
+  const y = clamp(Number(cam.y) || targetY, halfH, 1080 - halfH);
+
+  return {
+    coverScale,
+    effectiveScale: eff,
+    zoom,
+    targetZoom,
+    halfW,
+    halfH,
+    targetX,
+    targetY,
+    x,
+    y,
+  };
+}
+
+export function screenToScene(clientX, clientY, rect, canvasWidth, canvasHeight, cam) {
+  const cssW = Math.max(1, Number(rect?.width) || canvasWidth || 390);
+  const cssH = Math.max(1, Number(rect?.height) || canvasHeight || 844);
+  const dprX = canvasWidth / cssW;
+  const dprY = canvasHeight / cssH;
+  const bounds = computeCameraBounds(cam, { canvasWidth, canvasHeight });
+  const canvasX = (clientX - (rect?.left ?? 0)) * dprX;
+  const canvasY = (clientY - (rect?.top ?? 0)) * dprY;
+  return {
+    sceneX: (canvasX - canvasWidth * 0.5) / bounds.effectiveScale + bounds.x,
+    sceneY: (canvasY - canvasHeight * 0.5) / bounds.effectiveScale + bounds.y,
+    effectiveScale: bounds.effectiveScale,
+    dprX,
+  };
+}
+
+export function depthSortDrawables(slots = [], staff = [], customers = []) {
+  const list = [];
+  for (const s of slots) {
+    if (!s.bike) continue;
+    list.push({ type: 'bike', depthY: s.depthY ?? s.y, data: s });
+  }
+  for (const st of staff) {
+    list.push({ type: 'staff', depthY: st.y, data: st });
+  }
+  for (const cu of customers) {
+    list.push({ type: 'customer', depthY: cu.y, data: cu });
+  }
+  return list.sort((a, b) => a.depthY - b.depthY);
+}
+
+export function hitTestShowroom(sceneX, sceneY, slots = [], zones = [], viewport = { width: 390, height: 844, canvasWidth: 390, canvasHeight: 844 }, cam = { zoom: 1 }) {
+  const cssW = Math.max(1, Number(viewport.width) || 390);
+  const canvasW = Math.max(1, Number(viewport.canvasWidth) || cssW);
+  const canvasH = Math.max(1, Number(viewport.canvasHeight) || Number(viewport.height) || 844);
+  const dpr = canvasW / cssW;
+  const bounds = computeCameraBounds(cam, { canvasWidth: canvasW, canvasHeight: canvasH });
+  const hitRadiusScene = ((MIN_TOUCH_TARGET_CSS_PX * 0.5) * dpr) / bounds.effectiveScale;
+
+  const slotHits = [];
+  for (const s of slots) {
+    if (!s.bike) continue;
+    const anchor = resolveWheelAnchor(s.bike);
+    const bodyScale = resolveBodyClassScale(s.bike);
+    const bikeH = 480 * (s.scale ?? 0.18) * bodyScale;
+    const centerY = s.y - bikeH * (anchor[1] - 0.5);
+    const dist = Math.hypot(sceneX - s.x, sceneY - centerY);
+    if (dist <= hitRadiusScene) {
+      slotHits.push({ slot: s, dist, depthY: s.depthY ?? s.y });
+    }
+  }
+  slotHits.sort((a, b) => a.dist - b.dist || b.depthY - a.depthY);
+
+  if (slotHits.length > 0) {
+    return {
+      kind: 'slot',
+      primary: slotHits[0].slot,
+      alternatives: slotHits.slice(1).map((h) => h.slot),
+      hitRadiusScene,
+    };
+  }
+
+  const zoneHits = [];
+  for (const z of zones) {
+    const dist = Math.hypot(sceneX - z.x, sceneY - z.y);
+    if (dist <= hitRadiusScene * 1.15) {
+      zoneHits.push({ zone: z, dist });
+    }
+  }
+  zoneHits.sort((a, b) => a.dist - b.dist);
+  if (zoneHits.length > 0) {
+    return { kind: 'zone', primary: zoneHits[0].zone, alternatives: [], hitRadiusScene };
+  }
+
+  return { kind: null, primary: null, alternatives: [], hitRadiusScene };
+}
+
+// Strictly isolated demo-only snapshot generator matching A3.4 getShowroomSnapshot shape
+export function createDemoShowroomSnapshot(level = 5, occupiedStock = 120, brandContracts = null) {
+  const counts = { 1: [2, 0], 2: [4, 1], 3: [6, 1], 4: [10, 2], 5: [16, 2] };
+  const [disp, deliv] = counts[level] ?? [16, 2];
+  const sampleModels = catalog.slice(0, MAX_VISIBLE_BIKES);
+  const vehicles = [];
+  const total = Math.min(MAX_BRANCH_STOCK, Math.max(0, occupiedStock));
+
+  for (let i = 0; i < total; i++) {
+    const m = sampleModels[i % sampleModels.length];
+    vehicles.push({
+      vehicleId: `demo-v-${i + 1}`,
+      modelId: m.id,
+      brandId: m.brand,
+      modelYear: m.lastYear,
+      name: m.name,
+      ownerType: 'company',
+      branchId: 1,
+      slotId: i,
+      stage: 'ready',
+      location: i < 40 ? 'garage' : 'warehouse',
+    });
+  }
+
+  const garageVehicles = vehicles.filter((v) => v.location === 'garage');
+  const displaySlots = Array.from({ length: disp }, (_, i) => garageVehicles[i]?.vehicleId ?? null);
+  const deliverySlots = Array.from({ length: deliv }, (_, i) => garageVehicles[disp + i]?.vehicleId ?? null);
+  const contracts = brandContracts ?? [
+    { brandId: 'Ducati', contractId: 'dealer:1:1', status: 'active', allowedActions: ['suspend', 'terminate', 'expire'] },
+    { brandId: 'Kawasaki', contractId: 'dealer:1:2', status: 'active', allowedActions: ['suspend', 'terminate', 'expire'] },
+    { brandId: 'KTM', contractId: 'dealer:1:3', status: 'suspended', allowedActions: ['resume', 'terminate', 'expire'] },
+    { brandId: 'BMW', contractId: 'dealer:1:4', status: 'active', allowedActions: ['suspend', 'terminate', 'expire'] },
+  ];
+  const brandZones = [
+    { zoneId: '1:zone:0', brandId: contracts[0]?.brandId ?? null },
+    { zoneId: '1:zone:1', brandId: contracts[1]?.brandId ?? null },
+    { zoneId: '1:zone:2', brandId: contracts[2]?.brandId ?? null },
+    { zoneId: '1:zone:3', brandId: contracts[3]?.brandId ?? null },
+  ];
+
+  return Object.freeze({
+    schemaVersion: SHOWROOM_SCHEMA_VERSION,
+    branchId: 1,
+    revision: 1,
+    branchTier: 5,
+    showroomLevel: level,
+    warehouseLevel: 5,
+    workshopLevel: 1,
+    baseStockCapacity: 40,
+    extraStockCapacity: 80,
+    totalStockCapacity: 120,
+    occupiedStock: total,
+    incomingReservations: 0,
+    availableStockSlots: 120 - total,
+    displayCapacity: disp,
+    deliveryCapacity: deliv,
+    displaySlots,
+    deliverySlots,
+    brandZoneRange: [1, Math.max(1, brandZones.length)],
+    brandZones,
+    vehicles,
+    contracts,
+    reservations: [],
+  });
+}
+
+export function createShowroomStage({
+  canvas,
+  onSelectSlot,
+  onSelectZone,
+  assetBase = SHOWROOM_ASSET_BASE,
+  spriteResolver = watchSprite,
+  createImage = () => (typeof Image !== 'undefined' ? new Image() : null),
+} = {}) {
+  const ctx = canvas?.getContext?.('2d') ?? null;
+  let manifest = null;
+  let brandThemes = {};
+  let activeLevel = 1;
+  let activeBranchId = 1;
+  let activeRevision = 0;
+  let viewModel = null;
+  let loadGeneration = 0;
+  let warmOpenMs = null;
+
+  const levelAssets = new Map();
+  const pendingLoads = new Map();
+  const pendingImages = new Set();
+  const pendingResolvers = new Set();
+  const bikeSpriteCache = new Map();
+  const recentFrameDeltas = [];
+  let lastFrameTs = 0;
+  let rafId = 0;
+  let disposed = false;
+
+  const cam = { x: 960, y: 540, zoom: 1, targetX: 960, targetY: 540, targetZoom: 1 };
+  const activePointers = new Map();
+  let dragMoved = false;
+  let dragStart = null;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+
+  function syncCanvasResolution() {
+    if (!canvas) return { canvasWidth: 390, canvasHeight: 844 };
+    const cssW = canvas.clientWidth || canvas.getBoundingClientRect?.().width || 390;
+    const cssH = canvas.clientHeight || canvas.getBoundingClientRect?.().height || 844;
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const targetW = clamp(Math.ceil(cssW * dpr), 320, 1920);
+    const targetH = clamp(Math.ceil(cssH * dpr), 320, 1920);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    return { canvasWidth: targetW, canvasHeight: targetH };
+  }
+
+  function syncBounds() {
+    const cw = canvas?.width || 390;
+    const ch = canvas?.height || 844;
+    const b = computeCameraBounds(cam, { canvasWidth: cw, canvasHeight: ch });
+    cam.x = b.x;
+    cam.y = b.y;
+    cam.zoom = b.zoom;
+    cam.targetX = b.targetX;
+    cam.targetY = b.targetY;
+    cam.targetZoom = b.targetZoom;
+    return b;
+  }
+
+  function cancelPendingImages() {
+    for (const img of pendingImages) {
+      img.onload = null;
+      img.onerror = null;
+      try {
+        img.src = '';
+      } catch {}
+    }
+    for (const res of pendingResolvers) res(null);
+    pendingResolvers.clear();
+    pendingImages.clear();
+    pendingLoads.clear();
+  }
+
+  function clearBranchCaches() {
+    cancelPendingImages();
+    levelAssets.clear();
+    bikeSpriteCache.clear();
+  }
+
+  async function loadAsset(relPath, gen) {
+    if (!relPath || disposed || gen !== loadGeneration) return null;
+    if (levelAssets.has(relPath)) return levelAssets.get(relPath);
+    if (pendingLoads.has(relPath)) return pendingLoads.get(relPath);
+    const img = createImage();
+    if (!img) return null;
+
+    pendingImages.add(img);
+    const p = new Promise((resolve) => {
+      pendingResolvers.add(resolve);
+      img.onload = () => {
+        pendingResolvers.delete(resolve);
+        pendingImages.delete(img);
+        pendingLoads.delete(relPath);
+        if (disposed || gen !== loadGeneration) {
+          resolve(null);
+          return;
+        }
+        levelAssets.set(relPath, img);
+        resolve(img);
+      };
+      img.onerror = () => {
+        pendingResolvers.delete(resolve);
+        pendingImages.delete(img);
+        pendingLoads.delete(relPath);
+        resolve(null);
+      };
+      img.src = assetBase + relPath;
+    });
+    pendingLoads.set(relPath, p);
+    return p;
+  }
+
+  function requestBikeSprite(bike, gen) {
+    if (!bike || disposed || gen !== loadGeneration) return null;
+    const key = `${bike.modelId ?? bike.name}:${bike.year}:${bike.color ?? bike.paint ?? 'default'}`;
+    const cached = bikeSpriteCache.get(key);
+    if (cached) return cached;
+
+    if (typeof spriteResolver === 'function' && typeof document !== 'undefined') {
+      spriteResolver(bike, (resolved) => {
+        if (disposed || gen !== loadGeneration) return;
+        const img = resolved?.image ?? resolved;
+        if (img) {
+          if (bikeSpriteCache.size >= MAX_VISIBLE_BIKES) {
+            const oldest = bikeSpriteCache.keys().next().value;
+            bikeSpriteCache.delete(oldest);
+          }
+          bikeSpriteCache.set(key, img);
+        }
+      });
+    }
+    return null;
+  }
+
+  async function loadLevel(nextInput, { manifestOverride, brandThemesOverride } = {}) {
+    if (disposed) return;
+    const t0 = performance.now();
+    const nextViewModel = normalizeViewModel(nextInput);
+    const branchChanged = (nextViewModel?.branchId ?? 1) !== activeBranchId;
+    const levelChanged = (nextViewModel?.showroomLevel ?? 1) !== activeLevel;
+    viewModel = nextViewModel;
+    activeBranchId = nextViewModel?.branchId ?? 1;
+    activeRevision = nextViewModel?.revision ?? 0;
+    activeLevel = clamp(Number(nextViewModel?.showroomLevel) || 1, 1, 5);
+
+    if (branchChanged || levelChanged) {
+      loadGeneration++;
+      clearBranchCaches();
+    }
+    const gen = loadGeneration;
+
+    if (manifestOverride) manifest = manifestOverride;
+    if (brandThemesOverride) brandThemes = brandThemesOverride;
+
+    if ((!manifest || !Object.keys(brandThemes).length) && typeof fetch === 'function') {
+      const [mRes, bRes] = await Promise.all([
+        manifest ? Promise.resolve(null) : fetch(`${assetBase}design_manifest.json`),
+        Object.keys(brandThemes).length ? Promise.resolve(null) : fetch(`${assetBase}03_brands/brand_themes.json`),
+      ]);
+      if (disposed || gen !== loadGeneration) return;
+      if (mRes?.ok) manifest = await mRes.json();
+      if (bRes?.ok) brandThemes = await bRes.json();
+    }
+
+    const lvl = manifest?.levels?.[String(activeLevel)];
+    if (lvl) {
+      const assetPromises = [
+        loadAsset(lvl.background, gen),
+        loadAsset(lvl.overlay, gen),
+        loadAsset('02_overlays/bike_contact_shadow_512x256.webp', gen),
+        loadAsset('04_markers/depot_portal_marker.webp', gen),
+        loadAsset('04_markers/service_portal_marker.webp', gen),
+        loadAsset('04_markers/delivery_zone_marker.webp', gen),
+        loadAsset('04_markers/suspended_badge.webp', gen),
+      ];
+      for (const bz of viewModel?.brandZones ?? []) {
+        const vis = resolveBrandZoneVisual(bz, brandThemes);
+        if (vis?.visible && vis.emblemAsset) assetPromises.push(loadAsset(vis.emblemAsset, gen));
+      }
+      for (const st of lvl.staffAnchors ?? []) {
+        const cf = manifest.characters?.[st.role]?.file;
+        if (cf) assetPromises.push(loadAsset(cf, gen));
+      }
+      if (lvl.customerAnchors?.length && manifest.characters?.customer_browsing?.file) {
+        assetPromises.push(loadAsset(manifest.characters.customer_browsing.file, gen));
+      }
+      const selected = selectVisibleShowroomSlots(viewModel, lvl);
+      for (const s of selected.slots) {
+        if (s.bike) requestBikeSprite(s.bike, gen);
+      }
+      await Promise.all(assetPromises);
+    }
+    if (!disposed && gen === loadGeneration) {
+      warmOpenMs = performance.now() - t0;
+      syncCanvasResolution();
+      syncBounds();
+    }
+  }
+
+  function handleDealerEvent(event) {
+    if (!viewModel || !event) return { refreshRequired: false };
+    const { viewModel: updated, refreshRequired } = applyDealerEventToViewModel(viewModel, event);
+    viewModel = updated;
+    activeRevision = viewModel.revision ?? activeRevision;
+    return { refreshRequired };
+  }
+
+  function renderFrame(ts = performance.now()) {
+    if (disposed) return;
+    if (lastFrameTs > 0 && ts > lastFrameTs) {
+      recentFrameDeltas.push(ts - lastFrameTs);
+      if (recentFrameDeltas.length > 60) recentFrameDeltas.shift();
+    }
+    lastFrameTs = ts;
+
+    cam.x += (cam.targetX - cam.x) * 0.22;
+    cam.y += (cam.targetY - cam.y) * 0.22;
+    cam.zoom += (cam.targetZoom - cam.zoom) * 0.22;
+    const { canvasWidth, canvasHeight } = syncCanvasResolution();
+    const bounds = syncBounds();
+
+    if (!ctx || !manifest) return;
+    const lvl = manifest.levels?.[String(activeLevel)];
+    if (!lvl) return;
+
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+    ctx.save();
+    ctx.translate(canvasWidth * 0.5, canvasHeight * 0.5);
+    ctx.scale(bounds.effectiveScale, bounds.effectiveScale);
+    ctx.translate(-bounds.x, -bounds.y);
+
+    const bg = levelAssets.get(lvl.background);
+    if (bg) ctx.drawImage(bg, 0, 0, 1920, 1080);
+
+    const zoneById = new Map((viewModel?.brandZones ?? []).map((z) => [z.zoneId, z]));
+    for (const bz of lvl.brandZones ?? []) {
+      const vis = resolveBrandZoneVisual(zoneById.get(bz.zoneId), brandThemes);
+      if (!vis?.visible || !vis.emblemAsset) continue;
+      const em = levelAssets.get(vis.emblemAsset);
+      if (!em) continue;
+      const ew = 256 * (bz.scale ?? 0.5);
+      const eh = 128 * (bz.scale ?? 0.5);
+      ctx.save();
+      ctx.globalAlpha = vis.opacity;
+      ctx.drawImage(em, bz.x - ew * 0.5, bz.y - eh * 0.5, ew, eh);
+      ctx.restore();
+      if (vis.badgeAsset) {
+        const badge = levelAssets.get(vis.badgeAsset);
+        if (badge) ctx.drawImage(badge, bz.x - 44, bz.y + eh * 0.5 - 10, 88, 30);
+      }
+    }
+
+    const selected = selectVisibleShowroomSlots(viewModel, lvl);
+    const shadow = levelAssets.get('02_overlays/bike_contact_shadow_512x256.webp');
+    const drawables = depthSortDrawables(selected.slots, lvl.staffAnchors ?? [], lvl.customerAnchors ?? []);
+
+    for (const item of drawables) {
+      if (item.type === 'bike') {
+        const s = item.data;
+        const bikeImg = requestBikeSprite(s.bike, loadGeneration);
+        const bodyScale = resolveBodyClassScale(s.bike);
+        const anchor = resolveWheelAnchor(s.bike);
+        const sw = 640 * (s.scale ?? 0.18) * bodyScale;
+        const sh = 480 * (s.scale ?? 0.18) * bodyScale;
+        if (shadow) {
+          const shW = sw * 0.88;
+          const shH = Math.max(10, sh * 0.34);
+          ctx.drawImage(shadow, s.x - shW * 0.5, s.y - shH * 0.55, shW, shH);
+        }
+        if (bikeImg) {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          if (s.flipX) ctx.scale(-1, 1);
+          ctx.drawImage(bikeImg, -sw * anchor[0], -sh * anchor[1], sw, sh);
+          ctx.restore();
+        }
+      } else if (item.type === 'staff') {
+        const st = item.data;
+        const chSpec = manifest.characters?.[st.role];
+        const chImg = chSpec ? levelAssets.get(chSpec.file) : null;
+        if (chImg) {
+          const cw = 192 * (chSpec.scale ?? 0.28);
+          const ch = 384 * (chSpec.scale ?? 0.28);
+          ctx.drawImage(chImg, st.x - cw * 0.5, st.y - ch * 0.94, cw, ch);
+        }
+      } else if (item.type === 'customer') {
+        const cu = item.data;
+        const chSpec = manifest.characters?.customer_browsing;
+        const chImg = chSpec ? levelAssets.get(chSpec.file) : null;
+        if (chImg) {
+          const cw = 192 * (chSpec.scale ?? 0.28);
+          const ch = 384 * (chSpec.scale ?? 0.28);
+          ctx.drawImage(chImg, cu.x - cw * 0.5, cu.y - ch * 0.94, cw, ch);
+        }
+      }
+    }
+
+    const ov = levelAssets.get(lvl.overlay);
+    if (ov) ctx.drawImage(ov, 0, 0, 1920, 1080);
+
+    const dm = levelAssets.get('04_markers/depot_portal_marker.webp');
+    const sm = levelAssets.get('04_markers/service_portal_marker.webp');
+    if (dm && lvl.portals?.depot) ctx.drawImage(dm, lvl.portals.depot.x - 44, lvl.portals.depot.y - 15, 88, 30);
+    if (sm && lvl.portals?.service) ctx.drawImage(sm, lvl.portals.service.x - 44, lvl.portals.service.y - 15, 88, 30);
+
+    ctx.restore();
+  }
+
+  function handleTap(clientX, clientY) {
+    if (!canvas || !manifest || disposed) return null;
+    const rect = canvas.getBoundingClientRect();
+    const { sceneX, sceneY } = screenToScene(clientX, clientY, rect, canvas.width, canvas.height, cam);
+    const lvl = manifest.levels?.[String(activeLevel)];
+    const selected = selectVisibleShowroomSlots(viewModel, lvl);
+    const zones = [
+      ...(lvl?.brandZones ?? []),
+      ...(lvl?.portals ? [
+        { zoneId: 'depot', x: lvl.portals.depot.x, y: lvl.portals.depot.y },
+        { zoneId: 'service', x: lvl.portals.service.x, y: lvl.portals.service.y },
+      ] : []),
+    ];
+    const hit = hitTestShowroom(sceneX, sceneY, selected.slots, zones, { width: rect.width, height: rect.height, canvasWidth: canvas.width, canvasHeight: canvas.height }, cam);
+    if (hit.kind === 'slot' && onSelectSlot) {
+      onSelectSlot({
+        branchId: activeBranchId,
+        revision: activeRevision,
+        slotId: hit.primary.slotId,
+        slotKey: hit.primary.slotKey,
+        vehicleId: hit.primary.vehicleId,
+        bike: hit.primary.bike,
+        alternatives: hit.alternatives,
+      });
+    } else if (hit.kind === 'zone' && onSelectZone) {
+      onSelectZone({ branchId: activeBranchId, revision: activeRevision, zoneId: hit.primary.zoneId });
+    }
+    return hit;
+  }
+
+  function onPointerDown(e) {
+    if (disposed) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 1) {
+      dragMoved = false;
+      dragStart = { x: e.clientX, y: e.clientY, camX: cam.targetX, camY: cam.targetY };
+    } else if (activePointers.size === 2) {
+      const pts = [...activePointers.values()];
+      pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartZoom = cam.targetZoom;
+      dragMoved = true;
+    }
+  }
+
+  function onPointerMove(e) {
+    if (disposed || !activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const rect = canvas.getBoundingClientRect();
+    const bounds = syncBounds();
+    const dpr = canvas.width / Math.max(1, rect.width);
+
+    if (activePointers.size === 1 && dragStart) {
+      const dxCss = e.clientX - dragStart.x;
+      const dyCss = e.clientY - dragStart.y;
+      if (Math.hypot(dxCss, dyCss) > DRAG_THRESHOLD_CSS_PX) dragMoved = true;
+      cam.targetX = dragStart.camX - (dxCss * dpr) / bounds.effectiveScale;
+      cam.targetY = dragStart.camY - (dyCss * dpr) / bounds.effectiveScale;
+      syncBounds();
+    } else if (activePointers.size === 2 && pinchStartDist > 0) {
+      const pts = [...activePointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      cam.targetZoom = clamp(pinchStartZoom * (dist / pinchStartDist), 1.0, 2.4);
+      syncBounds();
+    }
+  }
+
+  function onPointerUp(e) {
+    const wasSingle = activePointers.size === 1;
+    activePointers.delete(e.pointerId);
+    if (wasSingle && !dragMoved) {
+      handleTap(e.clientX, e.clientY);
+    }
+    if (activePointers.size < 2) pinchStartDist = 0;
+    if (activePointers.size === 0) dragStart = null;
+  }
+
+  function onWheel(e) {
+    if (disposed) return;
+    e.preventDefault?.();
+    cam.targetZoom = clamp(cam.targetZoom + (e.deltaY < 0 ? 0.18 : -0.18), 1.0, 2.4);
+    syncBounds();
+  }
+
+  if (canvas?.addEventListener) {
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+  }
+
+  function getPerformanceMetrics() {
+    const measuredCanvasFrames = recentFrameDeltas.length;
+    if (measuredCanvasFrames < 2) {
+      return {
+        measured: false,
+        measuredCanvasFrames,
+        warmOpenMs,
+        avgFps: null,
+        p95FrameMs: null,
+        loadedAssetCount: levelAssets.size + bikeSpriteCache.size,
+        pendingLoadCount: pendingLoads.size,
+        maxVisibleBikes: MAX_VISIBLE_BIKES,
+      };
+    }
+    const sorted = [...recentFrameDeltas].sort((a, b) => a - b);
+    const avgMs = sorted.reduce((s, v) => s + v, 0) / sorted.length;
+    const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    return {
+      measured: true,
+      measuredCanvasFrames,
+      warmOpenMs,
+      avgFps: Number((1000 / Math.max(1, avgMs)).toFixed(1)),
+      p95FrameMs: Number(p95Ms.toFixed(2)),
+      loadedAssetCount: levelAssets.size + bikeSpriteCache.size,
+      pendingLoadCount: pendingLoads.size,
+      maxVisibleBikes: MAX_VISIBLE_BIKES,
+    };
+  }
+
+  return {
+    loadLevel,
+    handleDealerEvent,
+    renderFrame,
+    handleTap,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onWheel,
+    getCamera: () => ({ ...cam }),
+    getStateSummary: () => ({ branchId: activeBranchId, revision: activeRevision, showroomLevel: activeLevel }),
+    resetCamera() {
+      cam.targetX = 960;
+      cam.targetY = 540;
+      cam.targetZoom = 1.0;
+      syncBounds();
+    },
+    zoomBy(delta) {
+      cam.targetZoom = clamp(cam.targetZoom + delta, 1.0, 2.4);
+      syncBounds();
+    },
+    getPerformanceMetrics,
+    dispose() {
+      disposed = true;
+      loadGeneration++;
+      if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId);
+      if (canvas?.removeEventListener) {
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerUp);
+        canvas.removeEventListener('wheel', onWheel);
+      }
+      clearBranchCaches();
+    },
+  };
+}
