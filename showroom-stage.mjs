@@ -634,9 +634,10 @@ export function createShowroomStage({
         if (disposed || gen !== loadGeneration) return;
         const img = resolved?.image ?? resolved;
         if (img) {
-          if (bikeSpriteCache.size >= MAX_VISIBLE_BIKES) {
+          if (!bikeSpriteCache.has(key) && bikeSpriteCache.size >= MAX_VISIBLE_BIKES) {
             const oldest = bikeSpriteCache.keys().next().value;
             bikeSpriteCache.delete(oldest);
+            requested.delete(oldest);
           }
           bikeSpriteCache.set(key, img);
         }

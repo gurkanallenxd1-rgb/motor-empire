@@ -10,7 +10,10 @@ export async function check(){
   const context=canvas.getContext('2d');
   const draw=context.drawImage.bind(context);
   const seen=new Set();
-  context.drawImage=(image,...args)=>{seen.add(image.src?.split('/').pop());draw(image,...args);};
+  let bikes=0;
+  context.drawImage=(image,...args)=>{
+    if(image instanceof HTMLCanvasElement)bikes++;
+    seen.add(image.src?.split('/').pop());draw(image,...args);};
   let s={...newGame(),cash:30000000};
   const branch=()=>s.branches[0];
   function act(action,fields){
@@ -18,13 +21,31 @@ export async function check(){
   }
   const verify=(ok,msg)=>{if(!ok)throw Error(msg);};
   try{
+    branch().tier=4;
+    for(let i=0;i<5;i++)act('invest',getInvestmentQuote(branch(),'warehouse'));
+    branch().garage=Array.from({length:120},(_,slot)=>({id:'owned-'+slot,name:'Yamaha MT-07',year:2022,
+      km:100,price:100000,value:150000,spent:100000,condition:95,slot,stage:'ready',faults:[],damageHistory:[]}));
+    async function count(expected){
+      for(let i=0;i<100;i++){
+        bikes=0;
+        stage.renderFrame();
+        verify(bikes<=18,'display limit');
+        if(bikes===expected)return;
+        await new Promise(done=>setTimeout(done,30));
+      }
+      throw Error('Expected '+expected+' bikes, drew '+bikes);
+    }
     for(let level=1;level<=5;level++){
       if(level>1)act('invest',getInvestmentQuote(branch(),'showroom'));
       seen.clear();
       await stage.loadLevel(liveSnapshot(branch()));
-      stage.renderFrame();
+      await count([0,2,4,6,10,16][level]);
       verify(seen.has('showroom_l'+level+'_clean_bg_1920x1080.webp'),'L'+level);
     }
+    const full=liveSnapshot(branch());
+    verify(full.occupiedStock===120,'stock');
+    await stage.loadLevel({...full,deliverySlots:['owned-16','owned-17']});
+    await count(18);
     for(const action of ['apply','approve','activate','suspend','expire']){
       act(action,{brandId:'Honda'});
       seen.clear();
