@@ -32,7 +32,8 @@ export async function career(page,url,engine){
   await page.goto(url);
   await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
   await page.waitForSelector('#export');
-  const [d]=await Promise.all([page.waitForEvent('download'),page.tap('#export')]);
+  await page.waitForFunction(()=>typeof document.querySelector('#export')?.onclick==='function');
+  const [d]=await Promise.all([page.waitForEvent('download',{timeout:15000}).catch(async e=>{console.error(await page.textContent('#status'));throw e}),page.tap('#export')]);
   assert.match(d.suggestedFilename(),/\.mec$/);
   await page.evaluate(()=>localStorage.clear());
   await page.setInputFiles('#file',await d.path());
@@ -68,7 +69,8 @@ export async function career(page,url,engine){
   await page.reload();
   assert.deepEqual(await proof(false),onRoad);
   await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
-  const [backup]=await Promise.all([page.waitForEvent('download'),page.tap('#export')]);
+  await page.waitForFunction(()=>typeof document.querySelector('#export')?.onclick==='function');
+  const [backup]=await Promise.all([page.waitForEvent('download',{timeout:15000}).catch(async e=>{console.error(await page.textContent('#status'));throw e}),page.tap('#export')]);
   await page.evaluate(()=>localStorage.clear());
   await page.setInputFiles('#file',await backup.path());
   await page.tap('#confirm');
@@ -112,7 +114,8 @@ export async function career(page,url,engine){
   await page.screenshot({path:'comparison/'+engine+'-reservation.png'});
   await page.goto(url);
   await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
-  const [file]=await Promise.all([page.waitForEvent('download'),page.tap('#export')]);
+  await page.waitForFunction(()=>typeof document.querySelector('#export')?.onclick==='function');
+  const [file]=await Promise.all([page.waitForEvent('download',{timeout:15000}).catch(async e=>{console.error(await page.textContent('#status'));throw e}),page.tap('#export')]);
   await page.evaluate(()=>localStorage.clear());
   await page.setInputFiles('#file',await file.path());
   await page.tap('#confirm');
