@@ -331,9 +331,12 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     };
     const pnl = amount => amount < 0 ? 'negative' : 'positive';
     byId('finance-summary').replaceChildren(
-      card('Kullanılabilir nakit',money(state.cash),{tone:'positive'}),
+      card('Nakit kasa',money(state.cash)),
+      card('Serbest nakit',money(state.cash-(state.depositLiabilities??0)),{tone:pnl(state.cash-(state.depositLiabilities??0))}),
       card('Toplam varlık',money(worth.total)),
-      card('Toplam borç',money(worth.liabilities),{tone:worth.liabilities?'negative':'',note:'Banka, fabrika ve kapora yükümlülükleri'}),
+      card('Toplam borç',money(worth.liabilities-(state.depositLiabilities??0)),{note:'Banka ve fabrika borçları'}),
+      card('Kapora yükümlülüğü',money(state.depositLiabilities??0)),
+      card('Toplam yükümlülük',money(worth.liabilities),{tone:worth.liabilities?'negative':'',note:'Borç ve kapora toplamı varlıklardan düşülür'}),
       card('Garanti alacağı',money(worth.receivables.warranty)),
       card('Marka primi alacağı',money(worth.receivables.bonus)),
       card('Kampanya alacağı',money(worth.receivables.support)),

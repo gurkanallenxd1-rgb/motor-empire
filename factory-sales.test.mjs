@@ -364,7 +364,10 @@ test('campaign, limits, settlement after suspension, chargeback, prior career',(
  assert.equal(balances(early).support,0);
  assert.equal(branch(early).garage[0].stage,'ready');
  assert.throws(()=>refund(early));
- t=reload(advance(dealer(t,'suspend',{brandId:'Yamaha'}),24*8));
+ t=reload(advance(dealer(t,'suspend',{brandId:'Yamaha'}),24*6));
+ assert.equal(balances(t).support,d.support);
+ t=reload(advance(t,24));
+ assert.equal(t.ledger.find(x=>x.category==='brand_support').day,d.day+7);
  assert.equal(t.ledger.filter(x=>x.category==='brand_support').length,1);
  assert.equal(balances(t).support,0);
  const after=reload(refund(t));

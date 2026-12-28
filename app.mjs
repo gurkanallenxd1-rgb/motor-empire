@@ -50,7 +50,7 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.27-45';
+import { createFinanceView } from './finance-view.mjs?v=0.27-46';
 import { dailyCashMovement } from './finance.mjs?v=0.27-45';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.27-34';
 import {
@@ -178,7 +178,13 @@ function clockDisplay(now = Date.now()) {
   byId('clock-time').textContent = `Gün ${state.day} · ${pad(Math.floor(minute/60))}:${pad(minute%60)}`;
   byId('clock-countdown').textContent = state.clock.paused ? 'Duraklatıldı' : `Yeni güne ${Math.ceil((DAY_MS-offset)/1000/pace.speed)} sn`;
   byId('clock-progress').value = offset;
-  byId('toggle-clock').textContent = state.clock.paused ? 'Devam et' : 'Duraklat';
+  const toggle=byId('toggle-clock');
+  const label=state.clock.paused ? 'Devam et' : 'Duraklat';
+  if(toggle.textContent!==label){
+    toggle.textContent=label;
+    toggle.setAttribute('aria-label',label);
+    toggle.classList.toggle('paused',state.clock.paused);
+  }
   if (currentPage==='business') for (const node of byId('business').querySelectorAll('[data-next-office]')) {
     const branch = state.branches[Number(node.dataset.nextOffice)-1];
     const remaining = nextOfficeAction(branch,state);
@@ -2075,17 +2081,23 @@ document.getElementById('service-page')?.addEventListener('click', async e => {
   }
 });
 
+function showPace(){
+  for(const button of byId('dev-pace').children)
+    button.setAttribute('aria-pressed', String(Number(button.dataset.speed)===pace.speed));
+}
 function resetPace(){
   pace.set(1,Date.now());
-  byId('dev-pace').value='1';
+  showPace();
 }
 if(isServiceDevMode){
   const picker=byId('dev-pace');
   picker.hidden=false;
-  picker.parentElement.style.gridTemplateColumns='minmax(0,1fr) auto auto';
-  picker.onchange=async()=>{
+  picker.onclick=async event=>{
+    const button=event.target.closest('[data-speed]');
+    if(!button)return;
     if(!state||document.hidden)return resetPace();
-    pace.set(Number(picker.value),Date.now());
+    pace.set(Number(button.dataset.speed),Date.now());
+    showPace();
     startTicker();
     await tickClock();
     clockDisplay();

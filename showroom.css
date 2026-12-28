@@ -89,3 +89,35 @@ body.sr-open > :not(#live-showroom,dialog,script) {visibility:hidden}
 #live-showroom .retail label{display:block;margin-top:12px;font-size:14px}
 #live-showroom .retail strong{color:#a1d9ac}
 #live-showroom .retail .sr-warning{color:#ffb569}
+
+/* Kariyer saati */
+.clock-bar {background:#101419;border-bottom:1px solid #333943}
+.clock-bar .clock-inner {
+  display:grid;grid-template-columns:44px minmax(0,1fr) auto;
+  gap:6px;padding-block:5px;align-items:center;
+}
+.clock-inner .clock-readout {grid-column:2;grid-row:1;gap:4px 8px}
+#clock-time {font-size:clamp(11px,3.3vw,15px);line-height:1.2;color:#fff4d7}
+#clock-progress {appearance:none;height:3px;border:none;border-radius:4px;background:#373e49;overflow:hidden}
+#clock-progress::-webkit-progress-bar {background:#373e49}
+#clock-progress::-webkit-progress-value {background:#ffca55}
+#clock-progress::-moz-progress-bar {background:#ffca55}
+#toggle-clock,#dev-pace button {
+  display:grid;place-content:center;width:44px;height:44px;min-height:44px;
+  background:#1c222a;border:1px solid #353d49;border-radius:13px;
+  padding:0;color:var(--light,#ffca55);touch-action:manipulation;
+}
+#toggle-clock {grid-column:1;grid-row:1;font-size:0}
+#toggle-clock::before {content:"";width:6px;height:16px;border-inline:4px solid currentColor;box-sizing:content-box}
+#toggle-clock.paused::before {width:0;height:0;margin-left:3px;border:9px solid transparent;border-left:14px solid currentColor;border-right:0}
+#dev-pace:not([hidden]) {display:flex;gap:3px;padding:3px;background:#080c11;border-radius:16px}
+#dev-pace button {font-size:15px;font-weight:800;background:transparent;border-color:transparent}
+#dev-pace [data-speed="2"] {--light:#57edaa}
+#dev-pace [data-speed="4"] {--light:#c59aff}
+#dev-pace [aria-pressed=true] {
+  border-color:currentColor;background:color-mix(in srgb,currentColor 17%,#101419);
+  box-shadow:inset 0 0 12px color-mix(in srgb,currentColor 17%,transparent),0 0 9px color-mix(in srgb,currentColor 22%,transparent);
+}
+.clock-inner button:focus-visible {outline:2px solid #77cff5;outline-offset:2px}
+@media(max-width:540px){#clock-countdown {font-size:10px;width:100%}}
+@media(max-width:360px){.clock-bar .clock-inner {gap:4px;width:calc(100% - 12px)}}

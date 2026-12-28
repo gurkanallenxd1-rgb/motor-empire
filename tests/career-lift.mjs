@@ -254,11 +254,17 @@ export async function career(page,url,engine){
   const speed=page.locator('#dev-pace');
   await speed.waitFor();
   await page.locator('#toggle-clock').filter({hasText:'Devam et'}).waitFor();
-  await speed.selectOption('4');
+  for(const [width,height] of [[320,568],[844,390],[390,844]]){
+    await page.setViewportSize({width,height});
+    await speed.locator('[data-speed="4"]').tap();
+    await speed.locator('[data-speed="4"][aria-pressed=true]').waitFor();
+    assert.ok(await speed.evaluate(el=>el.getBoundingClientRect().right<=innerWidth && el.parentElement.scrollWidth<=el.parentElement.clientWidth+1));
+    await page.screenshot({path:'comparison/'+engine+'-speed-'+width+'.png'});
+  }
   await page.tap('#toggle-clock');
   await page.locator('#toggle-clock').filter({hasText:'Duraklat'}).waitFor();
   await page.waitForTimeout(1300);
-  await speed.selectOption('2');
+  await speed.locator('[data-speed="2"]').tap();
   await page.waitForTimeout(650);
   await page.tap('#toggle-clock');
   await page.locator('#toggle-clock').filter({hasText:'Devam et'}).waitFor();
@@ -273,7 +279,7 @@ export async function career(page,url,engine){
   assert.equal(await offset(),stopped);
   await page.screenshot({path:'comparison/'+engine+'-speed.png'});
   await page.reload();
-  assert.equal(await speed.inputValue(),'1');
+  assert.equal(await speed.locator('[aria-pressed=true]').getAttribute('data-speed'),'1');
   assert.equal(await offset(),stopped);
   console.log(engine,'dev pace 4x/2x pause reload PASS');
   console.log(engine,'manufacturer review, workshop, receivable, MEC restore, offline payment PASS');
@@ -308,5 +314,47 @@ export async function lifts(page,url,engine){
     await page.waitForTimeout(350);
     await page.screenshot({path:'comparison/'+engine+'-lift-'+height+'.png'});
   }
+  for(let level=1;level<=5;level++){
+    await page.evaluate(level=>stage.setLevel(level),level);
+    await page.waitForFunction(level=>{
+      const s=stage.getSnapshot();
+      return s.activeLevel===level && !s.missingAssets && s.liftGeometry.length;
+    },level,{timeout:9000});
+    await page.waitForTimeout(400);
+    const metrics=await page.evaluate(()=>{
+      const s=stage.getSnapshot();
+      return [s.liftGeometry.length,s.missingAssets,s.frameStats.avgFrameMs,s.liftGeometry[0].customerWidth];
+    });
+    console.log(engine,'workshop',level,...metrics);
+    await page.screenshot({path:'comparison/'+engine+'-workshop-'+level+'.png'});
+  }
   await page.evaluate(()=>stage.leave());
+  const storage=await page.evaluate(async()=>{
+    const request=req=>new Promise((ok,fail)=>{
+      req.onsuccess=()=>ok(req.result);
+      req.onerror=()=>fail(req.error);
+    });
+    const name='a46-qa-only';
+    const open=indexedDB.open(name,1);
+    open.onupgradeneeded=()=>open.result.createObjectStore('chunks');
+    const db=await request(open);
+    try{
+      const data=new Uint8Array(1024*1024);
+      const t=performance.now();
+      for(let i=0;i<64;i++){
+        data[0]=i;
+        await request(db.transaction('chunks','readwrite').objectStore('chunks').put(data,i));
+      }
+      const mid=performance.now();
+      for(let i=0;i<64;i++){
+        const r=await request(db.transaction('chunks').objectStore('chunks').get(i));
+        if(r[0]!==i||r.length!==data.length)throw Error('IDB mismatch');
+      }
+      return [Math.round(mid-t),Math.round(performance.now()-mid),(await navigator.storage?.estimate?.())?.quota];
+    }finally{
+      db.close();
+      await request(indexedDB.deleteDatabase(name));
+    }
+  });
+  console.log(engine,'IDB 64 MiB write read quota',...storage);
 }
