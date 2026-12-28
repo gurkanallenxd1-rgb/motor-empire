@@ -1,0 +1,7 @@
+# Görseller ve ses
+Ana deneyim Canvas 2D. assets, assets-src, graphics ve vendor dizinlerini birlikte koru. ASSET_LICENSES.md ve GRAPHICS_ARCHITECTURE.md kaynak ve kullanım koşulları için başlangıçtır. Yeni yayın öncesi her dış varlığın lisansını kontrol et.
+
+- Motosiklet kimliği, model yılı ve renk bikes.mjs üzerinden seçilir. sprite-catalog.mjs ve sprite-display.mjs ile görseli izle. Garajda dokunma ve yakınlaştırma, hasar katmanları, lastik temas noktası ve boş görsel geri dönüşünü ayrı kontrol et.
+- assets/showroom içindeki katmanlar, showroom-people.webp ve showroom.css canlı sahneye eşlik eder. Seviye, dikey iPhone, büyütme ve 120 araçta görünür sprite’ların yeniden yüklenmesi önemli. Servis için assets/service-workshop ve üç lift konumuna bak.
+- Aktif dalda servis parçası/yükseltme testleri stage5-2-parts-and-upgrades.test.mjs içinde. Eski egzoz ve motor sesi prototipleri ayrı korunur. archive/v0.24-stage5.7-audio içinde engine-audio.mjs, audio-sample-bank.mjs, modifications.mjs, exhaust-catalog.mjs, exhaust-visuals.mjs ve _private/audio-preview.html var. 2a4a55f RKS RZ 125 örnek tabanlı hibrit pilotu. archive/v0.24-stage4.5-exhaust PBR görsel denemelerini korur.
+- ZIP içindeki ayrı dal kopyalarını kendi köklerinden aç. Bundle klonunda örnek komut `git worktree add --detach ../ses origin/archive/v0.24-stage5.7-audio`. Dosyaları güncel oyunun üzerine açma. Ses izinleri, iOS ilk dokunuşu, ses kesilmesi, örnek lisansı ve bellek maliyeti yeniden değerlendirilmeden entegrasyon yapma.

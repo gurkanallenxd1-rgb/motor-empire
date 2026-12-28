@@ -1,4 +1,16 @@
-# MOTOR EMPIRE yol haritası
+# MOTOR EMPIRE · v0.27 A4.7.1.1 · ROADMAP
+
+A3.4 bayi altyapısını A4.1 canlı sahne, A4.2–4.5 fabrika ve satış, A4.6 dayanıklılık, A4.7.1 üretim ve A4.7.1.1 mobil kalıcılık izledi. Sonraki adaylar finans ve yetki doğrulaması, yedi marka, arz/talep, performans ve nihai kabul. [v0.27–v0.32 detaylı taslak](FUTURE_ROADMAP.md). Geliştirme duraklatıldı.
+
+Uygulama `e41bd8b` · `feature/v0.27-a41-integration` · [Proje hafızası](MASTER_PROJECT_MEMORY.md). Main v0.26 olarak korunuyor.
+
+---
+
+## Tarihsel kayıtlar
+
+Aşağıdaki eski sürüm bilgilerini kendi dönemleri için kullan. Güncel durum yukarıdadır.
+
+### MOTOR EMPIRE yol haritası
 
 ## v0.27 · A3.4 bayilik altyapısı — test dalı
 

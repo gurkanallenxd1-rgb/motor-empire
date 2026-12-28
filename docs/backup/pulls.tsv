@@ -1,0 +1,59 @@
+PR	durum	kaynak	SHA	hedef	başlık
+58	OPEN	feature/v0-24-stage-4-5-pbr-pilot-exhausts	3cd586fe809a18770a5db743a10092b674a109de	feature/v0-24-stage-4-4-7-r25-photoreal	Aşama 4.5 · PBR egzoz pilotları
+57	OPEN	feature/v0-24-stage-4-4-7-r25-photoreal	5f2e4e11a9202b8ea1101a2bcf96b0ac104b0310	feature/v0-24-stage-4-4-6-r25-reference	MOTOR EMPIRE 4.4.7 · R25 yüksek çözünürlüklü egzoz renderı
+56	OPEN	feature/v0-24-stage-4-4-6-r25-reference	295d7ddcf3e42742b5a32ae2f9d8eba479a7ba63	feature/v0-24-stage-4-4-5-r25-visual-study	MOTOR EMPIRE 4.4.6 · R25 üretici referanslı 3B egzoz
+55	OPEN	feature/v0-24-stage-4-4-5-r25-visual-study	570a7ab13d4ab02d6d520ed030018126bb0cd78f	feature/v0-24-stage-4-4-4-pilot-exhausts	v0.24 Aşama 4.4.5 · R25 egzoz görsel karşılaştırması
+54	OPEN	feature/v0-24-stage-4-4-4-pilot-exhausts	e64b62e5d077d0660b0d1374b0d34810dc8cb638	feature/v0-24-stage-4-4-3-gpr-mt25	v0.24 Aşama 4.4.4 · Beş kasada üretici referanslı egzozlar
+53	OPEN	feature/v0-24-stage-4-4-3-gpr-mt25	c53bfc24bec93edc3f4f942c490b80b74a2497a1	fix/v0-24-stage-4-4-2-exhaust-fit	v0.24 Aşama 4.4.3 · MT-25 GPR egzoz pilotu
+52	OPEN	fix/v0-24-stage-4-4-2-exhaust-fit	0af832dd75f66194fe7d8b6890126c817b7191a0	fix/v0-24-stage-4-4-1-mobile-exhaust	v0.24 Aşama 4.4.2 · Egzoz yerleşimi ve Full System
+51	OPEN	fix/v0-24-stage-4-4-1-mobile-exhaust	d191030ff90dbe65b1d457f52a235a9a8e6300bc	feature/v0-24-stage-4-4-exhaust-realism	v0.24 Aşama 4.4.1 · Mobil egzoz karşılaştırması
+50	OPEN	feature/v0-24-stage-4-4-exhaust-realism	c086acebd8d30fe202b24ef67f7d0a16fa4099d1	feature/motor-empire-v0-24-modification	v0.24 Aşama 4.4 · Egzoz görsel gerçekçiliği
+49	MERGED	feature/motor-empire-v0-23-1-save-performance	42c89b04ed8cdee27515114a340a7b9f2f75fa38	main	MOTOR EMPIRE v0.23.1 — Kayıt Sistemi ve Uzun Vadeli Performans (Test)
+48	MERGED	feature/motor-empire-v0-23-garage	8fea74841de281ab234c88ae34961e90a29378e1	main	v0.23 Aşama 1: Özel Garaj Test Merkezi (garage-preview.html)
+47	MERGED	feature/motor-empire-v0-22-visual-damage	37a78c897eacc2402f59e19bf87509316adf0110	main	v0.22.1: Fix meeting and listing image labels
+46	MERGED	feature/motor-empire-v0-22-visual-damage	e81e136576d67ab10a4b9aa9728d41b166b36e31	main	MOTOR EMPIRE v0.22 · KTM 1390 görsel hasar prototipi
+45	MERGED	feature/motor-empire-v0-21-1-final	8c426de28a28d89192f6b0d8a06617cb058fc73a	main	MOTOR EMPIRE v0.21.1 final yayın denetimi
+44	MERGED	feature/motor-empire-v0-21-1-graphics	d8308dcc074b20c65a3f58096a69d90fce601d56	main	v0.21.1 grafik dalı ve özel model yılı karşılaştırması
+43	MERGED	feature/motor-empire-v0-21-2d	3b6d95eeeb03c03d08703df299f44bb6d725462a	main	MOTOR EMPIRE v0.21 · 2D motosiklet görselleri
+42	OPEN	feature/motor-empire-v0-21	2cb7a38db22d7e1af1faf876583275540f524249	main	MOTOR EMPIRE v0.21 · 3D Motosiklet ve Grafik
+41	MERGED	feature/motor-empire-v0-20	21b7b7e9ecc89eed83af517a9ff2a511b534e1cd	main	MOTOR EMPIRE v0.20 · Reklam ve Pazarlama Sistemi
+40	MERGED	feature/motor-empire-v0-19	147ccbbbba6870ceebc9a88bb0deff1e50c9c82f	main	MOTOR EMPIRE v0.19 · Personel ve Müşteri Sistemi
+39	MERGED	feature/motor-empire-v0-18-4	a0db42a39625ccda411bfbb0f172a087fb7365c8	main	MOTOR EMPIRE v0.18.4 · Eşit Ekonomik Rekabet
+38	MERGED	feature/motor-empire-v0-18-3	17c71826ba6a5840a88a7f894a939447d1bc375a	main	MOTOR EMPIRE v0.18.3 · Rekabet, otomasyon ve kayıt düzeltmesi
+37	MERGED	feature/motor-empire-v0-18-2	cbc2ee8ab49daaebf67b82440fd3ae8470d035db	main	MOTOR EMPIRE v0.18.2 · Gerçekçi Rekabet ve Şirket Kimliği
+36	MERGED	fix/motor-empire-v0-18-1	f92db1db47c1bff1559219a8d283b64b8dc659ea	main	MOTOR EMPIRE v0.18.1 — Rekabet, itibar ve mobil arayüz
+35	MERGED	feature/motor-empire-v0-18	e743dd6e0fc67e7060cba620f694f9c02cab5dc1	main	MOTOR EMPIRE v0.18 — Rakip galeriler ve dinamik rekabet
+34	MERGED	fix/motor-empire-v0-17-0-1	4d986d5a4e8956869cb41f61a0ca4c7067efcefe	main	MOTOR EMPIRE v0.17.0.1 — 3D garaj kamerası ve mobil kontroller
+33	MERGED	feature/motor-empire-v0-17	15512db356311d56943c810e4c5fbe19c6c224fd	main	MOTOR EMPIRE v0.17 — Deneysel Three.js garajı
+32	MERGED	feature/motor-empire-v0-16-1	9353a56dd064f8348dabf5074be5d0e2e6542970	main	MOTOR EMPIRE v0.16.1 – Piyasa merkezi ve proje hafızası
+31	MERGED	feature/motor-empire-v0-16	15494f497aff9f7feb875b452cae37280ee31f5e	main	MOTOR EMPIRE v0.16 – Dinamik piyasa ekonomisi
+30	MERGED	feature/motor-empire-v0-15-4	db1571e5f4c52458b20bf3056c67c0d82fc36136	main	MOTOR EMPIRE v0.15.4 – Gerçekçi garaj grafik revizyonu
+29	MERGED	feature/motor-empire-v0-15-3	d61b3dcbb45afecd5a22349524588d99e2c4336a	main	MOTOR EMPIRE v0.15.3 – Tek sahneli dinamik garaj
+28	MERGED	feature/motor-empire-v0-15-2	f7d7287fcec6a57bc4cf9e3422261177136fc6b8	main	MOTOR EMPIRE v0.15.2 – Bildirim merkezi
+27	MERGED	feature/motor-empire-v0-15-1	3ee0e1b43b6dad1ae8c33b57683abc294da1f046	main	MOTOR EMPIRE v0.15.1 – Görsel doğruluk ve personel otomasyonu
+26	MERGED	feature/motor-empire-isletme-yonetimi	555682e56fdb7ef7089a0f0693fdf0cda5ad9db1	main	MOTOR EMPIRE v0.15 – Şube, personel ve otomatik işletme yönetimi
+25	MERGED	feature/v0-14-yusuf-belge	0db5be09622baa773203beffca733eaea452e1a3	main	v0.14 — Yusuf Belge sabit fiyatlı Easter Egg
+24	MERGED	fix/motor-empire-musteri-cevaplari	286dc1589af06b20f7bc45180512fa0f2b969c99	main	MOTOR EMPIRE v0.13.1 — Müşteri cevapları ve canlı teklifler
+23	MERGED	feature/motor-empire-karakter-itibar	110a1c94c3e71904c336a149700015c37a5442c8	main	MOTOR EMPIRE v0.13 — Karakter zekâsı, riskli ticaret ve itibar
+22	MERGED	fix/motor-empire-v0-12-7	4c5a9ca9c7823a98f2ed23e3e9a59b9c18b440db	main	MOTOR EMPIRE v0.12.7 — Tek tuşla alış pazarlığı
+21	MERGED	fix/motor-empire-v0-12-6	17dedc82f79daed2237713c13938b0137bdca96c	main	MOTOR EMPIRE v0.12.6 — Alış pazarlığı arayüzü
+20	MERGED	fix/motor-empire-v0-12-5	e8340154dbdd2dbf583d2ec14c732e3593141938	main	MOTOR EMPIRE v0.12.5 — Pazarlık kontrolleri
+19	MERGED	feature/motor-empire-mobil-pazarlik	bad5bcab4194ffc19e9f89930cb0e3931e40370e	main	MOTOR EMPIRE v0.12.4 — Mobil pazarlık arayüzü
+18	MERGED	fix/motor-empire-v0-12-3	e29c9cde2485f52172a74dac3887052130964207	main	MOTOR EMPIRE v0.12.3 — Canlı fiyat analizi düzeltmeleri
+17	MERGED	feature/motor-empire-fiyat-analizi	d62b2f6e1799da19cc4acae6394b52a1432d606f	main	MOTOR EMPIRE v0.12.2 — Ekspertiz fiyat analizi
+16	MERGED	fix/motor-empire-v0-12-1	8097be73743de41d5b195d218d155dff39132cdb	main	MOTOR EMPIRE v0.12.1 — Ekspertiz ve şikâyet düzeltmeleri
+15	MERGED	feature/motor-empire-sigorta-ekspertiz	1e7dfeb01abc80af1f4e641de34da30b69a42128	main	MOTOR EMPIRE v0.12 — Sigorta, ekspertiz ve hasar geçmişi
+14	MERGED	feature/motor-empire-otomatik-zaman	4fa84de0617a3103d1144cca2259733cfe454800	main	MOTOR EMPIRE v0.11 — Otomatik zaman sistemi
+13	MERGED	feature/motor-empire-finans-merkezi	543c68391600901eb045209dd6a4e6ce8579e622	main	MOTOR EMPIRE v0.10 — Finans merkezi ve grafikler
+12	MERGED	feature/motor-empire-turkiye-pazari	9a675a0d95b544bfc7af54906ff62e56dad599a6	main	MOTOR EMPIRE v0.9 — Türkiye motosiklet pazarı
+11	MERGED	feature/motor-empire-damage-repair-economy	d2762f1d016f6b13e0c6abe4e901e0c572bc6bdf	main	MOTOR EMPIRE v0.8 — Hasar, Tamir ve Ekonomi
+10	MERGED	feature/motor-empire-v0-7-1	74558acd4e886f206418f1126725ad220cefa686	main	MOTOR EMPIRE v0.7.1 ilanlar ve kasa görselleri
+9	MERGED	feature/motor-empire-v0-7	7bb899684cc7249be25ae5b37a0ebce44fcd88cc	main	MOTOR EMPIRE v0.7 büyük pazar ve otomatik pazarlık
+8	MERGED	feature/motor-empire-v0-6	9e792b8411980a01a8ebef3571652ec751ca46cc	main	MOTOR EMPIRE v0.6 görseller, müşteri görüşmeleri ve pazarlık
+7	MERGED	feature/motor-empire-v0-5-1	a702ee17c5a03587125724c76fae9b2b76c6dca3	main	MOTOR EMPIRE v0.5.1 görsel denetimi ve boya maskesi
+6	MERGED	feature/motor-empire-v0-5	d3eb7af27b6997449b5fca43a0120ff82ee73376	main	MOTOR EMPIRE v0.5 model bazlı görseller ve ilan pazarı
+5	MERGED	fix/v0.4.1-cache	8623860f502e463c12632ff469653e536c479771	main	MOTOR EMPIRE v0.4.1 önbellek ve mobil menü düzeltmesi
+4	MERGED	feature/motor-empire-v0-4	47f8de79dd9c69518efa5eddafb21d03b110704b	main	MOTOR EMPIRE v0.4 işletme sistemlerini ekle
+3	MERGED	feature/motor-empire-v0-3	5dd8db2610be176c13c9b853ca9c572369bf64fc	main	MOTOR EMPIRE v0.3 premium grafik ve kamera yenilemesi
+2	MERGED	feature/motor-empire-v0-2	152cdeb84d2e4433a82daa2fdea912e60136bbb3	main	MOTOR EMPIRE v0.2 görsel güncellemesi
+1	MERGED	feature/motor-empire-v0-1	ba73a434fd66e20c0e376b48b6ed4fadb4d1b07e	main	MOTOR EMPIRE v0.1 oynanabilir ilk sürüm

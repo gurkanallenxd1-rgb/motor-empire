@@ -1,4 +1,23 @@
-# MOTOR EMPIRE sürüm geçmişi
+# MOTOR EMPIRE · v0.27 A4.7.1.1 · CHANGELOG
+
+- A4.7.1.1 · 1049b79 geliştirici tercihi ve güncel şube yetkisi. e41bd8b ortak tarayıcı depolama testi. Sites 17 mobil gösterge. Fiziksel 6/6.
+- A4.7.1 · c8c4038 ve 8919ea1 üretim yenileme, eski kariyer ve adres kontrolü.
+- A4.6 · 0197567 ve 3c394a5 kapora ayrımı, mobil hız, uzun kariyer ve .mec kontrolü.
+- A4.5 · 146277c hız, dönem primi, kampanya ve alacaklar.
+- A4.4 · 51424ea, 4846156, b0294ed, f34d489 ve 979dace ortak lift, PDI, satış, demo, ikinci el ve garanti.
+- A4.3 · 5300b19 ve 7365ba0 kredi, tarife ve kariyer aktarımı.
+- A4.2 · da05f12 ve 764b947 fabrika siparişleri ve filtreler.
+- A4.1 · 0a45c96 canlı showroom entegrasyonu.
+
+Uygulama `e41bd8b` · `feature/v0.27-a41-integration` · [Proje hafızası](MASTER_PROJECT_MEMORY.md). Main v0.26 olarak korunuyor.
+
+---
+
+## Tarihsel kayıtlar
+
+Aşağıdaki eski sürüm bilgilerini kendi dönemleri için kullan. Güncel durum yukarıdadır.
+
+### MOTOR EMPIRE sürüm geçmişi
 
 ## v0.27 · A3.4 bayilik altyapısı — test dalı
 

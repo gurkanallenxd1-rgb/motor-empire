@@ -1,4 +1,16 @@
-# MOTOR EMPIRE v0.21.1
+# MOTOR EMPIRE · v0.27 A4.7.1.1 · README
+
+Statik motosiklet işletme oyunu. Windows için Git, Python 3 ve kısa testler için Node.js 22 önerilir. Oyun kökünde `py -m http.server 8080 --bind 127.0.0.1` çalıştırıp http://127.0.0.1:8080/ aç. [Kurulum, bundle ve iPhone](RESUME_PROMPT.md) · [Kariyer aktarımı](SAVE_SYSTEM.md) · [Mimari](TECHNICAL_ARCHITECTURE.md).
+
+Uygulama `e41bd8b` · `feature/v0.27-a41-integration` · [Proje hafızası](MASTER_PROJECT_MEMORY.md). Main v0.26 olarak korunuyor.
+
+---
+
+## Tarihsel kayıtlar
+
+Aşağıdaki eski sürüm bilgilerini kendi dönemleri için kullan. Güncel durum yukarıdadır.
+
+### MOTOR EMPIRE v0.21.1
 
 [Final yayın denetimi](docs/v0211-final-yayin-denetimi.md) · [Taslak PR #45](https://github.com/gurkanallenxd1-rgb/motor-empire/pull/45)
 

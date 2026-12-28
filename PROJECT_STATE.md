@@ -1,4 +1,22 @@
-# MOTOR EMPIRE proje durumu
+# MOTOR EMPIRE · v0.27 A4.7.1.1 · PROJECT_STATE
+
+**Tamamlanan** — Canlı showroom, fabrika siparişi, PDI, satış, demo, garanti, dönem primleri ve geliştirici modu uygulandı. Sahip Safari 6/6, kalıcılık ve borçların korunmasını doğruladı.
+
+**Kısmi** — 19 markadan 12’sinde 32 fabrika modeli mevcut. Ekonomi kabulü ve uzun kariyer mobil performansı açık.
+
+**Teyitsiz** — MT-09 fiziksel alt senaryoları ve finans ekranındaki açık bildirimlerin adımları. [Kanıtlar](TEST_HISTORY.md) ve [açık işler](KNOWN_ISSUES.md).
+
+**Planlanan** — A4.7.2 ve sonraki aşamalar için yeni onay bekleniyor.
+
+Uygulama `e41bd8b` · `feature/v0.27-a41-integration` · [Proje hafızası](MASTER_PROJECT_MEMORY.md). Main v0.26 olarak korunuyor.
+
+---
+
+## Tarihsel kayıtlar
+
+Aşağıdaki eski sürüm bilgilerini kendi dönemleri için kullan. Güncel durum yukarıdadır.
+
+### MOTOR EMPIRE proje durumu
 
 ## v0.27 · A3.4 bayilik altyapısı — test dalı
 
