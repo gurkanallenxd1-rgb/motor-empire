@@ -15,7 +15,9 @@ export async function career(page,url,engine){
       saveGame(localStorage,s);
     }
     const {garage,dealer,factoryOrders}=s.branches[0];
-    return {garage,dealer,factoryOrders,cash:s.cash,debt:risk(s).debt,rows:s.ledger.filter(x=>x.factoryId)};
+    const {factoryCatalog}=await import('./factory.mjs?v=0.27-471');
+    const inventory=factoryCatalog(s,s.branches[0],'Yamaha').map(p=>[p.modelId,p.remaining,p.nextDay,p.expected]);
+    return {inventory,garage,dealer,factoryOrders,cash:s.cash,debt:risk(s).debt,rows:s.ledger.filter(x=>x.factoryId)};
   },advance);
   await proof(true);
   await page.goto(url);
@@ -281,7 +283,18 @@ export async function career(page,url,engine){
   await page.reload();
   assert.equal(await speed.locator('[aria-pressed=true]').getAttribute('data-speed'),'1');
   assert.equal(await offset(),stopped);
-  console.log(engine,'dev pace 4x/2x pause reload PASS');
+  await speed.locator('[data-speed="4"]').tap();
+  await page.evaluate(()=>history.replaceState(history.state,'',location.pathname));
+  await page.reload();
+  await speed.waitFor();
+  assert.equal(await speed.locator('[aria-pressed=true]').getAttribute('data-speed'),'1');
+  for(const query of ['?dev=0','?dev=1','']){
+    await page.goto(url+query);
+    await page.reload();
+    assert.equal(await speed.isVisible(),query==='?dev=1');
+    assert.equal(await offset(),stopped);
+  }
+  console.log(engine,'dev pace 4x/2x pause, stripped URL, normal/dev reload PASS');
   console.log(engine,'manufacturer review, workshop, receivable, MEC restore, offline payment PASS');
 }
 export async function lifts(page,url,engine){

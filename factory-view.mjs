@@ -1,6 +1,6 @@
 import {pdiStatus} from './pdi.mjs?v=0.27-45';
 import {profile,terms,balance,risk} from './dealer-economy.mjs?v=0.27-45';
-import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-45';
+import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-471';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
 import {catalog,paintOptions} from './bikes.mjs?v=0.27-34';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
@@ -116,7 +116,9 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
     const image=add(product,'canvas');
     image.setAttribute('aria-label',p.name);
     const fallback=add(product,'p','Görsel yükleniyor…');
-    add(product,'strong',p.cc+' cc · '+p.hp+' HP · Fabrika stoğu '+p.remaining);
+    add(product,'strong',p.cc+' cc · '+p.hp+' HP · Fabrika stoğu '+p.remaining+' / '+p.limit);
+    add(product,'p', 'Üretim '+p.cycle+' günde bir · '+(p.expected?'Planlandı':'Tavan dolu')+
+      ' · Gün '+p.nextDay+' · Tahmini +'+p.expected+' adet','factory-production');
     const color=add(product,'select');
     color.setAttribute('aria-label','Fabrika rengi');
     for(const c of p.colors)color.add(new Option(c.name,c.hex));
@@ -158,7 +160,7 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
       const v=terms(p.unit*n,brandId,Number(plan.value));
       cost.textContent=v.principal?'Şimdi '+money(v.down)+' · Faiz '+money(v.fee)+' · Vadede '+money(v.principal+v.fee)+' · Toplam '+money(p.unit*n+v.fee):'Peşin';
       const blocked=credit.late||v.principal+v.fee>credit.room;
-      note.textContent=!n?'Fabrika stoğu tükendi.':n>data.availableStockSlots?'Şube ve depo kapasitesi yetersiz.':blocked?'Limit yetersiz veya gecikme var.':v.down>cash?'Serbest nakit yetersiz.':'Rezervasyonda para çekilmez.';
+      note.textContent=!n?'Şu anda siparişe açık stok yok.':n>data.availableStockSlots?'Şube ve depo kapasitesi yetersiz.':blocked?'Limit yetersiz veya gecikme var.':v.down>cash?'Serbest nakit yetersiz.':'Rezervasyonda para çekilmez.';
       reserve.disabled=!n||n>data.availableStockSlots||!!blocked||v.down>cash;
     }
     plan.onchange=qty.onchange=update;update();

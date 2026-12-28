@@ -3,9 +3,9 @@ import {restoreWarranties,manufacturerAction,manufacturerDay} from './manufactur
 import {factorySale,returnDemos} from './factory-sales.mjs?v=0.27-45';
 import {startPdi} from './pdi.mjs?v=0.27-45';
 import {risk} from './dealer-economy.mjs?v=0.27-45';
-import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-45';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-471';
 import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-45';
-import {serviceAudit} from './service-audit.mjs?v=0.27-45';
+import {serviceAudit} from './service-audit.mjs?v=0.27-471';
 import {allJobs,serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-45';
 
 function prepareService(state){
@@ -108,7 +108,7 @@ export function newGame() {
   economy=observeMarket(economy,listings);
   const initial=createBranch(1);
   serviceDay(initial,1);
-  return {version:9,day:1,cash:75000,debt:0,listings,economy,competition:createCompetition(1,economy),
+  return {version:9,day:1,productionStartDay:1,cash:75000,debt:0,listings,economy,competition:createCompetition(1,economy),
     branches:[initial],sales:[],ledger:[],financeSnapshots:[],trade:createTrade()};
 }
 
@@ -2534,6 +2534,11 @@ function migrateSave(state,source,archived) {
     if (branch.workshopLevel === undefined) branch.workshopLevel = 1;
     reconcileInspectionAssignments(branch);
   }
+  // Old careers start their first production cycle on their saved day.
+  // Earlier purchases stay deducted. Offline time since that save still counts.
+  if(state.productionStartDay===undefined)state.productionStartDay=state.day;
+  if(!Number.isSafeInteger(state.productionStartDay)||state.productionStartDay<1||state.productionStartDay>state.day)
+    throw Error('Fabrika üretim başlangıcı geçersiz.');
   for(const b of state.branches)restoreWarranties(b);
   // Previously auto-queued claims have no explicit choice. Never demote working jobs.
   for(const branch of state.branches)for(const job of branch.service?.jobs??[]){

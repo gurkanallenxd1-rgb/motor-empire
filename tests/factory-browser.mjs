@@ -26,6 +26,7 @@ export async function factoryBrowser(page,url,engine){
   await page.getByLabel('Sipariş adedi').selectOption('2');
   await page.waitForFunction(()=>document.querySelector('.factory-area canvas')?.width>300);
   await page.locator('.factory-card').first().evaluate(el=>el.scrollIntoView({block:'start'}));
+  assert.match(await page.locator('.factory-production').first().textContent(),/28 günde bir.*Gün 29/);
   await shot('catalog');
   await page.getByText('Stok yeri ayır',{exact:true}).tap();
   await page.getByText('Rezervasyonu iptal et',{exact:true}).tap();

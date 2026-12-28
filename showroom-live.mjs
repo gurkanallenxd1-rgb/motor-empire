@@ -3,8 +3,8 @@ import {gameTime,projectedOffset} from "./clock.mjs?v=0.27-45";
 import {brandResults} from './factory-sales.mjs?v=0.27-45';
 import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-45';
 import {profile,risk} from './dealer-economy.mjs?v=0.27-45';
-import {factoryView} from './factory-view.mjs?v=0.27-45';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-45';
+import {factoryView} from './factory-view.mjs?v=0.27-471';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-471';
 import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-45';
 import {createShowroomStage} from './showroom-stage.mjs?v=0.27-45';
 

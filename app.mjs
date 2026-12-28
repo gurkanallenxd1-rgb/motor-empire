@@ -28,7 +28,7 @@ import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { pace, DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-45';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-45';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-471';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -57,7 +57,7 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-45';
+} from './game.mjs?v=0.27-471';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -1270,7 +1270,7 @@ function automationReport(branch) {
 
 const brandSelection=new Map();
 async function visitShowroom(b,saleId){
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-45');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-471');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       state:()=>state,saleId,refund:d=>runAction('factory-return',d.vehicleId,d.price,b.id),sale:(id,c)=>runAction('factory-sale',id,c,b.id),
@@ -1965,11 +1965,23 @@ byId('credit-apply-btn')?.addEventListener('click', () => {
 
 
 const isServiceDevMode = (() => {
-  try {
-    return /[?&](?:dev|test)=1(?:&|$)/.test(location.search) || localStorage.getItem('motor_empire_dev') === '1' || window.__MOTOR_EMPIRE_DEV__ === true;
-  } catch {
-    return false;
+  // Keep the mode per tab, not in the career. A plain new navigation is normal.
+  const query=new URLSearchParams(location.search);
+  const explicit=query.get('dev')??query.get('test');
+  const key='motor_empire_tab_dev';
+  let enabled=explicit==='1';
+  if(explicit===null){
+    enabled=window.__MOTOR_EMPIRE_DEV__===true;
+    try{
+      const reload=performance.getEntriesByType('navigation')[0]?.type==='reload'
+        ||performance.navigation?.type===1;
+      enabled ||= localStorage.getItem('motor_empire_dev')==='1'
+        ||(reload&&(history.state?.motorDev===true||sessionStorage.getItem(key)==='1'));
+    }catch{}
   }
+  try{sessionStorage.setItem(key,enabled?'1':'0');}catch{}
+  try{history.replaceState({...history.state,motorDev:enabled},'');}catch{}
+  return enabled;
 })();
 
 if (isServiceDevMode) {

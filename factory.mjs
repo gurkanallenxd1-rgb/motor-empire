@@ -4,10 +4,23 @@ import {quote,terms,risk,balance,profile} from './dealer-economy.mjs?v=0.27-45';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
 import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
-const production=new Set(`bajaj-pulsar-ns200 yamaha-delight125 yamaha-mt25 yamaha-r25 yamaha-mt07 yamaha-mt09 honda-pcx125 honda-forza250 bajaj-dominar400 kawasaki-z900 rks-arome125 yamaha-mt125 yamaha-mt03 yamaha-mt10 yamaha-r125 yamaha-r7 honda-cb125r honda-cbr600rr kawasaki-zx6r bmw-r1300gs ducati-diavel ktm-duke990 cfmoto-250nk cfmoto-250sr cfmoto-450nk cfmoto-450sr cfmoto-675srr cfmoto-800nk triumph-street-triple765 rks-freccia150 kuba-bluebird125 royal-enfield-himalayan450`.split(' '));
+// Provisional game quotas [cycle days, units], calibrated by brand, segment
+// and expected demand. Never infer production from a used model's last year.
 const year=2025;
-const products=catalog.filter(m=>production.has(m.id)&&m.firstYear<=year&&m.lastYear>=year).map(m=>({
-  modelId:m.id,brandId:m.brand,name:m.name,year,colors:paintOptions(m,year),
+const schedule={
+  'bajaj-pulsar-ns200':[14,2],'bajaj-dominar400':[14,1],
+  'yamaha-delight125':[28,2],'yamaha-mt25':[28,2],'yamaha-r25':[28,1],
+  'yamaha-mt07':[28,1],'yamaha-mt09':[28,1],'yamaha-mt125':[28,1],
+  'yamaha-mt03':[28,1],'yamaha-mt10':[28,1],'yamaha-r125':[28,1],'yamaha-r7':[28,1],
+  'honda-pcx125':[28,3],'honda-forza250':[28,2],'honda-cb125r':[28,1],'honda-cbr600rr':[28,1],
+  'kawasaki-z900':[14,1],'kawasaki-zx6r':[14,1],'bmw-r1300gs':[14,1],'ducati-diavel':[28,1],
+  'ktm-duke990':[7,1],'triumph-street-triple765':[14,1],'royal-enfield-himalayan450':[7,1],
+  'cfmoto-250nk':[28,2],'cfmoto-250sr':[28,2],'cfmoto-450nk':[28,1],'cfmoto-450sr':[28,1],
+  'cfmoto-675srr':[28,1],'cfmoto-800nk':[28,1],
+  'rks-arome125':[14,2],'rks-freccia150':[14,2],'kuba-bluebird125':[7,2]
+};
+const products=catalog.filter(m=>Object.hasOwn(schedule,m.id)&&m.firstYear<=year&&m.lastYear>=year).map(m=>({
+  modelId:m.id,brandId:m.brand,name:m.name,year,cycle:schedule[m.id][0],batch:schedule[m.id][1],colors:paintOptions(m,year),
   ...specsFor({name:m.name,year}),...quote(m,specsFor({name:m.name,year}).cc)
 })).filter(p=>p.colors.length);
 const byId=new Map(products.map(p=>[p.modelId,p]));
@@ -27,14 +40,55 @@ export function nextFactoryEvent(b,now){
   return due;
 }
 const active=(b,brand)=>b.dealer?.contracts.find(c=>c.brandId===brand&&c.status==='active');
+// Rebuild a shared physical pool from immutable order timestamps, never from
+// elapsed wall time or a saved counter. A hold occupies stock until paid/released.
+function supply(state,p){
+  const origin=state.productionStartDay??1;
+  const cycleAt=t=>Math.max(0,Math.floor((t-(origin-1)*DAY_MS)/(p.cycle*DAY_MS)));
+  const events=new Map();
+  function event(t){
+    if(!events.has(t))events.set(t,{held:0,paid:0});
+    return events.get(t);
+  }
+  let legacy=0;
+  for(const b of state.branches)for(const o of orders(b)){
+    if(o.modelId!==p.modelId||o.year!==p.year)continue;
+    // The pre-A4.3 cap was six. Grandfather only actual outstanding units.
+    if(o.tariff===undefined){
+      if(o.cancelledAt!=null)continue;
+      legacy+=o.qty;
+      check(legacy<=6);
+    }
+    event(o.createdAt).held+=o.qty;
+    if(o.cancelledAt!=null)event(o.cancelledAt).held-=o.qty;
+    if(o.paidAt!=null){
+      const e=event(o.paidAt);
+      e.held-=o.qty;e.paid+=o.qty;
+    }
+  }
+  let stock=Math.max(p.limit,legacy),reserved=0,period=0;
+  function replenish(next){
+    if(stock<p.limit)stock=Math.min(p.limit,stock+(next-period)*p.batch);
+    period=next;
+  }
+  for(const [time,e] of [...events].sort(([a],[b])=>a-b)){
+    replenish(cycleAt(time));
+    stock-=e.paid;
+    reserved+=e.held;
+    check(reserved>=0&&reserved<=stock,'Üretim dönemindeki fabrika stoğu aşıldı.');
+  }
+  replenish(cycleAt(factoryTime(state)));
+  const physical=Math.min(stock,p.limit);
+  return {remaining:Math.max(0,physical-reserved),nextDay:origin+p.cycle*(period+1),
+    expected:Math.min(p.batch,p.limit-physical)};
+}
 export function remainingStock(state,p){
-  let left=p.limit;
-  for(const b of state.branches)for(const o of orders(b))if(o.modelId===p.modelId&&o.cancelledAt==null)left-=o.qty;
-  return Math.max(0,left);
+  const item=byId.get(p.modelId);
+  return item&&item.year===p.year?supply(state,item).remaining:0;
 }
 export function factoryCatalog(state,b,brand){
   if(!active(b,brand))return [];
-  return products.filter(p=>p.brandId===brand).map(p=>({...p,remaining:remainingStock(state,p)}));
+  return products.filter(p=>p.brandId===brand).map(p=>({...p,...supply(state,p)}));
 }
 function check(ok,message='Fabrika sipariş kaydı tutarsız.'){if(!ok)throw Error(message);}
 const number=(b,index)=>'F'+b.id+'-'+String(index+1).padStart(4,'0');
@@ -108,7 +162,7 @@ export function receiveFactory(b,time,capacity){
 }
 // Reconcile inventory, reserved quantities and one purchase receipt across active and archived rows.
 export function factoryAudit(s){
-  const sold=new Map(),due=new Map(),now=factoryTime(s),stock=new Map();
+  const sold=new Map(),due=new Map(),now=factoryTime(s),stock=new Set();
   for(const b of s.branches){
     const bikes=new Map(b.garage.filter(v=>v.stage==='pdi'||v.factoryId!==undefined||/^F\d+-\d+:/.test(v.id)).map(v=>[v.id,v]));
     check(Array.isArray(orders(b))&&(!orders(b).length||b.dealer));
@@ -125,8 +179,7 @@ export function factoryAudit(s){
       for(const t of [o.paidAt,o.cancelledAt,o.arrivedAt])check(t===undefined||Number.isSafeInteger(t)&&t>=o.createdAt&&t<=now);
       check(o.deliveries===undefined||Array.isArray(o.deliveries)&&o.arrivedAt!=null&&o.deliveries.length<=o.qty);
       if(o.cancelledAt!=null){check(o.paidAt==null&&o.arrivedAt==null);continue;}
-      stock.set(p.modelId,(stock.get(p.modelId)??0)+o.qty);
-      check(stock.get(p.modelId)<=(o.tariff?p.limit:Math.max(6,p.limit)));
+      stock.add(p);
       if(o.paidAt==null){check(o.arrivedAt==null);continue;}
       due.set(o.id,{branchId:b.id,day:1+Math.floor(o.paidAt/DAY_MS),model:p.name,amount:terms(o.unit*o.qty,o.brandId,o.term).down,label:label(o)});
       if(o.settledDay!==undefined){
@@ -184,6 +237,7 @@ export function factoryAudit(s){
     }
     check(!bikes.size);
   }
+  for(const p of stock)supply(s,p);
   for(const brand of new Set(s.branches.flatMap(b=>orders(b).filter(o=>o.term).map(o=>o.brandId)))){
     let exposure=0;
     for(const b of s.branches)for(const o of orders(b))if(o.brandId===brand&&o.term&&o.paidAt!=null&&!o.settledDay){
