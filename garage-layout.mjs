@@ -189,7 +189,7 @@ const absent = new Set(['shipping','rented','riding']);
 const bias = bike=>service.has(bike.stage) ? 'service' : bike.stage==='listed' ? 'gallery' : null;
 
 export function garageStock(inventory,capacity) {
-  const reserved=inventory.filter(bike=>absent.has(bike.stage));
+  const reserved=inventory.filter(bike=>bike.demo?.ride||absent.has(bike.stage));
   return {
     capacity,physical:inventory.length-reserved.length,
     shipping:reserved.filter(bike=>bike.stage==='shipping').length,
@@ -200,9 +200,9 @@ export function garageStock(inventory,capacity) {
 }
 
 export function garageParking(plan,inventory) {
-  const garage = inventory.filter(bike=>!absent.has(bike.stage)&&!(bike.factoryId&&bike.internalJob?.liftNo)).sort((a,b)=>a.slot-b.slot);
+  const garage = inventory.filter(bike=>!bike.demo?.ride&&!absent.has(bike.stage)&&!(bike.factoryId&&bike.internalJob?.liftNo)).sort((a,b)=>a.slot-b.slot);
   const free = new Set(plan.bays);
-  const reserved = new Set(inventory.filter(bike=>absent.has(bike.stage)||bike.factoryId&&bike.internalJob?.liftNo).map(bike=>bike.slot));
+  const reserved = new Set(inventory.filter(bike=>bike.demo?.ride||absent.has(bike.stage)||bike.factoryId&&bike.internalJob?.liftNo).map(bike=>bike.slot));
   for (const bay of plan.bays) if (reserved.has(bay.index)) free.delete(bay);
   const parked = [];
   const waiting = [];

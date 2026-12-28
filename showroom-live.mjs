@@ -1,3 +1,4 @@
+import {gameTime,projectedOffset} from "./clock.mjs?v=0.27-34";
 import {brandResults} from './factory-sales.mjs?v=0.27-443';
 import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-443';
 import {profile,risk} from './dealer-economy.mjs';
@@ -92,7 +93,7 @@ export function openShowroom(readBranch,preferred,actions){
     sheet.hidden=false;
     sheet.replaceChildren();
     const row=add(sheet,'div','','sr-row');
-    add(row,'strong',kind==='sale'?'Sıfır satış ve teslimat':kind==='depot'?'Depo yönetimi':'Bayilik yönetimi');
+    add(row,'strong',kind==='sale'?'Sıfır satış ve demo':kind==='depot'?'Depo yönetimi':'Bayilik yönetimi');
     const hide=button(row,'Kapat',dismiss);
     if(kind==='sale'){
       salesView({sheet,add,button,b,focus:brand,actions,select:id=>panel('sale',id)});
@@ -155,7 +156,10 @@ export function openShowroom(readBranch,preferred,actions){
     const now=actions.state?factoryTime(actions.state()):0;
     const key=JSON.stringify([actions.state?.().day,data,b.garage.map(v=>v.saleRev),orders(b).map(o=>[o.id,o.settledDay,orderStep(o,now)])]);
     const timer=sheet.querySelector('[data-return-at]');
-    if(timer)timer.textContent='Test sürüşünde · '+remaining(Number(timer.dataset.returnAt),now);
+    if(timer){
+      const state=actions.state();
+      timer.textContent='Test sürüşünde · '+remaining(Number(timer.dataset.returnAt),gameTime(state.day,projectedOffset(state.clock,Date.now())));
+    }
     if(last===key)return;
     loading=true;
     title.textContent=b.name+' · L'+data.showroomLevel;
@@ -168,7 +172,7 @@ export function openShowroom(readBranch,preferred,actions){
     }
     if(!links.childElementCount)button(links,'Bayilikleri incele',()=>panel('brand',preferred));
     display.replaceChildren();
-    const ids=[...new Set([...data.displaySlots,...data.deliverySlots,...data.vehicles.filter(v=>v.pdiStatus&&v.location!=='warehouse').map(v=>v.vehicleId)].filter(id=>id!=null))];
+    const ids=[...new Set([...data.displaySlots,...data.deliverySlots,...data.vehicles.filter(v=>v.pdiStatus&&v.location!=='riding'&&v.location!=='warehouse').map(v=>v.vehicleId)].filter(id=>id!=null))];
     add(display,'strong','TEŞHİR VE TESLİMAT  /  '+ids.length+' ARAÇ');
     const list=add(display,'div');
     if(!ids.length)add(list,'span','Garajdaki uygun motosikletler burada görünür.');

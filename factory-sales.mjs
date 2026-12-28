@@ -164,16 +164,19 @@ function demoAction(s,b,v,c,pay,contract){
   return {state:s,message:d.ride?'Test sürüşü başladı.':'Demo kaydı güncellendi.'};
 }
 export function returnDemos(s,now){
+  let count=0;
   for(const b of s.branches)for(const v of b.garage){
     const d=v.demo,r=d?.ride;
     if(!r||now<r.end)continue;
     const plan=demoPlan(v);
     v.km+=plan.km;
+    count++;
     v.condition=wear(v.km);
     v.demo={active:true,history:[...d.history,r],fuelUsed:Math.round((d.fuelUsed+plan.fuel)*100)/100,
       request:{...d.request,status:interest(d.request,true,plan.premium)}};
     v.saleRev++;
   }
+  return count;
 }
 export function auditDemo(v,b,now,due){
   const d=v.demo;

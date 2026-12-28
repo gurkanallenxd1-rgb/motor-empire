@@ -2119,7 +2119,7 @@ export function nextRiskEvent(state) {
     }
   }
   for (const branch of state.branches) for (const bike of branch.garage) {
-    due = Math.min(due,bike.claim?.due ?? Infinity,bike.ride?.end ?? Infinity,
+    due = Math.min(due,bike.demo?.ride?.end ?? Infinity,bike.claim?.due ?? Infinity,bike.ride?.end ?? Infinity,
       bike.stage==='shipping' ? deliveryTime(bike) : Infinity);
   }
   for (const sale of state.sales) {
@@ -2173,7 +2173,7 @@ export function synchronize(state, now) {
     stalled = step===0;
     remaining -= step;
     clock.offset += step;
-    returnDemos(next,current+step);
+    summary.rides += returnDemos(next,current+step);
     const newlyDelivered = deliver(next,gameTime(next.day,clock.offset));
     summary.delivered += newlyDelivered;
     let workChanged = newlyDelivered>0;

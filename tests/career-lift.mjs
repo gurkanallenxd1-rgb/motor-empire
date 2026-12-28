@@ -75,10 +75,26 @@ export async function career(page,url,engine){
   await page.waitForURL(new URL('/',url).href);
   assert.deepEqual(await proof(false),onRoad);
   await page.goto(setup);
+  const roadSave=await page.evaluate(()=>({...localStorage}));
   const returned=await proof('offline');
   assert.equal(returned.garage[0].demo.history.length,1);
   assert.ok(returned.garage[0].km>0);
   assert.equal(returned.debt,finished.debt);
+  await page.evaluate(save=>{localStorage.clear();Object.assign(localStorage,save)},roadSave);
+  await page.evaluate(async()=>{
+    const {loadGame,saveGame}=await import("./game.mjs?v=0.27-443");
+    const s=loadGame(localStorage);
+    s.clock.wall=Date.now(); // undo the synthetic six-day wall-clock shift in this fixture
+    saveGame(localStorage,s);
+  });
+  await page.goto(url);
+  await page.tap("#toggle-clock");
+  await page.waitForFunction(async()=>{
+    const {loadGame}=await import("./game.mjs?v=0.27-443");
+    return loadGame(localStorage).branches[0].garage[0].demo.history.length===1;
+  },null,{timeout:6000,polling:300});
+  await page.goto(setup);
+  console.log(engine,"live demo clock return PASS");
   console.log(engine,'demo request, reject, ride, reload, MEC and offline return PASS');
   await page.evaluate(save=>{localStorage.clear();Object.assign(localStorage,save)},readySave);
   await page.goto(url);
