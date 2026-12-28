@@ -1,5 +1,5 @@
-import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-4431';
-import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-4431';
+import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-444';
+import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-444';
 import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
@@ -191,7 +191,7 @@ export function factoryAudit(s){
     for(const row of rows??[]){
       if(!['factory','used-demo'].includes(row.origin)&&!/^(new|used-demo):/.test(row.id))continue;
       const proof=sold.get(row.id);
-      check(proof&&row.returnedDay===undefined&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='pdi'||k==='demo'||k==='time'||row[k]===proof[k]));
+      check(proof&&row.returnedDay===undefined&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='warranty'||k==='pdi'||k==='demo'||k==='time'||row[k]===proof[k]));
       sold.delete(row.id);
     }
   }

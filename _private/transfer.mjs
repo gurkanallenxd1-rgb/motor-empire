@@ -1,7 +1,7 @@
-import {serviceAudit} from '../service-audit.mjs?v=0.27-4431';
-import {readStoredSave,saveGame} from '../game.mjs?v=0.27-4431';
+import {serviceAudit} from '../service-audit.mjs?v=0.27-444';
+import {readStoredSave,saveGame} from '../game.mjs?v=0.27-444';
 import {checksumString,encodeSave} from '../save-codec.mjs?v=0.27-431';
-import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.27-4431';
+import {decodeSaveFile,validateSaveFile,MAX_SAVE_FILE} from './save-files.mjs?v=0.27-444';
 
 const magic='ME-CAREER-1\n';
 const backupKey='manual-before-import';

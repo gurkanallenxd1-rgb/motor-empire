@@ -3,7 +3,7 @@ export async function career(page,url,engine){
   const setup=url.replace('index.html','setup.html');
   await page.goto(setup);
   const proof=async advance=>page.evaluate(async advance=>{
-    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-4431');
+    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-444');
     const {DAY_MS}=await import('./clock.mjs');
     const {risk}=await import('./dealer-economy.mjs');
     let s=loadGame(localStorage);
@@ -84,14 +84,14 @@ export async function career(page,url,engine){
   assert.equal(returned.debt,finished.debt);
   await page.evaluate(save=>{localStorage.clear();Object.assign(localStorage,save)},roadSave);
   await page.evaluate(async()=>{
-    const {loadGame,saveGame}=await import("./game.mjs?v=0.27-4431");
+    const {loadGame,saveGame}=await import("./game.mjs?v=0.27-444");
     const s=loadGame(localStorage);
     s.clock.wall=Date.now(); // undo the synthetic six-day wall-clock shift in this fixture
     saveGame(localStorage,s);
   });
   await page.goto(url);
   await page.tap("#toggle-clock");
-  const key=await page.evaluate(async()=>(await import('./game.mjs?v=0.27-4431')).STORAGE_KEY);
+  const key=await page.evaluate(async()=>(await import('./game.mjs?v=0.27-444')).STORAGE_KEY);
   await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).branches[0].garage[0].demo.history.length===1,key,{timeout:8000,polling:200});
   await page.tap('#toggle-clock');
   await page.getByRole('button',{name:'Devam et',exact:true}).first().waitFor();
@@ -176,13 +176,55 @@ export async function career(page,url,engine){
   await page.screenshot({path:'comparison/'+engine+'-delivery.png'});
   console.log(engine,'reservation MEC restore, delivery, cash, debt PASS');
   console.log(engine,'MEC contract, order, receipt, credit and PDI PASS');
+  await page.goto(setup);
+  await proof('offline');
+  await page.goto(url);
+  const service=async()=>page.locator('button[data-page=service]:visible').last().tap();
+  await service();
+  await page.locator('#oem-service summary').first().tap();
+  await tap('Üreticiye talep gönder');
+  await page.locator('#oem-service summary').filter({hasText:'yanıtı bekleniyor'}).waitFor();
+  await page.goto(setup);
+  await proof('offline');
+  const warranty=async()=>page.evaluate(async()=>{
+    const {loadGame}=await import('./game.mjs?v=0.27-444');
+    const s=loadGame(localStorage);
+    return {jobs:s.branches[0].oemJobs,rows:s.ledger.filter(r=>r.category?.startsWith('oem_')),count:s.branches[0].garage.length};
+  });
+  const done=await warranty();
+  assert.equal(done.jobs[0].status,'receivable');
+  assert.equal(done.rows.length,2);
+  assert.equal(done.count,0);
+  await page.goto(url);
+  await service();
+  await page.locator('#oem-service summary').first().tap();
+  await page.locator('#oem-service').getByText(/Müşteri 0 TL/).waitFor();
+  await page.locator('#oem-service summary').first().scrollIntoViewIfNeeded();
+  await page.screenshot({path:'comparison/'+engine+'-warranty.png'});
+  await page.goto(url);
+  await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
+  await page.waitForFunction(()=>typeof document.querySelector('#export')?.onclick==='function');
+  const [oemFile]=await Promise.all([page.waitForEvent('download',{timeout:15000}),page.tap('#export')]);
+  await page.evaluate(()=>localStorage.clear());
+  await page.setInputFiles('#file',await oemFile.path());
+  await page.tap('#confirm');
+  await page.waitForURL(new URL('/',url).href);
+  assert.deepEqual(await warranty(),done);
+  await page.goto(setup);
+  await proof('offline');await proof('offline');
+  const paid=await warranty();
+  assert.equal(paid.jobs[0].status,'paid');
+  assert.equal(paid.rows.length,3);
+  assert.equal(paid.rows[0].category,'oem_payment');
+  await page.goto(url);
+  console.log(engine,'manufacturer review, workshop, receivable, MEC restore, offline payment PASS');
 }
 export async function lifts(page,url,engine){
   await page.goto(url.replace('index.html','setup.html'));
   await page.setViewportSize({width:844,height:390});
   await page.evaluate(async()=>{
     const {createServiceWorkshopStage}=await import('./service-workshop-stage.mjs');
-    const {newGame,perform}=await import('./game.mjs?v=0.27-4431');
+    const {newGame,perform}=await import('./game.mjs?v=0.27-444');
     const canvas=document.createElement('canvas');
     canvas.style='width:100vw;height:100vh;display:block';
     document.body.style='margin:0';document.body.append(canvas);

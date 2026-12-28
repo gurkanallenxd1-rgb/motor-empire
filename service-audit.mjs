@@ -1,7 +1,8 @@
-import {factoryAudit} from './factory.mjs?v=0.27-4431';
-import {dealerAudit} from './dealer-core.mjs?v=0.27-4431';
+import {manufacturerAudit} from './manufacturer.mjs?v=0.27-444';
+import {factoryAudit} from './factory.mjs?v=0.27-444';
+import {dealerAudit} from './dealer-core.mjs?v=0.27-444';
 import {archiveFinanceReader} from './save-archive.mjs?v=0.27-34';
-import {validService} from './service-runtime.mjs?v=0.27-441';
+import {validService} from './service-runtime.mjs?v=0.27-444';
 import {chunkProof,receipt} from './service-proof.mjs?v=0.27-34';
 
 function check(ok){if(!ok)throw Error('Servis finansı tutarsız. Kayıt korunuyor.');}
@@ -12,7 +13,7 @@ export function serviceAudit(state){
   const branches=new Set(state.branches.map(b=>b.id));
   const date=d=>Number.isSafeInteger(d)&&d>=1&&d<=state.day;
   const summary=state.archiveSummary,ids=summary?.chunkIds??[],seals=summary?.serviceProofs;
-  const factory=factoryAudit(state);
+  const factory=factoryAudit(state),manufacturer=manufacturerAudit(state);
   const dealer=dealerAudit(state);
   const finance=archiveFinanceReader(summary,state.day);
   const chunks=new Map(),active=new Map();
@@ -72,7 +73,7 @@ export function serviceAudit(state){
   }
   function entries(rows){
     for(const r of rows){
-      dealer.entry(r);factory.entry(r);
+      dealer.entry(r);factory.entry(r);manufacturer.entry(r);
       if(Object.hasOwn(r,'serviceShare')){
         check(r.category==='wages'&&r.kind==='expense'&&branches.has(r.branchId)&&date(r.day)&&
           Number.isSafeInteger(r.serviceShare)&&r.serviceShare>=0&&Number.isFinite(r.amount)&&
@@ -100,6 +101,7 @@ export function serviceAudit(state){
       orders(chunk.serviceJobs??[]);factory.sales(chunk.sales);entries(chunk.ledger);
     },
     finish(){
+      manufacturer.finish();
       check(chunks.size===ids.length&&expected.size===actual.size);
       const proofs=ids.map((id,i)=>{
         const proof=chunks.get(id);

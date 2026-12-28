@@ -269,7 +269,7 @@ export function reconcileInspectionAssignments(branch) {
 
   const inUse=new Set();
   for(const bike of branch.garage)if(bike.stage==='internalRepair'&&bike.internalJob?.leadWorkerId)inUse.add(bike.internalJob.liftNo);
-  for(const j of branch.service?.jobs??[])if(j.assignment?.leadWorkerId)inUse.add(j.assignment.liftNo);
+  for(const j of [...(branch.service?.jobs??[]),...(branch.oemJobs??[])])if(j.assignment?.leadWorkerId)inUse.add(j.assignment.liftNo);
   const free=Array.from({length:workshopLiftCount(branch)},(_,i)=>i+1).filter(n=>!inUse.has(n));
   const inspectors = availableInspectors(branch).slice(0,free.length);
   const byId = new Map(inspectors.map(w => [w.id, w]));

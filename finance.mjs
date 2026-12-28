@@ -1,6 +1,7 @@
 import {visibleListing} from './risk.mjs?v=0.27-34';
 import { isRisky } from './characters.mjs?v=0.27-34';
 export const FINANCE_CATEGORIES = Object.freeze({
+  oem_parts:'Yetkili servis parçaları',oem_labor:'Yetkili servis işçilik gideri',oem_payment:'Üretici garanti ödemesi',oem_customer:'Yetkili servis müşteri ödemesi',
   demo:'Test sürüşü',service_income:'Servis teslimatı', service_parts:'Müşteri parçaları', service_warranty:'Garanti gideri', service_refund:'Servis iadesi',
   mod_part_purchase:'Eski parça alımı', mod_part_sale:'Eski parça satışı', mod_labor:'Eski işçilik',
   cleanup_credit:'v0.24 iadesi',

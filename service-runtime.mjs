@@ -1,9 +1,12 @@
+import {moveManufacturer} from './manufacturer.mjs?v=0.27-444';
+export const allJobs=b=>[...(b.service?.jobs??[]),...(b.oemJobs??[])];
+const startCost=j=>(j.claim?.cost??j.quote.cost)+(j.labor??0);
 import {historicalQuote} from './service-proof.mjs?v=0.27-34';
 import * as api from './customer-service.mjs?v=0.27-441';
 import {examine, visibleListing} from './risk.mjs?v=0.27-34';
-import {FINANCE_CATEGORIES} from './finance.mjs?v=0.27-34';
+import {FINANCE_CATEGORIES} from './finance.mjs?v=0.27-444';
 import {DAY_MS} from './clock.mjs?v=0.27-34';
-import {isWorkerAuthorizedForOp,repairOperation,reconcileInspectionAssignments,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.27-441';
+import {isWorkerAuthorizedForOp,repairOperation,reconcileInspectionAssignments,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.27-444';
 
 export const pending = j=>['queued','working','warrantyQueued','warrantyWorking'].includes(j.status);
 export function serviceDay(b,day){
@@ -29,7 +32,7 @@ function transaction(state,b,fn){
 
 // Exclude at least one unaffordable order on each retry. No money moves during planning.
 function allocate(b,day,cash,jobs,garage,reserved){
-  let candidates=jobs.filter(j=>!['queued','warrantyQueued'].includes(j.status)||(j.claim?.cost??j.quote.cost)<=Math.round(cash*100));
+  let candidates=jobs.filter(j=>!['queued','warrantyQueued'].includes(j.status)||startCost(j)<=Math.round(cash*100));
   for(;;){
     const rows=api.planServiceWorkshop(b,{...b.service,jobs:candidates},day,garage,reserved);
     let budget=Math.round(cash*100);
@@ -38,7 +41,7 @@ function allocate(b,day,cash,jobs,garage,reserved){
       if(r.kind==='internal'||!r.rate)continue;
       const j=candidates.find(x=>x.id===r.id);
       if(j.status==='working'||j.status==='warrantyWorking')continue;
-      const cost=j.claim?.cost??j.quote.cost;
+      const cost=startCost(j);
       if(cost>budget)blocked.add(j.id);
       else budget-=cost;
     }
@@ -48,7 +51,7 @@ function allocate(b,day,cash,jobs,garage,reserved){
 }
 
 export function schedule(b,day,cash){
-  const jobs=b.service?.jobs.filter(pending)??[];
+  const jobs=allJobs(b).filter(pending);
   const garage=b.garage.filter(x=>x.stage==='internalRepair').map(x=>({...x,faults:visibleListing(x).faults}));
   reconcileInspectionAssignments(b);
   const reserved=new Set(b.garage.filter(x=>x.stage==='internalInspection'&&x.internalJob?.inspectorId).map(x=>x.internalJob.liftNo));
@@ -71,19 +74,24 @@ export function schedule(b,day,cash){
 export function moveService(state,b,dt,plan){
   const active=plan.filter(r=>r.kind!=='internal'&&r.rate);
   if(!active.length)return [];
-  const jobs=active.map(r=>b.service.jobs.find(j=>j.id===r.id));
+  const jobs=active.map(r=>allJobs(b).find(j=>j.id===r.id));
   if(jobs.some(j=>['queued','warrantyQueued'].includes(j.status)))state.clock && (state.clock.revision=(state.clock.revision??0)+1);
   for(const r of active)for(const id of [r.leadWorkerId,...r.helperIds]){
     const worker=b.workers.find(w=>w.id===id);
     worker.serviceMs=Math.min(DAY_MS,(worker.serviceMs??0)+dt);
   }
-  transaction(state,b,d=>api.advanceCustomerService(d,b,dt,state.day,b.garage,plan));
+  for(const r of active){
+    const j=b.oemJobs?.find(x=>x.id===r.id);
+    if(j)moveManufacturer(state,b,j,dt,r.rate);
+  }
+  const regular=active.filter(r=>!r.id.startsWith('oem:'));
+  if(regular.length)transaction(state,b,d=>api.advanceCustomerService(d,b,dt,state.day,b.garage,regular));
   return jobs.filter(j=>!pending(j));
 }
 
 // Replay only current work to estimate time to first available crew.
 function waiting(b,state,job){
-  const jobs=b.service.jobs.filter(pending).map(j=>({...j}));
+  const jobs=allJobs(b).filter(pending).map(j=>({...j}));
   const garage=b.garage.filter(x=>x.stage==='internalRepair').map(x=>({...visibleListing(x),internalJob:{...x.internalJob}}));
   jobs.push({...job,status:'queued',remaining:1,queuedDay:state.day,quote:{cost:0}});
   let ms=0;

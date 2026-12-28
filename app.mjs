@@ -1,11 +1,12 @@
-import {pdiPlan,pdiStatus} from './pdi.mjs?v=0.27-4431';
+import {renderManufacturer} from './manufacturer-view.mjs?v=0.27-444';
+import {pdiPlan,pdiStatus} from './pdi.mjs?v=0.27-444';
 import {review,risk} from './dealer-economy.mjs';
-import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-4431';
-import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-441';
-import {inspectionSchedule} from './business.mjs?v=0.27-441';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-444';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-444';
+import {inspectionSchedule} from './business.mjs?v=0.27-444';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
 import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-441';
-import { createServiceDesk } from './service-desk.mjs?v=0.27-4431';
+import { createServiceDesk } from './service-desk.mjs?v=0.27-444';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
 import { SaveWriteError } from './save-codec.mjs?v=0.27-34';
 import { personnelSummary } from './personnel-view.mjs?v=0.27-34';
@@ -13,21 +14,21 @@ import { createGalleryView } from './gallery-view.mjs?v=0.27-34';
 import { createCompetitionView } from './competition-view.mjs?v=0.27-34';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.27-34';
 import { createMarketAnalysis } from './market-view.mjs?v=0.27-34';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-4431';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-444';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.27-34';
 import { createNotifications } from './notification-view.mjs?v=0.27-34';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-441';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-444';
 import { hasReturned } from './trade-finance.mjs?v=0.27-34';
 import { createSaleUI } from './sale-ui.mjs?v=0.27-34';
-import { financeReport } from './finance.mjs?v=0.27-4431';
+import { financeReport } from './finance.mjs?v=0.27-444';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.27-34';
 import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-4431';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-444';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -49,14 +50,14 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.27-34';
-import { dailyCashMovement } from './finance.mjs?v=0.27-4431';
+import { createFinanceView } from './finance-view.mjs?v=0.27-444';
+import { dailyCashMovement } from './finance.mjs?v=0.27-444';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.27-34';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-4431';
+} from './game.mjs?v=0.27-444';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -1262,7 +1263,7 @@ function automationReport(branch) {
 
 const brandSelection=new Map();
 async function visitShowroom(b,saleId){
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-4431');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-444');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       state:()=>state,saleId,sale:(id,c)=>runAction('factory-sale',id,c,b.id),
@@ -2010,6 +2011,7 @@ async function loadWorkshop(branch) {
 
 async function renderServicePage(branch) {
   if (!serviceStage) return;
+  const openedOEM=new Set([...document.querySelectorAll('#oem-service details[open]')].map(el=>el.dataset.key));
   renderOrders(byId('service-orders'),branch,state.day,runAction,state.cash);
   const orders=byId('service-orders');
   const factory=branch.garage.filter(v=>v.factoryId);
@@ -2023,6 +2025,7 @@ async function renderServicePage(branch) {
     }
     orders.prepend(section);
   }
+  renderManufacturer(orders,branch,state.day,runAction,openedOEM);
   branch=workshopView(branch);
   serviceDesk.render(branch);
   if (!await loadWorkshop(branch)) return;

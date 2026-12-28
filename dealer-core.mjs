@@ -1,9 +1,9 @@
-import {pdiStatus} from './pdi.mjs?v=0.27-4431';
+import {pdiStatus} from './pdi.mjs?v=0.27-444';
 import {risk,review} from './dealer-economy.mjs';
 // A3.4 test tariff, cumulative TL. No factory credit or brand pricing.
-import {held} from './factory.mjs?v=0.27-4431';
+import {held} from './factory.mjs?v=0.27-444';
 import {catalog,modelOf} from './bikes.mjs?v=0.27-34';
-import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-441';
+import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-444';
 
 export const dealerBrands=Object.freeze([...new Set(catalog.map(m=>m.brand))].sort());
 const prices={showroom:[null,0,100000,300000,750000,1500000],warehouse:[0,150000,350000,800000,1800000,4000000]};

@@ -1,11 +1,11 @@
 import {gameTime,projectedOffset} from "./clock.mjs?v=0.27-34";
-import {brandResults} from './factory-sales.mjs?v=0.27-4431';
-import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-4431';
+import {brandResults} from './factory-sales.mjs?v=0.27-444';
+import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-444';
 import {profile,risk} from './dealer-economy.mjs';
-import {factoryView} from './factory-view.mjs?v=0.27-4431';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-4431';
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-4431';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-4431';
+import {factoryView} from './factory-view.mjs?v=0.27-444';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-444';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-444';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-444';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -18,9 +18,6 @@ export function liveSnapshot(branch, preferred){
   return {...snapshot,staff,brandZones:snapshot.brandZones.map((z,i)=>({...z,brandId:brands[i]?.brandId??null}))};
 }
 
-const locked=[
-  ['Marka garantisi','Üretici garanti işlemleri henüz desteklenmiyor.']
-];
 
 export function openShowroom(readBranch,preferred,actions){
   if(document.getElementById('live-showroom') || !readBranch())return;
@@ -133,10 +130,7 @@ export function openShowroom(readBranch,preferred,actions){
           add(sheet,'p','Aylık %1 ve yıllık %0,5 prim · '+result.bonus+' TL. Aylık kampanya desteği %0,25 · '+result.support+' TL. Yalnızca PDI sonrası sıfır satışlar sayılır. Bu sürümde ödeme yok.');
         }
         button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
-        for(const [label,reason] of locked){
-          const line=add(sheet,'section');
-          add(line,'small','KİLİTLİ');add(line,'strong',label);add(line,'p',reason);
-        }
+        button(sheet,'Üretici garantisi',()=>go('service'));
       }else if(actions.state)factoryView({sheet,tab,add,button,actions,b,contract,data,refresh:()=>{active.tab='Siparişler';last=null;nextCheck=0;}});
     }
     sheet.scrollTop=0;

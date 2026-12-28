@@ -1,9 +1,9 @@
-import {factoryTime} from './factory.mjs?v=0.27-4431';
+import {factoryTime} from './factory.mjs?v=0.27-444';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 export const remaining=(end,now)=>Math.max(0,Math.ceil((end-now)*60/HOUR_MS))+' oyun dk kaldı';
-import {retiredDemo,usedQuote,demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-4431';
+import {retiredDemo,usedQuote,demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-444';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
-import {pdiStatus} from './pdi.mjs?v=0.27-4431';
+import {pdiStatus} from './pdi.mjs?v=0.27-444';
 const money=n=>n.toLocaleString('tr-TR')+' TL';
 export function salesView({sheet,add,button,b,focus,actions,select}){
   const units=b.garage.filter(v=>v.pdi?.completedAt);

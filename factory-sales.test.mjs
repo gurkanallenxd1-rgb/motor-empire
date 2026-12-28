@@ -1,12 +1,12 @@
 import {financeReport} from './finance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-4431';
-import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-4431';
-import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-4431';
+import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-444';
+import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-444';
+import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-444';
 import {HOUR_MS,startClock} from './clock.mjs?v=0.27-34';
 import {compactState} from './save-archive.mjs?v=0.27-34';
-import {serviceAudit} from './service-audit.mjs?v=0.27-4431';
+import {serviceAudit} from './service-audit.mjs?v=0.27-444';
 const branch=s=>s.branches[0];
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const dealer=(s,action,data)=>perform(s,'dealer',undefined,testDealerCommand(branch(s),action,data)).state;
@@ -25,7 +25,7 @@ function update(s,type='pay',i=0){
  const o=branch(s).factoryOrders[i];
  return command(s,type,{brandId:o.brandId,id:o.id,total:o.unit*o.qty});
 }
-import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-4431';
+import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-444';
 import {risk} from './dealer-economy.mjs';
 import {workshopView} from './service-view.mjs';
 const act=(s,...args)=>perform(s,...args).state;
@@ -36,7 +36,7 @@ function order(s,model='yamaha-mt25',term=60){
  s=send(s,{...create(s,1,'Yamaha',model),term});
  return send(s,update(s,'pay',branch(s).factoryOrders.length-1));
 }
-import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-4431';
+import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-444';
 const bike=s=>branch(s).garage[0];
 const cmd=(s,type,price)=>saleCommand(branch(s),bike(s),type,price??bike(s).newBuyer?.price);
 const run=(s,c)=>act(s,'factory-sale',bike(s)?.id,c);
@@ -163,8 +163,8 @@ test('interested rider negotiates only for another PDI-ready unit',()=>{
  assert.equal(bike(s).newBuyer,undefined);
  assert.equal(s.sales.length,0);
 });
-import {usedQuote} from './factory-sales.mjs?v=0.27-4431';
-test('A4.4.3.1 retired demo: used negotiation, cash and archived proof without brand credit',()=>{
+import {usedQuote} from './factory-sales.mjs?v=0.27-444';
+test('A4.4.4 retired demo: used negotiation, cash and archived proof without brand credit',()=>{
  const road=trade(trade(trade(ready(),'demo-on'),'demo-request'),'demo-start');
  assert.throws(()=>trade(road,'used-meet',100000));
  const s=reload(trade(trade(advance(road,1),'demo-close'),'demo-off'));
@@ -198,4 +198,104 @@ test('A4.4.3.1 retired demo: used negotiation, cash and archived proof without b
  for(const mutate of [s=>s.sales.pop(),s=>s.sales.push(s.sales[0]),s=>s.sales[0].km++,s=>s.ledger.push(s.ledger[0]),s=>branch(s).factoryOrders[0].deliveries[0].demo.history.pop()]){
    const bad=structuredClone(sold);mutate(bad);assert.throws(()=>reload(bad));
  }
+});
+
+import {certificates,incident,verdict} from './manufacturer.mjs?v=0.27-444';
+const newDelivery=()=>trade(trade(trade(ready(),'meet',141000),'accept'),'deliver');
+const cert=s=>certificates(branch(s))[0];
+const claim=s=>branch(s).oemJobs.at(-1);
+const request=s=>act(s,'oem-submit',incident(branch(s),cert(s),s.day).id);
+const oemRows=s=>s.ledger.filter(r=>r.category?.startsWith('oem_'));
+test('manufacturer: legacy dated certificate, coverage and isolated demo',()=>{
+ const old=newDelivery();
+ assert.equal(branch(old).factoryOrders[0].deliveries[0].warranty.start,old.day);
+ delete branch(old).factoryOrders[0].deliveries[0].warranty;
+ const s=reload(advance(old,48)),c=cert(s);
+ assert.equal(branch(s).factoryOrders[0].deliveries[0].warranty.start,old.day);
+ assert.equal(c.start,s.sales[0].day);
+ assert.equal(c.customer,s.sales[0].customer);
+ assert.equal(c.vin,s.sales[0].vehicleId);
+ assert.equal(verdict(c,c.end,c.limit-1,0),'Onaylandı');
+ assert.notEqual(verdict(c,c.end+1,0,0),'Onaylandı');
+ assert.notEqual(verdict(c,c.start,c.limit,0),'Onaylandı');
+ for(const cause of [1,2,3])assert.notEqual(verdict(c,c.start,0,cause),'Onaylandı');
+ const d=trade(trade(advance(trade(trade(trade(ready(),'demo-on'),'demo-request'),'demo-start'),1),'demo-close'),'demo-off');
+ assert.equal(certificates(branch(trade(trade(trade(d,'used-meet',120000),'accept'),'deliver'))).length,0);
+});
+test('manufacturer: review, no staff, shared lift, liability, reimbursement and audit',()=>{
+ let s=advance(newDelivery(),72);
+ const id=incident(branch(s),cert(s),s.day).id;
+ assert.throws(()=>request(dealer(s,'suspend',{brandId:'Yamaha'})));
+ s=reload(request(s));
+ assert.throws(()=>act(s,'oem-submit',id));
+ assert.equal(claim(s).status,'pendingReview');
+ const debt=risk(s).debt;
+ const stopped=dealer(dealer(s,'suspend',{brandId:'Yamaha'}),'terminate',{brandId:'Yamaha'});
+ const noStaff=structuredClone(s);branch(noStaff).workers=[];
+ const queued=advance(noStaff,30);
+ assert.equal(claim(queued).status,'queued');
+ assert.equal(oemRows(queued).length,0);
+ s=reload(advance(stopped,24-s.clock.offset/HOUR_MS+.1));
+ assert.equal(claim(s).status,'working');
+ assert.equal(workshopView(branch(s)).garage.find(v=>v.id===id).serviceKind,'Üretici');
+ assert.equal(usedSlots(branch(s)),0);
+ assert.equal(oemRows(s).length,2);
+ assert.throws(()=>act(s,'svc-deliver',id));
+ s=reload(advance(s,5));
+ assert.equal(claim(s).status,'receivable');
+ assert.equal(oemRows(s).filter(r=>r.kind==='income').length,0);
+ assert.throws(()=>act(s,'oem-deliver',id));
+ s=reload(advance(s,24*9));
+ assert.equal(claim(s).status,'paid');
+ assert.equal(risk(s).debt,debt);
+ assert.equal(oemRows(s).length,3);
+ assert.equal(oemRows(s)[0].amount,claim(s).quote.amount/100);
+ assert.equal(brandResults(s,'Yamaha').year,1);
+ assert.throws(()=>act(s,'oem-deliver',id));
+ assert.throws(()=>act(s,'oem-submit',id));
+ for(const mutate of [t=>t.ledger.push(oemRows(t)[0]),t=>oemRows(t)[0].amount++,t=>claim(t).km++]){const t=structuredClone(s);mutate(t);assert.throws(()=>reload(t));}
+ const {activeState,chunks}=compactState({...s,day:200});
+ const audit=serviceAudit(activeState);for(const chunk of chunks)audit.read(chunk);audit.finish();
+});
+test('manufacturer: wear is declined, ordinary paid quote, no duplicate consumer payment',()=>{
+ let s=hire(fresh());
+ s=send(s,create(s,2));s=send(s,update(s));
+ s=advance(s,51);
+ s=advance(start(s,1),6);
+ branch(s).garage.reverse();
+ s=trade(trade(trade(s,'meet',141000),'accept'),'deliver');
+ s=advance(s,72);
+ s=request(s);
+ s=advance(s,23-s.clock.offset/HOUR_MS);
+ s=start(s);
+ s=reload(advance(s,1));
+ const id=claim(s).id;
+ assert.equal(claim(s).status,'rejected');
+ s=reload(act(s,'oem-offer',id));
+ s=reload(act(s,'oem-send',id));
+ assert.throws(()=>act(s,'oem-send',id));
+ assert.equal(claim(s).status,'queued');
+ {
+   s=reload(advance(s,24));
+   s=reload(act(s,'oem-deliver',id));
+   assert.throws(()=>act(s,'oem-deliver',id));
+   assert.equal(oemRows(s)[0].category,'oem_customer');
+ }
+ assert.equal(oemRows(s).filter(r=>r.category==='oem_payment').length,0);
+});
+
+test('manufacturer and PDI share one lift while the sold bike stays off the stock list',()=>{
+ let s=order(newDelivery());
+ s=request(advance(s,72));
+ s=advance(s,23.95-s.clock.offset/HOUR_MS);
+ s=start(s);
+ s=reload(advance(s,.1));
+ assert.equal(usedSlots(branch(s)),1);
+ assert.ok(bike(s).internalJob.liftNo);
+ assert.equal(claim(s).assignment?.leadWorkerId,undefined);
+ assert.equal(oemRows(s).length,0);
+ s=reload(advance(s,10));
+ assert.ok(bike(s).pdi.completedAt);
+ assert.equal(claim(s).status,'receivable');
+ assert.equal(usedSlots(branch(s)),1);
 });

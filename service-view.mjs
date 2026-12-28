@@ -1,16 +1,16 @@
 import {customerServicePeriods} from './customer-service.mjs?v=0.27-441';
-import {pending} from './service-runtime.mjs?v=0.27-441';
+import {pending,allJobs} from './service-runtime.mjs?v=0.27-444';
 import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.27-34';
 import {visibleListing} from './risk.mjs?v=0.27-34';
-import {jobWork} from './business.mjs?v=0.27-441';
+import {jobWork} from './business.mjs?v=0.27-444';
 
 export function workshopView(b){
   const garage=b.garage.map(x=>x.factoryId&&x.internalJob?
     {...visibleListing(x),serviceKind:'PDI'}:visibleListing(x));
-  for(const j of b.service?.jobs??[])if(pending(j)){
+  for(const j of allJobs(b))if(pending(j)){
     const faults=j.claim?.codes??j.codes;
     const totalWork=jobWork(j.quote.lines.filter(l=>faults.includes(l.code)).reduce((n,l)=>n+l.hours,0));
-    garage.push({...j.bike,id:j.id,stage:'internalRepair',serviceKind:j.claim?'Garanti':'Müşteri',faults,
+    garage.push({...j.bike,id:j.id,stage:'internalRepair',serviceKind:j.covered?'Üretici':j.claim?'Garanti':'Müşteri',faults,
       blocked:j.blocked,internalJob:{...j.assignment,totalWork,remaining:j.remaining,order:garage.length+1,
         prepaid:j.status==='working'||j.status==='warrantyWorking',cost:(j.claim?.cost??j.quote.cost)/100}});
   }
@@ -19,7 +19,7 @@ export function workshopView(b){
 
 const groups=[
   ['Talepler','requested'],['Randevular','booked'],['Teklifler','checkedIn','quoted'],
-  ['İş sırası','queued','working'],['Teslimatlar','ready'],['Garanti','warrantyDecision','warrantyQueued','warrantyWorking','delivered']
+  ['İş sırası','queued','working'],['Teslimatlar','ready'],['Servis ve işçilik garantisi','warrantyDecision','warrantyQueued','warrantyWorking','delivered']
 ];
 const statuses={requested:'Yeni talep',booked:'Randevu',checkedIn:'Kabul edildi',quoted:'Yanıt bekliyor',
   queued:'Sırada',working:'Tamirde',ready:'Teslime hazır',warrantyDecision:'Karar bekliyor',warrantyQueued:'Garanti sırası',warrantyWorking:'Garanti onarımı',delivered:'Teslim edildi'};

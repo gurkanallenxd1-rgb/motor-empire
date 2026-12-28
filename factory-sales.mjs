@@ -1,6 +1,7 @@
+import {warrantyFor} from './manufacturer.mjs?v=0.27-444';
 import {roadValue} from './damage.mjs?v=0.27-34';
 import {createBuyer,negotiate} from './trade.mjs?v=0.27-34';
-import {economyQuote} from './economy.mjs?v=0.27-4431';
+import {economyQuote} from './economy.mjs?v=0.27-444';
 import {modelOf} from './bikes.mjs?v=0.27-34';
 import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 import {performanceFor,profile} from './dealer-economy.mjs';
@@ -91,7 +92,7 @@ export function factorySale(s,b,v,c,record,pay){
         branchId:b.id,name:v.name,year:v.year,color:v.color,day,handedOverDay:day,price,spent,
         profit:price-spent,totalCollected:price,customer:m.profile.name,meetingId:m.id,contractId:m.contract};
       if(used)Object.assign(sale,{km:v.km,condition:v.condition,colorName:v.colorName,rideCount:v.demo.history.length});
-      const proof={...sale,...(used?{demo:structuredClone(v.demo)}:{}),pdi:{...v.pdi},time:gameTime(day,s.clock?.offset)};
+      const proof={...sale,...(used?{demo:structuredClone(v.demo)}:{warranty:warrantyFor(sale)}),pdi:{...v.pdi},time:gameTime(day,s.clock?.offset)};
       b.factoryOrders=b.factoryOrders.map(o=>o===order?{...o,deliveries:[...(o.deliveries??[]),proof]}:o);
       b.garage.splice(b.garage.indexOf(v),1);
       s.cash=Math.round((s.cash+price)*100)/100;
