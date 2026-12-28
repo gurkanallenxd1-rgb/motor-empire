@@ -1,9 +1,10 @@
-import {pdiStatus} from './pdi.mjs?v=0.27-444';
-import {risk,review} from './dealer-economy.mjs';
+import {rates} from './incentives.mjs?v=0.27-45';
+import {pdiStatus} from './pdi.mjs?v=0.27-45';
+import {risk,review} from './dealer-economy.mjs?v=0.27-45';
 // A3.4 test tariff, cumulative TL. No factory credit or brand pricing.
-import {held} from './factory.mjs?v=0.27-444';
+import {held} from './factory.mjs?v=0.27-45';
 import {catalog,modelOf} from './bikes.mjs?v=0.27-34';
-import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-444';
+import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-45';
 
 export const dealerBrands=Object.freeze([...new Set(catalog.map(m=>m.brand))].sort());
 const prices={showroom:[null,0,100000,300000,750000,1500000],warehouse:[0,150000,350000,800000,1800000,4000000]};
@@ -131,7 +132,7 @@ export function applyDealer(state,b,c,pay){
     const allowed=transitions[prev?.status??'eligible'];
     requireValid(Object.hasOwn(allowed,c.action),'Geçersiz sözleşme geçişi.');
     const status=allowed[c.action],contractId=c.action==='apply'?operationId:prev.contractId;
-    const contract={brandId:c.brandId,contractId,status,day:state.day,lastRevision:d.revision};
+    const contract={brandId:c.brandId,contractId,status,day:state.day,lastRevision:d.revision,...rates};
     d.contracts=[...old.contracts.filter(x=>x!==prev),contract];
     Object.assign(event,{brandId:c.brandId,contractId,status,type:['expired','terminated'].includes(status)
       ?'DEALERSHIP_ENDED':'DEALERSHIP_STATUS_CHANGED'});
@@ -153,6 +154,7 @@ export function validateDealer(b,day){
   }
   for(const id of d.reservations)claim(id);
   for(const c of d.contracts){
+    requireValid(c.monthlyBP===undefined&&c.annualBP===undefined||c.monthlyBP===rates.monthlyBP&&c.annualBP===rates.annualBP);
     claim(c.contractId);
     const start=Number(c.contractId.split(':')[2]);
     const minSteps={submitted:0,rejected:1,approved:1,active:2,suspended:3,terminated:2,expired:3};

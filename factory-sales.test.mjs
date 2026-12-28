@@ -1,12 +1,12 @@
 import {financeReport} from './finance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-444';
-import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-444';
-import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-444';
+import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-45';
+import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-45';
+import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-45';
 import {HOUR_MS,startClock} from './clock.mjs?v=0.27-34';
 import {compactState} from './save-archive.mjs?v=0.27-34';
-import {serviceAudit} from './service-audit.mjs?v=0.27-444';
+import {serviceAudit} from './service-audit.mjs?v=0.27-45';
 const branch=s=>s.branches[0];
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const dealer=(s,action,data)=>perform(s,'dealer',undefined,testDealerCommand(branch(s),action,data)).state;
@@ -25,8 +25,8 @@ function update(s,type='pay',i=0){
  const o=branch(s).factoryOrders[i];
  return command(s,type,{brandId:o.brandId,id:o.id,total:o.unit*o.qty});
 }
-import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-444';
-import {risk} from './dealer-economy.mjs';
+import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-45';
+import {risk} from './dealer-economy.mjs?v=0.27-45';
 import {workshopView} from './service-view.mjs';
 const act=(s,...args)=>perform(s,...args).state;
 const advance=(s,h)=>synchronize(s,s.clock.wall+h*HOUR_MS).state;
@@ -36,7 +36,7 @@ function order(s,model='yamaha-mt25',term=60){
  s=send(s,{...create(s,1,'Yamaha',model),term});
  return send(s,update(s,'pay',branch(s).factoryOrders.length-1));
 }
-import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-444';
+import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-45';
 const bike=s=>branch(s).garage[0];
 const cmd=(s,type,price)=>saleCommand(branch(s),bike(s),type,price??bike(s).newBuyer?.price);
 const run=(s,c)=>act(s,'factory-sale',bike(s)?.id,c);
@@ -163,8 +163,8 @@ test('interested rider negotiates only for another PDI-ready unit',()=>{
  assert.equal(bike(s).newBuyer,undefined);
  assert.equal(s.sales.length,0);
 });
-import {usedQuote} from './factory-sales.mjs?v=0.27-444';
-test('A4.4.4 retired demo: used negotiation, cash and archived proof without brand credit',()=>{
+import {usedQuote} from './factory-sales.mjs?v=0.27-45';
+test('A4.5 retired demo: used negotiation, cash and archived proof without brand credit',()=>{
  const road=trade(trade(trade(ready(),'demo-on'),'demo-request'),'demo-start');
  assert.throws(()=>trade(road,'used-meet',100000));
  const s=reload(trade(trade(advance(road,1),'demo-close'),'demo-off'));
@@ -200,7 +200,7 @@ test('A4.4.4 retired demo: used negotiation, cash and archived proof without bra
  }
 });
 
-import {certificates,incident,verdict} from './manufacturer.mjs?v=0.27-444';
+import {certificates,incident,verdict} from './manufacturer.mjs?v=0.27-45';
 const newDelivery=()=>trade(trade(trade(ready(),'meet',141000),'accept'),'deliver');
 const cert=s=>certificates(branch(s))[0];
 const claim=s=>branch(s).oemJobs.at(-1);
@@ -298,4 +298,94 @@ test('manufacturer and PDI share one lift while the sold bike stays off the stoc
  assert.ok(bike(s).pdi.completedAt);
  assert.equal(claim(s).status,'receivable');
  assert.equal(usedSlots(branch(s)),1);
+});
+import {pace,DAY_MS} from './clock.mjs?v=0.27-45';
+import {offer,balances} from './incentives.mjs?v=0.27-45';
+function deliverPromo(s){
+ s=trade(trade(s,'meet',141000),'accept');
+ const c=cmd(s,'campaign'),a=offer(s,bike(s),c.price);
+ return run(s,{...c,campaign:a.campaign,net:a.price});
+}
+function simulation(speed){
+ let s=hire(fresh());
+ pace.set(speed,0);
+ const go=ms=>{s=synchronize(s,s.clock.wall+ms/speed).state;};
+ for(let i=0;i<4;i++){
+  s=order(s,'yamaha-mt25',0);
+  go(52*HOUR_MS);
+  s=start(s);
+  go(6*HOUR_MS);
+  s=i<3?deliverPromo(s):trade(trade(trade(s,'meet',141000),'accept'),'deliver');
+ }
+ for(const day of [30,90,365]){
+  let remaining=day*DAY_MS-(s.day-1)*DAY_MS-s.clock.offset;
+  while(remaining>0){const ms=Math.min(remaining,30*DAY_MS);go(ms);remaining-=ms;}
+  console.log(JSON.stringify({day,cash:s.cash,net:assets(s).net,loans:risk(s).debt+s.debt,balances:balances(s),sales:s.sales.length,rows:s.ledger.length}));
+ }
+}
+import {periods,settleBrands,campaign,season} from './incentives.mjs?v=0.27-45';
+import {createPace} from './clock.mjs?v=0.27-45';
+if(process.env.MOTOR_SIMULATION)simulation(Number(process.env.MOTOR_SIMULATION));
+test('pace: changed, paused, hidden and offline intervals do not overlap',()=>{
+ const p=createPace();p.set(4,100);p.set(2,200);p.set(1,400);
+ assert.equal(p.extra(0,5000),500);
+ assert.equal(p.extra(150,250),200);
+ p.commit(400);assert.equal(p.extra(400,6000),0);
+ const original=order(fresh());
+ const out=[];
+ for(const x of [1,2,4]){
+  const s=structuredClone(original);
+  pace.set(x,s.clock.wall);
+  const later=synchronize(s,s.clock.wall+3*DAY_MS/x).state;
+  out.push([later.day,later.clock.offset,later.cash,later.ledger,later.branches[0].garage]);
+  assert.equal(synchronize(later,later.clock.wall).state.cash,later.cash);
+  pace.set(1,later.clock.wall);pace.commit(later.clock.wall);
+ }
+ assert.deepEqual(out[0],out[1]);assert.deepEqual(out[0],out[2]);
+});
+test('campaign, limits, settlement after suspension, chargeback, prior career',()=>{
+ const s=ready(),cash=s.cash;
+ let t=reload(deliverPromo(s));
+ const d=t.sales[0];
+ assert.equal(t.cash,cash+d.price);
+ assert.equal(d.price,d.agreed-d.support-d.dealerDiscount);
+ assert.equal(assets(t).receivables.support,d.support);
+ assert.equal(balances(t).bonus,0);
+ assert.equal(campaign(t,'Yamaha').count,1);
+ assert.equal(offer({...s,day:46},bike(s),140000),undefined);
+ assert.ok(offer({...s,day:45},bike(s),140000));
+ assert.equal(offer(s,{...bike(s),year:2024},140000),undefined);
+ assert.equal(offer(s,bike(s),1000000),undefined);
+ assert.equal(season(92,'Yamaha').start,92);
+ const refund=t=>act(t,'factory-return',d.vehicleId,d.price);
+ const early=reload(refund(t));
+ assert.equal(early.cash,cash);
+ assert.equal(brandResults(early,'Yamaha').month,0);
+ assert.equal(balances(early).support,0);
+ assert.equal(branch(early).garage[0].stage,'ready');
+ assert.throws(()=>refund(early));
+ t=reload(advance(dealer(t,'suspend',{brandId:'Yamaha'}),24*8));
+ assert.equal(t.ledger.filter(x=>x.category==='brand_support').length,1);
+ assert.equal(balances(t).support,0);
+ const after=reload(refund(t));
+ assert.equal(after.cash,t.cash-d.price-d.support);
+ assert.equal(brandResults(after,'Yamaha').year,0);
+ assert.equal(risk(after).debt,risk(t).debt);
+ assert.throws(()=>reload({...after,ledger:[...after.ledger,after.ledger[0]]}));
+});
+test('month and year ledgers, usage limit, no double payout or unearned credit',()=>{
+ const ds=Array.from({length:44},(_,i)=>({origin:'factory',brandId:'Yamaha',contractId:'valid',pdi:{completedAt:1},id:'new:'+i,vehicleId:String(i),day:1+Math.floor(i/4)*30,price:100000,monthlyBP:100,annualBP:50}));
+ const s={day:30,branches:[{factoryOrders:[{deliveries:ds}]}],cash:0,ledger:[]};
+ assert.equal(balances(s).bonus,4000);
+ s.day=37;settleBrands(s);settleBrands(s);assert.equal(s.cash,4000);
+ ds[1].returnedDay=38;s.day=38;settleBrands(s);assert.equal(s.cash,0);
+ ds.push({...ds[0],id:'new:44',day:361,vehicleId:'44'});
+ s.day=365;settleBrands(s);assert.equal(balances(s).bonus,22000);
+ s.day=372;settleBrands(s);settleBrands(s);
+ assert.equal(s.cash,62000);
+ assert.equal(periods(s).filter(x=>x.kind==='year')[0].count,44);
+ assert.equal(balances(s).bonus,0);
+ const t=ready();
+ for(let i=0;i<3;i++)ds.push({...ds[0],campaign:'Yamaha:1',support:1000});
+ assert.equal(offer({...s,day:10},bike(t),140000),undefined);
 });

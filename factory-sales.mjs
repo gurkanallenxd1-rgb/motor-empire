@@ -1,16 +1,17 @@
-import {warrantyFor} from './manufacturer.mjs?v=0.27-444';
+import {rates,offer} from './incentives.mjs?v=0.27-45';
+import {warrantyFor} from './manufacturer.mjs?v=0.27-45';
 import {roadValue} from './damage.mjs?v=0.27-34';
 import {createBuyer,negotiate} from './trade.mjs?v=0.27-34';
-import {economyQuote} from './economy.mjs?v=0.27-444';
+import {economyQuote} from './economy.mjs?v=0.27-45';
 import {modelOf} from './bikes.mjs?v=0.27-34';
 import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
-import {performanceFor,profile} from './dealer-economy.mjs';
+import {performanceFor,profile} from './dealer-economy.mjs?v=0.27-45';
 
 const requireSale=(ok,msg='Satış kaydı güncel değil. Görüşmeyi yenile.')=>{if(!ok)throw Error(msg);};
 export const contractFor=(b,v)=>b.dealer?.contracts.find(c=>c.brandId===modelOf(v)?.brand&&c.status==='active');
 export const deliveries=b=>(b.factoryOrders??[]).flatMap(o=>o.deliveries??[]);
 export function brandResults(s,id){
-  const sales=s.branches.flatMap(deliveries);
+  const sales=s.branches.flatMap(deliveries).filter(d=>!d.returnedDay&&!d.cancelledAt&&d.contractId&&d.pdi?.completedAt);
   return performanceFor(id,s.day,sales,new Set(sales.map(r=>r.vehicleId)));
 }
 export function saleCommand(b,v,type,price){
@@ -84,13 +85,16 @@ export function factorySale(s,b,v,c,record,pay){
   }else{
     requireSale(old&&(used?old.used:old.contract===contract.contractId));
     const m=structuredClone(old);
-    if(c.type==='deliver'){
+    if(c.type==='deliver'||c.type==='campaign'){
       requireSale(m.status==='agreed'&&c.price===m.price);
       checkDiscussion(v,s.day);
-      const day=s.day,price=m.price,spent=v.spent,saleId=(used?'used-demo:':'new:')+v.id;
+      const promo=c.type==='campaign'&&!used?offer(s,v,m.price):null;
+      if(c.type==='campaign')requireSale(promo&&promo.campaign===c.campaign&&promo.price===c.net,'Kampanya koşulları değişti.');
+      const day=s.day,price=promo?.price??m.price,spent=v.spent,saleId=(used?'used-demo:':'new:')+v.id;
       const sale={id:saleId,vehicleId:v.id,factoryId:order.id,origin:used?'used-demo':'factory',brandId:order.brandId,
         branchId:b.id,name:v.name,year:v.year,color:v.color,day,handedOverDay:day,price,spent,
         profit:price-spent,totalCollected:price,customer:m.profile.name,meetingId:m.id,contractId:m.contract};
+      if(!used)Object.assign(sale,{monthlyBP:contract.monthlyBP??rates.monthlyBP,annualBP:contract.annualBP??rates.annualBP},promo);
       if(used)Object.assign(sale,{km:v.km,condition:v.condition,colorName:v.colorName,rideCount:v.demo.history.length});
       const proof={...sale,...(used?{demo:structuredClone(v.demo)}:{warranty:warrantyFor(sale)}),pdi:{...v.pdi},time:gameTime(day,s.clock?.offset)};
       b.factoryOrders=b.factoryOrders.map(o=>o===order?{...o,deliveries:[...(o.deliveries??[]),proof]}:o);

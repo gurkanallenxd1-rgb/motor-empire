@@ -1,8 +1,8 @@
 import {customerServicePeriods} from './customer-service.mjs?v=0.27-441';
-import {pending,allJobs} from './service-runtime.mjs?v=0.27-444';
+import {pending,allJobs} from './service-runtime.mjs?v=0.27-45';
 import {PARTS,PART_TIERS,allowedPartTiers} from './damage.mjs?v=0.27-34';
 import {visibleListing} from './risk.mjs?v=0.27-34';
-import {jobWork} from './business.mjs?v=0.27-444';
+import {jobWork} from './business.mjs?v=0.27-45';
 
 export function workshopView(b){
   const garage=b.garage.map(x=>x.factoryId&&x.internalJob?

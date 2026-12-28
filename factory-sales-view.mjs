@@ -1,15 +1,16 @@
-import {factoryTime} from './factory.mjs?v=0.27-444';
+import {offer} from './incentives.mjs?v=0.27-45';
+import {factoryTime} from './factory.mjs?v=0.27-45';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 export const remaining=(end,now)=>Math.max(0,Math.ceil((end-now)*60/HOUR_MS))+' oyun dk kaldı';
-import {retiredDemo,usedQuote,demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-444';
+import {retiredDemo,usedQuote,demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-45';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
-import {pdiStatus} from './pdi.mjs?v=0.27-444';
+import {pdiStatus} from './pdi.mjs?v=0.27-45';
 const money=n=>n.toLocaleString('tr-TR')+' TL';
 export function salesView({sheet,add,button,b,focus,actions,select}){
   const units=b.garage.filter(v=>v.pdi?.completedAt);
   const sold=deliveries(b).sort((a,b)=>b.time-a.time);
   const receipt=sold.find(d=>d.vehicleId===focus);
-  if(receipt){
+  if(receipt&&!receipt.returnedDay){
     const note=add(sheet,'article','','factory-order');
     add(note,'strong','Teslimat tamamlandı');
     add(note,'p',receipt.name+' · '+receipt.customer+' · Gün '+receipt.day);
@@ -45,10 +46,12 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
       const el=button(box,label,async()=>{
         if(busy)return;
         const n=price?.();
-        if(type==='deliver'&&!confirm(v.name+' · '+money(n)+' tahsil edilsin ve araç '+m.profile.name+' adlı müşteriye teslim edilsin mi?'))return;
+        const promo=type==='campaign'?offer(actions.state(),v,n):null;
+        if(type==='campaign'&&!promo){status.textContent='Kampanya süresi veya bütçesi doldu.';return;}
+        if((type==='deliver'||promo)&&!confirm(v.name+' · '+money(promo?.price??n)+' tahsil edilsin ve araç '+m.profile.name+' adlı müşteriye teslim edilsin mi?'))return;
         busy=true;
         try{
-          if(await actions.sale(v.id,saleCommand(b,v,type,n)))select(type==='demo-follow'?n:v.id);
+          if(await actions.sale(v.id,{...saleCommand(b,v,type,n),...(promo?{campaign:promo.campaign,net:promo.price}:{})}))select(type==='demo-follow'?n:v.id);
           else status.textContent='İşlem gerçekleşmedi. Fiyatı, rezervasyonu ve bayiliği kontrol et.';
         }finally{busy=false;}
       });
@@ -126,6 +129,13 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
       }
       if(m.status==='agreed'){
         add(box,'p','Ödeme teslimatta alınır. Varsa fabrika borcu devam eder.');
+        const promo=authorized&&!used&&offer(actions.state(),v,m.price);
+        if(promo){
+          add(box,'h3','Sezon kampanyası · İsteğe bağlı');
+          add(box,'p','Bayi indirimi '+money(promo.dealerDiscount)+' · Üretici desteği '+money(promo.support)+' (7 gün sonra)');
+          add(box,'p','Destek dahil beklenen kâr '+money(promo.price+promo.support-v.spent));
+          control('Kampanyalı teslim et · '+money(promo.price),'campaign',()=>m.price,false);
+        }
         if(authorized)control('Tahsil et ve teslim et','deliver',()=>m.price);
       }
       control(m.status==='agreed'?'Rezervasyonu iptal et':'Görüşmeyi kapat','cancel',null,false);
@@ -133,6 +143,15 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
   }
   if(sold.length){
     add(sheet,'h3','Teslimat geçmişi');
-    for(const d of sold)add(sheet,'p',(d.demo?'İkinci el · '+d.km+' km · '+d.rideCount+' sürüş · ':'')+'Gün '+d.day+' · '+d.name+' · '+d.customer+' · '+money(d.price)+' · Brüt kâr '+money(d.profit));
+    for(const d of sold){
+      add(sheet,'p',(d.demo?'İkinci el · '+d.km+' km · '+d.rideCount+' sürüş · ':'')+'Gün '+d.day+' · '+d.name+' · '+d.customer+' · '+money(d.price)+' · Brüt kâr '+money(d.profit));
+      if(d.support)add(sheet,'p','Bayi indirimi '+money(d.dealerDiscount)+' · Üretici desteği '+money(d.support));
+      if(d.returnedDay)add(sheet,'strong','İade edildi · Gün '+d.returnedDay);
+      else if(actions.refund&&d.origin==='factory'&&actions.state().day-d.day<=14&&!b.oemJobs?.some(j=>j.vin===d.vehicleId)){
+        button(sheet,'İade al · '+d.vehicleId,async()=>{
+          if(confirm(d.name+' için '+money(d.price)+' geri ödenecek. Prim ve kampanya hakkı düzeltilecek, araç ikinci el stoka dönecek. Onaylıyor musun?')&&await actions.refund(d))select();
+        });
+      }
+    }
   }
 }

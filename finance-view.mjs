@@ -1,4 +1,4 @@
-import { FINANCE_CATEGORIES, debtSummary, filterTransactions, financeReport, financeTransactions, pendingCosts, saleNet } from './finance.mjs?v=0.27-444';
+import { FINANCE_CATEGORIES, debtSummary, filterTransactions, financeReport, financeTransactions, pendingCosts, saleNet } from './finance.mjs?v=0.27-45';
 
 const colors = {green:'#9dd7ae',red:'#ff9a85',orange:'#ffad74',blue:'#a7c3f1'};
 const chartTypes = [
@@ -162,7 +162,7 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     const output = element('output',`Gün ${state.day} · Toplam ${money(worth.total)}`,'finance-chart-value');
     output.setAttribute('aria-live','polite');
     for (const [label,value,color] of [['Nakit',state.cash,colors.green],['Stok',worth.inventory,colors.orange],
-      ['Yatırımlar',worth.equipment,colors.blue]]) {
+      ['Yatırımlar',worth.equipment,colors.blue],['Üretici alacakları',worth.receivables.bonus+worth.receivables.support+worth.receivables.warranty,colors.orange]]) {
       const select = ()=>{
         const share = worth.total ? value/worth.total : 0;
         output.textContent = `${label} · ${percentage.format(share)} · ${money(value)}`;
@@ -333,7 +333,10 @@ export function createFinanceView({byId,element,metric,money,signed,repairForeca
     byId('finance-summary').replaceChildren(
       card('Kullanılabilir nakit',money(state.cash),{tone:'positive'}),
       card('Toplam varlık',money(worth.total)),
-      card('Toplam borç',money(state.debt),{tone:state.debt ? 'negative' : ''}),
+      card('Toplam borç',money(worth.liabilities),{tone:worth.liabilities?'negative':'',note:'Banka, fabrika ve kapora yükümlülükleri'}),
+      card('Garanti alacağı',money(worth.receivables.warranty)),
+      card('Marka primi alacağı',money(worth.receivables.bonus)),
+      card('Kampanya alacağı',money(worth.receivables.support)),
       card('Net servet',money(worth.net),{tone:pnl(worth.net)}),
       card('Günlük net kâr',signed(today.profit),{tone:pnl(today.profit)}),
       card('Toplam gerçekleşen net kâr',signed(totals.profit),{tone:pnl(totals.profit)}),

@@ -1,11 +1,12 @@
-import {restoreWarranties,manufacturerAction,manufacturerDay} from './manufacturer.mjs?v=0.27-444';
-import {factorySale,returnDemos} from './factory-sales.mjs?v=0.27-444';
-import {startPdi} from './pdi.mjs?v=0.27-444';
-import {risk} from './dealer-economy.mjs';
-import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-444';
-import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-444';
-import {serviceAudit} from './service-audit.mjs?v=0.27-444';
-import {allJobs,serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-444';
+import {balances,settleBrands} from './incentives.mjs?v=0.27-45';
+import {restoreWarranties,manufacturerAction,manufacturerDay} from './manufacturer.mjs?v=0.27-45';
+import {factorySale,returnDemos} from './factory-sales.mjs?v=0.27-45';
+import {startPdi} from './pdi.mjs?v=0.27-45';
+import {risk} from './dealer-economy.mjs?v=0.27-45';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-45';
+import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-45';
+import {serviceAudit} from './service-audit.mjs?v=0.27-45';
+import {allJobs,serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-45';
 
 function prepareService(state){
   for(const b of state.branches){
@@ -23,11 +24,11 @@ import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.27-34
 import { totalSalesRecords } from './save-archive.mjs?v=0.27-34';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.27-34';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.27-34';
-import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-444';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-45';
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.27-34';
 import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
-  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-444';
+  validWorkerStats, firstWorkshopJob, hasManager, jobWork, makeEmployee, reconcileWorkshopAssignments, reconcileInspectionAssignments, availableInspectors, workerRate, repairTeamRate, upgradeOption, validAutomation, workers, workshopLevel, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-45';
 import { modelOf } from './bikes.mjs?v=0.27-34';
 import { isYusufListing, yusufListing, YUSUF_MODEL, YUSUF_PRICE } from './easter-eggs.mjs?v=0.27-34';
 import { updateCustomerOnComplaint, updateCustomerOnSale } from './customer-crm.mjs?v=0.27-34';
@@ -37,8 +38,8 @@ import { inspectionBaseline, purchaseValuation } from './valuation.mjs?v=0.27-34
 import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, legacyDamageRecords,
   markNewDamageOnBike, markRepairedInArchive, policyEnd, policyQuote, recordInspectionArchive,
   serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
-import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.27-34';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.27-444';
+import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.27-45';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.27-45';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.27-34';
 import { normalizePaint } from './bikes.mjs?v=0.27-34';
 import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.27-34';
@@ -144,8 +145,10 @@ export function assets(state) {
     }
   }
   for (const {bike} of state.waitingReturns ?? []) inventory += roadValue(visibleListing(bike));
-  const total = state.cash + equipment + inventory;
-  return { equipment, inventory, total, net: total - risk(state).debt - state.debt - (state.depositLiabilities ?? 0) };
+  const receivables=balances(state);
+  const liabilities=risk(state).debt+state.debt+(state.depositLiabilities??0);
+  const total=state.cash+equipment+inventory+receivables.warranty+receivables.bonus+receivables.support;
+  return { equipment, inventory, total,receivables,liabilities,net:total-liabilities };
 }
 
 export function regionalPlayerValue(state,province) {
@@ -632,6 +635,21 @@ function applyAction(next, action, id, amount, branchId, worker) {
   let message,transferEvent;
   if(action==='factory')return factoryAction(next,branch,amount,pay,branchCapacity(branch)-usedSlots(branch));
   if(action==='start-pdi')return startPdi(next,branch,bike,pay);
+  if(action==='factory-return'){
+    const order=branch.factoryOrders?.find(o=>o.deliveries?.some(d=>d.vehicleId===id));
+    const d=order?.deliveries.find(x=>x.vehicleId===id);
+    const index=next.sales.findIndex(x=>x.id===d?.id);
+    if(!d||index<0||d.origin!=='factory'||d.returnedDay||next.day-d.day>14||amount!==d.price||
+       branch.oemJobs?.some(j=>j.vin===id))throw Error('Bu teslimat iade edilemiyor.');
+    const item={id:'return:'+id,name:d.name,year:d.year,color:d.color,km:(next.day-d.day)*32,
+      price:order.unit,value:d.agreed??d.price,condition:100,spent:d.spent,faults:[],damageHistory:[],acquiredDay:next.day};
+    if(!placeReturn(item,branch))throw Error('İade için boş stok yeri gerekli.');
+    pay(d.price,'Sıfır satış iadesi · '+id,branch,false,{category:'refund',saleId:d.id,factoryId:'refund:'+id,model:d.name});
+    next.sales[index]={...next.sales[index],returnedDay:next.day};
+    branch.factoryOrders=branch.factoryOrders.map(o=>o!==order?o:{...o,deliveries:o.deliveries.map(x=>x===d?{...x,returnedDay:next.day}:x)});
+    settleBrands(next);
+    return {state:next,message:'İade kaydedildi. Araç ikinci el stoka döndü.'};
+  }
   if(action==='factory-sale')return factorySale(next,branch,bike,amount,record,pay);
   if(bike?.factoryId)throw Error('Sıfır araç işlemleri için showroom satış ekranını kullan.');
   if(action.startsWith('oem-'))return {state:next,message:manufacturerAction(next,branch,action,id)};
@@ -1563,6 +1581,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
       next.financeSnapshots.push({day:next.day,cash:next.cash,netWorth:assets(next).net});
       next.day = tomorrow;
       monitorDealer(next);
+      settleBrands(next);
       for(const b of next.branches){serviceDay(b,tomorrow);manufacturerDay(next,b);}
       if (next.clock) next.clock.offset = 0;
       next.listings = next.listings.filter(item=>{

@@ -1,12 +1,12 @@
-import {moveManufacturer} from './manufacturer.mjs?v=0.27-444';
+import {moveManufacturer} from './manufacturer.mjs?v=0.27-45';
 export const allJobs=b=>[...(b.service?.jobs??[]),...(b.oemJobs??[])];
 const startCost=j=>(j.claim?.cost??j.quote.cost)+(j.labor??0);
 import {historicalQuote} from './service-proof.mjs?v=0.27-34';
 import * as api from './customer-service.mjs?v=0.27-441';
 import {examine, visibleListing} from './risk.mjs?v=0.27-34';
-import {FINANCE_CATEGORIES} from './finance.mjs?v=0.27-444';
+import {FINANCE_CATEGORIES} from './finance.mjs?v=0.27-45';
 import {DAY_MS} from './clock.mjs?v=0.27-34';
-import {isWorkerAuthorizedForOp,repairOperation,reconcileInspectionAssignments,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.27-444';
+import {isWorkerAuthorizedForOp,repairOperation,reconcileInspectionAssignments,reconcileWorkshopAssignments,jobWork,workshopLiftCount,availableStaff} from './business.mjs?v=0.27-45';
 
 export const pending = j=>['queued','working','warrantyQueued','warrantyWorking'].includes(j.status);
 export function serviceDay(b,day){

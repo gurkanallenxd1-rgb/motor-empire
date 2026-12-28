@@ -1,6 +1,6 @@
 // Simulation only. Keep existing tariff versions stable when adding later policies.
 import {quoteService,decideService} from './customer-service.mjs?v=0.27-441';
-import {jobWork} from './business.mjs?v=0.27-444';
+import {jobWork} from './business.mjs?v=0.27-45';
 import {INTERNAL_LABOR_HOURLY_RATE} from './damage.mjs?v=0.27-34';
 const termsV1={Yamaha:[730,30000],Honda:[730,40000],BMW:[1095,50000],KTM:[730,25000]};
 const faults=[['Üretim hatası','akü'],['Aşınma','fren'],['Bakım','yag'],['Kullanıcı hatası','sinyal']];
@@ -16,7 +16,7 @@ export function restoreWarranties(b){
   for(const d of receipts(b))if(d.origin==='factory'&&d.warranty===undefined)d.warranty=warrantyFor(d);
 }
 export function certificates(b){
-  return receipts(b).filter(d=>d.origin==='factory').map(d=>d.warranty??warrantyFor(d));
+  return receipts(b).filter(d=>d.origin==='factory'&&!d.returnedDay).map(d=>d.warranty??warrantyFor(d));
 }
 export function verdict(c,day,km,cause){
   if(day<c.start||day>c.end)return 'Garanti süresi dışında';

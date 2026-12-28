@@ -5,8 +5,8 @@ export async function factoryBrowser(page,url,engine){
   const seed=async()=>{
   await page.goto(url.replace('index.html','setup.html'));
   await page.evaluate(async()=>{
-    const {newGame,perform,saveGame}=await import('./game.mjs?v=0.27-444');
-    const {testDealerCommand}=await import('./dealer-core.mjs?v=0.27-444');
+    const {newGame,perform,saveGame}=await import('./game.mjs?v=0.27-45');
+    const {testDealerCommand}=await import('./dealer-core.mjs?v=0.27-45');
     let s={...newGame(),clock:{offset:0,wall:Date.now(),paused:true},cash:1000000};
     for(const action of ['apply','approve','activate'])s=perform(s,'dealer',undefined,testDealerCommand(s.branches[0],action,{brandId:'Yamaha'})).state;
     saveGame(localStorage,s);
@@ -43,7 +43,7 @@ export async function factoryBrowser(page,url,engine){
   await page.getByText(/F1-0002 · Ödeme onaylandı/).waitFor();
   await page.goto(url.replace('index.html','setup.html'));
   const proof=await page.evaluate(async()=>{
-    const {loadGame,saveGame}=await import('./game.mjs?v=0.27-444');
+    const {loadGame,saveGame}=await import('./game.mjs?v=0.27-45');
     const s=loadGame(localStorage);
     const b=s.branches[0];
     s.clock.wall=Date.now()-130000;s.clock.paused=false;
@@ -59,7 +59,7 @@ export async function factoryBrowser(page,url,engine){
   await page.getByText(/F1-0002 · Teslimat öncesi kontrol bekliyor/).waitFor();
   await shot('pdi');
   assert.deepEqual(await page.evaluate(async()=>{
-    const {loadGame}=await import('./game.mjs?v=0.27-444');
+    const {loadGame}=await import('./game.mjs?v=0.27-45');
     const s=loadGame(localStorage);
     return [s.branches[0].garage.map(v=>v.stage),s.ledger.filter(r=>r.factoryId).length];
   }),[['pdi','pdi'],1]);

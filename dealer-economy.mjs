@@ -57,12 +57,12 @@ export function review(s,b,brand,vm){
   return {criteria:checks.map(([name,a,n])=>name+' '+a+'/'+n).join(' · '),
     reason:missing.length?'Eksik koşullar · '+missing.join(', '):''};
 }
-// PDI is locked. No sale event in this release can produce a cleared delivery.
+// Volume and pre-settlement projection. Cash is posted only by settleBrands.
 export function performanceFor(brand,day,sales,cleared){
   const p=profile(brand),seen=new Set();
   let month=0,year=0,revenue=0,annualRevenue=0;
   for(const sale of sales){
-    if(sale.brandId!==brand||sale.origin!=='factory'||!sale.factoryId||sale.day>day||
+    if(sale.returnedDay!=null||sale.cancelledAt!=null||sale.brandId!==brand||sale.origin!=='factory'||!sale.factoryId||sale.day>day||
       !cleared.has(sale.vehicleId)||!sale.vehicleId.startsWith(sale.factoryId+':')||seen.has(sale.vehicleId))continue;
     seen.add(sale.vehicleId);
     if(Math.floor((sale.day-1)/30)===Math.floor((day-1)/30)){month++;revenue+=sale.price;}

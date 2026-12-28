@@ -1,4 +1,4 @@
-import {certificates,authorized,incident,verdict} from './manufacturer.mjs?v=0.27-444';
+import {certificates,authorized,incident,verdict} from './manufacturer.mjs?v=0.27-45';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
 import {PARTS} from './damage.mjs?v=0.27-34';
 

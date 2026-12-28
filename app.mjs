@@ -1,12 +1,12 @@
-import {renderManufacturer} from './manufacturer-view.mjs?v=0.27-444';
-import {pdiPlan,pdiStatus} from './pdi.mjs?v=0.27-444';
-import {review,risk} from './dealer-economy.mjs';
-import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-444';
-import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-444';
-import {inspectionSchedule} from './business.mjs?v=0.27-444';
+import {renderManufacturer} from './manufacturer-view.mjs?v=0.27-45';
+import {pdiPlan,pdiStatus} from './pdi.mjs?v=0.27-45';
+import {review,risk} from './dealer-economy.mjs?v=0.27-45';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-45';
+import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-45';
+import {inspectionSchedule} from './business.mjs?v=0.27-45';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
 import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-441';
-import { createServiceDesk } from './service-desk.mjs?v=0.27-444';
+import { createServiceDesk } from './service-desk.mjs?v=0.27-45';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
 import { SaveWriteError } from './save-codec.mjs?v=0.27-34';
 import { personnelSummary } from './personnel-view.mjs?v=0.27-34';
@@ -14,21 +14,21 @@ import { createGalleryView } from './gallery-view.mjs?v=0.27-34';
 import { createCompetitionView } from './competition-view.mjs?v=0.27-34';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.27-34';
 import { createMarketAnalysis } from './market-view.mjs?v=0.27-34';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-444';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-45';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.27-34';
 import { createNotifications } from './notification-view.mjs?v=0.27-34';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, branchProvince, firstWorkshopJob, hasManager, staffCount, workers,
-  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-444';
+  repairSchedule, repairTeamRate, workshopLevel, workshopLiftCount, workshopRate, workshopUpgradeOption } from './business.mjs?v=0.27-45';
 import { hasReturned } from './trade-finance.mjs?v=0.27-34';
 import { createSaleUI } from './sale-ui.mjs?v=0.27-34';
-import { financeReport } from './finance.mjs?v=0.27-444';
+import { financeReport } from './finance.mjs?v=0.27-45';
 import { ANSWERS, QUESTIONS, RESOLUTIONS, STRATEGIES, complaintCost, hasDocuments, reputationTier } from './characters.mjs?v=0.27-34';
 import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
-import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-444';
+import { pace, DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-45';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-45';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -50,14 +50,14 @@ async function loadArchiveHistory() {
   }
   return { sales, ledger, tradeHistory, reviews, settledPayouts, financeSnapshots };
 }
-import { createFinanceView } from './finance-view.mjs?v=0.27-444';
-import { dailyCashMovement } from './finance.mjs?v=0.27-444';
+import { createFinanceView } from './finance-view.mjs?v=0.27-45';
+import { dailyCashMovement } from './finance.mjs?v=0.27-45';
 import { PROVINCES, provinceName } from './provinces.mjs?v=0.27-34';
 import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-444';
+} from './game.mjs?v=0.27-45';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -176,7 +176,7 @@ function clockDisplay(now = Date.now()) {
   const minute = Math.min(1439,Math.floor(offset*1440/DAY_MS));
   const pad = value => String(value).padStart(2,'0');
   byId('clock-time').textContent = `Gün ${state.day} · ${pad(Math.floor(minute/60))}:${pad(minute%60)}`;
-  byId('clock-countdown').textContent = state.clock.paused ? 'Duraklatıldı' : `Yeni güne ${Math.ceil((DAY_MS-offset)/1000)} sn`;
+  byId('clock-countdown').textContent = state.clock.paused ? 'Duraklatıldı' : `Yeni güne ${Math.ceil((DAY_MS-offset)/1000/pace.speed)} sn`;
   byId('clock-progress').value = offset;
   byId('toggle-clock').textContent = state.clock.paused ? 'Devam et' : 'Duraklat';
   if (currentPage==='business') for (const node of byId('business').querySelectorAll('[data-next-office]')) {
@@ -292,7 +292,7 @@ async function tickClock(background = false) {
   if (!state || !saveAvailable || ticking || (busy && !background) || (document.hidden && !background)) return;
   ticking = true;
   try {
-    if (background || clockIsDue(Date.now())) {
+    if (background || pace.speed>1 || clockIsDue(Date.now())) {
       const result = await transact();
       acceptTime(result.state,{live:!background});
       if (background) showOffline(result.summary);
@@ -303,7 +303,7 @@ async function tickClock(background = false) {
 
 function startTicker() {
   clearInterval(timer);
-  if (saveAvailable && !document.hidden && !state.clock.paused) timer = setInterval(()=>tickClock(),1000);
+  if (saveAvailable && !document.hidden && !state.clock.paused) timer = setInterval(()=>tickClock(),pace.speed>1?500:1000);
 }
 
 async function startGame() {
@@ -311,6 +311,7 @@ async function startGame() {
     const run = createTimeStore(window.localStorage,saveLock(navigator,window.indexedDB));
     transact = async (...args)=>{
       const result = await run(...args);
+      if(result.state?.clock)pace.commit(result.state.clock.wall);
       if (result.indexedWrite) saveUpdates?.postMessage('refresh');
       return result;
     };
@@ -1263,10 +1264,10 @@ function automationReport(branch) {
 
 const brandSelection=new Map();
 async function visitShowroom(b,saleId){
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-444');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-45');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
-      state:()=>state,saleId,sale:(id,c)=>runAction('factory-sale',id,c,b.id),
+      state:()=>state,saleId,refund:d=>runAction('factory-return',d.vehicleId,d.price,b.id),sale:(id,c)=>runAction('factory-sale',id,c,b.id),
       factory:command=>runAction('factory',undefined,command,b.id),
       bike(id){
         const bike=read()?.garage.find(v=>v.id===id);
@@ -1903,6 +1904,7 @@ window.addEventListener('storage',event=>{
 });
 saveUpdates?.addEventListener('message',refreshSavedGame);
 document.addEventListener('visibilitychange',async ()=>{
+  if(document.hidden)resetPace();
   clearInterval(timer);
   if (document.hidden || !state) return;
   await tickClock(true);
@@ -2072,3 +2074,21 @@ document.getElementById('service-page')?.addEventListener('click', async e => {
     serviceStage.setInspectionMode(next);
   }
 });
+
+function resetPace(){
+  pace.set(1,Date.now());
+  byId('dev-pace').value='1';
+}
+if(isServiceDevMode){
+  const picker=byId('dev-pace');
+  picker.hidden=false;
+  picker.parentElement.style.gridTemplateColumns='minmax(0,1fr) auto auto';
+  picker.onchange=async()=>{
+    if(!state||document.hidden)return resetPace();
+    pace.set(Number(picker.value),Date.now());
+    startTicker();
+    await tickClock();
+    clockDisplay();
+  };
+  window.addEventListener('pagehide',resetPace);
+}

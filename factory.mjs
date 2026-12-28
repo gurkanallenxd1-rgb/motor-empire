@@ -1,6 +1,6 @@
-import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-444';
-import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-444';
-import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
+import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-45';
+import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-45';
+import {quote,terms,risk,balance,profile} from './dealer-economy.mjs?v=0.27-45';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
 import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
@@ -159,6 +159,10 @@ export function factoryAudit(s){
             d.spent===o.unit+cost&&Number.isSafeInteger(d.price)&&d.price>0&&d.profit===d.price-d.spent&&d.totalCollected===d.price);
           due.set(id+':pdi',{branchId:b.id,day:q.day,amount:cost,model:p.name,label:pdiLabel(stub),category:'inspection'});
           due.set(d.id,{branchId:b.id,day:d.day,amount:d.price,model:p.name,label:incomeLabel(stub),kind:'income',category:'sale',saleId:d.id});
+          if(d.returnedDay!==undefined){
+            check(!used&&Number.isInteger(d.returnedDay)&&d.returnedDay>=d.day&&d.returnedDay<=Math.min(d.day+14,s.day));
+            due.set('refund:'+id,{branchId:b.id,day:d.returnedDay,amount:d.price,model:p.name,label:'Sıfır satış iadesi · '+id,category:'refund',saleId:d.id});
+          }
           sold.set(d.id,d);
           continue;
         }
@@ -191,7 +195,7 @@ export function factoryAudit(s){
     for(const row of rows??[]){
       if(!['factory','used-demo'].includes(row.origin)&&!/^(new|used-demo):/.test(row.id))continue;
       const proof=sold.get(row.id);
-      check(proof&&row.returnedDay===undefined&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='warranty'||k==='pdi'||k==='demo'||k==='time'||row[k]===proof[k]));
+      check(proof&&row.returnedDay===proof.returnedDay&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='warranty'||k==='pdi'||k==='demo'||k==='time'||row[k]===proof[k]));
       sold.delete(row.id);
     }
   }

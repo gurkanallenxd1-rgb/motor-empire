@@ -1,11 +1,12 @@
-import {gameTime,projectedOffset} from "./clock.mjs?v=0.27-34";
-import {brandResults} from './factory-sales.mjs?v=0.27-444';
-import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-444';
-import {profile,risk} from './dealer-economy.mjs';
-import {factoryView} from './factory-view.mjs?v=0.27-444';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-444';
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-444';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-444';
+import {balances,periods,campaign,rates} from './incentives.mjs?v=0.27-45';
+import {gameTime,projectedOffset} from "./clock.mjs?v=0.27-45";
+import {brandResults} from './factory-sales.mjs?v=0.27-45';
+import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-45';
+import {profile,risk} from './dealer-economy.mjs?v=0.27-45';
+import {factoryView} from './factory-view.mjs?v=0.27-45';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-45';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-45';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-45';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -127,7 +128,20 @@ export function openShowroom(readBranch,preferred,actions){
           add(sheet,'p','Ödemeler için Siparişler sekmesini kullan.');
           add(sheet,'h3','Satış hedefleri · '+result.score+' / 100');
           add(sheet,'p','Ay '+result.month+'/'+p.monthly+' (%'+Math.round(100*result.month/p.monthly)+') · Yıl '+result.year+'/'+p.annual+' (%'+Math.round(100*result.year/p.annual)+')');
-          add(sheet,'p','Aylık %1 ve yıllık %0,5 prim · '+result.bonus+' TL. Aylık kampanya desteği %0,25 · '+result.support+' TL. Yalnızca PDI sonrası sıfır satışlar sayılır. Bu sürümde ödeme yok.');
+          const due=balances(s,id),window=campaign(s,id),terms=b.dealer?.contracts.find(x=>x.brandId===id)??rates;
+          const tl=n=>n.toLocaleString('tr-TR')+' TL';
+          add(sheet,'p','Geçici oyun oranları · Ay %'+(terms.monthlyBP??rates.monthlyBP)/100+' · Yıl %'+(terms.annualBP??rates.annualBP)/100+' · Dönem kapanışından 7 gün sonra ödeme');
+          add(sheet,'strong','Kazanılan prim '+tl(due.earned)+' · Bekleyen '+tl(due.bonus));
+          add(sheet,'p','Bekleyen kampanya desteği '+tl(due.support));
+          add(sheet,'h3',window.title+' kampanyası · Gün '+window.start+'–'+window.end);
+          const active=contract.status==='active'&&s.day<=window.end&&window.count<window.limit&&window.left>0;
+          add(sheet,'p',(active?'Aktif':'Kapalı')+' · '+window.year+' modeller · '+window.count+'/'+window.limit+' kullanım · Kalan '+tl(window.left)+' / '+tl(window.budget));
+          add(sheet,'p','Geçici tarife · Bayi %0,5 · Üretici %1'+(['Yamaha','Honda','KTM'].includes(id)?' · '+({Yamaha:'MT-25',Honda:'PCX 125',KTM:'Duke 990'})[id]+' için %2':'')+' · Teslimatta seçilir.');
+          const history=add(sheet,'details');
+          add(history,'summary','Dönem geçmişi ve ödeme takvimi');
+          for(const r of periods(s).filter(r=>r.brand===id).reverse()){
+            add(history,'p',(r.kind==='support'?'Kampanya':(r.kind==='month'?'Ay ':'Yıl ')+r.n+' · '+r.count+'/'+r.target)+' · '+tl(r.amount)+(r.amount?' · Gün '+r.due+(r.due<=s.day?' ödendi':' bekliyor'):''));
+          }
         }
         button(sheet,'Sözleşmeyi yönet',()=>go('business',contract.brandId));
         button(sheet,'Üretici garantisi',()=>go('service'));
