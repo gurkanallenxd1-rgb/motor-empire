@@ -16,6 +16,7 @@ export function pdiPlan(bike){
 }
 export function pdiStatus(bike){
   if(!bike.factoryId)return '';
+  if(bike.demo)return bike.demo.ride?'Test sürüşünde':bike.demo.active?'Demo':'Eski demo';
   if(bike.newBuyer?.status==='agreed')return 'Rezerve';
   if(!bike.pdi)return 'PDI bekliyor';
   if(bike.pdi.completedAt!=null)return 'Satışa hazır';

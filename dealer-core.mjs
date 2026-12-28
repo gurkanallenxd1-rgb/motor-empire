@@ -1,7 +1,7 @@
-import {pdiStatus} from './pdi.mjs?v=0.27-442';
+import {pdiStatus} from './pdi.mjs?v=0.27-443';
 import {risk,review} from './dealer-economy.mjs';
 // A3.4 test tariff, cumulative TL. No factory credit or brand pricing.
-import {held} from './factory.mjs?v=0.27-442';
+import {held} from './factory.mjs?v=0.27-443';
 import {catalog,modelOf} from './bikes.mjs?v=0.27-34';
 import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-441';
 
@@ -45,7 +45,7 @@ function freeze(x){
 export function getShowroomSnapshot(b){
   const d=data(b),s=d.showroom;
   const vehicles=b.garage.map(v=>({vehicleId:v.id,modelId:modelOf(v)?.id??null,brandId:modelOf(v)?.brand??null,modelYear:v.year,color:v.color,name:v.name,
-    ownerType:'company',branchId:b.id,slotId:v.slot,stage:v.stage,pdiStatus:pdiStatus(v),location:v.stage==='pdi'&&!v.pdi?.completedAt?'delivery':v.stage==='shipping'?'shipping':
+    ownerType:'company',branchId:b.id,slotId:v.slot,stage:v.stage,pdiStatus:pdiStatus(v),location:v.demo?.ride?'riding':v.stage==='pdi'&&!v.pdi?.completedAt?'delivery':v.stage==='shipping'?'shipping':
       v.stage==='rented'?'rented':v.stage==='riding'?'riding':['internalRepair','internalInspection'].includes(v.stage)?'workshop':v.slot>=baseStock(b)?'warehouse':'garage'}));
   const show=vehicles.filter(v=>v.location==='garage').sort((a,b)=>a.slotId-b.slotId);
   return freeze({schemaVersion:1,branchId:b.id,revision:d.revision,branchTier:branchLevel(b),

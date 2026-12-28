@@ -1,9 +1,9 @@
-import {factorySale} from './factory-sales.mjs';
-import {startPdi} from './pdi.mjs?v=0.27-442';
+import {factorySale,returnDemos} from './factory-sales.mjs?v=0.27-443';
+import {startPdi} from './pdi.mjs?v=0.27-443';
 import {risk} from './dealer-economy.mjs';
-import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-442';
-import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-442';
-import {serviceAudit} from './service-audit.mjs?v=0.27-442';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-443';
+import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-443';
+import {serviceAudit} from './service-audit.mjs?v=0.27-443';
 import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-441';
 
 function prepareService(state){
@@ -22,7 +22,7 @@ import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.27-34
 import { totalSalesRecords } from './save-archive.mjs?v=0.27-34';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.27-34';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.27-34';
-import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-442';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-443';
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.27-34';
 import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
@@ -37,7 +37,7 @@ import { METHODS, PACKAGES, accidentAt, activePolicy, buyerComplaint, examine, l
   markNewDamageOnBike, markRepairedInArchive, policyEnd, policyQuote, recordInspectionArchive,
   serviceQuote, staffInspectionBase, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { DAY_MS, HOUR_MS, OFFLINE_LIMIT, deliveryTime, elapsedWall, gameTime, startClock } from './clock.mjs?v=0.27-34';
-import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.27-34';
+import { FINANCE_CATEGORIES, entryDetails } from './finance.mjs?v=0.27-443';
 import { ISTANBUL, provinceName, provinceOf, shippingQuote } from './provinces.mjs?v=0.27-34';
 import { normalizePaint } from './bikes.mjs?v=0.27-34';
 import { syncBuyerRequests, advertisedArrival, answerBuyer, arrive, buyerQuestion, observeBuyer, createBuyer, createSeller, createTrade, finishTrade, isActive, negotiate } from './trade.mjs?v=0.27-34';
@@ -630,7 +630,7 @@ function applyAction(next, action, id, amount, branchId, worker) {
   let message,transferEvent;
   if(action==='factory')return factoryAction(next,branch,amount,pay,branchCapacity(branch)-usedSlots(branch));
   if(action==='start-pdi')return startPdi(next,branch,bike,pay);
-  if(action==='factory-sale')return factorySale(next,branch,bike,amount,record);
+  if(action==='factory-sale')return factorySale(next,branch,bike,amount,record,pay);
   if(bike?.factoryId)throw Error('Sıfır araç işlemleri için showroom satış ekranını kullan.');
   if(action.startsWith('svc-'))return {state:next,message:serviceAction(next,branch,action,id,amount)};
   if(action==='dealer'){
@@ -2173,6 +2173,7 @@ export function synchronize(state, now) {
     stalled = step===0;
     remaining -= step;
     clock.offset += step;
+    returnDemos(next,current+step);
     const newlyDelivered = deliver(next,gameTime(next.day,clock.offset));
     summary.delivered += newlyDelivered;
     let workChanged = newlyDelivered>0;

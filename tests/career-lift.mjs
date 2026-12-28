@@ -3,7 +3,7 @@ export async function career(page,url,engine){
   const setup=url.replace('index.html','setup.html');
   await page.goto(setup);
   const proof=async advance=>page.evaluate(async advance=>{
-    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-442');
+    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-443');
     const {DAY_MS}=await import('./clock.mjs');
     const {risk}=await import('./dealer-economy.mjs');
     let s=loadGame(localStorage);
@@ -51,6 +51,38 @@ export async function career(page,url,engine){
   assert.equal(await page.locator('#garage [data-action=list]').count(),0);
   await page.screenshot({path:'comparison/'+engine+'-pdi-ready.png'});
   const tap=name=>page.getByRole('button',{name,exact:true}).tap();
+  const readySave=await page.evaluate(()=>({...localStorage}));
+  await tap('Showroom’da satış');
+  await tap('Demo aracı olarak ata');
+  await tap('Test sürüşü talebi al');
+  await tap('Talebi reddet');
+  await tap('Talebi kapat');
+  await tap('Demodan çıkar');
+  await tap('Demo aracı olarak ata');
+  await tap('Test sürüşü talebi al');
+  await tap('Kabul et ve sürüşü başlat');
+  await page.locator('[data-return-at]').waitFor();
+  await page.screenshot({path:'comparison/'+engine+'-demo.png'});
+  const onRoad=await proof(false);
+  assert.ok(onRoad.garage[0].demo.ride);
+  await page.reload();
+  assert.deepEqual(await proof(false),onRoad);
+  await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
+  const [backup]=await Promise.all([page.waitForEvent('download'),page.tap('#export')]);
+  await page.evaluate(()=>localStorage.clear());
+  await page.setInputFiles('#file',await backup.path());
+  await page.tap('#confirm');
+  await page.waitForURL(new URL('/',url).href);
+  assert.deepEqual(await proof(false),onRoad);
+  await page.goto(setup);
+  const returned=await proof('offline');
+  assert.equal(returned.garage[0].demo.history.length,1);
+  assert.ok(returned.garage[0].km>0);
+  assert.equal(returned.debt,finished.debt);
+  console.log(engine,'demo request, reject, ride, reload, MEC and offline return PASS');
+  await page.evaluate(save=>{localStorage.clear();Object.assign(localStorage,save)},readySave);
+  await page.goto(url);
+  await page.locator('button[data-page=garage]:visible').last().tap();
   await tap('Showroom’da satış');
   await tap('Müşteriyle görüş');
   await tap('Teklifi kabul et ve rezerve et');
@@ -89,7 +121,7 @@ export async function lifts(page,url,engine){
   await page.setViewportSize({width:844,height:390});
   await page.evaluate(async()=>{
     const {createServiceWorkshopStage}=await import('./service-workshop-stage.mjs');
-    const {newGame,perform}=await import('./game.mjs?v=0.27-442');
+    const {newGame,perform}=await import('./game.mjs?v=0.27-443');
     const canvas=document.createElement('canvas');
     canvas.style='width:100vw;height:100vh;display:block';
     document.body.style='margin:0';document.body.append(canvas);

@@ -1,5 +1,5 @@
-import {incomeLabel,checkDiscussion} from './factory-sales.mjs';
-import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-442';
+import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-443';
+import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-443';
 import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
@@ -157,7 +157,7 @@ export function factoryAudit(s){
           continue;
         }
         const v=bikes.get(id);
-        check(v&&v.factoryId===o.id&&v.name===p.name&&v.year===year&&v.color===o.color&&v.km===0&&v.price===o.unit);
+        check(v&&v.factoryId===o.id&&v.name===p.name&&v.year===year&&v.color===o.color&&v.price===o.unit);
         if(v.pdi===undefined)check(v.stage==='pdi'&&!v.internalJob&&v.spent===o.unit);
         else{
           const {cost,totalWork}=pdiPlan(v),q=v.pdi,j=v.internalJob;
@@ -168,6 +168,7 @@ export function factoryAudit(s){
           due.set(v.id+':pdi',{branchId:b.id,day:q.day,amount:cost,model:v.name,label:pdiLabel(v),category:'inspection'});
         }
         checkDiscussion(v,s.day);
+        auditDemo(v,b,now,due);
         bikes.delete(v.id);
       }
     }

@@ -1,10 +1,10 @@
-import {brandResults} from './factory-sales.mjs';
-import {salesView} from './factory-sales-view.mjs';
+import {brandResults} from './factory-sales.mjs?v=0.27-443';
+import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-443';
 import {profile,risk} from './dealer-economy.mjs';
-import {factoryView} from './factory-view.mjs?v=0.27-442';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-442';
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-442';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-442';
+import {factoryView} from './factory-view.mjs?v=0.27-443';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-443';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-443';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-443';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -74,7 +74,7 @@ export function openShowroom(readBranch,preferred,actions){
   const footer=add(root,'footer');
   const stock=add(footer,'strong');
   const nav=add(footer,'div','','sr-nav');
-  if(actions.sale)button(nav,'Satış',()=>panel('sale'));
+  if(actions.sale)button(nav,'Satış / Demo',()=>panel('sale'));
   button(nav,'Depo',()=>panel('depot'));
   button(nav,'Servis',()=>go('service'));
   button(nav,'Personel',()=>go('staff'));
@@ -154,6 +154,8 @@ export function openShowroom(readBranch,preferred,actions){
     const data=liveSnapshot(b,preferred);
     const now=actions.state?factoryTime(actions.state()):0;
     const key=JSON.stringify([actions.state?.().day,data,b.garage.map(v=>v.saleRev),orders(b).map(o=>[o.id,o.settledDay,orderStep(o,now)])]);
+    const timer=sheet.querySelector('[data-return-at]');
+    if(timer)timer.textContent='Test sürüşünde · '+remaining(Number(timer.dataset.returnAt),now);
     if(last===key)return;
     loading=true;
     title.textContent=b.name+' · L'+data.showroomLevel;

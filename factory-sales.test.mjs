@@ -1,12 +1,12 @@
 import {financeReport} from './finance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-442';
-import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-442';
-import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-442';
+import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-443';
+import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-443';
+import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-443';
 import {HOUR_MS,startClock} from './clock.mjs?v=0.27-34';
 import {compactState} from './save-archive.mjs?v=0.27-34';
-import {serviceAudit} from './service-audit.mjs?v=0.27-442';
+import {serviceAudit} from './service-audit.mjs?v=0.27-443';
 const branch=s=>s.branches[0];
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const dealer=(s,action,data)=>perform(s,'dealer',undefined,testDealerCommand(branch(s),action,data)).state;
@@ -25,7 +25,7 @@ function update(s,type='pay',i=0){
  const o=branch(s).factoryOrders[i];
  return command(s,type,{brandId:o.brandId,id:o.id,total:o.unit*o.qty});
 }
-import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-442';
+import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-443';
 import {risk} from './dealer-economy.mjs';
 import {workshopView} from './service-view.mjs';
 const act=(s,...args)=>perform(s,...args).state;
@@ -36,7 +36,7 @@ function order(s,model='yamaha-mt25',term=60){
  s=send(s,{...create(s,1,'Yamaha',model),term});
  return send(s,update(s,'pay',branch(s).factoryOrders.length-1));
 }
-import {saleCommand,brandResults} from './factory-sales.mjs';
+import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-443';
 const bike=s=>branch(s).garage[0];
 const cmd=(s,type,price)=>saleCommand(branch(s),bike(s),type,price??bike(s).newBuyer?.price);
 const run=(s,c)=>act(s,'factory-sale',bike(s)?.id,c);
@@ -103,4 +103,63 @@ test('suspended and terminated contracts block delivery but keep stock and liabi
    assert.equal(usedSlots(branch(s)),1);
    assert.equal(risk(s).debt,debt);
  }
+});
+test('demo: PDI, reject, retire unused, lock, offline return after suspension and termination',()=>{
+ assert.throws(()=>trade(arrival(),'demo-on'));
+ const original=ready();
+ const demo=trade(original,'demo-on');
+ assert.equal(pdiStatus(bike(demo)),'Demo');
+ const pending=trade(demo,'demo-request');
+ assert.throws(()=>trade(pending,'demo-request'));
+ const rejected=trade(pending,'demo-reject');
+ assert.equal(rejected.cash,demo.cash);
+ assert.equal(pdiStatus(bike(trade(trade(rejected,'demo-close'),'demo-off'))),'Satışa hazır');
+ const go=cmd(pending,'demo-start');
+ const riding=reload(run(pending,go));
+ assert.equal(usedSlots(branch(riding)),1);
+ assert.ok(!getShowroomSnapshot(branch(riding)).displaySlots.includes(bike(riding).id));
+ assert.throws(()=>run(riding,go));
+ for(const type of ['meet','demo-request','demo-off','demo-start','demo-close','deliver'])assert.throws(()=>trade(riding,type,141000));
+ assert.throws(()=>act(riding,'transfer-bike',bike(riding).id,2));
+ assert.equal(riding.ledger.filter(x=>x.category==='demo').length,1);
+ assert.equal(bike(pending).demo.ride,undefined);
+ for(const suspended of [false,true]){
+  let s=riding;
+  if(suspended){
+   assert.throws(()=>trade(dealer(pending,'suspend',{brandId:'Yamaha'}),'demo-start'));
+   s=dealer(dealer(s,'suspend',{brandId:'Yamaha'}),'terminate',{brandId:'Yamaha'});
+  }
+  assert.ok(bike(reload(advance(s,.2))).demo.ride);
+  s=reload(advance(s,1));
+  const v=bike(s);
+  assert.ok(v.km>0&&v.condition<100&&v.demo.fuelUsed>0);
+  assert.ok(getShowroomSnapshot(branch(s)).displaySlots.includes(v.id));
+  assert.equal(v.demo.history.length,1);
+  assert.equal(v.spent,128960);
+  assert.equal(risk(s).debt,risk(original).debt);
+  assert.equal(s.sales.length,0);
+  s=reload(trade(trade(s,'demo-close'),'demo-off'));
+  assert.equal(bike(s).km,v.km);
+  assert.throws(()=>trade(s,'meet',141000));
+  if(suspended)assert.throws(()=>trade(s,'demo-on'));
+ }
+});
+test('interested rider negotiates only for another PDI-ready unit',()=>{
+ let s=advance(order(hire(ready()),'yamaha-mt25',0),51);
+ s=reload(advance(start(s,1),6));
+ s=trade(s,'demo-on');
+ for(let i=0;i<20;i++){
+   s=trade(s,'demo-request');
+   assert.throws(()=>trade({...s,cash:0},'demo-start'));
+   s=reload(advance(trade(s,'demo-start'),1));
+   if(bike(s).demo.request.status==='lead')break;
+   s=trade(s,'demo-close');
+ }
+ const name=bike(s).demo.request.name;
+ const id=branch(s).garage[1].id;
+ assert.throws(()=>trade(s,'demo-follow',bike(s).id));
+ s=reload(trade(s,'demo-follow',id));
+ assert.equal(branch(s).garage[1].newBuyer.profile.name,name);
+ assert.equal(bike(s).newBuyer,undefined);
+ assert.equal(s.sales.length,0);
 });

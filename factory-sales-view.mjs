@@ -1,6 +1,9 @@
-import {contractFor,saleCommand,deliveries} from './factory-sales.mjs';
+import {factoryTime} from './factory.mjs?v=0.27-443';
+import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
+export const remaining=(end,now)=>Math.max(0,Math.ceil((end-now)*60/HOUR_MS))+' oyun dk kaldı';
+import {demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-443';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
-import {pdiStatus} from './pdi.mjs?v=0.27-442';
+import {pdiStatus} from './pdi.mjs?v=0.27-443';
 const money=n=>n.toLocaleString('tr-TR')+' TL';
 export function salesView({sheet,add,button,b,focus,actions,select}){
   const units=b.garage.filter(v=>v.pdi?.completedAt);
@@ -17,7 +20,7 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
     const v=units.find(x=>x.id===focus)??units[0];
     const picker=add(sheet,'select');
     picker.setAttribute('aria-label','Satılacak motosiklet');
-    for(const x of units)picker.add(new Option(x.name+' · '+x.colorName+' · '+x.id,x.id));
+    for(const x of units)picker.add(new Option((x.demo?pdiStatus(x)+' · ':'')+x.name+' · '+x.colorName+' · '+x.id,x.id));
     picker.value=v.id;picker.onchange=()=>select(picker.value);
     const box=add(sheet,'article','','factory-area retail');
     add(box,'strong',v.year+' · '+pdiStatus(v)+' · PDI 7/7');
@@ -42,7 +45,7 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
         if(type==='deliver'&&!confirm(v.name+' · '+money(n)+' tahsil edilsin ve araç '+m.profile.name+' adlı müşteriye teslim edilsin mi?'))return;
         busy=true;
         try{
-          if(await actions.sale(v.id,saleCommand(b,v,type,n)))select(v.id);
+          if(await actions.sale(v.id,saleCommand(b,v,type,n)))select(type==='demo-follow'?n:v.id);
           else status.textContent='İşlem gerçekleşmedi. Fiyatı, rezervasyonu ve bayiliği kontrol et.';
         }finally{busy=false;}
       });
@@ -60,6 +63,42 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
       return ()=>input.valueAsNumber;
     }
     if(!authorized)add(box,'p',contract?'Önceki sözleşmenin görüşmesini iptal et.':'Aktif marka bayiliği gerekli. Araç ve borçlar korunuyor.','sr-warning');
+    const d=v.demo,q=d?.request;
+    if(!m&&!d?.active&&authorized)control('Demo aracı olarak ata','demo-on',null,false);
+    if(d){
+      const p=demoPlan(v);
+      add(box,'strong',v.km+' km · Kondisyon %'+v.condition+' · '+d.fuelUsed.toLocaleString('tr-TR')+' L tüketildi');
+      add(box,'p','İlk sürüşten sonra bu araç sıfır olarak satılamaz. Satış için aynı model ve yıldan ayrı bir araç gerekir.');
+      if(q)add(box,'h3',q.name);
+      if(d.ride){
+        const timer=add(box,'strong');
+        timer.dataset.returnAt=d.ride.end;
+        timer.textContent='Test sürüşünde · '+remaining(d.ride.end,factoryTime(actions.state()));
+        add(box,'p',actions.state().clock?.paused?'Oyun duraklatıldı. Dönüş için saati devam ettir.':'Süre oyun saatine göre ilerler.');
+      }else if(d.active){
+        const allowed=contract&&(!q||contract.contractId===q.contract);
+        if(!q){
+          if(allowed)control('Test sürüşü talebi al','demo-request');
+          control('Demodan çıkar','demo-off',null,false);
+        }else{
+          if(!allowed)add(box,'p','Bu talebin sözleşmesi etkin değil.');
+          else if(q.status==='pending'){
+            add(box,'p','Satın almadan önce test sürüşü yapmak istiyorum.');
+            add(box,'p',p.minutes+' oyun dakikası · '+p.km+' km · Yakıt ve kullanım '+money(p.cost));
+            if(p.premium)add(box,'p','Bu müşterinin kararında test sürüşü özellikle önemli.');
+            control('Kabul et ve sürüşü başlat','demo-start');
+            control('Talebi reddet','demo-reject',null,false);
+          }else if(q.status==='lead'){
+            const x=demoTwin(b,v);
+            add(box,'p',x?'Müşteri sıfır araçla ilgileniyor. '+x.colorName+' · '+money(x.value):'Müşteri ilgili. Aynı model ve yılda PDI tamamlanmış boş bir sıfır araç bekleniyor.');
+            if(x)control('Sıfır araç için görüş','demo-follow',()=>x.id);
+          }else add(box,'p','Müşteri satın almaktan vazgeçti.');
+          control('Talebi kapat','demo-close',null,false);
+        }
+      }
+      for(const r of d.history.slice(-5).reverse())add(box,'p','Gün '+(1+Math.floor(r.start/DAY_MS))+' · '+r.name+' · '+p.km+' km');
+      return;
+    }
     if(!m&&authorized){
       const price=field('Satış fiyatı (TL)',v.value,Math.floor(v.value*.5),Math.ceil(v.value*1.5));
       control('Müşteriyle görüş','meet',price);
