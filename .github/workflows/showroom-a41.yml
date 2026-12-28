@@ -39,3 +39,37 @@ jobs:
         with:
           name: showroom-comparison
           path: comparison/
+  endurance:
+    if: contains(github.event.head_commit.message, '[long-career]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Isolate high-volume careers from the graphics suite
+        run: |
+          mkdir results
+          sed '/^function transfer(/,$d' _private/transfer.mjs >_private/check46.mjs
+          cat tests/check46.inc >>_private/check46.mjs
+          run_career() {
+            set -eo pipefail
+            node tests/endurance.mjs "$1" 34 17 10000 "/tmp/$1.mec" | tee "results/$1.jsonl"
+            node _private/check46.mjs "/tmp/$1.mec" | tee "results/$1.restore"
+          }
+          run_career large &
+          large_pid=$!
+          run_career multi &
+          multi_pid=$!
+          result=0
+          wait "$large_pid" || result=1
+          wait "$multi_pid" || result=1
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: endurance
+          path: results/
