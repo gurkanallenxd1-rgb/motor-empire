@@ -106,7 +106,11 @@ export async function career(page,url,engine){
   });
   await page.goto(url);
   await page.locator('button[data-page=garage]:visible').last().tap();
-  await tap('Demo yönetimi');
+  page.on('pageerror',error=>console.error(engine,error.message));
+  await page.locator('#garage').getByRole('button',{name:'Demo yönetimi',exact:true}).tap();
+  await page.waitForTimeout(600);
+  console.log(engine,'after ride',await page.evaluate(()=>document.querySelector('#live-showroom aside')?.innerText??document.body.innerText.slice(-500)));
+  await page.screenshot({path:'comparison/'+engine+'-returned.png'});
   await tap('Talebi kapat');
   await tap('Demodan çıkar');
   await page.getByText(/İkinci el piyasa değeri/).waitFor();
