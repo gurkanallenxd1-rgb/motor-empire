@@ -91,26 +91,19 @@ export async function career(page,url,engine){
   });
   await page.goto(url);
   await page.tap("#toggle-clock");
-  await page.waitForFunction(async()=>{
-    const {loadGame}=await import("./game.mjs?v=0.27-4431");
-    return loadGame(localStorage).branches[0].garage[0].demo.history.length===1;
-  },null,{timeout:6000,polling:300});
-  await page.goto(setup);
-  console.log(engine,"live demo clock return PASS");
+  const key=await page.evaluate(async()=>(await import('./game.mjs?v=0.27-4431')).STORAGE_KEY);
+  await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).branches[0].garage[0].demo.history.length===1,key,{timeout:8000,polling:200});
+  await page.tap('#toggle-clock');
+  await page.getByRole('button',{name:'Devam et',exact:true}).first().waitFor();
+  const live=await proof(false);
+  assert.equal(live.garage[0].km,returned.garage[0].km);
+  assert.equal(live.garage[0].demo.history.length,1);
+  console.log(engine,'live demo clock return PASS');
   console.log(engine,'demo request, reject, ride, reload, MEC and offline return PASS');
-  await page.evaluate(async()=>{
-    const {loadGame,saveGame}=await import('./game.mjs?v=0.27-4431');
-    const s=loadGame(localStorage);
-    s.clock.paused=true;
-    saveGame(localStorage,s);
-  });
-  await page.goto(url);
+  await page.reload();
+  assert.deepEqual(await proof(false),live);
   await page.locator('button[data-page=garage]:visible').last().tap();
-  page.on('pageerror',error=>console.error(engine,error.message));
   await page.locator('#garage').getByRole('button',{name:'Demo yönetimi',exact:true}).tap();
-  await page.waitForTimeout(600);
-  console.log(engine,'after ride',await page.evaluate(()=>document.querySelector('#live-showroom aside')?.innerText??document.body.innerText.slice(-500)));
-  await page.screenshot({path:'comparison/'+engine+'-returned.png'});
   await tap('Talebi kapat');
   await tap('Demodan çıkar');
   await page.getByText(/İkinci el piyasa değeri/).waitFor();
