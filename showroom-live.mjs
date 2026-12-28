@@ -1,7 +1,7 @@
 import {balances,periods,campaign,rates} from './incentives.mjs?v=0.27-45';
 import {gameTime,projectedOffset} from "./clock.mjs?v=0.27-45";
-import {brandResults} from './factory-sales.mjs?v=0.27-45';
-import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-45';
+import {brandResults} from './factory-sales.mjs?v=0.27-4711';
+import {salesView,remaining} from './factory-sales-view.mjs?v=0.27-4711';
 import {profile,risk} from './dealer-economy.mjs?v=0.27-45';
 import {factoryView} from './factory-view.mjs?v=0.27-471';
 import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-471';
@@ -87,7 +87,7 @@ export function openShowroom(readBranch,preferred,actions){
     const b=readBranch();
     if(!b)return close();
     const data=liveSnapshot(b,preferred);
-    active={kind,brand:brand??preferred,tab};
+    active={kind,brand:brand??preferred,tab,revision:b.dealer?.revision};
     sheet.hidden=false;
     sheet.replaceChildren();
     const row=add(sheet,'div','','sr-row');
@@ -198,6 +198,10 @@ export function openShowroom(readBranch,preferred,actions){
   }
   function draw(time){
     if(!root.isConnected)return;
+    // Don't wait for scene assets to finish before revoking or restoring sales.
+    if(active?.kind==='sale'&&active.revision!==readBranch()?.dealer?.revision){
+      panel('sale',active.brand);
+    }
     if(!loading && time>=nextCheck){nextCheck=time+1000;void update();}
     if(!sheet.hidden || document.querySelector('dialog[open]')){frame=requestAnimationFrame(draw);return;}
     stage.renderFrame(time);

@@ -8,7 +8,25 @@ import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 import {performanceFor,profile} from './dealer-economy.mjs?v=0.27-45';
 
 const requireSale=(ok,msg='Satış kaydı güncel değil. Görüşmeyi yenile.')=>{if(!ok)throw Error(msg);};
-export const contractFor=(b,v)=>b.dealer?.contracts.find(c=>c.brandId===modelOf(v)?.brand&&c.status==='active');
+// Authorize against the owning branch and original factory order. A replacement
+// active agreement may sell old inventory, but cannot inherit an old negotiation.
+export function salesContract(b,v){
+  const order=b.factoryOrders?.find(o=>o.id===v.factoryId);
+  const model=modelOf(v);
+  const brand=order?.brandId??model?.brand;
+  const index=Number(v.id.split(':').at(-1));
+  if(!order||!model||model.id!==order.modelId||model.brand!==brand||v.year!==order.year||
+    order.arrivedAt==null||order.cancelledAt!=null||!order.id.startsWith('F'+b.id+'-')||
+    !Number.isSafeInteger(index)||index<0||index>=order.qty||v.id!==order.id+':'+index)
+    return {brand,reason:'Araç, fabrika siparişi ve şube bilgileri eşleşmiyor.'};
+  const dealer=b.dealer;
+  const agreement=dealer?.contracts.find(c=>c.brandId===brand);
+  if(!agreement)return {brand,reason:'Bu şubede bu marka için sözleşme bulunmuyor.'};
+  if(dealer.branchId!==b.id||!agreement.contractId.startsWith('dealer:'+b.id+':'))
+    return {brand,reason:'Bayilik sözleşmesi bu şubeye ait değil.'};
+  return {brand,agreement,contract:agreement.status==='active'?agreement:undefined};
+}
+export const contractFor=(b,v)=>salesContract(b,v).contract;
 export const deliveries=b=>(b.factoryOrders??[]).flatMap(o=>o.deliveries??[]);
 export function brandResults(s,id){
   const sales=s.branches.flatMap(deliveries).filter(d=>!d.returnedDay&&!d.cancelledAt&&d.contractId&&d.pdi?.completedAt);

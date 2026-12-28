@@ -392,3 +392,33 @@ test('month and year ledgers, usage limit, no double payout or unearned credit',
  for(let i=0;i<3;i++)ds.push({...ds[0],campaign:'Yamaha:1',support:1000});
  assert.equal(offer({...s,day:10},bike(t),140000),undefined);
 });
+
+import {salesContract} from './factory-sales.mjs?v=0.27-4711';
+test('A4.7.1.1 Yamaha MT-09 F1-0009:0 checks live branch, model, late debt and termination',()=>{
+ let s=fresh();
+ for(let i=0;i<8;i++){
+   s=send(s,create(s));
+   s=send(s,update(s,'cancel',i));
+ }
+ s=reload(advance(start(hire(advance(order(s,'yamaha-mt09',30),63))),12));
+ const v=bike(s),b=branch(s);
+ assert.equal(v.id,'F1-0009:0');
+ assert.equal(v.year,2025);
+ assert.ok(v.pdi.completedAt);
+ assert.equal(salesContract(b,v).contract.brandId,'Yamaha');
+ assert.equal(salesContract({...b,id:2},v).contract,undefined);
+ assert.equal(salesContract(b,{...v,name:'Yamaha MT-25'}).contract,undefined);
+ const opened=trade(s,'meet',v.value);
+ assert.ok(bike(opened).newBuyer);
+ const late=reload(advance(s,28*24));
+ assert.match(salesContract(branch(late),bike(late)).agreement.reason,/vadesi geçti/);
+ assert.throws(()=>trade(late,'meet',v.value));
+ const ended=reload(advance(late,31*24));
+ assert.equal(salesContract(branch(ended),bike(ended)).agreement.status,'terminated');
+ assert.throws(()=>trade(ended,'meet',v.value));
+ for(const state of [late,ended]){
+  assert.equal(bike(state).id,v.id);
+  assert.ok(risk(state).debt>0);
+  assert.equal(state.sales.length,s.sales.length);
+ }
+});

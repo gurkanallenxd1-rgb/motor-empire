@@ -1,12 +1,16 @@
+import {statusNames} from './dealer-core.mjs?v=0.27-45';
 import {offer} from './incentives.mjs?v=0.27-45';
 import {factoryTime} from './factory.mjs?v=0.27-45';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 export const remaining=(end,now)=>Math.max(0,Math.ceil((end-now)*60/HOUR_MS))+' oyun dk kaldı';
-import {retiredDemo,usedQuote,demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-45';
+import {retiredDemo,usedQuote,demoPlan,demoTwin,salesContract,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-4711';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
 import {pdiStatus} from './pdi.mjs?v=0.27-45';
 const money=n=>n.toLocaleString('tr-TR')+' TL';
 export function salesView({sheet,add,button,b,focus,actions,select}){
+  const current=actions.state().branches.find(x=>x.id===b.id);
+  if(!current)return;
+  b=current;
   const units=b.garage.filter(v=>v.pdi?.completedAt);
   const sold=deliveries(b).sort((a,b)=>b.time-a.time);
   const receipt=sold.find(d=>d.vehicleId===focus);
@@ -18,7 +22,12 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
   }
   if(!units.length)add(sheet,'p','PDI işlemi tamamlanmış araç yok.');
   else{
-    const v=units.find(x=>x.id===focus)??units[0];
+    const selected=units.find(x=>x.id===focus);
+    if(!selected&&!receipt&&focus?.startsWith('F')&&focus.includes(':')){
+      add(sheet,'p','Seçilen araç bu şubede satışa hazır değil. Garajı kontrol et.','sr-warning');
+      return;
+    }
+    const v=selected??units[0];
     const picker=add(sheet,'select');
     picker.setAttribute('aria-label','Satılacak motosiklet');
     for(const x of units)picker.add(new Option((x.demo?pdiStatus(x)+' · ':'')+x.name+' · '+x.colorName+' · '+x.id,x.id));
@@ -38,7 +47,12 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
     if(used)add(box,'strong','İkinci el piyasa değeri · '+money(value));
     else add(box,'p','Fabrika tavsiyesi (oyun) · '+money(v.value));
     add(box,'p','Toplam maliyet · '+money(v.spent)+' (PDI dahil)');
-    const m=v.newBuyer,contract=contractFor(b,v);
+    const m=v.newBuyer,{brand,agreement,contract,reason}=salesContract(b,v);
+    if(!used){
+      const label=agreement?statusNames[agreement.status]:'Yetki yok';
+      add(box,'p',brand+' · Şube '+b.id+' · '+label+
+        (agreement?' · Sözleşme '+agreement.contractId.split(':').at(-1).padStart(4,'0'):''),'sale-authority');
+    }
     const authorized=used||contract&&(!m||contract.contractId===m.contract);
     const status=add(box,'div','','sr-warning');status.setAttribute('role','status');
     let busy=false;
@@ -68,7 +82,11 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
       input.oninput=update;update();
       return ()=>input.valueAsNumber;
     }
-    if(!authorized)add(box,'p',contract?'Önceki sözleşmenin görüşmesini iptal et.':'Aktif marka bayiliği gerekli. Araç ve borçlar korunuyor.','sr-warning');
+    if(!authorized){
+      const previous='Önceki sözleşmenin görüşmesini iptal et.';
+      const why=reason||agreement?.reason||'Bu şubede aktif marka bayiliği gerekli.';
+      add(box,'p',contract?previous:why+' Sıfır satış kapalı. Araç ve borçlar korunuyor.','sr-warning');
+    }
     const d=v.demo,q=d?.request;
     if(!m&&!d?.active&&contract)control('Demo aracı olarak ata','demo-on',null,false);
     if(d){

@@ -28,7 +28,7 @@ import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { pace, DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-45';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-471';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-4711';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -57,7 +57,7 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-471';
+} from './game.mjs?v=0.27-4711';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -555,7 +555,9 @@ function pdiPanel(bike){
   if(done){
     const sell=element('button',bike.demo?(bike.demo.active?'Demo yönetimi':'İkinci el satış'):bike.newBuyer?.status==='agreed'?'Showroom’da teslim et':'Showroom’da satış');
     sell.type='button';
-    sell.onclick=()=>visitShowroom(activeBranch(),bike.id);
+    const owner=state.branches.find(b=>b.garage.some(v=>v.id===bike.id));
+    sell.disabled=!owner;
+    sell.onclick=()=>visitShowroom(owner,bike.id);
     box.append(sell);
   }
   if(!bike.pdi){
@@ -1270,7 +1272,7 @@ function automationReport(branch) {
 
 const brandSelection=new Map();
 async function visitShowroom(b,saleId){
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-471');
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-4711');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
       state:()=>state,saleId,refund:d=>runAction('factory-return',d.vehicleId,d.price,b.id),sale:(id,c)=>runAction('factory-sale',id,c,b.id),
@@ -1932,6 +1934,26 @@ const garageGraphics = createGraphicsController({byId,select:openBike,refresh:()
   if (currentPage==='garage') render();
 }});
 const saleUI = createSaleUI({loadArchive:loadArchiveHistory,byId,element,metric,money,modelOf,issueDetails,renderSprite,roadValue});
+// Safari can reopen the bare site without the query, tab state or a reload event.
+// Only a mode choice persists. Speed and career storage are independent.
+const isServiceDevMode = (() => {
+  const explicit=/[?&]dev=([01])(?:&|$)/.exec(location.search)?.[1]
+    ??/[?&]test=([01])(?:&|$)/.exec(location.search)?.[1];
+  const key='motor_empire_dev',tab='motor_empire_tab_dev';
+  let choice=explicit;
+  if(explicit!==undefined){
+    try{localStorage.setItem(key,explicit);}catch{}
+  }else{
+    try{choice=localStorage.getItem(key);}catch{}
+    if(choice==null)try{choice=sessionStorage.getItem(tab);}catch{}
+    if(choice==null&&history.state?.motorDev!=null)choice=history.state.motorDev?'1':'0';
+  }
+  const enabled=choice==='1'||(choice==null&&window.__MOTOR_EMPIRE_DEV__===true);
+  try{sessionStorage.setItem(tab,enabled?'1':'0');}catch{}
+  try{history.replaceState({...history.state,motorDev:enabled},'');}catch{}
+  return enabled;
+})();
+byId('dev-pace').hidden=!isServiceDevMode;
 startGame();
 
 byId('tradein-appraise-btn')?.addEventListener('click', () => {
@@ -1963,26 +1985,6 @@ byId('credit-apply-btn')?.addEventListener('click', () => {
   });
 });
 
-
-const isServiceDevMode = (() => {
-  // Keep the mode per tab, not in the career. A plain new navigation is normal.
-  const explicit=/[?&]dev=([01])(?:&|$)/.exec(location.search)?.[1]
-    ??/[?&]test=([01])(?:&|$)/.exec(location.search)?.[1]??null;
-  const key='motor_empire_tab_dev';
-  let enabled=explicit==='1';
-  if(explicit===null){
-    enabled=window.__MOTOR_EMPIRE_DEV__===true;
-    try{
-      const reload=performance.getEntriesByType('navigation')[0]?.type==='reload'
-        ||performance.navigation?.type===1;
-      enabled ||= localStorage.getItem('motor_empire_dev')==='1'
-        ||(reload&&(history.state?.motorDev===true||sessionStorage.getItem(key)==='1'));
-    }catch{}
-  }
-  try{sessionStorage.setItem(key,enabled?'1':'0');}catch{}
-  try{history.replaceState({...history.state,motorDev:enabled},'');}catch{}
-  return enabled;
-})();
 
 if (isServiceDevMode) {
   document.querySelectorAll('[data-svc-dev-only]').forEach(el => { el.hidden = false; });
@@ -2103,7 +2105,7 @@ function resetPace(){
 }
 if(isServiceDevMode){
   const picker=byId('dev-pace');
-  picker.hidden=false;
+  showPace();
   picker.onclick=async event=>{
     const button=event.target.closest('[data-speed]');
     if(!button)return;

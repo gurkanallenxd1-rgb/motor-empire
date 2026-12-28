@@ -1,6 +1,6 @@
 import {balances,settleBrands} from './incentives.mjs?v=0.27-45';
 import {restoreWarranties,manufacturerAction,manufacturerDay} from './manufacturer.mjs?v=0.27-45';
-import {factorySale,returnDemos} from './factory-sales.mjs?v=0.27-45';
+import {factorySale,returnDemos} from './factory-sales.mjs?v=0.27-4711';
 import {startPdi} from './pdi.mjs?v=0.27-45';
 import {risk} from './dealer-economy.mjs?v=0.27-45';
 import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-471';

@@ -288,13 +288,33 @@ export async function career(page,url,engine){
   await page.reload();
   await speed.waitFor();
   assert.equal(await speed.locator('[aria-pressed=true]').getAttribute('data-speed'),'1');
-  for(const query of ['?dev=0','?dev=1','']){
+  // Safari may discard both history state and session storage on reopening.
+  await page.evaluate(()=>{sessionStorage.clear();history.replaceState(null,'',location.pathname);});
+  await page.reload();
+  await speed.waitFor();
+  const reopen=async(expected)=>{
+    const tab=await page.context().newPage();
+    try{
+      await tab.goto(url);
+      const picker=tab.locator('#dev-pace');
+      assert.equal(await picker.isVisible(),expected);
+      if(expected){
+        assert.equal(await picker.locator('[aria-pressed=true]').getAttribute('data-speed'),'1');
+        await picker.locator('[data-speed="4"]').tap();
+      }
+    }finally{await tab.close();}
+  };
+  await reopen(true);
+  await reopen(true);
+  for(const query of ['?dev=0','','?dev=1','?dev=0']){
     await page.goto(url+query);
     await page.reload();
     assert.equal(await speed.isVisible(),query==='?dev=1');
     assert.equal(await offset(),stopped);
   }
-  console.log(engine,'dev pace 4x/2x pause, stripped URL, normal/dev reload PASS');
+  await reopen(false);
+  console.log(engine,'dev pace 4x/2x pause, stripped URL, cleared session, reopen and normal/dev reload PASS');
+  await verifyYamaha(page,url,engine);
   console.log(engine,'manufacturer review, workshop, receivable, MEC restore, offline payment PASS');
 }
 export async function lifts(page,url,engine){
@@ -370,4 +390,48 @@ export async function lifts(page,url,engine){
     }
   });
   console.log(engine,'IDB 64 MiB write read quota',...storage);
+}
+
+async function verifyYamaha(page,url,engine){
+  const tab=await page.context().newPage();
+  try{
+    await tab.goto(url.replace('index.html','setup.html'));
+    await tab.evaluate(async()=>{
+      const {newGame,perform,synchronize}=await import('./game.mjs?v=0.27-4711');
+      const {testDealerCommand}=await import('./dealer-core.mjs?v=0.27-45');
+      const {factoryCommand,factoryCatalog}=await import('./factory.mjs?v=0.27-471');
+      const {openShowroom}=await import('./showroom-live.mjs?v=0.27-4711');
+      let s={...newGame(),cash:60000000,clock:{wall:0,offset:0,paused:false}};
+      const b=()=>s.branches[0],brandId='Yamaha';
+      const act=(a,data,id)=>s=perform(s,a,id,data).state;
+      const dealer=a=>act('dealer',testDealerCommand(b(),a,{brandId}));
+      for(const a of ['apply','approve','activate'])dealer(a);
+      const p=factoryCatalog(s,b(),brandId).find(x=>x.modelId==='yamaha-mt09');
+      const order=(type,data)=>act('factory',factoryCommand(b(),type,{brandId,...data}));
+      for(let i=0;i<9;i++){
+        order('create',{modelId:p.modelId,qty:1,color:p.colors[0].hex,term:30});
+        order(i===8?'pay':'cancel',{id:b().factoryOrders.at(-1).id,total:p.unit});
+      }
+      act('hire-worker','master');
+      s=synchronize(s,3*60000).state;
+      act('start-pdi',undefined,'F1-0009:0');
+      s=synchronize(s,4*60000).state;
+      window.changeDealer=dealer;
+      window.late=()=>{s=synchronize(s,32*60000).state;};
+      openShowroom(b,'Honda',{state:()=>s,saleId:'F1-0009:0'});
+    });
+    const badge=tab.locator('.sale-authority');
+    const meet=tab.getByRole('button',{name:'Müşteriyle görüş',exact:true});
+    await meet.waitFor({timeout:8000});
+    assert.match(await badge.textContent(),/Yamaha · Şube 1 · Aktif/);
+    await tab.evaluate(()=>window.changeDealer('suspend'));
+    await tab.getByText(/Yamaha · Şube 1 · Askıda/).waitFor({timeout:5000});
+    assert.equal(await meet.count(),0);
+    await tab.evaluate(()=>window.changeDealer('resume'));
+    await meet.waitFor({timeout:5000});
+    await tab.evaluate(()=>window.late());
+    await tab.getByText(/Fabrika borcunun vadesi geçti/).waitFor({timeout:5000});
+    assert.equal(await meet.count(),0);
+    console.log(engine,'F1-0009:0 MT-09 active, suspended, resumed, overdue PASS');
+  }finally{await tab.close();}
 }
