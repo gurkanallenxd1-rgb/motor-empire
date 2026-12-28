@@ -1966,8 +1966,8 @@ byId('credit-apply-btn')?.addEventListener('click', () => {
 
 const isServiceDevMode = (() => {
   // Keep the mode per tab, not in the career. A plain new navigation is normal.
-  const query=new URLSearchParams(location.search);
-  const explicit=query.get('dev')??query.get('test');
+  const explicit=/[?&]dev=([01])(?:&|$)/.exec(location.search)?.[1]
+    ??/[?&]test=([01])(?:&|$)/.exec(location.search)?.[1]??null;
   const key='motor_empire_tab_dev';
   let enabled=explicit==='1';
   if(explicit===null){
