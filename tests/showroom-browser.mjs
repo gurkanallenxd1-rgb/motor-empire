@@ -23,7 +23,8 @@ for(const engine of [chromium,webkit]){
     const url='http://127.0.0.1:'+server.address().port+'/index.html';
     await compare(engine,url);
     browser=await engine.launch();
-    const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    const page=await context.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');
