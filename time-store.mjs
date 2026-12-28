@@ -1,6 +1,6 @@
-import {serviceAudit} from './service-audit.mjs?v=0.27-443';
+import {serviceAudit} from './service-audit.mjs?v=0.27-4431';
 import { needsCleanBackup } from './cleanup-v024.mjs?v=0.27-34';
-import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.27-443';
+import { loadGame, perform, saveGame, STORAGE_KEY, synchronize } from './game.mjs?v=0.27-4431';
 import { decodeArchiveChunk, encodeArchiveChunk, encodeSave, SaveWriteError } from './save-codec.mjs?v=0.27-34';
 import { ACTIVE_WINDOW_DAYS, compactState } from './save-archive.mjs?v=0.27-34';
 

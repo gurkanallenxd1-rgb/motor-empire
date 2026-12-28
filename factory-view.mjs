@@ -1,6 +1,6 @@
-import {pdiStatus} from './pdi.mjs?v=0.27-443';
+import {pdiStatus} from './pdi.mjs?v=0.27-4431';
 import {profile,terms,balance,risk} from './dealer-economy.mjs';
-import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-443';
+import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-4431';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
 import {catalog,paintOptions} from './bikes.mjs?v=0.27-34';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
@@ -74,7 +74,7 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
         progress.max=6;progress.value=step+1;progress.setAttribute('aria-label',status);
         add(box,'p',(step>=4?'Varış · ':'Beklenen varış · ')+date(o.paidAt+(o.eta??48)*HOUR_MS));
         for(const v of units)add(box,'p','Bölme '+(v.slot+1)+' · '+pdiStatus(v));
-        for(const d of o.deliveries??[])add(box,'p','Teslim edildi · '+d.customer+' · '+money(d.price));
+        for(const d of o.deliveries??[])add(box,'p',(d.demo?'İkinci el satıldı · ':'Teslim edildi · ')+d.customer+' · '+money(d.price));
         if(units.length)add(box,'p','Kontrol için Garaj, teslimat için Satış bölümünü kullan.','sr-warning');
       }
     }

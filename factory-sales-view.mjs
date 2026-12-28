@@ -1,9 +1,9 @@
-import {factoryTime} from './factory.mjs?v=0.27-443';
+import {factoryTime} from './factory.mjs?v=0.27-4431';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 export const remaining=(end,now)=>Math.max(0,Math.ceil((end-now)*60/HOUR_MS))+' oyun dk kaldı';
-import {demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-443';
+import {retiredDemo,usedQuote,demoPlan,demoTwin,contractFor,saleCommand,deliveries} from './factory-sales.mjs?v=0.27-4431';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
-import {pdiStatus} from './pdi.mjs?v=0.27-443';
+import {pdiStatus} from './pdi.mjs?v=0.27-4431';
 const money=n=>n.toLocaleString('tr-TR')+' TL';
 export function salesView({sheet,add,button,b,focus,actions,select}){
   const units=b.garage.filter(v=>v.pdi?.completedAt);
@@ -32,10 +32,13 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
       canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;
       canvas.getContext('2d').drawImage(img,0,0);
     },()=>canvas.isConnected);
-    add(box,'p','Fabrika tavsiyesi (oyun) · '+money(v.value));
+    const used=retiredDemo(v);
+    const value=used?usedQuote(actions.state(),b,v).value:v.value;
+    if(used)add(box,'strong','İkinci el piyasa değeri · '+money(value));
+    else add(box,'p','Fabrika tavsiyesi (oyun) · '+money(v.value));
     add(box,'p','Toplam maliyet · '+money(v.spent)+' (PDI dahil)');
     const m=v.newBuyer,contract=contractFor(b,v);
-    const authorized=contract&&(!m||contract.contractId===m.contract);
+    const authorized=used||contract&&(!m||contract.contractId===m.contract);
     const status=add(box,'div','','sr-warning');status.setAttribute('role','status');
     let busy=false;
     function control(label,type,price,primary=true){
@@ -64,11 +67,11 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
     }
     if(!authorized)add(box,'p',contract?'Önceki sözleşmenin görüşmesini iptal et.':'Aktif marka bayiliği gerekli. Araç ve borçlar korunuyor.','sr-warning');
     const d=v.demo,q=d?.request;
-    if(!m&&!d?.active&&authorized)control('Demo aracı olarak ata','demo-on',null,false);
+    if(!m&&!d?.active&&contract)control('Demo aracı olarak ata','demo-on',null,false);
     if(d){
       const p=demoPlan(v);
       add(box,'strong',v.km+' km · Kondisyon %'+v.condition+' · '+d.fuelUsed.toLocaleString('tr-TR')+' L tüketildi');
-      add(box,'p','İlk sürüşten sonra bu araç sıfır olarak satılamaz. Satış için aynı model ve yıldan ayrı bir araç gerekir.');
+      add(box,'p',used?'Bu araç yalnızca ikinci el olarak satılabilir.':'İlk sürüşten sonra demodan çıkararak ikinci el satabilirsin.');
       if(q)add(box,'h3',q.name);
       if(d.ride){
         const timer=add(box,'strong');
@@ -97,9 +100,12 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
         }
       }
       for(const r of d.history.slice(-5).reverse())add(box,'p','Gün '+(1+Math.floor(r.start/DAY_MS))+' · '+r.name+' · '+p.km+' km');
-      return;
+      if(!used)return;
     }
-    if(!m&&authorized){
+    if(!m&&used){
+      const price=field('İkinci el satış fiyatı (TL)',value,1,999999999);
+      control('İkinci el müşteriyle görüş','used-meet',price);
+    }else if(!m&&authorized){
       const price=field('Satış fiyatı (TL)',v.value,Math.floor(v.value*.5),Math.ceil(v.value*1.5));
       control('Müşteriyle görüş','meet',price);
     }
@@ -127,6 +133,6 @@ export function salesView({sheet,add,button,b,focus,actions,select}){
   }
   if(sold.length){
     add(sheet,'h3','Teslimat geçmişi');
-    for(const d of sold)add(sheet,'p','Gün '+d.day+' · '+d.name+' · '+d.customer+' · '+money(d.price)+' · Brüt kâr '+money(d.profit));
+    for(const d of sold)add(sheet,'p',(d.demo?'İkinci el · '+d.km+' km · '+d.rideCount+' sürüş · ':'')+'Gün '+d.day+' · '+d.name+' · '+d.customer+' · '+money(d.price)+' · Brüt kâr '+money(d.profit));
   }
 }

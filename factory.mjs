@@ -1,5 +1,5 @@
-import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-443';
-import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-443';
+import {auditDemo,incomeLabel,checkDiscussion} from './factory-sales.mjs?v=0.27-4431';
+import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-4431';
 import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
@@ -145,7 +145,13 @@ export function factoryAudit(s){
         if(receipts.length){
           const d=receipts[0],q=d.pdi,stub={id,name:p.name};
           const cost=pdiPlan(stub).cost;
-          check(!bikes.has(id)&&d.id==='new:'+id&&d.branchId===b.id&&d.origin==='factory'&&d.brandId===p.brandId&&
+          const used=d.origin==='used-demo';
+          if(used){
+            check(d.demo?.active===false&&d.rideCount===d.demo.history.length&&d.km>0&&d.contractId===null);
+            Object.assign(stub,{demo:d.demo,km:d.km,condition:d.condition,pdi:q,value:p.retail});
+            auditDemo(stub,b,d.time,due);
+          }else check(d.origin==='factory'&&!d.demo);
+          check(!bikes.has(id)&&d.id===(used?'used-demo:':'new:')+id&&d.branchId===b.id&&d.brandId===p.brandId&&
             d.factoryId===o.id&&d.name===p.name&&d.year===year&&d.color===o.color&&
             Number.isSafeInteger(d.time)&&d.time<=now&&d.day===1+Math.floor(d.time/DAY_MS)&&d.handedOverDay===d.day&&
             Number.isSafeInteger(q?.day)&&q.day>=1+Math.floor(arrival/DAY_MS)&&q.cost===cost&&Number.isSafeInteger(q.completedAt)&&
@@ -183,15 +189,15 @@ export function factoryAudit(s){
   }
   function sales(rows){
     for(const row of rows??[]){
-      if(row.origin!=='factory'&&!String(row.id).startsWith('new:'))continue;
+      if(!['factory','used-demo'].includes(row.origin)&&!/^(new|used-demo):/.test(row.id))continue;
       const proof=sold.get(row.id);
-      check(proof&&row.returnedDay===undefined&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='pdi'||k==='time'||row[k]===proof[k]));
+      check(proof&&row.returnedDay===undefined&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='pdi'||k==='demo'||k==='time'||row[k]===proof[k]));
       sold.delete(row.id);
     }
   }
   sales(s.sales);
   return {sales,entry(r){
-    if(r.factoryId===undefined&&!r.label?.startsWith('Sıfır teslimat · ')&&!String(r.saleId).startsWith('new:')&&!r.label?.startsWith('Fabrika ')&&!r.label?.startsWith('PDI · '))return;
+    if(r.factoryId===undefined&&!String(r.saleId).startsWith('used-demo:')&&!r.label?.startsWith('Sıfır teslimat · ')&&!String(r.saleId).startsWith('new:')&&!r.label?.startsWith('Fabrika ')&&!r.label?.startsWith('PDI · '))return;
     const e=due.get(r.factoryId);
     check(e&&r.category===(e.category??'purchase')&&r.kind===(e.kind??'expense')&&Object.keys(e).every(k=>e[k]===r[k]));
     due.delete(r.factoryId);

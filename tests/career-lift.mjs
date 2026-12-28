@@ -3,7 +3,7 @@ export async function career(page,url,engine){
   const setup=url.replace('index.html','setup.html');
   await page.goto(setup);
   const proof=async advance=>page.evaluate(async advance=>{
-    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-443');
+    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-4431');
     const {DAY_MS}=await import('./clock.mjs');
     const {risk}=await import('./dealer-economy.mjs');
     let s=loadGame(localStorage);
@@ -84,7 +84,7 @@ export async function career(page,url,engine){
   assert.equal(returned.debt,finished.debt);
   await page.evaluate(save=>{localStorage.clear();Object.assign(localStorage,save)},roadSave);
   await page.evaluate(async()=>{
-    const {loadGame,saveGame}=await import("./game.mjs?v=0.27-443");
+    const {loadGame,saveGame}=await import("./game.mjs?v=0.27-4431");
     const s=loadGame(localStorage);
     s.clock.wall=Date.now(); // undo the synthetic six-day wall-clock shift in this fixture
     saveGame(localStorage,s);
@@ -92,12 +92,57 @@ export async function career(page,url,engine){
   await page.goto(url);
   await page.tap("#toggle-clock");
   await page.waitForFunction(async()=>{
-    const {loadGame}=await import("./game.mjs?v=0.27-443");
+    const {loadGame}=await import("./game.mjs?v=0.27-4431");
     return loadGame(localStorage).branches[0].garage[0].demo.history.length===1;
   },null,{timeout:6000,polling:300});
   await page.goto(setup);
   console.log(engine,"live demo clock return PASS");
   console.log(engine,'demo request, reject, ride, reload, MEC and offline return PASS');
+  await page.evaluate(async()=>{
+    const {loadGame,saveGame}=await import('./game.mjs?v=0.27-4431');
+    const s=loadGame(localStorage);
+    s.clock.paused=true;
+    saveGame(localStorage,s);
+  });
+  await page.goto(url);
+  await page.locator('button[data-page=garage]:visible').last().tap();
+  await tap('Demo yönetimi');
+  await tap('Talebi kapat');
+  await tap('Demodan çıkar');
+  await page.getByText(/İkinci el piyasa değeri/).waitFor();
+  await page.goto(url);
+  await page.locator('button[data-page=garage]:visible').last().tap();
+  await tap('İkinci el satış');
+  await page.locator('#live-showroom input[type=number]').fill('120000');
+  await tap('İkinci el müşteriyle görüş');
+  await tap('Teklifi kabul et ve rezerve et');
+  await page.getByText(/Ödeme teslimatta/).waitFor();
+  const used=await proof(false);
+  assert.equal(used.garage[0].newBuyer.anchor,120000);
+  await page.screenshot({path:'comparison/'+engine+'-used-demo.png'});
+  await page.goto(url);
+  await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
+  await page.waitForFunction(()=>typeof document.querySelector('#export')?.onclick==='function');
+  const [usedBackup]=await Promise.all([page.waitForEvent('download',{timeout:15000}),page.tap('#export')]);
+  await page.evaluate(()=>localStorage.clear());
+  await page.setInputFiles('#file',await usedBackup.path());
+  await page.tap('#confirm');
+  await page.waitForURL(new URL('/',url).href);
+  assert.deepEqual(await proof(false),used);
+  await page.locator('button[data-page=garage]:visible').last().tap();
+  await tap('İkinci el satış');
+  page.once('dialog',dialog=>dialog.accept());
+  await tap('Tahsil et ve teslim et');
+  await page.getByText('Teslimat tamamlandı',{exact:true}).waitFor();
+  await page.reload();
+  const soldUsed=await proof(false);
+  assert.equal(soldUsed.garage.length,0);
+  assert.equal(soldUsed.cash,used.cash+used.garage[0].newBuyer.price);
+  assert.equal(soldUsed.debt,used.debt);
+  assert.equal(soldUsed.factoryOrders[0].deliveries[0].origin,'used-demo');
+  assert.deepEqual(soldUsed.factoryOrders[0].deliveries[0].demo,used.garage[0].demo);
+  await page.goto(setup);
+  console.log(engine,'used demo negotiation, MEC, sale, history, debt and reload PASS');
   await page.evaluate(save=>{localStorage.clear();Object.assign(localStorage,save)},readySave);
   await page.goto(url);
   await page.locator('button[data-page=garage]:visible').last().tap();
@@ -140,7 +185,7 @@ export async function lifts(page,url,engine){
   await page.setViewportSize({width:844,height:390});
   await page.evaluate(async()=>{
     const {createServiceWorkshopStage}=await import('./service-workshop-stage.mjs');
-    const {newGame,perform}=await import('./game.mjs?v=0.27-443');
+    const {newGame,perform}=await import('./game.mjs?v=0.27-4431');
     const canvas=document.createElement('canvas');
     canvas.style='width:100vw;height:100vh;display:block';
     document.body.style='margin:0';document.body.append(canvas);

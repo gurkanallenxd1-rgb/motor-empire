@@ -1,5 +1,6 @@
+import {roadValue} from './damage.mjs?v=0.27-34';
 import {createBuyer,negotiate} from './trade.mjs?v=0.27-34';
-import {economyQuote} from './economy.mjs?v=0.27-443';
+import {economyQuote} from './economy.mjs?v=0.27-4431';
 import {modelOf} from './bikes.mjs?v=0.27-34';
 import {gameTime,HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
 import {performanceFor,profile} from './dealer-economy.mjs';
@@ -14,15 +15,26 @@ export function brandResults(s,id){
 export function saleCommand(b,v,type,price){
   return {type,price,rev:v.saleRev??0,branchId:b.id,revision:b.dealer.revision};
 }
+export const retiredDemo=v=>v.demo?.active===false&&!v.demo.ride&&!v.demo.request&&v.demo.history.length>0&&v.km>0;
+export function usedQuote(s,b,v){
+  const model=modelOf(v);
+  const marketTerms=economyQuote(s.economy,model,v.year,b.province??34);
+  const cleanBase=Math.round(model.value*(1+(v.year-model.lastYear)*.009));
+  return {marketTerms,value:roadValue({...v,cleanBase,marketTerms})};
+}
+const usedPrice=n=>Number.isSafeInteger(n)&&n>0&&n<=999999999;
 const validPrice=(v,n)=>Number.isSafeInteger(n)&&n>=Math.floor(v.value*.5)&&n<=Math.ceil(v.value*1.5);
 export function checkDiscussion(v,day){
   const m=v.newBuyer;
   requireSale(Number.isSafeInteger(v.saleRev??0)&&(v.saleRev??0)>=0);
   if(m===undefined)return;
+  const used=retiredDemo(v);
+  requireSale(used?m?.used===true&&m.contract===null:!m?.used&&!v.demo);
   requireSale(m&&v.pdi?.completedAt&&v.stage==='pdi'&&m.kind==='sale'&&v.saleRev>0&&
     m.id==='buyer:'+v.id+':'+m.day+':'+m.visit&&Number.isSafeInteger(m.visit)&&m.visit>0&&m.visit<=v.saleRev&&
-    Number.isSafeInteger(m.day)&&m.day>=v.pdi.day&&m.day<=day&&typeof m.contract==='string'&&
-    ['open','agreed','left'].includes(m.status)&&validPrice(v,m.anchor)&&validPrice(v,m.price)&&
+    Number.isSafeInteger(m.day)&&m.day>=v.pdi.day&&m.day<=day&&(used||typeof m.contract==='string')&&
+    ['open','agreed','left'].includes(m.status)&&
+    (used?usedPrice(m.anchor)&&usedPrice(m.price):validPrice(v,m.anchor)&&validPrice(v,m.price))&&
     m.price<=m.limit&&m.limit<=m.anchor&&Number.isSafeInteger(m.limit)&&
     typeof m.profile?.name==='string'&&Number.isInteger(m.round)&&m.round>=0&&m.round<=3&&Number.isInteger(m.patience));
 }
@@ -42,7 +54,7 @@ function buyer(s,b,v,ask,visit,contract,visitor){
   if(ask>budget*1.22){m.status='left';m.speech='İlan fiyatı bütçemi aşıyor.';}
   return m;
 }
-export const incomeLabel=v=>'Sıfır teslimat · '+v.id;
+export const incomeLabel=v=>(v.demo?'İkinci el demo satışı · ':'Sıfır teslimat · ')+v.id;
 export function factorySale(s,b,v,c,record,pay){
   requireSale(v?.factoryId&&v.stage==='pdi'&&v.pdi?.completedAt,'Teslimat öncesi kontroller tamamlanmalı.');
   const order=b.factoryOrders.find(o=>o.id===v.factoryId);
@@ -50,7 +62,8 @@ export function factorySale(s,b,v,c,record,pay){
   requireSale(c&&c.branchId===b.id&&c.rev===(v.saleRev??0)&&c.revision===b.dealer?.revision);
   const contract=contractFor(b,v);
   if(c.type?.startsWith('demo-'))return demoAction(s,b,v,c,pay,contract);
-  requireSale(!v.demo&&!v.km,'Demo araç sıfır olarak satılamaz.');
+  const used=retiredDemo(v);
+  requireSale(used||!v.demo&&!v.km,'Demo araç sıfır olarak satılamaz.');
   const rev=c.rev+1;
   const old=v.newBuyer;
   if(c.type==='cancel'){
@@ -58,21 +71,27 @@ export function factorySale(s,b,v,c,record,pay){
     delete v.newBuyer;v.saleRev=rev;
     return {state:s,message:'Görüşme kapandı. Araç stokta kaldı.'};
   }
-  requireSale(contract&&contract.brandId===order.brandId,'Bu marka için aktif bayilik gerekli.');
-  if(c.type==='meet'){
+  requireSale(used||contract&&contract.brandId===order.brandId,'Bu marka için aktif bayilik gerekli.');
+  if(used&&c.type==='used-meet'){
+    requireSale(!old&&usedPrice(c.price));
+    const {value,marketTerms}=usedQuote(s,b,v);
+    const m=createBuyer({...v,marketTerms,ask:c.price},s.day,rev,s.trade.reputation,value,null,s.trade);
+    v.newBuyer={...m,used:true,contract:null,visit:rev};
+  }else if(!used&&c.type==='meet'){
     requireSale(!old&&validPrice(v,c.price),'Fiyat tavsiyenin %50–150 aralığında olmalı.');
     v.newBuyer=buyer(s,b,v,c.price,rev,contract.contractId);
   }else{
-    requireSale(old&&old.contract===contract.contractId);
+    requireSale(old&&(used?old.used:old.contract===contract.contractId));
     const m=structuredClone(old);
     if(c.type==='deliver'){
       requireSale(m.status==='agreed'&&c.price===m.price);
       checkDiscussion(v,s.day);
-      const day=s.day,price=m.price,spent=v.spent,saleId='new:'+v.id;
-      const sale={id:saleId,vehicleId:v.id,factoryId:order.id,origin:'factory',brandId:order.brandId,
+      const day=s.day,price=m.price,spent=v.spent,saleId=(used?'used-demo:':'new:')+v.id;
+      const sale={id:saleId,vehicleId:v.id,factoryId:order.id,origin:used?'used-demo':'factory',brandId:order.brandId,
         branchId:b.id,name:v.name,year:v.year,color:v.color,day,handedOverDay:day,price,spent,
         profit:price-spent,totalCollected:price,customer:m.profile.name,meetingId:m.id,contractId:m.contract};
-      const proof={...sale,pdi:{...v.pdi},time:gameTime(day,s.clock?.offset)};
+      if(used)Object.assign(sale,{km:v.km,condition:v.condition,colorName:v.colorName,rideCount:v.demo.history.length});
+      const proof={...sale,...(used?{demo:structuredClone(v.demo)}:{}),pdi:{...v.pdi},time:gameTime(day,s.clock?.offset)};
       b.factoryOrders=b.factoryOrders.map(o=>o===order?{...o,deliveries:[...(o.deliveries??[]),proof]}:o);
       b.garage.splice(b.garage.indexOf(v),1);
       s.cash=Math.round((s.cash+price)*100)/100;
@@ -85,7 +104,7 @@ export function factorySale(s,b,v,c,record,pay){
       requireSale(c.price===m.price);
       m.status='agreed';
     }else{
-      requireSale(c.type==='counter'&&validPrice(v,c.price)&&c.price>m.price&&c.price<=m.anchor,'Karşı teklif müşteri teklifinden yüksek ve ilan fiyatını aşmayacak şekilde girilmeli.');
+      requireSale(c.type==='counter'&&(used?usedPrice(c.price):validPrice(v,c.price))&&c.price>m.price&&c.price<=m.anchor,'Karşı teklif müşteri teklifinden yüksek ve ilan fiyatını aşmayacak şekilde girilmeli.');
       negotiate(m,c.price);
       m.price=Math.min(m.price,m.limit);
     }
@@ -181,7 +200,7 @@ export function returnDemos(s,now){
 export function auditDemo(v,b,now,due){
   const d=v.demo;
   if(d===undefined)return requireSale(v.km===0);
-  requireSale(v.pdi?.completedAt&&!v.newBuyer&&typeof d?.active==='boolean'&&Array.isArray(d.history)&&
+  requireSale(v.pdi?.completedAt&&(!v.newBuyer||retiredDemo(v)&&v.newBuyer.used)&&typeof d?.active==='boolean'&&Array.isArray(d.history)&&
     (d.active||d.history.length&&!d.request&&!d.ride));
   const p=demoPlan(v),q=d.request;
   requireSale(v.km===d.history.length*p.km&&v.condition===wear(v.km)&&

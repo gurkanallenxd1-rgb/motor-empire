@@ -1,7 +1,7 @@
-import {pdiStatus} from './pdi.mjs?v=0.27-443';
+import {pdiStatus} from './pdi.mjs?v=0.27-4431';
 import {risk,review} from './dealer-economy.mjs';
 // A3.4 test tariff, cumulative TL. No factory credit or brand pricing.
-import {held} from './factory.mjs?v=0.27-443';
+import {held} from './factory.mjs?v=0.27-4431';
 import {catalog,modelOf} from './bikes.mjs?v=0.27-34';
 import {BRANCH_TIERS,workshopLevel} from './business.mjs?v=0.27-441';
 

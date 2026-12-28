@@ -1,12 +1,12 @@
 import {financeReport} from './finance.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-443';
-import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-443';
-import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-443';
+import { assets,newGame,perform,synchronize,loadGame,STORAGE_KEY} from './game.mjs?v=0.27-4431';
+import {testDealerCommand,usedSlots,getShowroomSnapshot} from './dealer-core.mjs?v=0.27-4431';
+import {factoryCatalog,factoryCommand} from './factory.mjs?v=0.27-4431';
 import {HOUR_MS,startClock} from './clock.mjs?v=0.27-34';
 import {compactState} from './save-archive.mjs?v=0.27-34';
-import {serviceAudit} from './service-audit.mjs?v=0.27-443';
+import {serviceAudit} from './service-audit.mjs?v=0.27-4431';
 const branch=s=>s.branches[0];
 const reload=s=>loadGame({getItem:k=>k===STORAGE_KEY?JSON.stringify(s):null});
 const dealer=(s,action,data)=>perform(s,'dealer',undefined,testDealerCommand(branch(s),action,data)).state;
@@ -25,7 +25,7 @@ function update(s,type='pay',i=0){
  const o=branch(s).factoryOrders[i];
  return command(s,type,{brandId:o.brandId,id:o.id,total:o.unit*o.qty});
 }
-import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-443';
+import {pdiStatus,pdiPlan} from './pdi.mjs?v=0.27-4431';
 import {risk} from './dealer-economy.mjs';
 import {workshopView} from './service-view.mjs';
 const act=(s,...args)=>perform(s,...args).state;
@@ -36,7 +36,7 @@ function order(s,model='yamaha-mt25',term=60){
  s=send(s,{...create(s,1,'Yamaha',model),term});
  return send(s,update(s,'pay',branch(s).factoryOrders.length-1));
 }
-import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-443';
+import {saleCommand,brandResults} from './factory-sales.mjs?v=0.27-4431';
 const bike=s=>branch(s).garage[0];
 const cmd=(s,type,price)=>saleCommand(branch(s),bike(s),type,price??bike(s).newBuyer?.price);
 const run=(s,c)=>act(s,'factory-sale',bike(s)?.id,c);
@@ -162,4 +162,40 @@ test('interested rider negotiates only for another PDI-ready unit',()=>{
  assert.equal(branch(s).garage[1].newBuyer.profile.name,name);
  assert.equal(bike(s).newBuyer,undefined);
  assert.equal(s.sales.length,0);
+});
+import {usedQuote} from './factory-sales.mjs?v=0.27-4431';
+test('A4.4.3.1 retired demo: used negotiation, cash and archived proof without brand credit',()=>{
+ const road=trade(trade(trade(ready(),'demo-on'),'demo-request'),'demo-start');
+ assert.throws(()=>trade(road,'used-meet',100000));
+ const s=reload(trade(trade(advance(road,1),'demo-close'),'demo-off'));
+ const v=bike(s),cash=s.cash,debt=risk(s).debt;
+ const value=usedQuote(s,branch(s),v).value;
+ assert.ok(value>0);
+ const before=financeReport(s,assets(s),0).totals.profit;
+ assert.throws(()=>trade(s,'meet',v.value));
+ let t=reload(trade(s,'used-meet',value));
+ assert.throws(()=>trade(t,'demo-on'));
+ const bid=bike(t).newBuyer.price;
+ if(bid<value){
+   const bargained=reload(trade(t,'counter',bid+1));
+   assert.ok(bike(bargained).newBuyer.round>=1);
+ }
+ t=reload(trade(t,'accept'));
+ const c=cmd(t,'deliver');
+ const sold=reload(run(t,c));
+ assert.throws(()=>act(sold,'factory-sale',v.id,c));
+ assert.equal(usedSlots(branch(sold)),0);
+ assert.equal(sold.cash,cash+bid);
+ assert.equal(risk(sold).debt,debt);
+ assert.equal(sold.sales[0].profit,bid-v.spent);
+ assert.equal(financeReport(sold,assets(sold),0).totals.profit-before,bid-v.spent);
+ for(const k of ['km','year','condition','color','colorName','spent'])assert.equal(sold.sales[0][k],v[k]);
+ assert.deepEqual(branch(sold).factoryOrders[0].deliveries[0].demo,v.demo);
+ assert.equal(brandResults(sold,'Yamaha').month,0);
+ assert.equal(brandResults(sold,'Yamaha').year,0);
+ const {activeState,chunks}=compactState({...sold,day:200});
+ const audit=serviceAudit(activeState);for(const chunk of chunks)audit.read(chunk);audit.finish();
+ for(const mutate of [s=>s.sales.pop(),s=>s.sales.push(s.sales[0]),s=>s.sales[0].km++,s=>s.ledger.push(s.ledger[0]),s=>branch(s).factoryOrders[0].deliveries[0].demo.history.pop()]){
+   const bad=structuredClone(sold);mutate(bad);assert.throws(()=>reload(bad));
+ }
 });
