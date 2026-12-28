@@ -1,4 +1,4 @@
-name: Showroom A4.4.1
+name: Showroom A4.4.2
 on:
   push:
     branches: [feature/v0.27-a41-integration]
@@ -28,7 +28,7 @@ jobs:
           cp baseline/showroom-stage.mjs before-stage.mjs
           sed "s/showroom-stage.mjs/before-stage.mjs/g" baseline/showroom-live.mjs > before-live.mjs
           npm install --ignore-scripts --no-save playwright@1.55.0
-          node --test pdi.test.mjs factory.test.mjs showroom-live.test.mjs dealer-core.test.mjs
+          node --test factory-sales.test.mjs pdi.test.mjs factory.test.mjs showroom-live.test.mjs dealer-core.test.mjs
           node tools/build-transfer-test.mjs /tmp/career
           cp /tmp/career/index.html /tmp/career/transfer.html .
           node tests/showroom-browser.mjs

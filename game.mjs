@@ -1,8 +1,9 @@
-import {startPdi} from './pdi.mjs';
+import {factorySale} from './factory-sales.mjs';
+import {startPdi} from './pdi.mjs?v=0.27-442';
 import {risk} from './dealer-economy.mjs';
-import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-441';
-import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-441';
-import {serviceAudit} from './service-audit.mjs?v=0.27-441';
+import {advances,factoryAction,receiveFactory,nextFactoryEvent} from './factory.mjs?v=0.27-442';
+import {careerDealer,monitorDealer,applyDealer,baseStock,stockCapacity,usedSlots,dealerInvestment,validateDealer} from './dealer-core.mjs?v=0.27-442';
+import {serviceAudit} from './service-audit.mjs?v=0.27-442';
 import {serviceDay, serviceAction, schedule, pending, moveService, validService as validCustomerService} from './service-runtime.mjs?v=0.27-441';
 
 function prepareService(state){
@@ -21,7 +22,7 @@ import { decodeSave,encodeSave,SaveWriteError } from './save-codec.mjs?v=0.27-34
 import { totalSalesRecords } from './save-archive.mjs?v=0.27-34';
 import { migrateRivalIdentities } from './rival-identity.mjs?v=0.27-34';
 import { advanceCompetition,competitiveChoice,createCompetition,inheritedStock,removeAcquired,regionalRivalValue,rivalOffer,rivalRoles } from './rivals.mjs?v=0.27-34';
-import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-34';
+import { ECONOMY_MODELS, createEconomy, markToMarket, marketNews, marketRandom, nextEconomy, observeMarket } from './economy.mjs?v=0.27-442';
 import { appendBikeCost, notificationAction, notify, saleSnapshot } from './notifications.mjs?v=0.27-34';
 import { AUTO_STEPS, bestStaff, rankMarket, resolveAutomationPartTier, staffQuality, stepEnabled } from './automation.mjs?v=0.27-34';
 import { BRANCH_TIERS, STAFF_ROLES, TRAINING_COST, TRAINING_TIME, availableStaff, branchProvince, createOffice,
@@ -629,7 +630,8 @@ function applyAction(next, action, id, amount, branchId, worker) {
   let message,transferEvent;
   if(action==='factory')return factoryAction(next,branch,amount,pay,branchCapacity(branch)-usedSlots(branch));
   if(action==='start-pdi')return startPdi(next,branch,bike,pay);
-  if(bike?.factoryId)throw Error('Sıfır araç satış ve kullanım işlemleri henüz kapalı.');
+  if(action==='factory-sale')return factorySale(next,branch,bike,amount,record);
+  if(bike?.factoryId)throw Error('Sıfır araç işlemleri için showroom satış ekranını kullan.');
   if(action.startsWith('svc-'))return {state:next,message:serviceAction(next,branch,action,id,amount)};
   if(action==='dealer'){
     if(amount?.action==='consume')throw Error('Rezervasyon yalnızca transferle kullanılabilir.');

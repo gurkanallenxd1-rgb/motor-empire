@@ -1,5 +1,5 @@
-import {factoryAudit} from './factory.mjs?v=0.27-441';
-import {dealerAudit} from './dealer-core.mjs?v=0.27-441';
+import {factoryAudit} from './factory.mjs?v=0.27-442';
+import {dealerAudit} from './dealer-core.mjs?v=0.27-442';
 import {archiveFinanceReader} from './save-archive.mjs?v=0.27-34';
 import {validService} from './service-runtime.mjs?v=0.27-441';
 import {chunkProof,receipt} from './service-proof.mjs?v=0.27-34';
@@ -97,7 +97,7 @@ export function serviceAudit(state){
         chunks.set(chunk.id,chunkProof(chunk));
         finance?.read(chunk);
       }
-      orders(chunk.serviceJobs??[]);entries(chunk.ledger);
+      orders(chunk.serviceJobs??[]);factory.sales(chunk.sales);entries(chunk.ledger);
     },
     finish(){
       check(chunks.size===ids.length&&expected.size===actual.size);

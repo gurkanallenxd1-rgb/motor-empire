@@ -16,6 +16,7 @@ export function pdiPlan(bike){
 }
 export function pdiStatus(bike){
   if(!bike.factoryId)return '';
+  if(bike.newBuyer?.status==='agreed')return 'Rezerve';
   if(!bike.pdi)return 'PDI bekliyor';
   if(bike.pdi.completedAt!=null)return 'Satışa hazır';
   return bike.internalJob?.leadWorkerId&&bike.internalJob.liftNo?'PDI yapılıyor':'PDI sırasında';

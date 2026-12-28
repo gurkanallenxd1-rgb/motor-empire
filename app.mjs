@@ -1,11 +1,11 @@
-import {pdiPlan,pdiStatus} from './pdi.mjs';
+import {pdiPlan,pdiStatus} from './pdi.mjs?v=0.27-442';
 import {review,risk} from './dealer-economy.mjs';
-import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-441';
+import {baseStock,usedSlots,getShowroomSnapshot,dealerCommand,statusNames} from './dealer-core.mjs?v=0.27-442';
 import {workshopView,renderOrders,serviceAccounts,serviceCRM} from './service-view.mjs?v=0.27-441';
 import {inspectionSchedule} from './business.mjs?v=0.27-441';
 import { createMarketingView } from './marketing-view.mjs?v=0.27-34';
 import { createServiceWorkshopStage } from './service-workshop-stage.mjs?v=0.27-441';
-import { createServiceDesk } from './service-desk.mjs?v=0.27-441';
+import { createServiceDesk } from './service-desk.mjs?v=0.27-442';
 import { renderGarageInspectionControls, renderInspectionHistoryPanel, renderInspectionReportCard } from './inspection-view.mjs?v=0.27-34';
 import { SaveWriteError } from './save-codec.mjs?v=0.27-34';
 import { personnelSummary } from './personnel-view.mjs?v=0.27-34';
@@ -13,7 +13,7 @@ import { createGalleryView } from './gallery-view.mjs?v=0.27-34';
 import { createCompetitionView } from './competition-view.mjs?v=0.27-34';
 import { createGraphicsController } from './graphics/controller.mjs?v=0.27-34';
 import { createMarketAnalysis } from './market-view.mjs?v=0.27-34';
-import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-441';
+import { garageLayout, garageParking, garageStock } from './garage-layout.mjs?v=0.27-442';
 import { drawGaragePreview } from './garage-scene.mjs?v=0.27-34';
 import { createNotifications } from './notification-view.mjs?v=0.27-34';
 import { AUTO_STEPS, gameDuration, nextOfficeAction, shopStatus, stepEnabled, workerAssignment } from './automation.mjs?v=0.27-34';
@@ -27,7 +27,7 @@ import { purchasePreview } from './valuation.mjs?v=0.27-34';
 import { METHODS, PACKAGES, POLICY_TYPES, SYSTEMS, activePolicy, legacyDamageRecords,
   policyQuote, serviceQuote, verifiedFindings, visibleListing } from './risk.mjs?v=0.27-34';
 import { DAY_MS, HOUR_MS, deliveryTime, gameTime, projectedOffset, startClock } from './clock.mjs?v=0.27-34';
-import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-441';
+import { createTimeStore, readArchiveChunks, saveLock } from './time-store.mjs?v=0.27-442';
 const archiveCache = new Map();
 async function loadArchiveHistory() {
   const ids = state?.archiveSummary?.chunkIds ?? [];
@@ -56,7 +56,7 @@ import {
   DAILY_WAGE, INSPECTION_FEE, LOAN_LIMIT, PARTS, RENTAL_DAYS,
   assets, branchCapacity, nextBranchTier, estimatedListingProfit, newGame, nextRiskEvent, operatingCost,
   perform, purchaseAnalysis, purchaseForecast, rentalRate, repairCapacity, repairPartCost, repairQuote, roadValue, STORAGE_KEY,
-} from './game.mjs?v=0.27-441';
+} from './game.mjs?v=0.27-442';
 import { createGarageRenderer } from './art.mjs?v=0.27-34';
 import { catalog, categoryLabel, filterListings, gradeLabel, listingGrade, modelOf, segmentLabel, specsFor } from './bikes.mjs?v=0.27-34';
 
@@ -536,7 +536,7 @@ function pdiPanel(bike){
   const box=element('div','','order-detail');
   const {hours,cost,checks,totalWork}=pdiPlan(bike);
   box.append(element('strong','Sıfır · '+pdiStatus(bike)),
-    element('p',bike.factoryId+' · '+bike.colorName+' · Sıfır satışları henüz kapalı','spec'));
+    element('p',bike.factoryId+' · '+bike.colorName,'spec'));
   const done=!!bike.pdi?.completedAt;
   const progress=done?1:bike.internalJob?1-bike.internalJob.remaining/totalWork:0;
   const details=element('details','');
@@ -544,6 +544,12 @@ function pdiPanel(bike){
   details.append(element('summary','Kontrol listesi · '+Math.floor(progress*checks.length)+' / '+checks.length));
   for(const [i,title] of checks.entries())details.append(element('p',(i<Math.floor(progress*checks.length)?'✓ ':'○ ')+title,'spec'));
   box.append(element('p',(bike.pdi?'Ödendi · ':'Geçici tarife · ')+money(cost)+' · '+hours+' oyun saati (ekip hızına bağlı)','spec'),details);
+  if(done){
+    const sell=element('button',bike.newBuyer?.status==='agreed'?'Showroom’da teslim et':'Showroom’da satış');
+    sell.type='button';
+    sell.onclick=()=>visitShowroom(activeBranch(),bike.id);
+    box.append(sell);
+  }
   if(!bike.pdi){
     const poor=state.cash-(state.depositLiabilities??0)<cost;
     box.append(actionButton('Teslimat öncesi kontrolü başlat','start-pdi',bike.id,poor));
@@ -1255,22 +1261,11 @@ function automationReport(branch) {
 }
 
 const brandSelection=new Map();
-function dealerPanel(b){
-  const vm=getShowroomSnapshot(b);
-  const panel=element('section','','dealer-panel');
-  const button=(title,action,fields,disabled=false)=>actionButton(title,'dealer',b.id,disabled,
-    JSON.stringify(dealerCommand(b,action,fields)));
-  panel.append(element('h4','Showroom S'+vm.showroomLevel+' · Depo D'+vm.warehouseLevel),
-    element('p',vm.displayCapacity+' teşhir · '+vm.deliveryCapacity+' teslimat · '+vm.baseStockCapacity+
-      ' taban + '+vm.extraStockCapacity+' depo · '+vm.availableStockSlots+' boş yer','spec'),
-    element('p','Test tarifesi · Yalnızca yatırım farkı ödenir.','spec'));
-  const tour=element('button','Showroom’u aç');
-  tour.type='button';
-  tour.onclick=async()=>{
-    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-441');
+async function visitShowroom(b,saleId){
+    const {openShowroom}=await import('./showroom-live.mjs?v=0.27-442');
     const read=()=>state.branches.find(x=>x.id===b.id);
     openShowroom(read,brandSelection.get(b.id),{
-      state:()=>state,
+      state:()=>state,saleId,sale:(id,c)=>runAction('factory-sale',id,c,b.id),
       factory:command=>runAction('factory',undefined,command,b.id),
       bike(id){
         const bike=read()?.garage.find(v=>v.id===id);
@@ -1290,6 +1285,19 @@ function dealerPanel(b){
       }
     });
   };
+
+function dealerPanel(b){
+  const vm=getShowroomSnapshot(b);
+  const panel=element('section','','dealer-panel');
+  const button=(title,action,fields,disabled=false)=>actionButton(title,'dealer',b.id,disabled,
+    JSON.stringify(dealerCommand(b,action,fields)));
+  panel.append(element('h4','Showroom S'+vm.showroomLevel+' · Depo D'+vm.warehouseLevel),
+    element('p',vm.displayCapacity+' teşhir · '+vm.deliveryCapacity+' teslimat · '+vm.baseStockCapacity+
+      ' taban + '+vm.extraStockCapacity+' depo · '+vm.availableStockSlots+' boş yer','spec'),
+    element('p','Test tarifesi · Yalnızca yatırım farkı ödenir.','spec'));
+  const tour=element('button','Showroom’u aç');
+  tour.type='button';
+  tour.onclick=()=>visitShowroom(b);
   panel.append(tour);
   for(const [key,name] of [['showroom','Showroom'],['warehouse','Depo']]){
     const q=vm.investmentQuotes.find(item=>item.assetType===key);
@@ -1315,7 +1323,7 @@ function dealerPanel(b){
       ...c.allowedActions.filter(a=>choices[a]).map(a=>button(...choices[a],{brandId:c.brandId})));
   }
   select.addEventListener('change',refresh);refresh();
-  panel.append(element('h4','Bayilik · test yönetimi'),element('p','Marka kararları manuel denenir. Satış ve finansman kapalı.','spec'),select,controls);
+  panel.append(element('h4','Bayilik yönetimi'),element('p','Sıfır satışlar için aktif bayilik ve tamamlanmış PDI gerekir.','spec'),select,controls);
   return panel;
 }
 

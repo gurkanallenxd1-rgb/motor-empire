@@ -195,7 +195,7 @@ export function garageStock(inventory,capacity) {
     shipping:reserved.filter(bike=>bike.stage==='shipping').length,
     reserved:reserved.length,free:Math.max(0,capacity-inventory.length),
     service:inventory.filter(bike=>service.has(bike.stage)).length,
-    ready:inventory.filter(bike=>(bike.pdi?.completedAt||['ready','listed'].includes(bike.stage)) && !bike.faults?.length).length,
+    ready:inventory.filter(bike=>(bike.pdi?.completedAt&&bike.newBuyer?.status!=='agreed'||['ready','listed'].includes(bike.stage)) && !bike.faults?.length).length,
   };
 }
 

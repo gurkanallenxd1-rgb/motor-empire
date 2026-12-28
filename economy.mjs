@@ -52,7 +52,7 @@ export function createEconomy(day) {
 
 function feedback(state,day) {
   const recent = {};
-  for (const sale of state.sales.slice(0,250)) {
+  for (const sale of state.sales.filter(sale=>sale.origin!=='factory').slice(0,250)) {
     const age = day-sale.day;
     if (age<1 || age>35 || sale.returnedDay!==undefined) continue;
     const model = modelOf(sale);

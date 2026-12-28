@@ -84,3 +84,8 @@ body.sr-open > :not(#live-showroom,dialog,script) {visibility:hidden}
 #bike-detail .detail-info{padding:4px 10px}
 :is(#bike-detail,#live-showroom,.dealer-panel) :is(button,input,select):focus:not(:focus-visible){outline:none}
 :is(#bike-detail,#live-showroom,.dealer-panel) :is(button,input,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#live-showroom .retail input{display:block;box-sizing:border-box;width:100%;min-height:46px;font-size:17px;margin:6px 0;border-radius:10px;background:#272e2d;color:#fff;border:1px solid #58645e;padding:10px}
+#live-showroom .retail canvas{height:126px}
+#live-showroom .retail label{display:block;margin-top:12px;font-size:14px}
+#live-showroom .retail strong{color:#a1d9ac}
+#live-showroom .retail .sr-warning{color:#ffb569}

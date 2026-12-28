@@ -1,8 +1,10 @@
-import {profile,risk,performanceFor} from './dealer-economy.mjs';
-import {factoryView} from './factory-view.mjs?v=0.27-441';
-import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-441';
-import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-441';
-import {createShowroomStage} from './showroom-stage.mjs?v=0.27-441';
+import {brandResults} from './factory-sales.mjs';
+import {salesView} from './factory-sales-view.mjs';
+import {profile,risk} from './dealer-economy.mjs';
+import {factoryView} from './factory-view.mjs?v=0.27-442';
+import {factoryTime,orders,orderStep} from './factory.mjs?v=0.27-442';
+import {getShowroomSnapshot,statusNames} from './dealer-core.mjs?v=0.27-442';
+import {createShowroomStage} from './showroom-stage.mjs?v=0.27-442';
 
 // A3.4 reserves anonymous wall spaces. Prioritize the selected dealer without
 // persisting visual assignments or moving vehicles between business slots.
@@ -72,6 +74,7 @@ export function openShowroom(readBranch,preferred,actions){
   const footer=add(root,'footer');
   const stock=add(footer,'strong');
   const nav=add(footer,'div','','sr-nav');
+  if(actions.sale)button(nav,'Satış',()=>panel('sale'));
   button(nav,'Depo',()=>panel('depot'));
   button(nav,'Servis',()=>go('service'));
   button(nav,'Personel',()=>go('staff'));
@@ -89,9 +92,11 @@ export function openShowroom(readBranch,preferred,actions){
     sheet.hidden=false;
     sheet.replaceChildren();
     const row=add(sheet,'div','','sr-row');
-    add(row,'strong',kind==='depot'?'Depo yönetimi':'Bayilik yönetimi');
+    add(row,'strong',kind==='sale'?'Sıfır satış ve teslimat':kind==='depot'?'Depo yönetimi':'Bayilik yönetimi');
     const hide=button(row,'Kapat',dismiss);
-    if(kind==='depot'){
+    if(kind==='sale'){
+      salesView({sheet,add,button,b,focus:brand,actions,select:id=>panel('sale',id)});
+    }else if(kind==='depot'){
       add(sheet,'h2',b.name+' · D'+data.warehouseLevel);
       add(sheet,'p',data.occupiedStock+' / '+data.totalStockCapacity+' stok · '+data.availableStockSlots+' boş yer');
       add(sheet,'p',data.extraStockCapacity+' ek kapasite · '+data.incomingReservations+' ayrılan yer');
@@ -118,7 +123,7 @@ export function openShowroom(readBranch,preferred,actions){
         if(contract.reason)add(sheet,'p',contract.reason);
         if(actions.state){
           const s=actions.state(),id=contract.brandId,p=profile(id),r=risk(s,id);
-          const result=performanceFor(id,s.day,s.sales,new Set());
+          const result=brandResults(s,id);
           add(sheet,'h3','Fabrika finansmanı · Deneme');
           add(sheet,'p','Marka borcu '+r.used+' / '+p.credit+' TL · Kullanılabilir '+r.room+' TL · Şirket borcu '+(s.debt+r.debt)+' TL');
           add(sheet,'p','Ödemeler için Siparişler sekmesini kullan.');
@@ -143,11 +148,12 @@ export function openShowroom(readBranch,preferred,actions){
       else panel(brandId?'brand':'depot',brandId);
     }});
   async function update(){
+    const first=last===undefined;
     const b=readBranch();
     if(!b)return close();
     const data=liveSnapshot(b,preferred);
     const now=actions.state?factoryTime(actions.state()):0;
-    const key=JSON.stringify([actions.state?.().day,data,orders(b).map(o=>[o.id,o.settledDay,orderStep(o,now)])]);
+    const key=JSON.stringify([actions.state?.().day,data,b.garage.map(v=>v.saleRev),orders(b).map(o=>[o.id,o.settledDay,orderStep(o,now)])]);
     if(last===key)return;
     loading=true;
     title.textContent=b.name+' · L'+data.showroomLevel;
@@ -171,7 +177,7 @@ export function openShowroom(readBranch,preferred,actions){
     stock.textContent='Stok '+data.occupiedStock+' / '+data.totalStockCapacity;
     try{
       await stage.loadLevel(data);
-      if(active)panel(active.kind,active.brand,active.tab);
+      if(active&&(!first||active.kind!=='sale'))panel(active.kind,active.brand,active.tab);
       last=key;
     }catch{stock.textContent='Bağlantı bekleniyor…';}
     finally{loading=false;}
@@ -198,5 +204,6 @@ export function openShowroom(readBranch,preferred,actions){
   document.body.classList.add('sr-open');
   document.body.append(root);
   back.focus({preventScroll:true});
+  if(actions.saleId)panel('sale',actions.saleId);
   frame=requestAnimationFrame(draw);
 }

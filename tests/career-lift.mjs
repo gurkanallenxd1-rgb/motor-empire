@@ -3,7 +3,7 @@ export async function career(page,url,engine){
   const setup=url.replace('index.html','setup.html');
   await page.goto(setup);
   const proof=async advance=>page.evaluate(async advance=>{
-    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-441');
+    const {loadGame,saveGame,synchronize,perform}=await import('./game.mjs?v=0.27-442');
     const {DAY_MS}=await import('./clock.mjs');
     const {risk}=await import('./dealer-economy.mjs');
     let s=loadGame(localStorage);
@@ -50,6 +50,38 @@ export async function career(page,url,engine){
   await page.locator('#garage').getByText(/Satışa hazır/).first().waitFor();
   assert.equal(await page.locator('#garage [data-action=list]').count(),0);
   await page.screenshot({path:'comparison/'+engine+'-pdi-ready.png'});
+  const tap=name=>page.getByRole('button',{name,exact:true}).tap();
+  await tap('Showroom’da satış');
+  await tap('Müşteriyle görüş');
+  await tap('Teklifi kabul et ve rezerve et');
+  await tap('Rezervasyonu iptal et');
+  await tap('Müşteriyle görüş');
+  await tap('Teklifi kabul et ve rezerve et');
+  await page.getByText(/Ödeme teslimatta/).waitFor();
+  const reserved=await proof(false);
+  assert.equal(reserved.garage[0].newBuyer.status,'agreed');
+  assert.equal(reserved.cash,finished.cash);
+  await page.screenshot({path:'comparison/'+engine+'-reservation.png'});
+  await page.goto(url);
+  await page.getByText('Kariyer ve yedekleme',{exact:true}).tap();
+  const [file]=await Promise.all([page.waitForEvent('download'),page.tap('#export')]);
+  await page.evaluate(()=>localStorage.clear());
+  await page.setInputFiles('#file',await file.path());
+  await page.tap('#confirm');
+  await page.waitForURL(new URL('/',url).href);
+  assert.deepEqual(await proof(false),reserved);
+  await page.locator('button[data-page=garage]:visible').last().tap();
+  await tap('Showroom’da teslim et');
+  page.once('dialog',dialog=>dialog.accept());
+  await tap('Tahsil et ve teslim et');
+  await page.getByText('Teslimat tamamlandı',{exact:true}).waitFor();
+  const delivered=await proof(false);
+  assert.equal(delivered.garage.length,0);
+  assert.equal(delivered.cash,reserved.cash+reserved.garage[0].newBuyer.price);
+  assert.equal(delivered.debt,reserved.debt);
+  assert.equal(delivered.rows.length,reserved.rows.length+1);
+  await page.screenshot({path:'comparison/'+engine+'-delivery.png'});
+  console.log(engine,'reservation MEC restore, delivery, cash, debt PASS');
   console.log(engine,'MEC contract, order, receipt, credit and PDI PASS');
 }
 export async function lifts(page,url,engine){
@@ -57,7 +89,7 @@ export async function lifts(page,url,engine){
   await page.setViewportSize({width:844,height:390});
   await page.evaluate(async()=>{
     const {createServiceWorkshopStage}=await import('./service-workshop-stage.mjs');
-    const {newGame,perform}=await import('./game.mjs');
+    const {newGame,perform}=await import('./game.mjs?v=0.27-442');
     const canvas=document.createElement('canvas');
     canvas.style='width:100vw;height:100vh;display:block';
     document.body.style='margin:0';document.body.append(canvas);

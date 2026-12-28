@@ -1,4 +1,5 @@
-import {pdiPlan,pdiLabel} from './pdi.mjs';
+import {incomeLabel,checkDiscussion} from './factory-sales.mjs';
+import {pdiPlan,pdiLabel} from './pdi.mjs?v=0.27-442';
 import {quote,terms,risk,balance,profile} from './dealer-economy.mjs';
 // A4.2 sandbox terms. An explicit production list, never a rollover of used models.
 import {catalog,paintOptions,specsFor} from './bikes.mjs?v=0.27-34';
@@ -107,7 +108,7 @@ export function receiveFactory(b,time,capacity){
 }
 // Reconcile inventory, reserved quantities and one purchase receipt across active and archived rows.
 export function factoryAudit(s){
-  const due=new Map(),now=factoryTime(s),stock=new Map();
+  const sold=new Map(),due=new Map(),now=factoryTime(s),stock=new Map();
   for(const b of s.branches){
     const bikes=new Map(b.garage.filter(v=>v.stage==='pdi'||v.factoryId!==undefined||/^F\d+-\d+:/.test(v.id)).map(v=>[v.id,v]));
     check(Array.isArray(orders(b))&&(!orders(b).length||b.dealer));
@@ -122,6 +123,7 @@ export function factoryAudit(s){
         &&b.dealer.contracts.some(c=>c.brandId===o.brandId&&Number(c.contractId.split(':')[2])>=rev));
       check(Number.isSafeInteger(o.createdAt)&&o.createdAt>=0&&o.createdAt<=now);
       for(const t of [o.paidAt,o.cancelledAt,o.arrivedAt])check(t===undefined||Number.isSafeInteger(t)&&t>=o.createdAt&&t<=now);
+      check(o.deliveries===undefined||Array.isArray(o.deliveries)&&o.arrivedAt!=null&&o.deliveries.length<=o.qty);
       if(o.cancelledAt!=null){check(o.paidAt==null&&o.arrivedAt==null);continue;}
       stock.set(p.modelId,(stock.get(p.modelId)??0)+o.qty);
       check(stock.get(p.modelId)<=(o.tariff?p.limit:Math.max(6,p.limit)));
@@ -135,8 +137,26 @@ export function factoryAudit(s){
       }
       const arrival=o.paidAt+milestones(o)[2];
       check(o.arrivedAt===(now>=arrival?arrival:undefined));
+      for(const d of o.deliveries??[])check(Array.from({length:o.qty},(_,i)=>o.id+':'+i).includes(d.vehicleId));
       if(o.arrivedAt!=null)for(let i=0;i<o.qty;i++){
-        const v=bikes.get(o.id+':'+i);
+        const id=o.id+':'+i;
+        const receipts=(o.deliveries??[]).filter(d=>d.vehicleId===id);
+        check(receipts.length<=1);
+        if(receipts.length){
+          const d=receipts[0],q=d.pdi,stub={id,name:p.name};
+          const cost=pdiPlan(stub).cost;
+          check(!bikes.has(id)&&d.id==='new:'+id&&d.branchId===b.id&&d.origin==='factory'&&d.brandId===p.brandId&&
+            d.factoryId===o.id&&d.name===p.name&&d.year===year&&d.color===o.color&&
+            Number.isSafeInteger(d.time)&&d.time<=now&&d.day===1+Math.floor(d.time/DAY_MS)&&d.handedOverDay===d.day&&
+            Number.isSafeInteger(q?.day)&&q.day>=1+Math.floor(arrival/DAY_MS)&&q.cost===cost&&Number.isSafeInteger(q.completedAt)&&
+            q.completedAt>=Math.max(arrival,(q.day-1)*DAY_MS)&&q.completedAt<=d.time&&
+            d.spent===o.unit+cost&&Number.isSafeInteger(d.price)&&d.price>0&&d.profit===d.price-d.spent&&d.totalCollected===d.price);
+          due.set(id+':pdi',{branchId:b.id,day:q.day,amount:cost,model:p.name,label:pdiLabel(stub),category:'inspection'});
+          due.set(d.id,{branchId:b.id,day:d.day,amount:d.price,model:p.name,label:incomeLabel(stub),kind:'income',category:'sale',saleId:d.id});
+          sold.set(d.id,d);
+          continue;
+        }
+        const v=bikes.get(id);
         check(v&&v.factoryId===o.id&&v.name===p.name&&v.year===year&&v.color===o.color&&v.km===0&&v.price===o.unit);
         if(v.pdi===undefined)check(v.stage==='pdi'&&!v.internalJob&&v.spent===o.unit);
         else{
@@ -147,6 +167,7 @@ export function factoryAudit(s){
           else check(v.stage==='pdi'&&!j&&Number.isSafeInteger(q.completedAt)&&q.completedAt>=Math.max(arrival,(q.day-1)*DAY_MS)&&q.completedAt<=now);
           due.set(v.id+':pdi',{branchId:b.id,day:q.day,amount:cost,model:v.name,label:pdiLabel(v),category:'inspection'});
         }
+        checkDiscussion(v,s.day);
         bikes.delete(v.id);
       }
     }
@@ -159,10 +180,19 @@ export function factoryAudit(s){
     }
     check(exposure<=profile(brand).credit);
   }
-  return {entry(r){
-    if(r.factoryId===undefined&&!r.label?.startsWith('Fabrika ')&&!r.label?.startsWith('PDI · '))return;
+  function sales(rows){
+    for(const row of rows??[]){
+      if(row.origin!=='factory'&&!String(row.id).startsWith('new:'))continue;
+      const proof=sold.get(row.id);
+      check(proof&&row.returnedDay===undefined&&!row.settlementSplit&&Object.keys(proof).every(k=>k==='pdi'||k==='time'||row[k]===proof[k]));
+      sold.delete(row.id);
+    }
+  }
+  sales(s.sales);
+  return {sales,entry(r){
+    if(r.factoryId===undefined&&!r.label?.startsWith('Sıfır teslimat · ')&&!String(r.saleId).startsWith('new:')&&!r.label?.startsWith('Fabrika ')&&!r.label?.startsWith('PDI · '))return;
     const e=due.get(r.factoryId);
-    check(e&&r.category===(e.category??'purchase')&&r.kind==='expense'&&Object.keys(e).every(k=>e[k]===r[k]));
+    check(e&&r.category===(e.category??'purchase')&&r.kind===(e.kind??'expense')&&Object.keys(e).every(k=>e[k]===r[k]));
     due.delete(r.factoryId);
-  },finish(){check(!due.size);}};
+  },finish(){check(!due.size&&!sold.size);}};
 }

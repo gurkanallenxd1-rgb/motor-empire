@@ -1,6 +1,6 @@
-import {pdiStatus} from './pdi.mjs';
+import {pdiStatus} from './pdi.mjs?v=0.27-442';
 import {profile,terms,balance,risk} from './dealer-economy.mjs';
-import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-441';
+import {factoryCatalog,factoryCommand,factoryTime,orders,orderStep,orderStates} from './factory.mjs?v=0.27-442';
 import {watchSprite} from './sprite-display.mjs?v=0.27-34';
 import {catalog,paintOptions} from './bikes.mjs?v=0.27-34';
 import {HOUR_MS,DAY_MS} from './clock.mjs?v=0.27-34';
@@ -39,7 +39,7 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
       const model=catalog.find(m=>m.id===o.modelId);
       const paint=paintOptions(model,o.year).find(c=>c.hex===o.color);
       const units=b.garage.filter(v=>v.factoryId===o.id);
-      const status=units.some(v=>v.pdi)?[...new Set(units.map(pdiStatus))].join(' / '):step<0?'İptal edildi':orderStates[step];
+      const status=o.deliveries?.length===o.qty?'Teslim edildi':units.some(v=>v.pdi)?[...new Set(units.map(pdiStatus))].join(' / '):step<0?'İptal edildi':orderStates[step];
       add(box,'strong',o.id+' · '+status);
       add(box,'p',o.qty+' × '+model.name+' · '+o.year+' · '+paint.name);
       const total=o.qty*o.unit;
@@ -74,7 +74,8 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
         progress.max=6;progress.value=step+1;progress.setAttribute('aria-label',status);
         add(box,'p',(step>=4?'Varış · ':'Beklenen varış · ')+date(o.paidAt+(o.eta??48)*HOUR_MS));
         for(const v of units)add(box,'p','Bölme '+(v.slot+1)+' · '+pdiStatus(v));
-        if(step>=4)add(box,'p','PDI işlemini garajdan yönet. Sıfır satışları henüz kapalı.','sr-warning');
+        for(const d of o.deliveries??[])add(box,'p','Teslim edildi · '+d.customer+' · '+money(d.price));
+        if(units.length)add(box,'p','Kontrol için Garaj, teslimat için Satış bölümünü kullan.','sr-warning');
       }
     }
   }
@@ -143,7 +144,7 @@ export function factoryView({sheet,tab,add,button,actions,b,contract,data,refres
     const qty=add(product,'select');
     qty.setAttribute('aria-label','Sipariş adedi');
     for(let n=1;n<=p.remaining;n++)qty.add(new Option(n+' adet',n));
-    add(product,'p','Brüt marj %'+p.margin+' · 12 saatte çıkış, '+p.eta+' oyun saatinde varış. Sıfır satışları henüz kapalı.');
+    add(product,'p','Brüt marj %'+p.margin+' · 12 saatte çıkış, '+p.eta+' oyun saatinde varış. Teslimattan önce PDI gerekir.');
     const plan=add(product,'select');plan.setAttribute('aria-label','Ödeme planı');
     for(const n of [0,30,60,90])plan.add(new Option(n?n+' gün':'Peşin',n));
     const cost=add(product,'p');
