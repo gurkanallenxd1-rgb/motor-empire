@@ -236,6 +236,13 @@ export async function career(page,url,engine){
   assert.equal(paid.jobs[0].status,'paid');
   assert.equal(paid.rows.length,3);
   assert.equal(paid.rows[0].category,'oem_payment');
+  // The two simulated offline jumps moved the test wall six minutes into the future.
+  await page.evaluate(async()=>{
+    const {loadGame,saveGame}=await import("./game.mjs?v=0.27-45");
+    const s=loadGame(localStorage);
+    s.clock.wall=Date.now();
+    saveGame(localStorage,s);
+  });
   await page.goto(url);
   assert.equal(await page.locator('#dev-pace').isVisible(),false);
   const initial=await page.evaluate(async()=>{
@@ -246,8 +253,10 @@ export async function career(page,url,engine){
   await page.goto(url+'?dev=1');
   const speed=page.locator('#dev-pace');
   await speed.waitFor();
+  await page.locator('#toggle-clock').filter({hasText:'Devam et'}).waitFor();
   await speed.selectOption('4');
   await page.tap('#toggle-clock');
+  await page.locator('#toggle-clock').filter({hasText:'Duraklat'}).waitFor();
   await page.waitForTimeout(1300);
   await speed.selectOption('2');
   await page.waitForTimeout(650);
